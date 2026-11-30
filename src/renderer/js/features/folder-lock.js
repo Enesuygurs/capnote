@@ -225,6 +225,16 @@ export class FolderLockFeature {
       this.blankFolderName(this.folderById(id));
     });
     this.notes.forEach((note) => {
+      // A note with its own password that was opened locks again with the folder it is in
+      if (
+        note.isLocked &&
+        !note.lockedByFolder &&
+        inside.has(note.folderId) &&
+        this.unlockedNotes.has(String(note.id))
+      ) {
+        this.relockNote(note);
+        return;
+      }
       if (!note.lockedByFolder || !closing.has(note.lockedByFolder)) return;
       this.unlockedNotes.delete(String(note.id));
       note.content = '';
