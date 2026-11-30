@@ -450,6 +450,31 @@ export class CapnoteApp {
       const text = document.getElementById('viewerText');
       if (text && text.offsetParent) window.getSelection()?.selectAllChildren(text);
     });
+    // Ctrl+C with nothing selected selects the whole line the caret is on (a task's text too),
+    // and the browser's own copy takes it
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'c')
+          return;
+        this.selectCaretLine();
+      },
+      true
+    );
+    // A drag that ends anywhere leaves no drop marks behind (a row redrawn during the drop never
+    // gets its own dragend)
+    const clearDragMarks = () =>
+      setTimeout(() => {
+        this.hidePinZone?.();
+        document.body.classList.remove('dragging-folder-note');
+        document
+          .querySelectorAll('.drag-over, .insert-before, .insert-after, .dragging')
+          .forEach((el) =>
+            el.classList.remove('drag-over', 'insert-before', 'insert-after', 'dragging')
+          );
+      }, 0);
+    document.addEventListener('dragend', clearDragMarks, true);
+    document.addEventListener('drop', clearDragMarks);
     this.setupAppShellEvents();
     this.setupSettingsControls();
     this.setupNoteActionEvents();
@@ -488,6 +513,37 @@ export class CapnoteApp {
     this.setupKeyboardShortcuts();
     this.setupAutoSave();
     this.setupCheckboxListeners();
+  }
+
+  // Select the line the caret is on, when nothing is selected: in the Markdown editor the text
+  // line, in the editor or the viewer the block (paragraph, list item, task) without its sub-list
+  selectCaretLine() {
+    const area = document.activeElement;
+    if (area === this.markdownEditor) {
+      if (area.selectionStart !== area.selectionEnd) return;
+      const value = area.value;
+      const pos = area.selectionStart;
+      const start = value.lastIndexOf('\n', pos - 1) + 1;
+      let end = value.indexOf('\n', pos);
+      if (end < 0) end = value.length;
+      if (start !== end) area.setSelectionRange(start, end);
+      return;
+    }
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+    const node = sel.anchorNode;
+    const el = node?.nodeType === 1 ? node : node?.parentElement;
+    const root = el?.closest('#noteContentEditable, #viewerText');
+    if (!root) return;
+    const block = el.closest('li, p, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th, div');
+    if (!block || block === root || !root.contains(block)) return;
+    const range = document.createRange();
+    range.selectNodeContents(block);
+    const sub = [...block.children].find((c) => c.matches('ul, ol'));
+    if (sub) range.setEndBefore(sub);
+    if (!range.toString().trim()) return;
+    sel.removeAllRanges();
+    sel.addRange(range);
   }
 
   // Window controls, main buttons and events sent by the main process

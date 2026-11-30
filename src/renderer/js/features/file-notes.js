@@ -61,6 +61,7 @@ export class FileNotesFeature {
       note.fileKind = kind;
       note.isMarkdown = true;
       if (note.isArchived) note.isArchived = false;
+      if (this.fileDropFolderId) note.folderId = this.fileDropFolderId;
       this.addExtensionToTitle(note);
     } else {
       const now = new Date().toISOString();
@@ -83,7 +84,7 @@ export class FileNotesFeature {
         wordCount: counts.words,
         charCount: counts.chars,
         isLocked: false,
-        folderId: null,
+        folderId: this.fileDropFolderId || null,
         history: [{ type: 'created', ts: now }],
       };
       this.notes.unshift(note);
@@ -215,7 +216,21 @@ export class FileNotesFeature {
     const list = document.getElementById('notesListContainer');
     if (!area || !list) return;
     const carriesFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
-    const clear = () => list.classList.remove('drag-over');
+    // The folder under the pointer, if files can go into it (a locked folder holds only encrypted
+    // notes, and a file is never encrypted)
+    const folderAt = (e) => {
+      const id = e.target?.closest?.('[data-folder-id]')?.getAttribute('data-folder-id');
+      const folder = id && this.folders.find((f) => f.id === id);
+      return folder && !this.nearestLockedFolder(folder.id) ? folder : null;
+    };
+    const mark = (folder) =>
+      document.querySelectorAll('.folder-item[data-folder-id]').forEach((el) => {
+        el.classList.toggle('drag-over', !!folder && el.dataset.folderId === folder.id);
+      });
+    const clear = () => {
+      list.classList.remove('drag-over');
+      mark(null);
+    };
     // Both are taken: the browser picks the drop target on dragenter, so over a note row (which
     // has drag handlers of its own) the drop would otherwise not come
     const accept = (e) => {
@@ -224,7 +239,9 @@ export class FileNotesFeature {
       e.stopPropagation();
       e.dataTransfer.dropEffect = 'copy';
       delete list.dataset.dropLabel;
-      list.classList.add('drag-over');
+      const folder = folderAt(e);
+      list.classList.toggle('drag-over', !folder);
+      mark(folder);
     };
     area.addEventListener('dragenter', accept, true);
     area.addEventListener('dragover', accept, true);
@@ -237,10 +254,18 @@ export class FileNotesFeature {
         if (!carriesFiles(e)) return;
         e.preventDefault();
         e.stopPropagation();
+        const folder = folderAt(e);
         clear();
         const files = [...(e.dataTransfer.files || [])];
         if (!files.length) return;
-        const result = await window.electronAPI.files.openDropped(files);
+        // The files come back one by one before the answer; each goes into the folder
+        this.fileDropFolderId = folder?.id || null;
+        let result;
+        try {
+          result = await window.electronAPI.files.openDropped(files);
+        } finally {
+          this.fileDropFolderId = null;
+        }
         if (result?.unsupported?.length) {
           this.showNotification(
             i18n.t('files.unsupported', { name: result.unsupported.join(', ') }),
