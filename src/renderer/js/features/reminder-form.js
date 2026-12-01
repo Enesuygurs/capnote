@@ -195,6 +195,20 @@ export class ReminderFormFeature {
       }
       column.scrollTop = scroll;
     });
+    // The time chosen so far in large type, and the common times (those passed today are off)
+    const part = (v) => (v === null || v === undefined ? '--' : pad(v));
+    const preview = this.reminderTimePicker.querySelector('.time-preview-value');
+    if (preview) {
+      preview.textContent = `${part(time.hour)}:${part(time.minute)}`;
+      preview.classList.toggle('is-complete', time.hour !== null && time.minute !== null);
+    }
+    this.reminderTimePicker.querySelectorAll('.time-preset').forEach((btn) => {
+      const [hour, minute] = btn.dataset.preset.split(':').map(Number);
+      btn.disabled =
+        isToday &&
+        (hour < now.getHours() || (hour === now.getHours() && minute <= now.getMinutes()));
+      btn.classList.toggle('active', time.hour === hour && time.minute === minute);
+    });
   }
 
   // On opening, the chosen hour and minute sit in the middle of their columns (with nothing
@@ -257,7 +271,14 @@ export class ReminderFormFeature {
     this.reminderTimePicker.addEventListener('click', (e) => {
       e.stopPropagation();
       const time = e.target.closest('.time-option');
-      if (time && !time.disabled) {
+      const preset = e.target.closest('.time-preset');
+      if (preset && !preset.disabled) {
+        const [hour, minute] = preset.dataset.preset.split(':').map(Number);
+        this.reminderTime = { hour, minute };
+        this.renderTimePicker();
+        this.syncReminderDatetime();
+        this.hideReminderPickers();
+      } else if (time && !time.disabled) {
         this.chooseReminderTime(time.parentElement.dataset.unit, Number(time.dataset.value));
       } else if (e.target.closest('[data-action="done"]')) {
         this.hideReminderPickers();

@@ -389,6 +389,16 @@
   font-size: var(--fs-base);
 }
 
+/* A chosen mood or weather tints its chip with its own color */
+.prop-chip[data-tone] {
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.prop-chip[data-tone]:hover,
+.prop-chip[data-tone].is-open {
+  background: color-mix(in srgb, var(--tone) 24%, transparent);
+}
+
 .prop-chip.is-set {
   background: var(--accent-tint);
   color: var(--accent-text);
@@ -420,8 +430,8 @@
   height: 28px;
   padding: 0 6px 0 10px;
   border-radius: var(--radius-md);
-  background: var(--accent-tint);
-  color: var(--accent-text);
+  background: var(--field);
+  color: var(--text-secondary);
 }
 
 .note-props .chip.tag::before {
@@ -849,10 +859,65 @@
 }
 
 /* ============ Time picker ============
-   The hour and the minute as scrolling columns, five options tall, then Done */
+   The time chosen in large type, common times, then the hour and the minute as scrolling columns
+   that fade at their edges, then Done */
 .menu.time-picker {
+  width: 228px;
   gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--space-4);
+}
+
+.time-preview {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2) 0;
+  border-radius: var(--radius-lg);
+  background: var(--field);
+}
+
+.time-preview-value {
+  color: var(--text-muted);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-preview-value.is-complete {
+  color: var(--text-strong);
+}
+
+.time-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.time-preset {
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--field);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.time-preset:hover:not(:disabled) {
+  background: var(--field-hover);
+  color: var(--text-strong);
+}
+
+.time-preset.active {
+  background: var(--accent-tint-strong);
+  color: var(--accent-text);
+}
+
+.time-preset:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /* The two columns centered in the picker */
@@ -860,19 +925,20 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .time-column-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
 }
 
 .time-column-label {
   color: var(--text-muted);
   font-size: var(--fs-xs);
   font-weight: 600;
+  letter-spacing: 0.04em;
   text-align: center;
   text-transform: uppercase;
 }
@@ -881,22 +947,25 @@
   align-self: center;
   margin-top: var(--space-4);
   color: var(--text-muted);
-  font-weight: 600;
+  font-size: var(--fs-lg);
+  font-weight: 700;
 }
 
-/* The list scrolls without a bar */
+/* The list scrolls without a bar and fades out at the top and bottom */
 .time-column {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  width: 64px;
+  width: 72px;
   height: calc(var(--control-xs) * 5 + 12px);
-  padding: 2px;
+  padding: 4px;
   overflow-y: auto;
   scrollbar-width: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--field);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent);
 }
 
 .time-column::-webkit-scrollbar {
@@ -906,11 +975,13 @@
 .time-option {
   flex: none;
   height: var(--control-xs);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--text-secondary);
   font-size: var(--fs-md);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: var(--transition-fast);
 }
 
 .time-option:hover:not(:disabled) {
@@ -921,14 +992,14 @@
 /* On today, the times that have passed */
 .time-option:disabled {
   color: var(--text-muted);
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 
 .time-option.is-selected {
   background: var(--accent-color);
   color: var(--text-on-accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .time-picker .btn-primary {
@@ -937,6 +1008,7 @@
 
 /* A part still to choose when the reminder is set: a red ring for a moment */
 .reminder-when-btn.is-missing {
+  border-radius: var(--radius-lg);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--error-color) 60%, transparent);
   animation: row-shake 0.4s ease;
 }
@@ -1035,8 +1107,8 @@
 .note-reminder-item {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
+  gap: var(--space-3);
+  padding: 10px var(--space-3);
   border-radius: var(--radius-md);
   background: var(--field);
 }
@@ -1058,7 +1130,11 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 3px;
   min-width: 0;
+  padding-top: 2px;
+  line-height: 1.25;
 }
 
 .note-reminder-date {

@@ -19,8 +19,8 @@ export class NotePropsFeature {
       'props.weather'
     );
     this.renderReminderChip();
-    // At most five tags: the add chip goes once there are five
-    this.addTagChip?.classList.toggle('hidden', (this.tags || []).length >= 5);
+    // At most three tags: the add chip goes once there are three
+    this.addTagChip?.classList.toggle('hidden', (this.tags || []).length >= 3);
   }
 
   // A mood or weather chip: its icon in its color and its name, or "+ Mood"
@@ -195,7 +195,7 @@ export class NotePropsFeature {
     // Tags are typed in place: the add chip becomes a field
     const showTagInput = (show) => {
       this.tagInput.classList.toggle('hidden', !show);
-      this.addTagChip.classList.toggle('hidden', show || (this.tags || []).length >= 5);
+      this.addTagChip.classList.toggle('hidden', show || (this.tags || []).length >= 3);
     };
     this.addTagChip.addEventListener('click', () => {
       this.closePropsPopover();
@@ -214,8 +214,8 @@ export class NotePropsFeature {
         e.stopPropagation();
         this.tagInput.value = '';
         this.tagInput.blur();
-      } else if (e.key === 'Enter' && (this.tags || []).length >= 4) {
-        // The fifth tag is the last: the field closes after it
+      } else if (e.key === 'Enter' && (this.tags || []).length >= 2) {
+        // The third tag is the last: the field closes after it
         setTimeout(() => this.tagInput.blur(), 0);
       }
     });

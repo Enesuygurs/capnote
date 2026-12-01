@@ -319,7 +319,7 @@
     "noteCopySuffix": " (Kopya)",
     "codeCopied": "Kod panoya kopyalandı",
     "copyFailed": "Kopyalama başarısız",
-    "maxTags": "Maksimum 5 etiket ekleyebilirsiniz!",
+    "maxTags": "En fazla 3 etiket ekleyebilirsiniz.",
     "noteExported": "Not dışa aktarıldı!",
     "noNoteSelected": "Dışa aktarılacak not seçili değil",
     "pdfCreated": "PDF oluşturuldu",
