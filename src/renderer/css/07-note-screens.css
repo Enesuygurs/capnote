@@ -1228,7 +1228,7 @@
   /* The scrollbar's 8px always kept, and taken off the right side, so the text sits in the
      middle whether the note scrolls or not */
   scrollbar-gutter: stable;
-  padding: 12px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
+  padding: 26px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
 }
 
 #viewerText,
@@ -1275,7 +1275,7 @@
 
 .note-editor .note-content {
   scrollbar-gutter: stable;
-  padding: 16px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
+  padding: 22px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
 }
 
 /* Headings in a note: calmer sizes, a page's rather than a poster's */
