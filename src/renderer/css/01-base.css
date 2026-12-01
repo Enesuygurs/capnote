@@ -67,35 +67,36 @@ body.resizing .modal {
   --text-on-accent: #ffffff;
 
   /* Text: neutral dark grays, close to black but not black */
-  --text-primary: #363636;
-  --text-secondary: #5b6472;
-  --text-muted: #8f97a3;
-  --text-strong: #2a2a2a;
+  /* A warm stone palette: warm near-black text, warm grays */
+  --text-primary: #292524;
+  --text-secondary: #57534e;
+  --text-muted: #9c958f;
+  --text-strong: #1c1917;
 
-  /* Surfaces by role */
-  --chrome: #f1f2f4;
-  --panel-bg: color-mix(in srgb, var(--surface) 55%, var(--chrome));
-  --chrome-line: color-mix(in srgb, var(--chrome) 88%, #000);
+  /* Surfaces by role: the chrome (title bar and rail), the notes panel, the page */
+  --chrome: #f1f0ec;
+  --panel-bg: #fbfaf8;
+  --chrome-line: #e4e2dc;
   --rail-icon: #78716c;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  /* A note's header: a neutral gray a shade off the page, lighter than the sidebar */
-  --note-header: #f7f7f7;
-  /* A note (viewer and editor) is a neutral off white rather than pure white, which tires the eyes
-     when reading and writing; its header gray a shade off it */
-  --note-paper: #f7f7f8;
-  --note-paper-header: #efeff1;
+  /* A note's header: a warm gray a shade off the page */
+  --note-header: #f7f6f3;
+  /* A note (viewer and editor) is a warm off white rather than pure white, which tires the eyes
+     when reading and writing; its header a shade off it */
+  --note-paper: #fdfcfa;
+  --note-paper-header: #f6f5f1;
   /* A thin even edge on all four sides, and a soft shadow */
-  --panel-shadow: 0 0 0 1px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --tint-selected: rgba(15, 23, 42, 0.08);
+  --panel-shadow: 0 0 0 1px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.07);
+  --tint-selected: rgba(28, 25, 23, 0.08);
   /* Tints: one step from whatever they sit on, so they work on every surface */
-  --card: rgba(15, 23, 42, 0.035);
-  --field: rgba(15, 23, 42, 0.05);
-  --field-hover: rgba(15, 23, 42, 0.08);
-  --tint-hover: rgba(15, 23, 42, 0.05);
-  --tint-strong: rgba(15, 23, 42, 0.09);
+  --card: rgba(28, 25, 23, 0.03);
+  --field: rgba(28, 25, 23, 0.045);
+  --field-hover: rgba(28, 25, 23, 0.075);
+  --tint-hover: rgba(28, 25, 23, 0.045);
+  --tint-strong: rgba(28, 25, 23, 0.085);
   /* The only lines: dividers between regions and inside note content */
-  --divider: rgba(15, 23, 42, 0.08);
+  --divider: rgba(28, 25, 23, 0.085);
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent-color) 25%, transparent);
   --swatch-ring: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--accent-color);
 
@@ -214,7 +215,7 @@ body.resizing .modal {
   --toggle-off: rgba(15, 23, 42, 0.16);
 
   /* Note content: neutral code blocks and links derived from the accent */
-  --code-bg: #eceef1;
+  --code-bg: #f0efeb;
   --code-text: #333333;
   --code-inline-bg: rgba(27, 31, 35, 0.06);
   --link-color: color-mix(in srgb, var(--accent-color) 65%, black);
@@ -222,30 +223,30 @@ body.resizing .modal {
 
 [data-theme='dark'] {
   --accent-text: color-mix(in srgb, var(--accent-color) 85%, white);
-  --text-primary: #e6e6e6;
-  --text-secondary: #a8a8a8;
-  --text-muted: #7a7a7a;
-  --text-strong: #ffffff;
+  --text-primary: #e4e4e7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-strong: #ececee;
 
-  --chrome: #121212;
-  --panel-bg: color-mix(in srgb, var(--surface) 70%, var(--chrome));
-  --chrome-line: color-mix(in srgb, var(--chrome) 80%, #fff);
+  --chrome: #101012;
+  --panel-bg: #17171a;
+  --chrome-line: #1f1f23;
   --rail-icon: #8b8b93;
-  --surface: #1b1b1b;
-  --surface-raised: #262626;
-  /* The sidebar is darker than the page, so the note's header is a shade lighter */
-  --note-header: #222222;
+  --surface: #1b1b1f;
+  --surface-raised: #232327;
+  /* The panel is darker than the page, so the note's header is a shade lighter */
+  --note-header: #202024;
   /* A note is the page itself in the dark theme */
   --note-paper: var(--surface);
   --note-paper-header: var(--note-header);
-  --panel-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --panel-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4);
   --tint-selected: rgba(255, 255, 255, 0.08);
   --card: rgba(255, 255, 255, 0.035);
   --field: rgba(255, 255, 255, 0.06);
   --field-hover: rgba(255, 255, 255, 0.09);
   --tint-hover: rgba(255, 255, 255, 0.05);
   --tint-strong: rgba(255, 255, 255, 0.09);
-  --divider: rgba(255, 255, 255, 0.08);
+  --divider: rgba(255, 255, 255, 0.075);
 
   --success-color: #22c55e;
   --segment-active: rgba(255, 255, 255, 0.1);

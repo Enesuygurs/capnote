@@ -331,7 +331,9 @@ export class NoteListFeature {
           : 'fas fa-lock tone-lock'
         : note.filePath
           ? this.fileNoteIcon(note)
-          : 'fas fa-file-lines';
+          : note.isPinned
+            ? 'fas fa-thumbtack tone-gold'
+            : 'far fa-file-lines';
     if (note.filePath) div.title = `${title}\n${note.filePath}`;
     div.innerHTML = `
             <i class="${icon} nav-icon"></i>
