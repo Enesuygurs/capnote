@@ -16,6 +16,7 @@ import { NoteListFeature } from './features/note-list.js';
 import { FoldersFeature } from './features/folders.js';
 import { RemindersFeature } from './features/reminders.js';
 import { ReminderFormFeature } from './features/reminder-form.js';
+import { NotePropsFeature } from './features/note-props.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { UiFeature } from './features/ui.js';
@@ -485,6 +486,7 @@ export class CapnoteApp {
     this.setupSelectionEvents();
     this.setupReminderEvents();
     this.setupReminderForm();
+    this.setupNoteProps();
     this.setupEditorEvents();
     this.setupInsertEvents();
     this.setupBlockEvents();
@@ -700,6 +702,9 @@ export class CapnoteApp {
 
   // Re-render everything that builds translated text in JS (static markup is handled by i18n.js)
   updateDynamicTranslations() {
+    this.updatePropChips?.();
+    this.renderReminderWhen?.();
+    this.renderReminderSummary?.();
     if (!this.welcomeScreen.classList.contains('hidden')) this.renderDashboard();
     this.updateNotesList();
     this.updateFoldersList();
@@ -761,10 +766,9 @@ export class CapnoteApp {
   }
 
   // Show or hide the editor sidebar for the note in the editor; a file note never has it
+  // (The side panel became the row of properties under the title; a file note has none)
   applyEditorSidebar(note = this.currentNote) {
-    const visible = !this.isFileNote(note) && this.isSidebarVisible;
-    this.editorSidebar.classList.toggle('hidden', !visible);
-    this.toggleSidebarBtn.classList.toggle('active', visible);
+    if (this.isFileNote(note)) this.closePropsPopover?.();
   }
 
   loadSidebarPreference() {
@@ -789,6 +793,7 @@ applyFeatures(CapnoteApp, [
   FoldersFeature,
   RemindersFeature,
   ReminderFormFeature,
+  NotePropsFeature,
   NotificationsFeature,
   TodosFeature,
   UiFeature,

@@ -4,6 +4,7 @@ import { i18n } from '../i18n.js';
 
 export class EditorFeature {
   clearEditor() {
+    this.closePropsPopover?.();
     this.noteTitle.value = '';
     this.richEditor.innerHTML = '';
     if (this.markdownEditor) this.markdownEditor.value = '';
@@ -111,6 +112,7 @@ export class EditorFeature {
     this.updateWordCount();
     this.updateCurrentDate();
     this.updateNoteRemindersDisplay();
+    this.closePropsPopover?.();
 
     // Reset save button state - note is loaded as-is, no changes yet
     this.lastSavedContent = this.getCurrentNoteContent();
@@ -359,6 +361,7 @@ export class EditorFeature {
     this.weatherBtns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.weather === this.selectedWeather);
     });
+    this.updatePropChips?.();
   }
 
   clearMoodWeatherSelection() {
@@ -402,6 +405,7 @@ export class EditorFeature {
       tagElement.appendChild(removeBtn);
       this.tagsList.appendChild(tagElement);
     });
+    this.updatePropChips?.();
   }
 
   clearTags() {

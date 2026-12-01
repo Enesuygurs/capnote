@@ -25,6 +25,7 @@ export class ReminderFormFeature {
     const time = this.reminderTimeValue();
     this.reminderDatetime.value = day && time ? `${day}T${pad(time.hour)}:${pad(time.minute)}` : '';
     this.renderReminderWhen();
+    this.renderReminderSummary?.();
   }
 
   setReminderMoment(date) {
@@ -45,10 +46,10 @@ export class ReminderFormFeature {
           day: 'numeric',
           month: 'long',
         })
-      : i18n.t('reminder.date');
+      : i18n.t('reminder.choose');
     this.reminderTimeBtn.querySelector('.reminder-when-text').textContent = time
       ? `${part(time.hour)}:${part(time.minute)}`
-      : i18n.t('reminder.time');
+      : i18n.t('reminder.choose');
     this.reminderDateBtn.classList.toggle('has-value', !!day);
     this.reminderTimeBtn.classList.toggle('has-value', !!time);
   }
@@ -264,10 +265,6 @@ export class ReminderFormFeature {
     });
     document.addEventListener('click', () => this.hideReminderPickers());
     window.addEventListener('resize', () => this.hideReminderPickers());
-    // They stay next to their buttons: scrolling the panel closes them
-    this.reminderDateBtn
-      .closest('.editor-sidebar')
-      ?.addEventListener('scroll', () => this.hideReminderPickers());
 
     this.reminderRepeat.querySelectorAll('.segment').forEach((segment) => {
       segment.addEventListener('click', () => this.setReminderRecurrence(segment.dataset.value));

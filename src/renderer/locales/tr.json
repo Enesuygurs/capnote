@@ -235,7 +235,27 @@
     "pickDate": "Tarih seçin",
     "pickTime": "Saat seçin",
     "needDate": "Lütfen bir tarih seçin",
-    "needTime": "Lütfen bir saat seçin"
+    "needTime": "Lütfen bir saat seçin",
+    "choose": "Seçin",
+    "evening": "Bu akşam",
+    "tomorrowMorning": "Yarın sabah",
+    "nextWeek": "Haftaya",
+    "today": "Bugün",
+    "tomorrow": "Yarın",
+    "pickWhen": "Zaman seçin",
+    "pickWhenHint": "Hızlı bir seçenek ya da tarih ve saat seçin",
+    "when": "Zaman",
+    "repeat": "Tekrar",
+    "every_none": "Tekrarlanmaz",
+    "every_daily": "Her gün",
+    "every_weekly": "Her hafta",
+    "every_monthly": "Her ay"
+  },
+  "props": {
+    "mood": "Ruh hali",
+    "weather": "Hava durumu",
+    "tag": "Etiket",
+    "reminder": "Hatırlatma"
   },
   "notifications": {
     "remindersTitle": "Hatırlatmalar",
