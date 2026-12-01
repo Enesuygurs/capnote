@@ -252,6 +252,7 @@
     "every_monthly": "Every month"
   },
   "profile": {
+    "displayName": "Display name",
     "numNotes": "notes",
     "numFolders": "folders",
     "numDays": "days",

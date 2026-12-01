@@ -61,6 +61,11 @@ export class SettingsFeature {
   }
 
   showSettingsModal() {
+    // The rows show their names only; each one's line of explanation is its tooltip
+    this.settingsModal.querySelectorAll('.setting-info').forEach((info) => {
+      const text = info.querySelector('small')?.textContent.trim();
+      if (text) info.title = text;
+    });
     this.showModal(this.settingsModal);
     this.refreshSelectTriggers?.();
     this.renderAutoBackups();

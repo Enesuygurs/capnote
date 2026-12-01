@@ -54,11 +54,16 @@ export const SETTINGS_DIALOG = /* HTML */ `
                   id="settingsAvatar"
                   data-i18n-title="profile.choosePhoto"
                 ></button>
-                <div class="setting-info">
-                  <label data-i18n="profile.photo">Profil fotoğrafı</label>
-                  <small data-i18n="profile.photoDesc"
-                    >Seçilmezse adınızın baş harfi gösterilir</small
-                  >
+                <div class="profile-name-field">
+                  <label for="profileNameInput" data-i18n="profile.displayName">Görünen ad</label>
+                  <input
+                    type="text"
+                    id="profileNameInput"
+                    class="form-input form-input-sm profile-name-input"
+                    maxlength="40"
+                    data-i18n-placeholder="profile.namePlaceholder"
+                    placeholder="Adınızı girin"
+                  />
                 </div>
                 <div class="profile-photo-actions">
                   <button
@@ -69,29 +74,11 @@ export const SETTINGS_DIALOG = /* HTML */ `
                   >
                     Kaldır
                   </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    id="chooseAvatarBtn"
-                    data-i18n="profile.choosePhoto"
-                  >
-                    Fotoğraf seç
+                  <button type="button" class="btn btn-secondary btn-small" id="chooseAvatarBtn">
+                    <i class="fas fa-image"></i>
+                    <span data-i18n="profile.choosePhoto">Fotoğraf seç</span>
                   </button>
                 </div>
-              </div>
-              <div class="setting-item">
-                <div class="setting-info">
-                  <label for="profileNameInput" data-i18n="profile.name">Adınız</label>
-                  <small data-i18n="profile.nameDesc">Sol üst köşede gösterilen ad</small>
-                </div>
-                <input
-                  type="text"
-                  id="profileNameInput"
-                  class="form-input form-input-sm profile-name-input"
-                  maxlength="40"
-                  data-i18n-placeholder="profile.namePlaceholder"
-                  placeholder="Adınızı girin"
-                />
               </div>
             </div>
           </section>

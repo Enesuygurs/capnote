@@ -252,6 +252,7 @@
     "every_monthly": "Her ay"
   },
   "profile": {
+    "displayName": "Görünen ad",
     "numNotes": "not",
     "numFolders": "klasör",
     "numDays": "gün",
