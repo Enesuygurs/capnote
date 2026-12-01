@@ -713,7 +713,6 @@ export class CapnoteApp {
   updateDynamicTranslations() {
     this.renderProfile?.();
     this.renderPanelStats?.();
-    this.setSaveStatus?.('saved');
     this.updateTitlebarCrumb?.();
     this.updatePropChips?.();
     this.renderReminderWhen?.();

@@ -1,12 +1,8 @@
 // The icon rail at the window's left edge: the user's photo, the app's pages (overview, notes,
 // to-dos, reminders, tags, archive, the note graph), a quick note and the settings. The page on
-// screen is marked. Next to it the notes panel: the user's name with how many notes and folders,
-// and at its foot whether everything is saved. The title bar shows where the open note is.
+// screen is marked. Next to it the notes panel: the user's name with how many notes and folders. The title bar shows where the open note is.
 
 import { i18n } from '../i18n.js';
-
-// A write that takes longer than this shows "Saving..." (a quick one shows nothing)
-const SAVING_SHOWN_AFTER_MS = 300;
 
 export class RailFeature {
   // The rail's button for the screen on screen is marked
@@ -23,38 +19,6 @@ export class RailFeature {
     const notes = (this.notes || []).filter((n) => !n.isArchived).length;
     const folders = (this.folders || []).length;
     stats.textContent = i18n.t('profile.stats', { notes, folders });
-  }
-
-  // ============ Saved or not, at the panel's foot ============
-
-  setSaveStatus(state) {
-    const box = document.getElementById('saveStatus');
-    if (!box) return;
-    box.dataset.state = state;
-    const key = {
-      saved: 'saveStatus.saved',
-      saving: 'saveStatus.saving',
-      failed: 'saveStatus.failed',
-    };
-    box.querySelector('.status-text').textContent = i18n.t(key[state] || key.saved);
-  }
-
-  // Called around every write to storage: a slow one shows "Saving...", a failed one says so
-  // until the next write that goes through
-  beginSave() {
-    this.savesPending = (this.savesPending || 0) + 1;
-    clearTimeout(this.savingTimer);
-    this.savingTimer = setTimeout(() => {
-      if (this.savesPending) this.setSaveStatus('saving');
-    }, SAVING_SHOWN_AFTER_MS);
-  }
-
-  endSave(ok) {
-    this.savesPending = Math.max(0, (this.savesPending || 1) - 1);
-    if (!this.savesPending) clearTimeout(this.savingTimer);
-    if (!ok) this.saveFailed = true;
-    else if (!this.savesPending) this.saveFailed = false;
-    this.setSaveStatus(this.saveFailed ? 'failed' : this.savesPending ? 'saving' : 'saved');
   }
 
   // ============ Where the note is, in the title bar ============
@@ -122,7 +86,6 @@ export class RailFeature {
       else this.searchInput?.focus();
     });
 
-    this.setSaveStatus('saved');
     this.renderPanelStats();
     this.markRail(this.currentScreen || 'welcome');
     this.noteTitle?.addEventListener('input', () => this.updateTitlebarCrumb());
