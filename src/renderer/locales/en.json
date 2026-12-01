@@ -302,6 +302,8 @@
     "priorityNone": "No priority"
   },
   "viewer": {
+    "edited": "Edited {when}",
+    "justNow": "just now",
     "created": "Created:",
     "updated": "Updated",
     "createdLabel": "Created:",

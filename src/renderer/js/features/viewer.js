@@ -86,6 +86,8 @@ export class ViewerFeature {
       minute: '2-digit',
     });
 
+    this.renderViewerPlace(note, updatedDate);
+
     // Mood and weather (a locked note shows them only once it is opened)
     const lockedNow = this.isNoteLockedForView(note);
     this.showMoodWeatherIcon(this.viewerMood, lockedNow ? null : this.findMoodButton(note.mood));
@@ -566,6 +568,48 @@ export class ViewerFeature {
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(box);
     requestAnimationFrame(() => box.classList.add('open'));
+  }
+
+  // Above the title: the note's folder (a small square in its color and its name) and when it was
+  // last edited ("Edited 2 hours ago")
+  renderViewerPlace(note, updatedDate) {
+    const place = document.getElementById('viewerFolder');
+    if (place) {
+      place.replaceChildren();
+      const folder = note.folderId ? this.folderById?.(note.folderId) : null;
+      const name = folder ? this.folderDisplayName?.(folder) || folder.name : '';
+      if (name) {
+        const dot = document.createElement('i');
+        dot.className = 'viewer-folder-dot';
+        dot.style.background = this.safeColor(folder.color);
+        place.append(dot, name);
+      }
+    }
+    const edited = document.getElementById('viewerEdited');
+    if (!edited) return;
+    const seconds = (Date.now() - updatedDate.getTime()) / 1000;
+    if (!Number.isFinite(seconds) || note.isVersionPreview) {
+      edited.textContent = '';
+      return;
+    }
+    let when;
+    if (seconds < 60) when = i18n.t('viewer.justNow');
+    else {
+      const units = [
+        ['year', 31536000],
+        ['month', 2592000],
+        ['week', 604800],
+        ['day', 86400],
+        ['hour', 3600],
+        ['minute', 60],
+      ];
+      const [unit, size] = units.find(([, s]) => seconds >= s);
+      when = new Intl.RelativeTimeFormat(this.getLocale(), { numeric: 'auto' }).format(
+        -Math.floor(seconds / size),
+        unit
+      );
+    }
+    edited.textContent = i18n.t('viewer.edited', { when });
   }
 
   setupViewerEvents() {

@@ -302,6 +302,8 @@
     "priorityNone": "Öncelik yok"
   },
   "viewer": {
+    "edited": "Son düzenleme {when}",
+    "justNow": "az \u00f6nce",
     "created": "Oluşturuldu:",
     "updated": "Güncellendi",
     "createdLabel": "Oluşturulma:",

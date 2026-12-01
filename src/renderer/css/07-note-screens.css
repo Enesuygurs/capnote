@@ -1116,3 +1116,158 @@
 .diff-none {
   color: var(--text-muted);
 }
+
+/* ============ A note as a page ============
+   The note reads like a page: no header band, its text in a column in the middle. Above the title
+   a quiet line: the folder (a small square in its color), the date and when it was last edited;
+   the title large; the actions quietly at the top right. The editor keeps the same column, so
+   nothing moves between reading and editing. */
+.note-viewer,
+.note-editor {
+  --doc-width: 620px;
+  --doc-pad: max(var(--gutter), calc((100% - var(--doc-width)) / 2));
+}
+
+.note-viewer .viewer-header {
+  position: relative;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 56px var(--doc-pad) 4px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.note-viewer .viewer-header .page-heading,
+.note-editor .editor-header .page-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.note-viewer .viewer-meta,
+.note-editor .note-meta {
+  order: -1;
+  min-height: 0;
+  margin: 0 0 12px;
+  gap: 6px 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+}
+
+.note-viewer #viewerTitle,
+.note-editor .note-title-input {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+}
+
+.note-viewer #viewerTitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The folder, the date and the edit time with a dot between them */
+.viewer-folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.viewer-folder:empty,
+.viewer-edited:empty {
+  display: none;
+}
+
+.viewer-folder-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+.viewer-meta > #viewerDate::before,
+.viewer-meta > .viewer-edited::before {
+  content: '·';
+  margin-right: 8px;
+}
+
+.viewer-meta > .viewer-folder:empty + #viewerDate::before {
+  content: none;
+}
+
+/* The actions: quiet, at the top right of the page */
+.note-viewer .viewer-actions {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+}
+
+.note-viewer .viewer-actions .btn-icon:not(:hover, .active) {
+  color: var(--text-muted);
+  background: transparent;
+}
+
+/* The text: a little larger and airier, in the softer text color; headings in the strong one */
+.note-viewer .viewer-content {
+  padding: 22px var(--doc-pad) 48px;
+}
+
+#viewerText,
+#noteContentEditable {
+  font-size: 14.5px;
+  line-height: 1.72;
+  letter-spacing: -0.006em;
+}
+
+#viewerText {
+  color: var(--text-secondary);
+}
+
+#viewerText .checklist-item label {
+  color: var(--text-secondary);
+}
+
+/* The numbers at the foot: no bar, in the column */
+.note-viewer .viewer-stats {
+  padding: 0 var(--doc-pad);
+  border-top: 0;
+  color: var(--text-muted);
+}
+
+/* The editor: its title in the same place as the viewer's */
+.note-editor .editor-header {
+  position: relative;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 56px var(--doc-pad) 12px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.note-editor .editor-header .page-actions {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+}
+
+.note-editor .note-content {
+  padding: 22px var(--doc-pad) 48px;
+}
+
+/* Headings in a note: calmer sizes, a page's rather than a poster's */
+:is(#viewerText, #noteContentEditable, .markdown-preview) h1 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+:is(#viewerText, #noteContentEditable, .markdown-preview) h2 {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+
+:is(#viewerText, #noteContentEditable, .markdown-preview) h3 {
+  font-size: 16.5px;
+  letter-spacing: -0.015em;
+}
