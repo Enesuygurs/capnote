@@ -566,3 +566,12 @@ input[type='checkbox']:not(.toggle-switch input, .weekday-pill input):focus-visi
 .select-menu .menu-item.active .select-menu-check {
   visibility: visible;
 }
+
+/* Under an open menu: catches a click anywhere else (even on the parts the window is dragged by)
+   so the menu closes */
+.menu-shield {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-popover) - 1);
+  -webkit-app-region: no-drag;
+}
