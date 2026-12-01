@@ -45,6 +45,58 @@ export const SETTINGS_DIALOG = /* HTML */ `
           <h4 class="settings-title" data-i18n="sections.general">Genel</h4>
 
           <section class="settings-section">
+            <h5 class="section-label" data-i18n="profile.title">Profil</h5>
+            <div class="settings-group">
+              <div class="setting-item profile-setting">
+                <button
+                  type="button"
+                  class="profile-avatar profile-avatar-lg"
+                  id="settingsAvatar"
+                  data-i18n-title="profile.choosePhoto"
+                ></button>
+                <div class="setting-info">
+                  <label data-i18n="profile.photo">Profil fotoğrafı</label>
+                  <small data-i18n="profile.photoDesc"
+                    >Seçilmezse adınızın baş harfi gösterilir</small
+                  >
+                </div>
+                <div class="profile-photo-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    id="removeAvatarBtn"
+                    data-i18n="profile.removePhoto"
+                  >
+                    Kaldır
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    id="chooseAvatarBtn"
+                    data-i18n="profile.choosePhoto"
+                  >
+                    Fotoğraf seç
+                  </button>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <label for="profileNameInput" data-i18n="profile.name">Adınız</label>
+                  <small data-i18n="profile.nameDesc">Sol üst köşede gösterilen ad</small>
+                </div>
+                <input
+                  type="text"
+                  id="profileNameInput"
+                  class="form-input form-input-sm profile-name-input"
+                  maxlength="40"
+                  data-i18n-placeholder="profile.namePlaceholder"
+                  placeholder="Adınızı girin"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
             <h5 class="section-label" data-i18n="sections.noteSettings">Not Ayarları</h5>
             <div class="settings-group">
               <div class="setting-item">

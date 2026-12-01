@@ -61,7 +61,8 @@ export class UiFeature {
     // Click outside to close
     document.querySelectorAll('.modal').forEach((modal) => {
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
+        // A dialog that must be answered (the first start's) stays
+        if (e.target === modal && !modal.dataset.required) {
           // The settings dialog closes without the animation
           if (modal.id === 'settingsModal') {
             modal.classList.remove('show');

@@ -251,6 +251,20 @@
     "every_weekly": "Every week",
     "every_monthly": "Every month"
   },
+  "profile": {
+    "title": "Profile",
+    "name": "Your name",
+    "nameDesc": "The name shown at the top left",
+    "namePlaceholder": "Enter your name",
+    "photo": "Profile photo",
+    "photoDesc": "Without one, your name's first letter is shown",
+    "choosePhoto": "Choose photo",
+    "removePhoto": "Remove",
+    "photoFailed": "The photo could not be loaded",
+    "welcomeTitle": "Welcome to Capnote",
+    "welcomeText": "Let's get to know you first. Your name and photo are kept only on this computer.",
+    "start": "Get started"
+  },
   "props": {
     "mood": "Mood",
     "weather": "Weather",
