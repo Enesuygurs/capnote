@@ -229,18 +229,9 @@
     var(--shadow-modal);
 }
 
-[data-theme='dark'] .settings-nav {
-  background: #121212;
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.05);
-}
-
-[data-theme='dark'] .settings-tab i {
-  background: color-mix(in srgb, var(--tone, var(--text-muted)) 82%, #000000);
-}
-
 [data-theme='dark'] .settings-tab.active,
 [data-theme='dark'] .settings-tab.active:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface-raised);
 }
 
 [data-theme='dark'] .settings-group {
@@ -256,4 +247,163 @@
 [data-theme='dark'] .settings-modal .select-small:hover,
 [data-theme='dark'] .settings-modal select:hover {
   background-color: #313131;
+}
+
+/* ============ The dialog in the app's look ============
+   The tabs on the chrome's warm gray, the open one a white tile with its icon in the accent; the
+   open tab's name in a bar with the close button; groups as white cards with a hairline edge and
+   lines between their rows, each row its name and its control (its explanation is its tooltip). */
+.modal-content.settings-modal {
+  width: 900px;
+  height: min(616px, 100%);
+}
+
+.settings-nav {
+  width: 220px;
+  gap: 0;
+  padding: 18px 12px;
+  background: var(--chrome);
+  border-right: 1px solid var(--divider);
+}
+
+.settings-nav-title {
+  padding: 4px 10px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.settings-tabs {
+  gap: 2px;
+}
+
+.settings-tab {
+  gap: 11px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.settings-tab i {
+  width: 16px;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.settings-tab.active,
+.settings-tab.active:hover {
+  background: var(--surface);
+  color: var(--text-strong);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+}
+
+.settings-tab.active i {
+  color: var(--accent-color);
+}
+
+.settings-content {
+  background: var(--panel-bg);
+}
+
+.settings-tab-content {
+  padding: 0 0 18px;
+}
+
+.settings-title {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  margin: 0 0 18px;
+  padding: 0 64px 0 24px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.settings-close {
+  top: 14px;
+  right: 18px;
+}
+
+.settings-tab-content > .settings-section,
+.settings-tab-content > :not(.settings-title, .settings-section) {
+  margin-left: 24px;
+  margin-right: 24px;
+}
+
+.settings-section + .settings-section {
+  margin-top: 18px;
+}
+
+.settings-section .section-label {
+  margin: 0 2px 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.settings-section-desc {
+  margin: 0 2px 8px;
+}
+
+.settings-group {
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+}
+
+.setting-item {
+  gap: 20px;
+  min-height: 50px;
+  padding: 9px 16px;
+}
+
+.setting-item + .setting-item {
+  border-top: 1px solid var(--divider);
+}
+
+.setting-info small {
+  display: none;
+}
+
+/* The profile: the photo, the name under its label, the photo's buttons */
+.profile-setting {
+  gap: 16px;
+  padding: 16px;
+}
+
+.profile-name-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-name-field label {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.setting-item .profile-name-field .profile-name-input {
+  flex: none;
+  width: 100%;
+}
+
+.profile-photo-actions {
+  align-self: flex-end;
+}
+
+.profile-photo-actions .btn {
+  background: var(--surface);
+  border: 1px solid var(--divider);
+}
+
+.profile-photo-actions .btn i {
+  margin-right: 6px;
 }
