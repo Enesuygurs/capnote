@@ -151,8 +151,14 @@ export class NoteMinimapFeature {
     const m = this.minimap;
     const box = m.host.getBoundingClientRect();
     const scrollbar = m.host.offsetWidth - m.host.clientWidth;
-    m.map.style.top = `${Math.round(box.top)}px`;
-    m.map.style.height = `${Math.round(box.height)}px`;
+    // It starts under the note's buttons in the top right corner, which stay where they are
+    const actions = [
+      ...document.querySelectorAll('.note-viewer .viewer-actions, .note-editor .editor-view-tools'),
+    ].find((el) => el.offsetParent);
+    const below = actions ? actions.getBoundingClientRect().bottom + 8 : 0;
+    const top = Math.max(box.top, below);
+    m.map.style.top = `${Math.round(top)}px`;
+    m.map.style.height = `${Math.round(Math.max(0, box.bottom - top))}px`;
     m.map.style.left = `${Math.round(box.right - scrollbar - MAP_GAP - MAP_WIDTH)}px`;
     m.map.style.width = `${MAP_WIDTH}px`;
   }

@@ -1212,7 +1212,7 @@
 .note-viewer .viewer-actions {
   position: absolute;
   top: 12px;
-  right: calc(12px + var(--minimap-space, 0px));
+  right: 12px;
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 2px;
@@ -1266,7 +1266,7 @@
 .note-editor .editor-header .page-actions {
   position: absolute;
   top: 12px;
-  right: calc(12px + var(--minimap-space, 0px));
+  right: 12px;
 }
 
 .note-editor .editor-view-tools {
