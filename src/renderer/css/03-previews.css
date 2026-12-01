@@ -395,6 +395,17 @@ ol[style*='text-align: right'] li {
   border-radius: var(--radius-sm);
 }
 
+/* The viewer's box around a code block: it holds the copy button in place while the block
+   scrolls sideways */
+.code-block {
+  position: relative;
+  margin: var(--space-3) 0;
+}
+
+.code-block > pre {
+  margin: 0 !important;
+}
+
 /* Copy button in the top right of a code block */
 .code-copy-btn {
   position: absolute;

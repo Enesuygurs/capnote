@@ -368,6 +368,8 @@ export class EditorInsertFeature {
       box.appendChild(wrap);
     }
     box.querySelectorAll('.code-copy-btn').forEach((n) => n.remove());
+    // The viewer's box around a code block is not the note's
+    box.querySelectorAll('.code-block').forEach((n) => n.replaceWith(...n.childNodes));
     return box.innerHTML;
   }
 
