@@ -632,14 +632,12 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   line-height: 20px;
 }
 
-/* At the right of the name: a small strip showing one figure at a time (notes, folders, the
+/* At the right of the name: one figure at a time, no background (notes, folders, the
    writing streak), each sliding up out of sight as the next comes up from below */
 .panel-stats {
   flex: none;
   height: 28px;
   overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--field);
 }
 
 .ticker-track.is-moving {
@@ -649,12 +647,12 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 .ticker-item {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 7px;
   height: 28px;
-  padding: 0 12px;
+  padding: 0 2px 0 0;
   color: var(--text-secondary);
-  font-size: var(--fs-sm);
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   cursor: default;
@@ -662,11 +660,12 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 
 .ticker-item i {
   color: var(--tone);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .ticker-item b {
   color: var(--text-strong);
+  font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
