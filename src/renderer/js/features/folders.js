@@ -536,10 +536,15 @@ export class FoldersFeature {
             ? 'after'
             : null;
 
-      // A pinned note or folder stays among the pinned ones: it goes before or after a pinned one
-      // of its group only, not into a folder (elsewhere it cannot be dropped)
+      // A pinned note or folder goes before or after a pinned one of its group; a pinned note in
+      // the middle of a folder's row goes into that folder
       if (pinned) {
         const edge = isFolderDrag ? (nearTop ? 'before' : nearBottom ? 'after' : null) : headerEdge;
+        if (pinned.note && (!edge || !besideAllowed)) {
+          folderHeader.classList.remove('insert-before', 'insert-after');
+          folderHeader.classList.toggle('drag-over', pinned.note.folderId !== folder.id);
+          return;
+        }
         const allowed = besideAllowed && !!edge;
         folderHeader.classList.remove('drag-over');
         folderHeader.classList.toggle('insert-before', allowed && edge === 'before');
@@ -661,8 +666,6 @@ export class FoldersFeature {
           return;
         }
       }
-      // A pinned note does not go into a folder by dragging
-      if (pinnedNote) return;
 
       // Otherwise a note (or the selected notes) was dropped onto this folder
       const noteId = this.draggedNoteId || e.dataTransfer.getData('text/plain');
