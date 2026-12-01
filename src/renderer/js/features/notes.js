@@ -480,7 +480,8 @@ export class NotesFeature {
     // Only update the favorite view button since favoriteBtn is only in viewer mode
     if (this.favoriteViewBtn) {
       const icon = this.favoriteViewBtn.querySelector('i');
-      icon.className = isFavorite ? 'fas fa-heart' : 'far fa-heart';
+      // Always the filled heart: gray, red once the note is a favorite
+      icon.className = 'fas fa-heart';
       this.favoriteViewBtn.classList.toggle('favorited', isFavorite);
     }
   }

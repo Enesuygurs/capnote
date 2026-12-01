@@ -152,8 +152,10 @@
         <!-- Fixed top: the user's name, the main action, search and the list filter -->
         <div class="sidebar-top">
           <div class="panel-header">
-            <div class="panel-greeting" id="panelGreeting"></div>
-            <div class="panel-title" id="sidebarUserName">Capnote</div>
+            <div class="panel-who">
+              <div class="panel-greeting" id="panelGreeting"></div>
+              <div class="panel-title" id="sidebarUserName">Capnote</div>
+            </div>
             <div class="panel-stats" id="sidebarStats"></div>
           </div>
           <!-- New note, and beside it the templates to start one from -->
@@ -560,7 +562,7 @@
             </div>
             <div class="page-actions viewer-actions">
               <button id="favoriteViewBtn" class="btn-icon" data-i18n-title="titles.favorite">
-                <i class="far fa-heart"></i>
+                <i class="fas fa-heart"></i>
               </button>
               <button id="editNoteBtn" class="btn-icon" data-i18n-title="buttons.edit">
                 <i class="fas fa-edit"></i>
