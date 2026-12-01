@@ -2,6 +2,9 @@
 
 import { i18n } from '../i18n.js';
 
+// What a note's copy carries on the clipboard besides plain text and HTML
+const NOTE_CLIP = 'application/x-capnote-html';
+
 export class EditorInsertFeature {
   // A picture in a .md file note lives in the file itself, as data in its Markdown image (the app's
   // uploads folder is not beside the file): an upload's name becomes its data
@@ -309,6 +312,13 @@ export class EditorInsertFeature {
       return;
     }
 
+    // Copied from a note (lists, tasks, headings and all): pasted as it was
+    const own = e.clipboardData.getData(NOTE_CLIP);
+    if (own) {
+      this.pasteNoteHtml(own);
+      return;
+    }
+
     // A table copied from a spreadsheet, a document or a page (or text with tabs between its columns)
     const pasted = this.pastedTableRows(e.clipboardData, text);
     if (pasted) {
@@ -323,6 +333,97 @@ export class EditorInsertFeature {
     // Only special-case pasting when inside an existing <code> (handled above).
     // Use execCommand insertText to preserve simple plaintext insertion behavior in contenteditable.
     document.execCommand('insertText', false, text);
+    this.trackContentChanges();
+  }
+
+  // The selection in the editor or the viewer as HTML for the clipboard: the list it is in is kept
+  // around its items, ticked tasks stay ticked, the viewer's own buttons are left out
+  selectionNoteHtml() {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0).cloneRange();
+    // Begun in a task's text and going past it: the task's box comes along
+    const startEl =
+      range.startContainer.nodeType === 1
+        ? range.startContainer
+        : range.startContainer.parentElement;
+    const firstTask = startEl?.closest('.checklist-item');
+    if (firstTask?.firstChild && !firstTask.contains(range.endContainer)) {
+      range.setStartBefore(firstTask.firstChild);
+    }
+    const start = range.commonAncestorContainer;
+    const el = start.nodeType === 1 ? start : start.parentElement;
+    const root = el?.closest('#noteContentEditable, #viewerText');
+    if (!root) return null;
+    // A task ticked in the viewer is ticked by its property only: written to the copy
+    root.querySelectorAll('input[type="checkbox"]').forEach((box) => {
+      if (range.intersectsNode(box)) box.toggleAttribute('checked', box.checked);
+    });
+    const box = document.createElement('div');
+    box.appendChild(range.cloneContents());
+    const list = el.closest('ul, ol, .checklist');
+    if (list && root.contains(list) && box.querySelector(':scope > li, :scope > .checklist-item')) {
+      const wrap = list.cloneNode(false);
+      wrap.append(...box.childNodes);
+      box.appendChild(wrap);
+    }
+    box.querySelectorAll('.code-copy-btn').forEach((n) => n.remove());
+    return box.innerHTML;
+  }
+
+  // Paste what was copied from a note; its tasks get ids of their own (the copied ones are in use)
+  pasteNoteHtml(html) {
+    const holder = document.createElement('div');
+    holder.innerHTML = this.sanitizeHtml(html);
+    const isBlock = (n) =>
+      n.nodeType === 1 && /^(P|DIV|UL|OL|H[1-6]|PRE|BLOCKQUOTE|TABLE|HR|FIGURE)$/.test(n.nodeName);
+    if (![...holder.childNodes].some(isBlock)) {
+      // Words from inside a line: they go in at the caret
+      document.execCommand('insertHTML', false, holder.innerHTML);
+    } else {
+      // Lines, lists and tasks go in as whole blocks after the caret's line (in place of it when
+      // it is empty), so the first one is not merged into that line; loose words become a line
+      const blocks = [];
+      let loose = null;
+      [...holder.childNodes].forEach((n) => {
+        if (isBlock(n)) {
+          loose = null;
+          blocks.push(n);
+        } else if (n.textContent.trim() || n.nodeName === 'IMG') {
+          if (!loose) blocks.push((loose = document.createElement('p')));
+          loose.appendChild(n);
+        }
+      });
+      this.richEditor.focus();
+      if (!this.caretRange()) this.placeCaretAtEnd(this.richEditor);
+      const range = this.caretRange();
+      if (!range.collapsed) range.deleteContents();
+      const line = this.topBlockOf(range.endContainer);
+      const empty =
+        line &&
+        /^(P|DIV|H[1-6])$/.test(line.tagName) &&
+        !line.matches('.checklist') &&
+        !line.textContent.replace(/\u200b/g, '').trim() &&
+        !line.querySelector('img, input, table, hr');
+      if (!line) this.richEditor.append(...blocks);
+      else if (empty) line.replaceWith(...blocks);
+      else line.after(...blocks);
+      const last = blocks[blocks.length - 1];
+      if (last) this.placeCaretAtEnd(last);
+    }
+    const seen = new Set();
+    this.richEditor.querySelectorAll('.checklist-item > input[type="checkbox"]').forEach((box) => {
+      if (box.id && !seen.has(box.id)) {
+        seen.add(box.id);
+        return;
+      }
+      const id = `cb-${this.newId()}`;
+      box.id = id;
+      const label = box.parentElement.querySelector(':scope > label');
+      if (label) label.htmlFor = id;
+      seen.add(id);
+    });
+    this.upgradeImagesInEditor?.();
     this.trackContentChanges();
   }
 
@@ -611,6 +712,22 @@ export class EditorInsertFeature {
     });
 
     this.richEditor.addEventListener('paste', (e) => this.handlePaste(e));
+
+    // Copying from a note keeps its lists and tasks: they are on the clipboard as the note's HTML
+    // (pasted into a note as they were; elsewhere as plain text)
+    const copyNote = (e, cut) => {
+      const html = this.selectionNoteHtml();
+      if (html === null) return;
+      e.preventDefault();
+      e.clipboardData.setData('text/plain', window.getSelection().toString());
+      e.clipboardData.setData('text/html', html);
+      e.clipboardData.setData(NOTE_CLIP, html);
+      if (cut && this.richEditor.contains(window.getSelection().anchorNode)) {
+        document.execCommand('delete');
+      }
+    };
+    document.addEventListener('copy', (e) => copyNote(e, false));
+    document.addEventListener('cut', (e) => copyNote(e, true));
 
     // Drag & drop support: accept files/images dropped into the rich editor
     this.richEditor.addEventListener('dragover', (e) => {
