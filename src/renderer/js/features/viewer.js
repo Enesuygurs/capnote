@@ -404,6 +404,14 @@ export class ViewerFeature {
       if (box && !box.disabled) box.click();
     });
 
+    // Viewer: a click on an image (not a linked one) shows it large over the window
+    this.viewerText.addEventListener('click', (e) => {
+      const img = e.target.closest?.('img');
+      if (!img || img.closest('a') || !img.src) return;
+      e.preventDefault();
+      this.showImageSpotlight(img.src);
+    });
+
     // Viewer: write only the toggled checkbox state back into the stored content.
     // The viewer DOM itself must never be saved (it contains UI such as copy buttons).
     this.viewerText.addEventListener('change', (e) => {
@@ -501,6 +509,42 @@ export class ViewerFeature {
   }
 
   // Note history dialog
+  // An image shown large over a dimmed window; a click anywhere or Esc closes it
+  showImageSpotlight(src) {
+    document.querySelector('.image-spotlight')?.remove();
+    const box = document.createElement('div');
+    box.className = 'image-spotlight';
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    // As large as the window allows, small images too
+    const fit = () => {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      if (!w || !h) return;
+      const scale = Math.min((window.innerWidth - 64) / w, (window.innerHeight - 64) / h);
+      img.style.width = `${Math.round(w * scale)}px`;
+    };
+    if (img.complete) fit();
+    else img.addEventListener('load', fit, { once: true });
+    box.appendChild(img);
+    const close = () => {
+      box.classList.remove('open');
+      document.removeEventListener('keydown', onKey, true);
+      setTimeout(() => box.remove(), 160);
+    };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
+    box.addEventListener('click', close);
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(box);
+    requestAnimationFrame(() => box.classList.add('open'));
+  }
+
   setupViewerEvents() {
     // History button opens history modal (instead of clicking date)
     this.historyBtn = document.getElementById('historyBtn');
