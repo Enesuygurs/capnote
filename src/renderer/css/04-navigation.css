@@ -588,8 +588,16 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 /* ============ Notes panel ============
    The user's name and how many notes and folders, then the main action, search and filter */
 .panel-header {
-  padding: 0 var(--space-1) var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-1) var(--space-1);
   -webkit-app-region: drag;
+}
+
+.panel-who {
+  flex: 1;
+  min-width: 0;
 }
 
 .panel-title {
@@ -613,25 +621,31 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   line-height: 20px;
 }
 
-/* Three small figures, each with its icon in its tone: notes, folders, the writing streak */
+/* Three small tiles at the right of the name: notes, folders and the writing streak, each on a
+   wash of its own color, its icon above its number */
 .panel-stats {
   display: flex;
-  gap: 6px;
-  margin-top: var(--space-2);
+  flex: none;
+  gap: 4px;
 }
 
 .panel-stat {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--radius-full);
-  background: var(--field);
-  color: var(--text-secondary);
-  font-size: 11.5px;
-  font-weight: 600;
+  justify-content: center;
+  gap: 2px;
+  min-width: 32px;
+  height: 38px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tone) 11%, transparent);
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  cursor: default;
 }
 
 .panel-stat i {
