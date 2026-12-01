@@ -1197,10 +1197,11 @@
   content: none;
 }
 
-/* The actions: quiet, at the top right of the page */
+/* The actions: quiet, at the right of the page, on the title's line (56px of room above the
+   header, the 18px date line and its 12px gap; the 36px buttons on the 36px line of the title) */
 .note-viewer .viewer-actions {
   position: absolute;
-  top: 12px;
+  top: 86px;
   right: 16px;
 }
 
@@ -1248,7 +1249,7 @@
 
 .note-editor .editor-header .page-actions {
   position: absolute;
-  top: 12px;
+  top: 88px;
   right: 16px;
 }
 
