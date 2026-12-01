@@ -301,8 +301,7 @@
    sits in a column in the middle */
 .focus-mode .sidebar,
 .focus-mode .formatting-toolbar,
-.focus-mode .editor-sidebar,
-.focus-mode #toggleSidebar {
+.focus-mode .note-props {
   display: none !important;
 }
 
@@ -329,29 +328,147 @@
   padding-right: max(var(--gutter), calc((100% - 760px) / 2));
 }
 
-/* ============ Properties panel ============
-   Mood, weather, tags and reminders; a tinted column with labelled sections */
-.editor-sidebar {
-  width: 272px;
-  flex-shrink: 0;
-  overflow-y: auto;
-  padding: var(--space-6);
-  background: var(--card);
+/* ============ Properties row ============
+   Mood, weather, tags and reminders as chips under the title; an empty one is a faint dashed
+   "+ Mood". A click opens its small window under it. */
+.note-props {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-3);
 }
 
-.sidebar-section + .sidebar-section {
-  margin-top: var(--space-6);
+.note-editor.is-file-note .note-props {
+  display: none;
 }
 
-.panel-label {
-  margin-bottom: var(--space-2);
+.prop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.prop-chip:hover,
+.prop-chip.is-open {
+  background: var(--field-hover);
+}
+
+.prop-chip.is-open {
+  box-shadow: var(--focus-ring);
+}
+
+.prop-chip.is-empty {
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--text-muted) 45%, transparent);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.prop-chip.is-empty:hover {
+  background: var(--tint-hover);
+  color: var(--text-secondary);
+}
+
+.prop-chip.is-empty > i {
+  font-size: 10px;
+}
+
+.prop-chip .prop-tone-icon {
+  color: var(--tone);
+  font-size: var(--fs-base);
+}
+
+.prop-chip.is-set {
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.prop-chip.is-set:hover,
+.prop-chip.is-set.is-open {
+  background: var(--accent-tint-strong);
+}
+
+.prop-chip-sub {
+  opacity: 0.75;
+  font-weight: 400;
+}
+
+.prop-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--divider);
+}
+
+/* Tags sit in the row as pills */
+.note-props .tags-list {
+  display: contents;
+}
+
+.note-props .chip.tag {
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.note-props .chip.tag::before {
+  content: '#';
+  opacity: 0.6;
+}
+
+.prop-tag-input {
+  width: 140px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ============ Property windows ============ */
+.props-popover.menu {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.props-pop-title {
+  padding: 0 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .mood-selector,
 .weather-selector {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
+  display: flex;
+  gap: 4px;
+}
+
+.props-popover .mood-btn,
+.props-popover .weather-btn {
+  width: 36px;
+  height: 36px;
 }
 
 /* Each mood and weather has its own color (--mood-* and --weather-* in 01-base.css); the viewer,
@@ -457,14 +574,130 @@
   display: none;
 }
 
-/* ============ Reminder form ============
-   The day and the time (each a button that opens its picker), how often, on which days, and the
-   button */
-.reminder-when {
-  display: grid;
-  /* The time takes what "00:00" needs; the day the rest */
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1);
+/* ============ Reminder window ============
+   A header, the reminders already set, the time chosen in large type, quick choices, the date and
+   time rows, how often it repeats, and the button */
+.reminder-popover.menu {
+  width: 312px;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.rem-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rem-head-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--accent-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-sm);
+}
+
+.rem-head-title {
+  flex: 1;
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.rem-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--field);
+}
+
+.rem-summary.is-set {
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+
+.rem-summary-main {
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.rem-summary.is-set .rem-summary-main {
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rem-dot {
+  color: var(--accent-color);
+}
+
+.rem-summary-sub {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.rem-summary.is-set .rem-summary-sub {
+  color: var(--accent-text);
+}
+
+.rem-summary-sub i {
+  margin-right: 4px;
+  font-size: 11px;
+}
+
+.rem-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rem-quick-btn {
+  height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--field);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.rem-quick-btn:hover {
+  background: var(--field-hover);
+  color: var(--text-strong);
+}
+
+.rem-quick-btn.active {
+  background: var(--accent-tint-strong);
+  color: var(--accent-text);
+}
+
+.rem-label {
+  margin-bottom: calc(var(--space-2) * -1);
+  padding: 0 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The date and the time as two rows of one group: the label, the value, a chevron */
+.rem-rows {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--field);
+  overflow: hidden;
 }
 
 .reminder-when-btn {
@@ -472,41 +705,64 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  height: var(--control-md);
+  height: 40px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--field);
-  color: var(--text-muted);
+  background: transparent;
+  color: var(--text-secondary);
   font-size: var(--fs-md);
   text-align: left;
   cursor: pointer;
   transition: var(--transition-fast);
 }
 
-.reminder-when-btn:hover {
+.reminder-when-btn + .reminder-when-btn {
+  box-shadow: inset 0 1px 0 var(--divider);
+}
+
+.reminder-when-btn:hover,
+.reminder-when-btn[aria-expanded='true'] {
   background: var(--field-hover);
 }
 
-.reminder-when-btn[aria-expanded='true'] {
-  box-shadow: var(--focus-ring);
+.reminder-when-btn > i:first-child {
+  width: 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.rem-row-label {
+  flex: 1;
 }
 
 .reminder-when-text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+  color: var(--text-muted);
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
-.reminder-when-btn.has-value {
+.reminder-when-btn.has-value .reminder-when-text {
   color: var(--text-strong);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.reminder-when-btn.has-value > i {
+.reminder-when-btn.has-value > i:first-child {
   color: var(--accent-color);
+}
+
+.rem-chev {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.rem-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-3);
+  box-shadow: inset 0 1px 0 var(--divider);
+}
+
+.reminder-popover .note-reminders-list:empty {
+  display: none;
 }
 
 /* ============ Date picker ============
@@ -681,7 +937,7 @@
 
 /* A part still to choose when the reminder is set: a red ring for a moment */
 .reminder-when-btn.is-missing {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--error-color) 60%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--error-color) 60%, transparent);
   animation: row-shake 0.4s ease;
 }
 

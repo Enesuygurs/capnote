@@ -235,7 +235,27 @@
     "pickDate": "Pick a date",
     "pickTime": "Pick a time",
     "needDate": "Please pick a date",
-    "needTime": "Please pick a time"
+    "needTime": "Please pick a time",
+    "choose": "Choose",
+    "evening": "This evening",
+    "tomorrowMorning": "Tomorrow morning",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "pickWhen": "Choose a time",
+    "pickWhenHint": "Pick a quick option or a date and time",
+    "when": "Time",
+    "repeat": "Repeat",
+    "every_none": "Does not repeat",
+    "every_daily": "Every day",
+    "every_weekly": "Every week",
+    "every_monthly": "Every month"
+  },
+  "props": {
+    "mood": "Mood",
+    "weather": "Weather",
+    "tag": "Tag",
+    "reminder": "Reminder"
   },
   "notifications": {
     "remindersTitle": "Reminders",

@@ -251,6 +251,7 @@ export class RemindersFeature {
     this.updateNoteRemindersDisplay();
     this.updateActiveRemindersCount();
     this.armReminderTimer();
+    this.closePropsPopover?.();
     this.showNotification(i18n.t('messages.reminderAdded'), 'success');
   }
 
@@ -276,6 +277,7 @@ export class RemindersFeature {
     );
 
     // No reminder: nothing is shown under the form
+    this.renderReminderChip?.();
     if (noteReminders.length === 0) {
       this.noteRemindersList.innerHTML = '';
       return;
