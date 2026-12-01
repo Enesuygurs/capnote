@@ -153,3 +153,78 @@ body.no-gpu .modal {
 .form-check label {
   cursor: pointer;
 }
+
+/* ============ Welcome (first start) ============
+   The app's mark, a greeting, the photo (a click chooses one), the name and Get started */
+.modal-content.onboarding {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  text-align: center;
+}
+
+.onboarding-mark {
+  width: 40px;
+  height: 40px;
+}
+
+.onboarding-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.onboarding-text {
+  margin: 0 0 var(--space-2);
+  max-width: 300px;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.onboarding-photo-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.onboarding-hint {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.onboarding-name {
+  width: 100%;
+  margin-top: var(--space-2);
+  text-align: center;
+}
+
+.onboarding-start {
+  width: 100%;
+}
+
+.onboarding-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The profile row in the settings: the photo, its words, its buttons */
+.profile-setting {
+  gap: var(--space-3);
+}
+
+.profile-setting .setting-info {
+  flex: 1;
+}
+
+.profile-photo-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.setting-item .profile-name-input {
+  flex: 0 0 220px;
+  width: 220px;
+}

@@ -251,6 +251,20 @@
     "every_weekly": "Her hafta",
     "every_monthly": "Her ay"
   },
+  "profile": {
+    "title": "Profil",
+    "name": "Adınız",
+    "nameDesc": "Sol üst köşede gösterilen ad",
+    "namePlaceholder": "Adınızı girin",
+    "photo": "Profil fotoğrafı",
+    "photoDesc": "Seçilmezse adınızın baş harfi gösterilir",
+    "choosePhoto": "Fotoğraf seç",
+    "removePhoto": "Kaldır",
+    "photoFailed": "Fotoğraf yüklenemedi",
+    "welcomeTitle": "Capnote'a hoş geldiniz",
+    "welcomeText": "Başlamadan önce sizi tanıyalım. Adınız ve fotoğrafınız yalnızca bu bilgisayarda saklanır.",
+    "start": "Başla"
+  },
   "props": {
     "mood": "Ruh hali",
     "weather": "Hava durumu",

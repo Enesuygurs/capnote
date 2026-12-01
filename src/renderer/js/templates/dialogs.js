@@ -252,6 +252,55 @@ export const NOTE_DIALOGS = /* HTML */ `
 `;
 
 export const APP_DIALOGS = /* HTML */ `
+  <!-- First start: the user's name and photo -->
+  <div id="onboardingModal" class="modal hidden" data-required="true">
+    <div class="modal-content modal-sm onboarding">
+      <img class="onboarding-mark" src="../../assets/icons/source/capnote.svg" alt="" />
+      <h3 class="onboarding-title" data-i18n="profile.welcomeTitle">Capnote'a hoş geldiniz</h3>
+      <p class="onboarding-text" data-i18n="profile.welcomeText">
+        Başlamadan önce sizi tanıyalım. Adınız ve fotoğrafınız yalnızca bu bilgisayarda saklanır.
+      </p>
+      <button
+        type="button"
+        class="profile-avatar profile-avatar-xl"
+        id="onboardingAvatar"
+        data-i18n-title="profile.choosePhoto"
+      ></button>
+      <div class="onboarding-photo-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-small"
+          id="onboardingPhoto"
+          data-i18n="profile.choosePhoto"
+        >
+          Fotoğraf seç
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary btn-small hidden"
+          id="onboardingRemovePhoto"
+          data-i18n="profile.removePhoto"
+        >
+          Kaldır
+        </button>
+      </div>
+      <small class="onboarding-hint" data-i18n="profile.photoDesc"
+        >Seçilmezse adınızın baş harfi gösterilir</small
+      >
+      <input
+        type="text"
+        id="onboardingName"
+        class="form-input onboarding-name"
+        maxlength="40"
+        data-i18n-placeholder="profile.namePlaceholder"
+        placeholder="Adınızı girin"
+      />
+      <button type="button" class="btn btn-primary onboarding-start" id="onboardingStart">
+        <span data-i18n="profile.start">Başla</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Confirm dialog -->
   <div id="confirmModal" class="modal hidden">
     <div class="modal-content modal-sm">

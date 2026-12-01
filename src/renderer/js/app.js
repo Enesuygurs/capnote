@@ -17,6 +17,7 @@ import { FoldersFeature } from './features/folders.js';
 import { RemindersFeature } from './features/reminders.js';
 import { ReminderFormFeature } from './features/reminder-form.js';
 import { NotePropsFeature } from './features/note-props.js';
+import { ProfileFeature } from './features/profile.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { UiFeature } from './features/ui.js';
@@ -123,6 +124,8 @@ export class CapnoteApp {
     this.setupWindowDrag();
     this.setupResizeOptimization();
     this.loadSettings();
+    // The user's name and photo at the top left, and their settings
+    this.setupProfile();
     // The older to-do page's tasks move into a note (the tasks page reads the notes)
     await this.migrateTodoSections();
     window.electronAPI?.setLanguage?.(i18n.getLanguage());
@@ -150,6 +153,8 @@ export class CapnoteApp {
     this.setupTraySync();
     // A note dragged onto the pinned section is pinned
     this.setupPinnedSectionDrop();
+    // The first start asks for the user's name and photo
+    this.maybeShowOnboarding();
   }
 
   initializeElements() {
@@ -702,6 +707,7 @@ export class CapnoteApp {
 
   // Re-render everything that builds translated text in JS (static markup is handled by i18n.js)
   updateDynamicTranslations() {
+    this.renderProfile?.();
     this.updatePropChips?.();
     this.renderReminderWhen?.();
     this.renderReminderSummary?.();
@@ -794,6 +800,7 @@ applyFeatures(CapnoteApp, [
   RemindersFeature,
   ReminderFormFeature,
   NotePropsFeature,
+  ProfileFeature,
   NotificationsFeature,
   TodosFeature,
   UiFeature,

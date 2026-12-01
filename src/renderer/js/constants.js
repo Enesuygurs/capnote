@@ -10,6 +10,10 @@ export const MAX_PINNED_NOTES = 8;
 
 export const DEFAULT_SETTINGS = {
   language: 'tr',
+  // The user's name and round photo (a small data URL; none: the name's first letter) at the top
+  // left of the window; asked for on the first start
+  profileName: '',
+  profileAvatar: null,
   darkMode: false,
   accentColor: null,
   syncFolderAccent: false,
