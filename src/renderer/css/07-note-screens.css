@@ -1142,7 +1142,8 @@
   position: relative;
   align-items: flex-start;
   min-height: 0;
-  padding: 56px var(--doc-pad) 0;
+  /* The title clear of the buttons on its line */
+  padding: 28px max(var(--doc-pad), 172px) 0 var(--doc-pad);
   background: transparent;
   border-bottom: 0;
 }
@@ -1207,14 +1208,12 @@
   content: none;
 }
 
-/* The actions: quiet, one under another in the page's top right corner, the more menu on top;
-   left of the note map when it shows, so it never covers them */
+/* The actions: quiet, in a row at the right on the title's line (28px above the header, the 18px
+   date line and its 12px gap), the more menu last */
 .note-viewer .viewer-actions {
   position: absolute;
-  top: 12px;
+  top: 58px;
   right: 12px;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
   gap: 2px;
 }
 
@@ -1258,19 +1257,18 @@
   position: relative;
   align-items: flex-start;
   min-height: 0;
-  padding: 56px var(--doc-pad) 12px;
+  padding: 28px max(var(--doc-pad), 96px) 12px var(--doc-pad);
   background: transparent;
   border-bottom: 0;
 }
 
 .note-editor .editor-header .page-actions {
   position: absolute;
-  top: 12px;
+  top: 60px;
   right: 12px;
 }
 
 .note-editor .editor-view-tools {
-  flex-direction: column-reverse;
   gap: 2px;
 }
 
