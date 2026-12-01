@@ -123,6 +123,7 @@ export class NoteMinimapFeature {
       m.target = target;
       m.host = host;
       m.map.classList.toggle('hidden', !target);
+      if (!target) this.setMinimapSpace(0);
       if (!target) return;
       target.el.classList.add('minimap-room');
       // A text that scrolls itself keeps the room inside it, under the map
@@ -131,6 +132,11 @@ export class NoteMinimapFeature {
       this.placeMinimap();
       this.drawMinimap();
     }, 0);
+  }
+
+  // How much of the page's right edge the map covers (the note's buttons stay clear of it)
+  setMinimapSpace(px) {
+    document.body.style.setProperty('--minimap-space', `${Math.max(0, Math.round(px))}px`);
   }
 
   scheduleMinimapRedraw() {
@@ -210,7 +216,11 @@ export class NoteMinimapFeature {
     if (!m.target || !m.host) return;
     const host = m.host;
     // A note that fits on screen (nothing to scroll) shows no map
-    m.map.classList.toggle('is-idle', host.scrollHeight <= host.clientHeight + 1);
+    const idle = host.scrollHeight <= host.clientHeight + 1;
+    m.map.classList.toggle('is-idle', idle);
+    this.setMinimapSpace(
+      idle ? 0 : host.getBoundingClientRect().right - m.map.getBoundingClientRect().left
+    );
     const mapHeight = m.map.clientHeight;
     const contentHeight = (m.inner.scrollHeight || m.inner.offsetHeight) * m.scale;
     const room = Math.max(0, contentHeight - mapHeight);
