@@ -209,6 +209,8 @@ export class NoteMinimapFeature {
     const m = this.minimap;
     if (!m.target || !m.host) return;
     const host = m.host;
+    // A note that fits on screen (nothing to scroll) shows no map
+    m.map.classList.toggle('is-idle', host.scrollHeight <= host.clientHeight + 1);
     const mapHeight = m.map.clientHeight;
     const contentHeight = (m.inner.scrollHeight || m.inner.offsetHeight) * m.scale;
     const room = Math.max(0, contentHeight - mapHeight);
