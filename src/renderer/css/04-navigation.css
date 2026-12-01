@@ -640,3 +640,156 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 .focus-mode .rail {
   display: none !important;
 }
+
+/* ============ The list, in the panel's look ============
+   Section headings in small capitals with a small count; 30px rows; a folder's arrow at its left,
+   then its folder (open while it is open) in its color and a plain count at the right; what is
+   in a folder hangs on a thin line; the open note on a warm accent wash. */
+.sidebar-nav {
+  padding: 2px var(--space-2) var(--space-3);
+}
+
+.sidebar-nav .nav-section-header {
+  height: 28px;
+  margin: var(--space-2) 0 0;
+  padding: 0 6px 0 var(--space-2);
+}
+
+.sidebar-nav .nav-section-title > span:first-child {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sidebar-nav .nav-section-title .nav-count {
+  min-width: 0;
+  height: auto;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 14px;
+}
+
+.sidebar-nav .nav-control-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.pinned-section {
+  margin-bottom: 0;
+}
+
+body:not(.compact-list) .sidebar-nav .note-item,
+body:not(.compact-list) .sidebar-nav .folder-item {
+  height: 30px;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: 7px;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+body:not(.compact-list) .sidebar-nav .note-item {
+  color: var(--text-secondary);
+}
+
+body:not(.compact-list) .sidebar-nav .note-item > .nav-icon {
+  font-size: 12.5px;
+}
+
+body:not(.compact-list) .sidebar-nav .note-item > .nav-icon.fa-file-lines {
+  color: var(--text-muted);
+}
+
+body:not(.compact-list) .sidebar-nav .note-item.active,
+body:not(.compact-list) .sidebar-nav .note-item.active:hover {
+  background: color-mix(in srgb, var(--accent-color) 15%, var(--panel-bg));
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+body:not(.compact-list) .sidebar-nav .note-item.active > .nav-icon {
+  color: color-mix(in srgb, var(--accent-color) 80%, #000);
+}
+
+[data-theme='dark'] .sidebar-nav .note-item.active > .nav-icon {
+  color: var(--accent-color);
+}
+
+/* Folders: the arrow first, the name in the text color, the count as plain small numbers */
+body:not(.compact-list) .sidebar-nav .folder-item {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+body:not(.compact-list) .sidebar-nav .folder-item .nav-expand {
+  order: -1;
+  width: 10px;
+  margin-right: -2px;
+  font-size: 8px;
+}
+
+body:not(.compact-list) .sidebar-nav .folder-item > .nav-icon {
+  font-size: 12.5px;
+}
+
+/* An open folder shows an open folder */
+body:not(.compact-list) .sidebar-nav .folder-item.expanded > .nav-icon.fa-folder::before {
+  content: '\f07c';
+}
+
+body:not(.compact-list) .sidebar-nav .folder-item .folder-count {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What is in a folder hangs on a thin line down from its folder */
+body:not(.compact-list) .sidebar-nav .folder-notes-container {
+  position: relative;
+  margin-left: 0;
+  padding-left: 26px;
+}
+
+body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--divider);
+}
+
+/* Folders first, then the notes that are in no folder, a little apart */
+.sidebar-nav .nav-section[data-section='notes'] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-nav .nav-section[data-section='notes'] > .folders-list {
+  order: 1;
+}
+
+.sidebar-nav .nav-section[data-section='notes'] > .notes-list-container {
+  order: 2;
+}
+
+.sidebar-nav .folders-list:not(:empty) + * {
+  margin-top: 0;
+}
+
+.sidebar-nav .folders-list:not(:empty) {
+  margin-bottom: 4px;
+}
