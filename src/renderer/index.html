@@ -46,7 +46,14 @@
       <!-- The title spans the whole bar and is part of the drag area. It comes first: the window
            sets drag areas in page order, so the buttons after it stay clickable on top of it.
            The bar's buttons are for the mouse, like a window's own: Tab does not stop on them -->
-      <span class="titlebar-title">Capnote</span>
+      <!-- The app's mark over the rail, its name, and where the open note is (lined up with the page) -->
+      <div class="titlebar-brand" aria-hidden="true">
+        <span class="titlebar-mark"
+          ><img src="../../assets/icons/source/capnote.svg" alt=""
+        /></span>
+        <span class="titlebar-name">Capnote</span>
+      </div>
+      <div class="titlebar-crumb" id="titlebarCrumb" aria-hidden="true"></div>
       <div class="titlebar-start">
         <button
           class="hamburger-btn"
@@ -75,31 +82,78 @@
     </div>
 
     <div class="app">
-      <!-- Sidebar -->
+      <!-- The rail: the user's photo (home), the app's pages, a quick note and the settings. The
+           page on screen is marked; the counts sit on their icons. -->
+      <nav class="rail" id="appRail">
+        <button class="rail-avatar" id="homeBtn" data-i18n-title="titles.home">
+          <span class="profile-avatar" id="sidebarAvatar" aria-hidden="true"></span>
+        </button>
+        <span class="rail-sep" aria-hidden="true"></span>
+        <button
+          class="rail-item"
+          id="railHomeBtn"
+          data-screens="welcome summary"
+          data-i18n-title="dashboard.title"
+        >
+          <i class="fas fa-house"></i>
+        </button>
+        <button
+          class="rail-item"
+          id="railNotesBtn"
+          data-screens="viewer editor folderLock"
+          data-i18n-title="nav.notes"
+        >
+          <i class="fas fa-file-lines"></i>
+        </button>
+        <button class="rail-item" id="todosNav" data-screens="todos" data-i18n-title="nav.todos">
+          <i class="fas fa-list-check"></i>
+          <span class="nav-count rail-badge is-accent hidden" id="todosCount">0</span>
+        </button>
+        <!-- Reminders: the ones that came due (the count of unread ones) and those to come -->
+        <button
+          class="rail-item"
+          id="remindersNav"
+          data-screens="reminders"
+          data-i18n-title="nav.reminders"
+        >
+          <i class="fas fa-bell"></i>
+          <span class="nav-count rail-badge hidden" id="activeNotificationsCount">0</span>
+        </button>
+        <button class="rail-item" id="railTagsBtn" data-screens="tags" data-i18n-title="nav.tags">
+          <i class="fas fa-tags"></i>
+        </button>
+        <button
+          class="rail-item"
+          id="archiveNavBtn"
+          data-screens="archive"
+          data-i18n-title="archive.title"
+        >
+          <i class="fas fa-box-archive"></i>
+        </button>
+        <button
+          class="rail-item"
+          id="graphNavBtn"
+          data-screens="graph"
+          data-i18n-title="graph.title"
+        >
+          <i class="fas fa-circle-nodes"></i>
+        </button>
+        <span class="rail-spacer"></span>
+        <button class="rail-item" id="railQuickNoteBtn" data-i18n-title="rail.quickNote">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+        <button class="rail-item" id="settingsNav" data-i18n-title="nav.settings">
+          <i class="fas fa-gear"></i>
+        </button>
+      </nav>
+
+      <!-- Sidebar: the notes panel -->
       <div class="sidebar" id="sidebar">
-        <!-- Fixed top: the header, the main action, search and the list filter -->
+        <!-- Fixed top: the user's name, the main action, search and the list filter -->
         <div class="sidebar-top">
-          <!-- Header: the app mark (also the home button), then to-dos and reminders -->
-          <div class="sidebar-header">
-            <button class="app-brand" id="homeBtn" data-i18n-title="titles.home">
-              <span class="profile-avatar" id="sidebarAvatar" aria-hidden="true"></span>
-              <span class="app-brand-name" id="sidebarUserName">Capnote</span>
-            </button>
-            <div class="sidebar-header-actions">
-              <button class="sidebar-tool tone-violet" id="todosNav" data-i18n-title="nav.todos">
-                <i class="fas fa-list-check"></i>
-                <span class="nav-count hidden" id="todosCount">0</span>
-              </button>
-              <!-- Reminders: the ones that came due (the count of unread ones) and those to come -->
-              <button
-                class="sidebar-tool tone-amber"
-                id="remindersNav"
-                data-i18n-title="nav.reminders"
-              >
-                <i class="fas fa-bell"></i>
-                <span class="nav-count hidden" id="activeNotificationsCount">0</span>
-              </button>
-            </div>
+          <div class="panel-header">
+            <div class="panel-title" id="sidebarUserName">Capnote</div>
+            <div class="panel-subtitle" id="sidebarStats"></div>
           </div>
           <!-- New note, and beside it the templates to start one from -->
           <div class="new-note-split">
@@ -232,18 +286,12 @@
           </nav>
         </div>
 
-        <!-- Fixed bottom: settings, and the pages that are not about the list: archive and graph -->
+        <!-- Fixed bottom: whether everything is saved -->
         <div class="sidebar-footer">
-          <button class="sidebar-settings" id="settingsNav">
-            <i class="fas fa-gear"></i>
-            <span data-i18n="nav.settings">Ayarlar</span>
-          </button>
-          <button class="sidebar-footer-tool" id="archiveNavBtn" data-i18n-title="archive.title">
-            <i class="fas fa-box-archive"></i>
-          </button>
-          <button class="sidebar-footer-tool" id="graphNavBtn" data-i18n-title="graph.title">
-            <i class="fas fa-circle-nodes"></i>
-          </button>
+          <div class="save-status" id="saveStatus" data-state="saved" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">Tüm değişiklikler kaydedildi</span>
+          </div>
         </div>
       </div>
 

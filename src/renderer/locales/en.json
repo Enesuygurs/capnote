@@ -252,6 +252,7 @@
     "every_monthly": "Every month"
   },
   "profile": {
+    "stats": "{notes} notes · {folders} folders",
     "title": "Profile",
     "name": "Your name",
     "nameDesc": "The name shown at the top left",
@@ -264,6 +265,14 @@
     "welcomeTitle": "Welcome to Capnote",
     "welcomeText": "Let's get to know you first. Your name and photo are kept only on this computer.",
     "start": "Get started"
+  },
+  "rail": {
+    "quickNote": "Quick note"
+  },
+  "saveStatus": {
+    "saved": "All changes saved",
+    "saving": "Saving...",
+    "failed": "Could not save"
   },
   "props": {
     "mood": "Mood",

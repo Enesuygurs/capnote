@@ -63,6 +63,7 @@ export class EditorFeature {
   }
 
   loadNoteInEditor(note) {
+    setTimeout(() => this.updateTitlebarCrumb?.());
     this.clearSavedSelection();
     this.renderNoteFiles(note);
     this.noteTitle.value = note.title;

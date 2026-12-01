@@ -38,6 +38,9 @@ export class ScreensFeature {
       todos: this.todosNav,
     };
     Object.entries(navItems).forEach(([key, el]) => el?.classList.toggle('active', key === name));
+    // The rail marks the page on screen; the title bar shows where the open note is
+    this.markRail?.(name);
+    this.updateTitlebarCrumb?.();
     // The find bar and the note map follow the note on screen (or close)
     this.refreshFind?.();
     this.refreshMinimap?.();

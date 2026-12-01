@@ -18,6 +18,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* The notes panel and the page are one sheet on the chrome, its top left corner rounded */
+  background: var(--panel-bg);
+  border-top: 1px solid var(--chrome-line);
+  border-left: 1px solid var(--chrome-line);
+  border-right: 1px solid var(--divider);
+  border-top-left-radius: 12px;
   transition:
     width var(--transition-normal),
     opacity var(--transition-normal);
@@ -33,6 +39,7 @@
   display: flex !important;
   width: 0;
   opacity: 0;
+  border-width: 0;
   pointer-events: none;
 }
 
@@ -41,7 +48,7 @@
   flex-direction: column;
   gap: var(--space-2);
   /* Little room under the list filter, the last thing in it */
-  padding: 0 var(--space-3) var(--space-1);
+  padding: var(--space-4) var(--space-3) var(--space-1);
   flex-shrink: 0;
 }
 
@@ -60,7 +67,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: 10px var(--space-4);
+  border-top: 1px solid var(--divider);
   flex-shrink: 0;
 }
 
@@ -74,13 +82,13 @@
   overflow: hidden;
   position: relative;
   background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--panel-shadow);
-  margin: 0 var(--space-2) var(--space-2) 0;
+  border-top: 1px solid var(--chrome-line);
 }
 
+/* With the panel hidden the page itself is the sheet's rounded corner */
 .sidebar.hidden + .main-content {
-  margin-left: var(--space-2);
+  border-left: 1px solid var(--chrome-line);
+  border-top-left-radius: 12px;
 }
 
 /* A full screen inside the panel: page header on top, scrolling page body below */
