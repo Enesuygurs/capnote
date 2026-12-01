@@ -585,9 +585,10 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   display: none;
 }
 
+/* The to-dos' count is always amber, whatever the accent color is */
 .rail .rail-badge.is-accent,
 .rail .rail-badge.is-emphasized.is-accent {
-  background: var(--accent-color);
+  background: #f59e0b;
   color: #fff;
 }
 
