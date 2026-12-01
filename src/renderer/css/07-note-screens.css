@@ -1198,12 +1198,14 @@
   content: none;
 }
 
-/* The actions: quiet, one under another in the page's top right corner */
+/* The actions: quiet, one under another in the page's top right corner, the more menu on top;
+   left of the note map when it shows, so it never covers them */
 .note-viewer .viewer-actions {
   position: absolute;
   top: 12px;
-  right: 12px;
-  flex-direction: column;
+  right: calc(12px + var(--minimap-space, 0px));
+  flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: 2px;
 }
 
@@ -1252,11 +1254,11 @@
 .note-editor .editor-header .page-actions {
   position: absolute;
   top: 12px;
-  right: 12px;
+  right: calc(12px + var(--minimap-space, 0px));
 }
 
 .note-editor .editor-view-tools {
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 2px;
 }
 
