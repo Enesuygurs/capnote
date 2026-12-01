@@ -8,6 +8,8 @@
   justify-content: space-between;
   gap: var(--space-2);
   height: 28px;
+  /* The room above it as before; only the room under it is tighter */
+  margin-top: var(--space-2);
 }
 
 /* The app mark doubles as the home button; as wide as its icon and name (the hover tint covers
