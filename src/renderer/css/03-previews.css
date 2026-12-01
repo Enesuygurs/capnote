@@ -148,7 +148,11 @@
 .checklist .checklist-item input[type='checkbox'] {
   font: inherit;
   line-height: inherit;
-  margin-top: calc((1lh - 16px) / 2 - 1px);
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 4px;
+  margin-top: calc((1lh - 15px) / 2);
 }
 
 /* Read view: no text is selected (a double-click opens the editor, a click on a task ticks it);
