@@ -1217,7 +1217,8 @@
   gap: 2px;
 }
 
-.note-viewer .viewer-actions .btn-icon:not(:hover, .active) {
+/* Quiet unless hovered or on: a favorite's heart stays red */
+.note-viewer .viewer-actions .btn-icon:not(:hover, .active, .favorited) {
   color: var(--text-muted);
   background: transparent;
 }
