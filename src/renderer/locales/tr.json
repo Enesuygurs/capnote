@@ -252,6 +252,15 @@
     "every_monthly": "Her ay"
   },
   "profile": {
+    "greeting": {
+      "morning": "Günaydın,",
+      "afternoon": "İyi günler,",
+      "evening": "İyi akşamlar,",
+      "night": "İyi geceler,"
+    },
+    "statNotes": "{count} not",
+    "statFolders": "{count} klasör",
+    "statStreak": "{count} günlük yazma serisi",
     "stats": "{notes} not · {folders} klasör",
     "title": "Profil",
     "name": "Adınız",

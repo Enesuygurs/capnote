@@ -252,6 +252,15 @@
     "every_monthly": "Every month"
   },
   "profile": {
+    "greeting": {
+      "morning": "Good morning,",
+      "afternoon": "Good afternoon,",
+      "evening": "Good evening,",
+      "night": "Good night,"
+    },
+    "statNotes": "{count} notes",
+    "statFolders": "{count} folders",
+    "statStreak": "{count}-day writing streak",
     "stats": "{notes} notes · {folders} folders",
     "title": "Profile",
     "name": "Your name",

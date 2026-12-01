@@ -12,13 +12,46 @@ export class RailFeature {
     });
   }
 
-  // "8 notes · 4 folders" under the user's name
+  // Above the name a greeting for the time of day ("Good morning,"); under it three small figures:
+  // the notes, the folders and the writing streak in days (a click on it opens the overview)
   renderPanelStats() {
+    const greeting = document.getElementById('panelGreeting');
+    if (greeting) {
+      const hour = this.dashboardNow?.().getHours() ?? new Date().getHours();
+      const part =
+        hour >= 5 && hour < 12
+          ? 'morning'
+          : hour >= 12 && hour < 18
+            ? 'afternoon'
+            : hour >= 18 && hour < 22
+              ? 'evening'
+              : 'night';
+      greeting.textContent = i18n.t(`profile.greeting.${part}`);
+    }
     const stats = document.getElementById('sidebarStats');
     if (!stats) return;
     const notes = (this.notes || []).filter((n) => !n.isArchived).length;
     const folders = (this.folders || []).length;
-    stats.textContent = i18n.t('profile.stats', { notes, folders });
+    let streak;
+    try {
+      streak = this.writingStreaks?.().current || 0;
+    } catch {
+      streak = 0;
+    }
+    const pill = (icon, tone, text, title) => {
+      const el = document.createElement('span');
+      el.className = `panel-stat tone-${tone}`;
+      el.title = title;
+      const i = document.createElement('i');
+      i.className = `fas ${icon}`;
+      el.append(i, text);
+      return el;
+    };
+    stats.replaceChildren(
+      pill('fa-file-lines', 'amber', String(notes), i18n.t('profile.statNotes', { count: notes })),
+      pill('fa-folder', 'blue', String(folders), i18n.t('profile.statFolders', { count: folders })),
+      pill('fa-fire', 'rose', String(streak), i18n.t('profile.statStreak', { count: streak }))
+    );
   }
 
   // ============ Where the note is, in the title bar ============
@@ -87,6 +120,8 @@ export class RailFeature {
     });
 
     this.renderPanelStats();
+    // The greeting follows the time of day
+    setInterval(() => this.renderPanelStats(), 5 * 60 * 1000);
     this.markRail(this.currentScreen || 'welcome');
     this.noteTitle?.addEventListener('input', () => this.updateTitlebarCrumb());
     const main = document.querySelector('.main-content');
