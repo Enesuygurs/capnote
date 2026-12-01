@@ -444,11 +444,13 @@ export class ViewerFeature {
     const menu = this.viewerMoreMenu;
     if (!open) {
       menu.classList.add('hidden');
+      this.viewerMoreShield?.classList.add('hidden');
       this.viewerMoreBtn.setAttribute('aria-expanded', 'false');
       this.viewerMoreBtn.classList.remove('active');
       return;
     }
     const rect = this.viewerMoreBtn.getBoundingClientRect();
+    this.viewerMoreShield?.classList.remove('hidden');
     menu.classList.remove('hidden');
     const width = menu.getBoundingClientRect().width;
     this.positionMenu(menu, rect.right - width, rect.bottom + 4);
@@ -461,6 +463,18 @@ export class ViewerFeature {
     this.viewerMoreBtn = document.getElementById('viewerMoreBtn');
     this.viewerMoreMenu = document.getElementById('viewerMoreMenu');
     if (!this.viewerMoreBtn || !this.viewerMoreMenu) return;
+    // The menu lives over the whole window, with a clear layer under it while it is open: a click
+    // anywhere else (the title bar and the header too, which the window is dragged by and which
+    // take no clicks of their own) lands on the layer and closes it
+    document.body.appendChild(this.viewerMoreMenu);
+    this.viewerMoreShield = document.createElement('div');
+    this.viewerMoreShield.className = 'menu-shield hidden';
+    this.viewerMoreShield.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      this.toggleViewerMoreMenu(false);
+    });
+    this.viewerMoreShield.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.body.appendChild(this.viewerMoreShield);
     this.viewerMoreBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       // A click from the keyboard (Enter, Space) has no pointer position
@@ -481,9 +495,16 @@ export class ViewerFeature {
       e.stopPropagation();
     });
     document.addEventListener('mousedown', (e) => {
-      if (!e.target.closest?.('.viewer-more')) this.toggleViewerMoreMenu(false);
+      if (!e.target.closest?.('.viewer-more, #viewerMoreMenu')) this.toggleViewerMoreMenu(false);
     });
     window.addEventListener('blur', () => this.toggleViewerMoreMenu(false));
+    // Resizing the window (full screen too) would leave it away from its button: it closes
+    window.addEventListener('resize', () => this.toggleViewerMoreMenu(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !this.viewerMoreMenu.classList.contains('hidden')) {
+        this.toggleViewerMoreMenu(false);
+      }
+    });
   }
 
   // Edit the note on screen with the caret at a point of its text (a double-click anywhere in the
