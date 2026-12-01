@@ -233,8 +233,9 @@ input[type='checkbox']:not(.toggle-switch input, .weekday-pill input) {
     box-shadow 180ms ease;
 }
 
+/* Under the pointer only a shade darker, never another color */
 input[type='checkbox']:not(.toggle-switch input, .weekday-pill input):hover {
-  background: color-mix(in srgb, var(--accent-color) 24%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 21%, transparent);
 }
 
 input[type='checkbox']:not(.toggle-switch input, .weekday-pill input)::after {
@@ -257,7 +258,7 @@ input[type='checkbox']:not(.toggle-switch input, .weekday-pill input):checked {
 }
 
 input[type='checkbox']:not(.toggle-switch input, .weekday-pill input):checked:hover {
-  background: color-mix(in srgb, var(--accent-color) 88%, black);
+  background: color-mix(in srgb, var(--accent-color) 92%, black);
 }
 
 input[type='checkbox']:not(.toggle-switch input, .weekday-pill input):checked::after {

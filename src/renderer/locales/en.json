@@ -269,11 +269,6 @@
   "rail": {
     "quickNote": "Quick note"
   },
-  "saveStatus": {
-    "saved": "All changes saved",
-    "saving": "Saving...",
-    "failed": "Could not save"
-  },
   "props": {
     "mood": "Mood",
     "weather": "Weather",

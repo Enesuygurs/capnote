@@ -608,34 +608,6 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   font-size: var(--fs-xs);
 }
 
-/* Whether everything is saved: a dot (green, amber while saving, red when it failed) and words */
-.save-status {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22c55e;
-}
-
-.save-status[data-state='saving'] .status-dot {
-  background: var(--accent-color);
-}
-
-.save-status[data-state='failed'] .status-dot {
-  background: #ef4444;
-}
-
-.save-status[data-state='failed'] {
-  color: var(--error-color);
-}
-
 /* Focus mode: only the note */
 .focus-mode .rail {
   display: none !important;
@@ -651,33 +623,43 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 
 .sidebar-nav .nav-section-header {
   height: 28px;
-  margin: var(--space-2) 0 0;
+  margin: 14px 0 0;
   padding: 0 6px 0 var(--space-2);
 }
 
+.sidebar-nav .nav-section:first-child > .nav-section-header {
+  margin-top: 6px;
+}
+
+.sidebar-nav .nav-section-title {
+  gap: 7px;
+}
+
 .sidebar-nav .nav-section-title > span:first-child {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
 }
 
 .sidebar-nav .nav-section-title .nav-count {
   min-width: 0;
   height: auto;
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--field);
-  color: var(--text-muted);
-  font-size: 10.5px;
-  line-height: 14px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: color-mix(in srgb, var(--text-muted) 70%, var(--panel-bg));
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .sidebar-nav .nav-control-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
   font-size: 11px;
 }
 
@@ -685,14 +667,16 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   margin-bottom: 0;
 }
 
+/* 28px rows 2px apart (the same 30px step), so the tint of a hovered row never runs into the
+   one above or below it */
 body:not(.compact-list) .sidebar-nav .note-item,
 body:not(.compact-list) .sidebar-nav .folder-item {
-  height: 30px;
+  height: 28px;
   gap: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: 7px;
   font-size: 13px;
-  margin-bottom: 0;
+  margin-bottom: 2px;
 }
 
 body:not(.compact-list) .sidebar-nav .note-item {

@@ -269,11 +269,6 @@
   "rail": {
     "quickNote": "Hızlı not"
   },
-  "saveStatus": {
-    "saved": "Tüm değişiklikler kaydedildi",
-    "saving": "Kaydediliyor...",
-    "failed": "Kaydedilemedi"
-  },
   "props": {
     "mood": "Ruh hali",
     "weather": "Hava durumu",
