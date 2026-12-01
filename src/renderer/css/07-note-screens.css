@@ -1375,3 +1375,9 @@
   color: var(--text-strong);
   font-weight: 700;
 }
+
+/* The toolbar's tools start at the column's left edge, as the title and the text do */
+.note-editor .formatting-toolbar {
+  padding-left: var(--doc-pad);
+  padding-right: 12px;
+}
