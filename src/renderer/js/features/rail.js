@@ -4,6 +4,10 @@
 
 import { i18n } from '../i18n.js';
 
+// The panel's ticker: how long each figure shows, and how long the move up takes
+const TICKER_SHOW_MS = 2800;
+const TICKER_MOVE_MS = 450;
+
 export class RailFeature {
   // The rail's button for the screen on screen is marked
   markRail(name) {
@@ -38,32 +42,68 @@ export class RailFeature {
     } catch {
       streak = 0;
     }
-    // A number over its word ("12" over "notes"), the streak's in red
-    const figure = (value, word, title, hot) => {
+    // One line each: its icon, its number and its word ("23 notes"); the first comes again at the
+    // end, so the ticker always moves up and starts over without a jump back
+    const line = ([icon, value, word, title, tone]) => {
       const el = document.createElement('div');
-      el.className = `panel-num${hot ? ' is-hot' : ''}`;
+      el.className = `ticker-item tone-${tone}`;
       el.title = title;
+      const i = document.createElement('i');
+      i.className = `fas ${icon}`;
       const b = document.createElement('b');
       b.textContent = value.toLocaleString(this.getLocale());
-      const span = document.createElement('span');
-      span.textContent = word;
-      el.append(b, span);
+      el.append(i, b, ` ${word}`);
       return el;
     };
-    stats.replaceChildren(
-      figure(notes, i18n.t('profile.numNotes'), i18n.t('profile.statNotes', { count: notes })),
-      figure(
+    const items = [
+      [
+        'fa-file-lines',
+        notes,
+        i18n.t('profile.numNotes'),
+        i18n.t('profile.statNotes', { count: notes }),
+        'amber',
+      ],
+      [
+        'fa-folder',
         folders,
         i18n.t('profile.numFolders'),
-        i18n.t('profile.statFolders', { count: folders })
-      ),
-      figure(
+        i18n.t('profile.statFolders', { count: folders }),
+        'blue',
+      ],
+      [
+        'fa-fire',
         streak,
         i18n.t('profile.numDays'),
         i18n.t('profile.statStreak', { count: streak }),
-        true
-      )
-    );
+        'rose',
+      ],
+    ];
+    const track = document.createElement('div');
+    track.className = 'ticker-track';
+    track.append(...items.map(line), line(items[0]));
+    stats.replaceChildren(track);
+    this.tickerIndex = (this.tickerIndex || 0) % items.length;
+    track.style.transform = `translateY(${(-this.tickerIndex / (items.length + 1)) * 100}%)`;
+  }
+
+  // The ticker moves up one line every few seconds (not while the pointer is on it)
+  advanceTicker() {
+    const box = document.getElementById('sidebarStats');
+    const track = box?.querySelector('.ticker-track');
+    if (!track || box.matches(':hover') || document.hidden) return;
+    const count = track.children.length - 1;
+    this.tickerIndex = (this.tickerIndex || 0) + 1;
+    const step = this.tickerIndex / track.children.length;
+    track.classList.add('is-moving');
+    track.style.transform = `translateY(${-step * 100}%)`;
+    // At the copy of the first line: back to the real first one, unseen
+    if (this.tickerIndex === count) {
+      setTimeout(() => {
+        track.classList.remove('is-moving');
+        this.tickerIndex = 0;
+        track.style.transform = 'translateY(0)';
+      }, TICKER_MOVE_MS + 20);
+    }
   }
 
   // ============ Where the note is, in the title bar ============
@@ -134,6 +174,7 @@ export class RailFeature {
     this.renderPanelStats();
     // The greeting follows the time of day
     setInterval(() => this.renderPanelStats(), 5 * 60 * 1000);
+    setInterval(() => this.advanceTicker(), TICKER_SHOW_MS);
     this.markRail(this.currentScreen || 'welcome');
     this.noteTitle?.addEventListener('input', () => this.updateTitlebarCrumb());
     const main = document.querySelector('.main-content');
