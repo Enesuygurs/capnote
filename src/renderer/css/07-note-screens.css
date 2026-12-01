@@ -1125,7 +1125,7 @@
    nothing moves between reading and editing. */
 .note-viewer,
 .note-editor {
-  --doc-width: 620px;
+  --doc-width: 760px;
   --doc-pad: max(var(--gutter), calc((100% - var(--doc-width)) / 2));
 }
 
@@ -1133,7 +1133,7 @@
   position: relative;
   align-items: flex-start;
   min-height: 0;
-  padding: 56px var(--doc-pad) 4px;
+  padding: 56px var(--doc-pad) 0;
   background: transparent;
   border-bottom: 0;
 }
@@ -1216,7 +1216,7 @@
 
 /* The text: a little larger and airier, in the softer text color; headings in the strong one */
 .note-viewer .viewer-content {
-  padding: 22px var(--doc-pad) 48px;
+  padding: 12px var(--doc-pad) 48px;
 }
 
 #viewerText,
@@ -1263,7 +1263,7 @@
 }
 
 .note-editor .note-content {
-  padding: 22px var(--doc-pad) 48px;
+  padding: 16px var(--doc-pad) 48px;
 }
 
 /* Headings in a note: calmer sizes, a page's rather than a poster's */

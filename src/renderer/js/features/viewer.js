@@ -362,9 +362,17 @@ export class ViewerFeature {
         }
       });
 
-      // Wrap pre in a relative container to position the button if necessary
-      pre.style.position = pre.style.position || 'relative';
-      pre.appendChild(btn);
+      // The button sits on a box around the block, not in it: in the block it would scroll away
+      // with a long line
+      let box = pre.parentElement;
+      if (!box?.classList.contains('code-block')) {
+        box = document.createElement('div');
+        box.className = 'code-block';
+        pre.replaceWith(box);
+        box.appendChild(pre);
+      }
+      box.querySelectorAll(':scope > .code-copy-btn').forEach((stale) => stale.remove());
+      box.appendChild(btn);
     });
   }
 
