@@ -104,6 +104,15 @@ export const NOTE_DIALOGS = /* HTML */ `
     data-i18n-aria-label="reminder.pickTime"
     aria-label="Saat seçin"
   >
+    <div class="time-preview">
+      <span class="time-preview-value">--:--</span>
+    </div>
+    <div class="time-presets">
+      <button type="button" class="time-preset" data-preset="09:00">09:00</button>
+      <button type="button" class="time-preset" data-preset="12:00">12:00</button>
+      <button type="button" class="time-preset" data-preset="18:00">18:00</button>
+      <button type="button" class="time-preset" data-preset="21:00">21:00</button>
+    </div>
     <div class="time-columns">
       <div class="time-column-group">
         <span class="time-column-label" data-i18n="reminder.hour">Saat</span>

@@ -319,7 +319,7 @@
     "noteCopySuffix": " (Copy)",
     "codeCopied": "Code copied to clipboard",
     "copyFailed": "Copy failed",
-    "maxTags": "Maximum 5 tags allowed!",
+    "maxTags": "You can add up to 3 tags.",
     "noteExported": "Note exported!",
     "noNoteSelected": "No note selected for export",
     "pdfCreated": "PDF created",

@@ -375,8 +375,8 @@ export class EditorFeature {
     const lower = String(tagText || '').toLocaleLowerCase(this.getLocale());
     if (!tagText || this.tags.some((t) => t.toLocaleLowerCase(this.getLocale()) === lower)) return;
 
-    // At most 5 tags per note
-    if (this.tags.length >= 5) {
+    // At most 3 tags per note
+    if (this.tags.length >= 3) {
       this.showNotification(i18n.t('messages.maxTags'), 'warning');
       return;
     }
