@@ -1126,7 +1126,16 @@
 .note-viewer,
 .note-editor {
   --doc-width: 760px;
-  --doc-pad: max(var(--gutter), calc((100% - var(--doc-width)) / 2));
+  /* The same room on both sides, so the column stays in the middle; never less than the note's
+     buttons in the top right corner take (12px + 36px + 8px), and the note map beside them when it
+     shows, so neither ever covers the text */
+  --doc-pad: max(calc(56px + var(--minimap-space, 0px)), calc((100% - var(--doc-width)) / 2));
+}
+
+/* The map's own room beside the text is not needed here: the column's room on both sides holds it */
+.note-viewer #viewerText.minimap-room,
+.note-editor #noteContentEditable.minimap-room {
+  margin-right: 0;
 }
 
 .note-viewer .viewer-header {
@@ -1216,7 +1225,10 @@
 
 /* The text: a little larger and airier, in the softer text color; headings in the strong one */
 .note-viewer .viewer-content {
-  padding: 12px var(--doc-pad) 48px;
+  /* The scrollbar's 8px always kept, and taken off the right side, so the text sits in the
+     middle whether the note scrolls or not */
+  scrollbar-gutter: stable;
+  padding: 12px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
 }
 
 #viewerText,
@@ -1263,7 +1275,8 @@
 }
 
 .note-editor .note-content {
-  padding: 16px var(--doc-pad) 48px;
+  scrollbar-gutter: stable;
+  padding: 16px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
 }
 
 /* Headings in a note: calmer sizes, a page's rather than a poster's */
