@@ -108,7 +108,8 @@ export class RailFeature {
 
   // ============ Where the note is, in the title bar ============
 
-  // The open note's folders and its title ("Work › Meeting notes"), at the left edge of the page
+  // The open note's folders and its title ("Work › Meeting notes"), at the left edge of the page;
+  // only for a note in a folder
   updateTitlebarCrumb() {
     const crumb = document.getElementById('titlebarCrumb');
     if (!crumb) return;
@@ -118,6 +119,8 @@ export class RailFeature {
     if (!onNote) return;
     const locked = this.isNoteLockedForView?.(note);
     const folders = note.folderId ? [...(this.folderChain?.(note.folderId) || [])].reverse() : [];
+    // A note in no folder needs no path: its title is on the page already
+    if (!folders.some((f) => f.name)) return;
     folders
       .map((f) => f.name)
       .filter(Boolean)
