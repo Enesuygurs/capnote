@@ -9,7 +9,7 @@ const MAP_WIDTH = 96;
 // Space kept free at the right of the text for the map
 const MAP_ROOM = MAP_WIDTH + 20;
 // Space between the map and the scrollbar
-const MAP_GAP = 12;
+const MAP_GAP = 4;
 const REDRAW_DELAY_MS = 200;
 
 function scrollParentOf(el) {
