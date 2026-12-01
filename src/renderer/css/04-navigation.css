@@ -621,36 +621,45 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   line-height: 20px;
 }
 
-/* Three small tiles at the right of the name: notes, folders and the writing streak, each on a
-   wash of its own color, its icon above its number */
+/* At the right of the name: three big numbers over their words, thin lines between them; the
+   writing streak's number in red */
 .panel-stats {
   display: flex;
   flex: none;
-  gap: 4px;
 }
 
-.panel-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 32px;
-  height: 38px;
-  padding: 0 5px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--tone) 11%, transparent);
-  color: var(--text-strong);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+.panel-num {
+  padding: 0 9px;
+  text-align: center;
   cursor: default;
 }
 
-.panel-stat i {
-  color: var(--tone);
-  font-size: 10px;
+.panel-num + .panel-num {
+  border-left: 1px solid var(--divider);
+}
+
+.panel-num:last-child {
+  padding-right: 2px;
+}
+
+.panel-num b {
+  display: block;
+  color: var(--text-strong);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-num.is-hot b {
+  color: var(--priority-1, #e5484d);
+}
+
+.panel-num span {
+  color: var(--text-muted);
+  font-size: 9.5px;
+  font-weight: 500;
 }
 
 /* Focus mode: only the note */

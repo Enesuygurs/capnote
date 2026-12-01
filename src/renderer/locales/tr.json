@@ -252,6 +252,9 @@
     "every_monthly": "Her ay"
   },
   "profile": {
+    "numNotes": "not",
+    "numFolders": "klasör",
+    "numDays": "gün",
     "greeting": {
       "morning": "Günaydın,",
       "afternoon": "İyi günler,",
@@ -502,6 +505,8 @@
     "clearFilter": "Etiket filtresini kaldır"
   },
   "dashboard": {
+    "thisWeek": "Bu hafta",
+    "daysWritten": "Son 7 günün {count} gününde yazıldı",
     "title": "Genel bakış",
     "notes": "Not",
     "activeDays": "Yazılan gün",

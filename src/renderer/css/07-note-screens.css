@@ -333,7 +333,8 @@
 .dashboard .page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(656px, 1fr);
+  /* The figures, this week's strip, then the cards */
+  grid-template-rows: auto auto minmax(656px, 1fr);
 }
 
 .dashboard-grid {
@@ -1197,12 +1198,13 @@
   content: none;
 }
 
-/* The actions: quiet, at the right of the page, on the title's line (56px of room above the
-   header, the 18px date line and its 12px gap; the 36px buttons on the 36px line of the title) */
+/* The actions: quiet, one under another in the page's top right corner */
 .note-viewer .viewer-actions {
   position: absolute;
-  top: 86px;
-  right: 16px;
+  top: 12px;
+  right: 12px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .note-viewer .viewer-actions .btn-icon:not(:hover, .active) {
@@ -1249,8 +1251,13 @@
 
 .note-editor .editor-header .page-actions {
   position: absolute;
-  top: 88px;
-  right: 16px;
+  top: 12px;
+  right: 12px;
+}
+
+.note-editor .editor-view-tools {
+  flex-direction: column;
+  gap: 2px;
 }
 
 .note-editor .note-content {
@@ -1271,4 +1278,87 @@
 :is(#viewerText, #noteContentEditable, .markdown-preview) h3 {
   font-size: 16.5px;
   letter-spacing: -0.015em;
+}
+
+/* ============ This week, on the overview ============
+   The streak on the left; the last seven days on the right, a square each (filled with a tick on a
+   day with writing, today ringed) over its short day name */
+.week-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5, 20px);
+}
+
+.week-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.week-streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--text-strong);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.week-streak i {
+  color: var(--priority-1, #e5484d);
+}
+
+.week-count {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.week-days {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.week-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--field);
+  display: grid;
+  place-items: center;
+  color: var(--text-on-accent);
+  font-size: 12px;
+}
+
+.week-day.is-on .week-box {
+  background: var(--accent-color);
+}
+
+.week-day.is-today .week-box {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px color-mix(in srgb, var(--accent-color) 55%, transparent);
+}
+
+.week-label {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.week-day.is-today .week-label {
+  color: var(--text-strong);
+  font-weight: 700;
 }
