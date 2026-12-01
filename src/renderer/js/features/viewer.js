@@ -4,6 +4,8 @@ import { i18n } from '../i18n.js';
 
 export class ViewerFeature {
   displayNote(note) {
+    // The title bar's path follows the note on screen (after it is drawn)
+    setTimeout(() => this.updateTitlebarCrumb?.());
     // Showing a note (another one, or this one again) ends a version preview
     if (!note.isVersionPreview) this.clearVersionPreview();
     // An open note's own page shows its title (elsewhere a locked one's title may be hidden)

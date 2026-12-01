@@ -463,3 +463,180 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 .nav-section.is-collapsed > :not(.nav-section-header, .sort-dropdown) {
   display: none;
 }
+
+/* ============ Rail ============
+   On the chrome at the window's left edge: the user's photo, a line, the pages, and at the
+   bottom a quick note and the settings. The page on screen is a raised tile with an accent bar
+   at the rail's edge. */
+.rail {
+  width: var(--rail-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0 12px;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+.rail button {
+  -webkit-app-region: no-drag;
+}
+
+.rail-avatar {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--chrome),
+    0 0 0 3.5px color-mix(in srgb, var(--accent-color) 35%, transparent);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.rail-avatar:hover {
+  box-shadow:
+    0 0 0 2px var(--chrome),
+    0 0 0 3.5px color-mix(in srgb, var(--accent-color) 65%, transparent);
+}
+
+.rail-avatar .profile-avatar {
+  width: 100%;
+  height: 100%;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.rail-sep {
+  width: 24px;
+  height: 1px;
+  margin: 10px 0 6px;
+  background: var(--chrome-line);
+}
+
+.rail-item {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--rail-icon);
+  font-size: 15.5px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.rail-item:hover {
+  background: color-mix(in srgb, var(--chrome) 90%, var(--text-strong));
+  color: var(--text-strong);
+}
+
+.rail-item.active {
+  background: var(--surface);
+  color: var(--accent-color);
+  box-shadow: var(--panel-shadow);
+}
+
+.rail-item.active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 11px;
+  width: 3px;
+  height: 18px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent-color);
+}
+
+.rail-spacer {
+  flex: 1;
+}
+
+/* A count on the icon's top right, cut out from the chrome: reminders red, to-dos the accent */
+.rail .rail-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 12px;
+  border: 2px solid var(--chrome);
+  box-shadow: none;
+}
+
+.rail .rail-badge.is-accent,
+.rail .rail-badge.is-emphasized.is-accent {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.rail .rail-badge.is-emphasized {
+  background: #ef4444;
+  color: #fff;
+}
+
+/* ============ Notes panel ============
+   The user's name and how many notes and folders, then the main action, search and filter */
+.panel-header {
+  padding: 0 var(--space-1) var(--space-1);
+  -webkit-app-region: drag;
+}
+
+.panel-title {
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-subtitle {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* Whether everything is saved: a dot (green, amber while saving, red when it failed) and words */
+.save-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.save-status[data-state='saving'] .status-dot {
+  background: var(--accent-color);
+}
+
+.save-status[data-state='failed'] .status-dot {
+  background: #ef4444;
+}
+
+.save-status[data-state='failed'] {
+  color: var(--error-color);
+}
+
+/* Focus mode: only the note */
+.focus-mode .rail {
+  display: none !important;
+}

@@ -118,6 +118,7 @@ function registerQuickNoteIpc({ settings } = {}) {
   const fromQuickWindow = (event) => quickWindow && event.sender === quickWindow.webContents;
 
   // Save: the main window adds the note; the quick window closes
+  ipcMain.handle('quick-note:open-window', () => openQuickNote());
   ipcMain.handle('quick-note:save', (event, note) => {
     if (!fromQuickWindow(event)) return { ok: false };
     const main = getMainWindow();

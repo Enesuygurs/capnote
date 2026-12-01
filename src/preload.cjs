@@ -146,4 +146,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onQuickNoteOpen: (callback) => ipcRenderer.on('quick-note:open', (event, note) => callback(note)),
   setQuickNoteShortcut: (enabled) => ipcRenderer.invoke('quick-note-shortcut:set', enabled),
   getQuickNoteShortcut: () => ipcRenderer.invoke('quick-note-shortcut:get'),
+  // The rail's quick note button opens the quick note window
+  openQuickNote: () => ipcRenderer.invoke('quick-note:open-window'),
 });

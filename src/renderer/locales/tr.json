@@ -252,6 +252,7 @@
     "every_monthly": "Her ay"
   },
   "profile": {
+    "stats": "{notes} not · {folders} klasör",
     "title": "Profil",
     "name": "Adınız",
     "nameDesc": "Sol üst köşede gösterilen ad",
@@ -264,6 +265,14 @@
     "welcomeTitle": "Capnote'a hoş geldiniz",
     "welcomeText": "Başlamadan önce sizi tanıyalım. Adınız ve fotoğrafınız yalnızca bu bilgisayarda saklanır.",
     "start": "Başla"
+  },
+  "rail": {
+    "quickNote": "Hızlı not"
+  },
+  "saveStatus": {
+    "saved": "Tüm değişiklikler kaydedildi",
+    "saving": "Kaydediliyor...",
+    "failed": "Kaydedilemedi"
   },
   "props": {
     "mood": "Ruh hali",

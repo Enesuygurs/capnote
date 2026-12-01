@@ -18,6 +18,7 @@ import { RemindersFeature } from './features/reminders.js';
 import { ReminderFormFeature } from './features/reminder-form.js';
 import { NotePropsFeature } from './features/note-props.js';
 import { ProfileFeature } from './features/profile.js';
+import { RailFeature } from './features/rail.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { UiFeature } from './features/ui.js';
@@ -126,6 +127,8 @@ export class CapnoteApp {
     this.loadSettings();
     // The user's name and photo at the top left, and their settings
     this.setupProfile();
+    // The icon rail, the panel's name and counts, the saved state and the title bar's path
+    this.setupRail();
     // The older to-do page's tasks move into a note (the tasks page reads the notes)
     await this.migrateTodoSections();
     window.electronAPI?.setLanguage?.(i18n.getLanguage());
@@ -699,6 +702,7 @@ export class CapnoteApp {
 
   // The overview on the home page follows the notes
   updateStats() {
+    this.renderPanelStats?.();
     // The tasks page's count follows the notes
     this.updateTodosCount?.();
     if (this.welcomeScreen && !this.welcomeScreen.classList.contains('hidden'))
@@ -708,6 +712,9 @@ export class CapnoteApp {
   // Re-render everything that builds translated text in JS (static markup is handled by i18n.js)
   updateDynamicTranslations() {
     this.renderProfile?.();
+    this.renderPanelStats?.();
+    this.setSaveStatus?.('saved');
+    this.updateTitlebarCrumb?.();
     this.updatePropChips?.();
     this.renderReminderWhen?.();
     this.renderReminderSummary?.();
@@ -801,6 +808,7 @@ applyFeatures(CapnoteApp, [
   ReminderFormFeature,
   NotePropsFeature,
   ProfileFeature,
+  RailFeature,
   NotificationsFeature,
   TodosFeature,
   UiFeature,

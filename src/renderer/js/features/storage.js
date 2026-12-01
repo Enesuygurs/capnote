@@ -45,11 +45,17 @@ export class StorageFeature {
   async persist(key, value, errorKey) {
     // A backup is being restored: the app reloads on it, nothing in memory is written
     if (this.isRestoring) return;
+    // The panel's foot shows whether everything is saved
+    this.beginSave?.();
+    let ok = true;
     try {
       await window.electronAPI.storage.save(key, value);
     } catch (error) {
+      ok = false;
       console.error(`Saving ${key} failed:`, error);
       if (errorKey && this.notification) this.showNotification(i18n.t(errorKey), 'error');
+    } finally {
+      this.endSave?.(ok);
     }
   }
 

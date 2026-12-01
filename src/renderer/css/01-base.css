@@ -74,6 +74,9 @@ body.resizing .modal {
 
   /* Surfaces by role */
   --chrome: #f1f2f4;
+  --panel-bg: color-mix(in srgb, var(--surface) 55%, var(--chrome));
+  --chrome-line: color-mix(in srgb, var(--chrome) 88%, #000);
+  --rail-icon: #78716c;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   /* A note's header: a neutral gray a shade off the page, lighter than the sidebar */
@@ -189,6 +192,7 @@ body.resizing .modal {
   --titlebar-height: 40px;
   /* One width at every window size */
   --sidebar-width: 264px;
+  --rail-width: 60px;
   --gutter: var(--space-8);
 
   /* Motion */
@@ -224,6 +228,9 @@ body.resizing .modal {
   --text-strong: #ffffff;
 
   --chrome: #121212;
+  --panel-bg: color-mix(in srgb, var(--surface) 70%, var(--chrome));
+  --chrome-line: color-mix(in srgb, var(--chrome) 80%, #fff);
+  --rail-icon: #8b8b93;
   --surface: #1b1b1b;
   --surface-raised: #262626;
   /* The sidebar is darker than the page, so the note's header is a shade lighter */
@@ -378,7 +385,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-2) 0 var(--space-3);
+  padding: 0 var(--space-2) 0 0;
   position: fixed;
   top: 0;
   left: 0;
@@ -415,16 +422,64 @@ body {
   color: var(--text-strong);
 }
 
-/* The app name, centered on the whole window (no transform, which can put text between pixels) */
-.titlebar-title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--text-secondary);
+/* The app's mark over the rail (centered on it) and its name */
+.titlebar-brand {
+  display: flex;
+  align-items: center;
   pointer-events: none;
+}
+
+.titlebar-mark {
+  width: var(--rail-width);
+  display: flex;
+  justify-content: center;
+}
+
+.titlebar-mark img {
+  width: 24px;
+  height: 24px;
+}
+
+.titlebar-name {
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Where the open note is: its folders, then its title; at the page's left edge */
+.titlebar-crumb {
+  position: absolute;
+  top: 0;
+  height: var(--titlebar-height);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 50%;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.titlebar-crumb span,
+.titlebar-crumb b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titlebar-crumb b {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.titlebar-crumb i {
+  font-size: 8px;
+}
+
+/* The rail's Notes button shows and hides the panel: the toggle is not needed */
+.titlebar-start {
+  display: none !important;
 }
 
 .titlebar-controls {
