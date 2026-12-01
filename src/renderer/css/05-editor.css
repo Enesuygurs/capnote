@@ -389,14 +389,15 @@
   font-size: var(--fs-base);
 }
 
-/* A chosen mood or weather tints its chip with its own color */
+/* A chosen mood or weather: a light wash and a thin ring of its own color */
 .prop-chip[data-tone] {
-  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 26%, transparent);
 }
 
 .prop-chip[data-tone]:hover,
 .prop-chip[data-tone].is-open {
-  background: color-mix(in srgb, var(--tone) 24%, transparent);
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
 }
 
 .prop-chip.is-set {
@@ -621,8 +622,8 @@
 .rem-summary {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: var(--space-3) var(--space-4);
+  gap: 8px;
+  padding: 14px var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--field);
 }
@@ -642,6 +643,7 @@
   color: var(--text-strong);
   font-size: 22px;
   font-weight: 700;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -650,8 +652,12 @@
 }
 
 .rem-summary-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--text-muted);
   font-size: var(--fs-sm);
+  line-height: 1.2;
 }
 
 .rem-summary.is-set .rem-summary-sub {
@@ -659,8 +665,9 @@
 }
 
 .rem-summary-sub i {
-  margin-right: 4px;
+  width: 12px;
   font-size: 11px;
+  text-align: center;
 }
 
 .rem-quick {

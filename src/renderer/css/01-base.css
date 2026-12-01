@@ -123,20 +123,20 @@ body.resizing .modal {
   --tone-violet: #7c3aed;
   --tone-slate: #64748b;
   /* Moods and weather: one distinct color each (no two alike, checked for color blindness) */
-  --mood-happy: #db9b04;
-  --mood-sad: #3674ea;
-  --mood-angry: #ca052f;
-  --mood-tired: #761cb7;
-  --mood-in-love: #ef669a;
-  --mood-thoughtful: #007f43;
-  --mood-cool: #42b5bb;
-  --mood-bored: #824b07;
-  --weather-sunny: #bd670a;
-  --weather-partly-cloudy: #bea514;
-  --weather-cloudy: #07908d;
-  --weather-rainy: #4178e4;
-  --weather-stormy: #792ba6;
-  --weather-snowy: #4cb8ec;
+  --mood-happy: #e0a10b;
+  --mood-sad: #4a7fd4;
+  --mood-angry: #d9484f;
+  --mood-tired: #8a6fd1;
+  --mood-in-love: #e0679b;
+  --mood-thoughtful: #3f9a7a;
+  --mood-cool: #2aa5b8;
+  --mood-bored: #9b7a57;
+  --weather-sunny: #ee8a1c;
+  --weather-partly-cloudy: #d0a81c;
+  --weather-cloudy: #7d8ea3;
+  --weather-rainy: #3f86d9;
+  --weather-stormy: #6c5fc7;
+  --weather-snowy: #4fb3e0;
 
   /* The chosen segment or tab: one neutral step darker than its track */
   --segment-active: rgba(15, 23, 42, 0.08);
@@ -257,20 +257,20 @@ body.resizing .modal {
   --tone-violet: #a78bfa;
   --tone-slate: #94a3b8;
   /* Moods and weather: one distinct color each (no two alike, checked for color blindness) */
-  --mood-happy: #ebae02;
-  --mood-sad: #42a8fd;
-  --mood-angry: #e82f33;
-  --mood-tired: #ab6bec;
-  --mood-in-love: #f88cbd;
-  --mood-thoughtful: #58a257;
-  --mood-cool: #38dad9;
-  --mood-bored: #a16822;
-  --weather-sunny: #ec7930;
-  --weather-partly-cloudy: #e4c017;
-  --weather-cloudy: #26a496;
-  --weather-rainy: #3e86f4;
-  --weather-stormy: #a064ba;
-  --weather-snowy: #5dd1f9;
+  --mood-happy: #f5c242;
+  --mood-sad: #6ea8ff;
+  --mood-angry: #ff6b6b;
+  --mood-tired: #b59cff;
+  --mood-in-love: #ff8fbf;
+  --mood-thoughtful: #5fc59a;
+  --mood-cool: #4fd1e0;
+  --mood-bored: #c4a27c;
+  --weather-sunny: #ffa94d;
+  --weather-partly-cloudy: #f2cf4a;
+  --weather-cloudy: #a3b1c2;
+  --weather-rainy: #63a4ff;
+  --weather-stormy: #9b8cff;
+  --weather-snowy: #8fd8ff;
 
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.55);
