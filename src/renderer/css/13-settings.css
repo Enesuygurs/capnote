@@ -223,7 +223,7 @@
    each group a distinct card with a thin edge. The tab icons sit on deep tiles of their tone with
    white icons (the light pastel tones of the dark theme are for text, not for tiles). */
 [data-theme='dark'] .modal-content.settings-modal {
-  background: #181818;
+  background: var(--panel-bg);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06),
     var(--shadow-modal);
@@ -235,18 +235,18 @@
 }
 
 [data-theme='dark'] .settings-group {
-  background: #202020;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  background: var(--surface);
+  box-shadow: none;
 }
 
 [data-theme='dark'] .settings-modal .select-small,
 [data-theme='dark'] .settings-modal select {
-  background-color: #2a2a2a;
+  background-color: var(--field-hover);
 }
 
 [data-theme='dark'] .settings-modal .select-small:hover,
 [data-theme='dark'] .settings-modal select:hover {
-  background-color: #313131;
+  background-color: color-mix(in srgb, var(--text-strong) 13%, transparent);
 }
 
 /* ============ The dialog in the app's look ============
@@ -368,7 +368,11 @@
 }
 
 .setting-info small {
-  display: none;
+  display: block;
+  margin-top: 1px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
 }
 
 /* The profile: the photo, the name under its label, the photo's buttons */
