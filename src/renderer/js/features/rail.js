@@ -38,19 +38,31 @@ export class RailFeature {
     } catch {
       streak = 0;
     }
-    const pill = (icon, tone, text, title) => {
-      const el = document.createElement('span');
-      el.className = `panel-stat tone-${tone}`;
+    // A number over its word ("12" over "notes"), the streak's in red
+    const figure = (value, word, title, hot) => {
+      const el = document.createElement('div');
+      el.className = `panel-num${hot ? ' is-hot' : ''}`;
       el.title = title;
-      const i = document.createElement('i');
-      i.className = `fas ${icon}`;
-      el.append(i, text);
+      const b = document.createElement('b');
+      b.textContent = value.toLocaleString(this.getLocale());
+      const span = document.createElement('span');
+      span.textContent = word;
+      el.append(b, span);
       return el;
     };
     stats.replaceChildren(
-      pill('fa-file-lines', 'amber', String(notes), i18n.t('profile.statNotes', { count: notes })),
-      pill('fa-folder', 'blue', String(folders), i18n.t('profile.statFolders', { count: folders })),
-      pill('fa-fire', 'rose', String(streak), i18n.t('profile.statStreak', { count: streak }))
+      figure(notes, i18n.t('profile.numNotes'), i18n.t('profile.statNotes', { count: notes })),
+      figure(
+        folders,
+        i18n.t('profile.numFolders'),
+        i18n.t('profile.statFolders', { count: folders })
+      ),
+      figure(
+        streak,
+        i18n.t('profile.numDays'),
+        i18n.t('profile.statStreak', { count: streak }),
+        true
+      )
     );
   }
 

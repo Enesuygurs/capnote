@@ -252,6 +252,9 @@
     "every_monthly": "Every month"
   },
   "profile": {
+    "numNotes": "notes",
+    "numFolders": "folders",
+    "numDays": "days",
     "greeting": {
       "morning": "Good morning,",
       "afternoon": "Good afternoon,",
@@ -502,6 +505,8 @@
     "clearFilter": "Remove the tag filter"
   },
   "dashboard": {
+    "thisWeek": "This week",
+    "daysWritten": "Written on {count} of the last 7 days",
     "title": "Overview",
     "notes": "Notes",
     "activeDays": "Days written",

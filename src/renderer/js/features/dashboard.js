@@ -145,6 +145,7 @@ export class DashboardFeature {
       ['longestStreak', longest, 'fa-trophy', 'violet'],
       ['wordsLast30Days', wordsLast30Days, 'fa-pen-nib', 'rose'],
     ];
+    this.renderWeekStrip(days, current);
     this.statTiles.innerHTML = '';
     tiles.forEach(([key, value, icon, tone]) => {
       const tile = document.createElement('div');
@@ -155,6 +156,57 @@ export class DashboardFeature {
       tile.querySelector('.stat-tile-label').textContent = i18n.t(`dashboard.${key}`);
       this.statTiles.appendChild(tile);
     });
+  }
+
+  // The last seven days, today last: a square for each, filled with a tick on a day with writing,
+  // today ringed; at the side the streak
+  renderWeekStrip(days, current) {
+    const card = document.getElementById('weekCard');
+    if (!card) return;
+    const now = this.dashboardNow();
+    const locale = this.getLocale();
+    const text = document.createElement('div');
+    text.className = 'week-text';
+    const title = document.createElement('h3');
+    title.className = 'week-title';
+    title.textContent = i18n.t('dashboard.thisWeek');
+    const streak = document.createElement('div');
+    streak.className = 'week-streak';
+    const fire = document.createElement('i');
+    fire.className = 'fas fa-fire';
+    streak.append(fire, i18n.t('profile.statStreak', { count: current }));
+    text.append(title, streak);
+
+    const strip = document.createElement('div');
+    strip.className = 'week-days';
+    let written = 0;
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const on = days.has(this.dayKey(date));
+      if (on) written += 1;
+      const day = document.createElement('div');
+      day.className = 'week-day';
+      day.classList.toggle('is-on', on);
+      day.classList.toggle('is-today', i === 0);
+      day.title = date.toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      });
+      const box = document.createElement('span');
+      box.className = 'week-box';
+      if (on) box.innerHTML = '<i class="fas fa-check"></i>';
+      const label = document.createElement('span');
+      label.className = 'week-label';
+      label.textContent = date.toLocaleDateString(locale, { weekday: 'short' });
+      day.append(box, label);
+      strip.appendChild(day);
+    }
+    const count = document.createElement('div');
+    count.className = 'week-count';
+    count.textContent = i18n.t('dashboard.daysWritten', { count: written });
+    text.appendChild(count);
+    card.replaceChildren(text, strip);
   }
 
   // ============ Calendar ============
