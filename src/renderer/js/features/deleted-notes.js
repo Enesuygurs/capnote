@@ -166,10 +166,12 @@ export class DeletedNotesFeature {
       const left = this.daysLeft(entry);
       card.querySelector('.list-card-meta').textContent = [
         i18n.t('trash.deletedOn', {
-          date: new Date(entry.deletedAt).toLocaleDateString(locale, {
+          date: new Date(note.createdAt || entry.deletedAt).toLocaleString(locale, {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
           }),
         }),
         entry.folderName,

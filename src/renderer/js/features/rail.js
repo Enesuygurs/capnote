@@ -71,7 +71,7 @@ export class RailFeature {
   }
 
   // One figure in the panel's head: its icon on a disc of its color, its number counting up, its
-  // word under it; three dots under them say which of the three it is
+  // word under it
   showPanelStat(index, { animate = true } = {}) {
     const box = document.getElementById('sidebarStats');
     const item = this.panelStatItems?.[index];
@@ -90,22 +90,12 @@ export class RailFeature {
     text.append(num, word);
     card.append(disc, text);
 
-    let dots = box.querySelector('.stat-reel-dots');
     let stage = box.querySelector('.stat-reel-stage');
     if (!stage) {
       stage = document.createElement('div');
       stage.className = 'stat-reel-stage';
-      dots = document.createElement('div');
-      dots.className = 'stat-reel-dots';
-      box.replaceChildren(stage, dots);
+      box.replaceChildren(stage);
     }
-    dots.replaceChildren(
-      ...this.panelStatItems.map((it, i) => {
-        const dot = document.createElement('span');
-        dot.className = `tone-${it.tone}${i === index ? ' is-on' : ''}`;
-        return dot;
-      })
-    );
 
     const locale = this.getLocale();
     const old = stage.querySelector('.stat-reel-card:not(.is-leaving)');
