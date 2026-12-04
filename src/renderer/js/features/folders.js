@@ -843,7 +843,11 @@ export class FoldersFeature {
         if (kept) return;
         this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
       },
-      { option: noteCount > 0 ? i18n.t('trash.deleteForGoodOption') : undefined }
+      {
+        option: noteCount > 0 ? i18n.t('trash.deleteForGoodOption') : undefined,
+        title: i18n.t('trash.deleteFolderTitle'),
+        confirmLabel: i18n.t('buttons.delete'),
+      }
     );
   }
 

@@ -697,3 +697,16 @@
 .trash-note .list-card-actions {
   align-items: center;
 }
+
+/* A page with nothing to show: its message in the middle of the page, both ways (not one inside a
+   card, such as the year summary's) */
+.screen .page-body {
+  position: relative;
+}
+
+.screen .page-body .empty-state-large:not(.hidden, .card *) {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-6);
+}

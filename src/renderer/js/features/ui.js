@@ -1,5 +1,7 @@
 // Modals, confirmation dialog, toasts and keyboard shortcuts
 
+import { i18n } from '../i18n.js';
+
 export class UiFeature {
   setupModalEvents() {
     // Confirm modal
@@ -181,8 +183,12 @@ export class UiFeature {
   }
 
   // option: the label of an extra choice (a checkbox, unticked) the callback receives as true/false
-  showConfirm(message, callback, { option, option2 } = {}) {
+  showConfirm(message, callback, { option, option2, title, confirmLabel } = {}) {
     this.confirmMessage.textContent = message;
+    // A deletion says so in its title and on its button; other confirmations keep the defaults
+    const heading = this.confirmModal.querySelector('.modal-title h3');
+    if (heading) heading.textContent = title || i18n.t('modals.confirmAction');
+    this.confirmBtn.textContent = confirmLabel || i18n.t('buttons.confirm');
     this.confirmCallback = callback;
     [
       ['.confirm-option:not(.confirm-option-2)', 'confirmOptionLabel', option],

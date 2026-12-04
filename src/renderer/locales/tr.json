@@ -283,6 +283,8 @@
     "quickNote": "Hızlı not"
   },
   "trash": {
+    "deleteTitle": "Notu sil",
+    "deleteFolderTitle": "Klasörü sil",
     "title": "Silinenler",
     "subtitle": "Silinen notlar 14 gün boyunca burada saklanır, ardından kalıcı olarak silinir",
     "emptyAll": "Tümünü sil",

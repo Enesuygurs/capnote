@@ -95,22 +95,34 @@ export class DeletedNotesFeature {
   }
 
   deleteFromTrash(entry) {
-    this.showConfirm(i18n.t('trash.confirmDeleteOne'), async () => {
-      this.trash = this.trash.filter((e) => e !== entry);
-      await this.saveTrash();
-      this.renderTrashScreen();
-      this.showNotification(i18n.t('trash.deletedForGood'), 'success');
-    });
+    const forGood = {
+      title: i18n.t('trash.deleteForGood'),
+      confirmLabel: i18n.t('buttons.delete'),
+    };
+    this.showConfirm(
+      i18n.t('trash.confirmDeleteOne'),
+      async () => {
+        this.trash = this.trash.filter((e) => e !== entry);
+        await this.saveTrash();
+        this.renderTrashScreen();
+        this.showNotification(i18n.t('trash.deletedForGood'), 'success');
+      },
+      forGood
+    );
   }
 
   emptyTrash() {
     if (!this.trash?.length) return;
-    this.showConfirm(i18n.t('trash.confirmEmpty', { count: this.trash.length }), async () => {
-      this.trash = [];
-      await this.saveTrash();
-      this.renderTrashScreen();
-      this.showNotification(i18n.t('trash.emptied'), 'success');
-    });
+    this.showConfirm(
+      i18n.t('trash.confirmEmpty', { count: this.trash.length }),
+      async () => {
+        this.trash = [];
+        await this.saveTrash();
+        this.renderTrashScreen();
+        this.showNotification(i18n.t('trash.emptied'), 'success');
+      },
+      { title: i18n.t('trash.emptyAll'), confirmLabel: i18n.t('buttons.delete') }
+    );
   }
 
   updateTrashCount() {
@@ -122,17 +134,6 @@ export class DeletedNotesFeature {
     this.showScreen('trash');
     this.purgeTrash();
     this.renderTrashScreen();
-  }
-
-  // A short look at a note's text (none for a locked one)
-  trashPreview(note) {
-    if (note.isLocked) return '';
-    const holder = document.createElement('div');
-    holder.innerHTML = this.sanitizeHtml ? this.sanitizeHtml(note.content || '') : '';
-    const text = (note.isMarkdown ? note.content || '' : holder.textContent || '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return text.length > 140 ? `${text.slice(0, 140)}…` : text;
   }
 
   renderTrashScreen() {
@@ -150,7 +151,7 @@ export class DeletedNotesFeature {
       const note = entry.note;
       const card = document.createElement('div');
       card.className = 'list-card trash-note';
-      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div><div class="list-card-text"></div></div><div class="list-card-actions"><button class="btn-tinted btn-small trash-restore"><i class="fas fa-rotate-left"></i> <span></span></button><button class="btn-icon btn-icon-sm btn-icon-danger trash-delete"><i class="fas fa-trash"></i></button></div>`;
+      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div></div><div class="list-card-actions"><button class="btn-tinted btn-small trash-restore"><i class="fas fa-rotate-left"></i> <span></span></button><button class="btn-icon btn-icon-sm btn-icon-danger trash-delete"><i class="fas fa-trash"></i></button></div>`;
       const title = card.querySelector('.list-card-title');
       if (note.isLocked) {
         const lock = document.createElement('i');
@@ -176,10 +177,6 @@ export class DeletedNotesFeature {
       ]
         .filter(Boolean)
         .join(' · ');
-      const preview = this.trashPreview(note);
-      const text = card.querySelector('.list-card-text');
-      if (preview) text.textContent = preview;
-      else text.remove();
       card.querySelector('.trash-restore span').textContent = i18n.t('trash.restore');
       card.querySelector('.trash-delete').title = i18n.t('trash.deleteForGood');
       card
