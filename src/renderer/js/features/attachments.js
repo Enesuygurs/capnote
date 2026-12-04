@@ -34,13 +34,18 @@ export class AttachmentsFeature {
   // Delete upload files that no note uses. Locked notes keep their list of attachments in plain
   // text; if an older locked note has no list yet its files are unknown, so nothing is deleted.
   async cleanupUploads() {
-    if (this.notes.some((note) => note.isLocked && !Array.isArray(note.attachments))) return;
+    // The notes in the list and those in the deleted notes (they may be put back)
+    const notes = [...this.notes, ...(this.trash || []).map((e) => e.note)];
+    if (notes.some((note) => note.isLocked && !Array.isArray(note.attachments))) return;
     const keep = new Set();
-    this.notes.forEach((note) => (note.attachments || []).forEach((name) => keep.add(name)));
+    notes.forEach((note) => (note.attachments || []).forEach((name) => keep.add(name)));
+    notes.forEach((note) =>
+      this.extractUploadNames(note.content || '').forEach((name) => keep.add(name))
+    );
     // The files attached to notes (their "Ekler")
-    this.notes.forEach((note) => this.noteFiles(note).forEach((file) => keep.add(file.name)));
+    notes.forEach((note) => this.noteFiles(note).forEach((file) => keep.add(file.name)));
     // Files of earlier versions stay too, so a restored version gets its images back
-    this.notes.forEach((note) =>
+    notes.forEach((note) =>
       (note.history || []).forEach((h) => {
         if (h.version) this.extractUploadNames(h.version.content).forEach((n) => keep.add(n));
       })

@@ -828,20 +828,23 @@ export class FoldersFeature {
         ? `"${folder.name}" ${i18n.t('messages.confirmDeleteFolderWithNotes').replace('{count}', noteCount)}`
         : `"${folder.name}" ${i18n.t('messages.confirmDeleteFolder')}`;
 
-    this.confirmMessage.textContent = message;
-
     // Store folderId locally before hiding context menu
     const folderIdToDelete = this.selectedFolderId;
 
-    this.confirmCallback = () => {
-      // Locked notes of the folder stay, in the root list
-      const { kept } = this.removeNotesAndFolders([], [folderIdToDelete]);
-      if (kept) return;
-      this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
-    };
-
     this.hideContextMenu();
-    this.showModal(this.confirmModal);
+    // Its notes go to the deleted notes, unless they are deleted for good
+    this.showConfirm(
+      noteCount > 0 ? `${message} ${i18n.t('trash.selectionHint')}` : message,
+      (forGood) => {
+        // Locked notes of the folder stay, in the root list
+        const { kept } = this.removeNotesAndFolders([], [folderIdToDelete], {
+          permanent: forGood,
+        });
+        if (kept) return;
+        this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
+      },
+      { option: noteCount > 0 ? i18n.t('trash.deleteForGoodOption') : undefined }
+    );
   }
 
   openFolderColorModal() {

@@ -282,6 +282,26 @@
   "rail": {
     "quickNote": "Hızlı not"
   },
+  "trash": {
+    "title": "Silinenler",
+    "subtitle": "Silinen notlar 14 gün boyunca burada saklanır, ardından kalıcı olarak silinir",
+    "emptyAll": "Tümünü sil",
+    "empty": "Silinen not bulunmuyor",
+    "restore": "Geri yükle",
+    "deleteForGood": "Kalıcı olarak sil",
+    "deleteForGoodOption": "Silinenlere taşımadan kalıcı olarak sil",
+    "confirmDelete": "notu silinecek. Not 14 gün boyunca Silinenler bölümünde saklanır.",
+    "selectionHint": "Notlar 14 gün boyunca Silinenler bölümünde saklanır.",
+    "confirmDeleteOne": "Bu not kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+    "confirmEmpty": "{count} not kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+    "movedOne": "Not Silinenler bölümüne taşındı",
+    "restored": "Not geri yüklendi",
+    "deletedForGood": "Not kalıcı olarak silindi",
+    "emptied": "Silinenler temizlendi",
+    "deletedOn": "{date} tarihinde silindi",
+    "daysLeft": "{count} gün içinde kalıcı olarak silinecek",
+    "cannotRestoreLocked": "Bu not, silinmiş kilitli bir klasörün şifresiyle korunduğu için geri yüklenemiyor"
+  },
   "props": {
     "mood": "Ruh hali",
     "weather": "Hava durumu",

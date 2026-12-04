@@ -56,7 +56,11 @@ export class StorageFeature {
   // What gets persisted: locked notes keep only their encrypted payload, never plaintext
   // and none of their earlier versions (those stay in memory while the note is unlocked)
   serializeNotes() {
-    return this.notes.map((note) =>
+    return this.serializeNotesList(this.notes);
+  }
+
+  serializeNotesList(notes) {
+    return notes.map((note) =>
       note.isLocked
         ? this.serializeNoteMeta({
             ...note,

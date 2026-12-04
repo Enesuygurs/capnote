@@ -6,7 +6,10 @@ export class UiFeature {
     this.confirmBtn.addEventListener('click', () => {
       if (this.confirmCallback) {
         // The callback is told whether the dialog's extra choice was ticked
-        this.confirmCallback(!!document.getElementById('confirmOptionCheck')?.checked);
+        this.confirmCallback(
+          !!document.getElementById('confirmOptionCheck')?.checked,
+          !!document.getElementById('confirmOption2Check')?.checked
+        );
       }
       this.hideModal(this.confirmModal);
     });
@@ -158,7 +161,7 @@ export class UiFeature {
     modal.classList.add('hidden');
     // The confirm dialog's extra choice belongs to the one confirmation that asked for it
     if (modal === this.confirmModal) {
-      modal.querySelector('.confirm-option')?.classList.add('hidden');
+      modal.querySelectorAll('.confirm-option').forEach((row) => row.classList.add('hidden'));
     }
     // Remove temporary enter key handler if present
     try {
@@ -178,15 +181,19 @@ export class UiFeature {
   }
 
   // option: the label of an extra choice (a checkbox, unticked) the callback receives as true/false
-  showConfirm(message, callback, { option } = {}) {
+  showConfirm(message, callback, { option, option2 } = {}) {
     this.confirmMessage.textContent = message;
     this.confirmCallback = callback;
-    const optionRow = this.confirmModal.querySelector('.confirm-option');
-    if (optionRow) {
-      optionRow.classList.toggle('hidden', !option);
-      optionRow.querySelector('input').checked = false;
-      document.getElementById('confirmOptionLabel').textContent = option || '';
-    }
+    [
+      ['.confirm-option:not(.confirm-option-2)', 'confirmOptionLabel', option],
+      ['.confirm-option-2', 'confirmOption2Label', option2],
+    ].forEach(([selector, labelId, text]) => {
+      const row = this.confirmModal.querySelector(selector);
+      if (!row) return;
+      row.classList.toggle('hidden', !text);
+      row.querySelector('input').checked = false;
+      document.getElementById(labelId).textContent = text || '';
+    });
     this.showModal(this.confirmModal);
   }
 

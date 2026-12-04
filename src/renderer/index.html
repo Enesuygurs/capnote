@@ -132,6 +132,14 @@
         </button>
         <button
           class="rail-item"
+          id="railTrashBtn"
+          data-screens="trash"
+          data-i18n-title="trash.title"
+        >
+          <i class="fas fa-trash-can"></i>
+        </button>
+        <button
+          class="rail-item"
           id="graphNavBtn"
           data-screens="graph"
           data-i18n-title="graph.title"
@@ -140,7 +148,7 @@
         </button>
         <span class="rail-spacer"></span>
         <button class="rail-item" id="railQuickNoteBtn" data-i18n-title="rail.quickNote">
-          <i class="fas fa-paper-plane"></i>
+          <i class="fas fa-bolt"></i>
         </button>
         <button class="rail-item" id="settingsNav" data-i18n-title="nav.settings">
           <i class="fas fa-gear"></i>
@@ -514,6 +522,27 @@
           </div>
           <div class="page-body">
             <div id="archiveList" class="card-list"></div>
+          </div>
+        </div>
+
+        <!-- Deleted notes: kept for 14 days, then gone; put back or deleted for good -->
+        <div id="trashScreen" class="screen trash-screen hidden">
+          <div class="page-header">
+            <span class="page-icon tone-red"><i class="fas fa-trash-can"></i></span>
+            <div class="page-heading">
+              <h2 class="page-title" data-i18n="trash.title">Silinenler</h2>
+              <p class="page-subtitle" data-i18n="trash.subtitle">
+                Silinen notlar 14 gün boyunca burada saklanır, ardından kalıcı olarak silinir
+              </p>
+            </div>
+            <div class="page-actions">
+              <button id="emptyTrashBtn" class="btn-secondary btn-small">
+                <i class="fas fa-trash"></i> <span data-i18n="trash.emptyAll">Tümünü sil</span>
+              </button>
+            </div>
+          </div>
+          <div class="page-body">
+            <div id="trashList" class="card-list"></div>
           </div>
         </div>
 

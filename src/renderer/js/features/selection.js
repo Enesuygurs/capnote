@@ -154,7 +154,7 @@ export class SelectionFeature {
   // Delete the selected notes and folders (with the notes inside them), after a confirmation
   // Delete notes and folders with the notes in them. A locked note that is not open is not deleted
   // without its password: it stays, and if its folder goes it moves to the root list.
-  removeNotesAndFolders(noteIdList, folderIdList) {
+  removeNotesAndFolders(noteIdList, folderIdList, { permanent = false } = {}) {
     // A folder goes with the folders inside it
     const folderIds = new Set(folderIdList.flatMap((id) => [id, ...this.folderDescendantIds(id)]));
     const noteIds = new Set(noteIdList);
@@ -167,6 +167,7 @@ export class SelectionFeature {
       if (n.folderId && folderIds.has(n.folderId)) n.folderId = null;
     });
 
+    if (!permanent) this.trashNotes(this.notes.filter((n) => noteIds.has(n.id)));
     this.notes = this.notes.filter((n) => !noteIds.has(n.id));
     this.folders = this.folders.filter((f) => !folderIds.has(f.id));
     this.removeNoteReferences([...noteIds]);
@@ -207,19 +208,27 @@ export class SelectionFeature {
     // File notes among them can take their files with them (to the Recycle Bin); file notes cannot
     // be locked, so all of them are deleted
     const fileNotes = this.notes.filter((n) => noteIds.has(n.id) && this.isFileNote(n));
-    const option = fileNotes.length
+    const fileOption = fileNotes.length
       ? i18n.t(fileNotes.length === 1 ? 'files.deleteFileToo' : 'files.deleteFilesToo')
       : undefined;
+    // The other notes go to the deleted notes, unless they are deleted for good
+    const otherNotes = noteIds.size - fileNotes.length;
+    const permanentOption = otherNotes ? i18n.t('trash.deleteForGoodOption') : undefined;
 
     this.showConfirm(
-      message,
-      (deleteFiles) => {
-        const { deleted, kept } = this.removeNotesAndFolders([...noteIds], [...folderIds]);
+      otherNotes ? `${message} ${i18n.t('trash.selectionHint')}` : message,
+      (first, second) => {
+        // The choices in the order they show: the deleted-notes one first when both are there
+        const forGood = permanentOption ? first : false;
+        const filesToo = fileOption ? (permanentOption ? second : first) : false;
+        const { deleted, kept } = this.removeNotesAndFolders([...noteIds], [...folderIds], {
+          permanent: forGood,
+        });
         if (!kept)
           this.showNotification(i18n.t('selection.deleted', { count: deleted }), 'success');
-        if (deleteFiles && option) this.trashNoteFiles(fileNotes);
+        if (filesToo) this.trashNoteFiles(fileNotes);
       },
-      { option }
+      permanentOption ? { option: permanentOption, option2: fileOption } : { option: fileOption }
     );
   }
 
