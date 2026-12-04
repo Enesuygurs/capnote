@@ -291,7 +291,7 @@
     "empty": "No deleted notes",
     "restore": "Restore",
     "deleteForGood": "Delete for good",
-    "deleteForGoodOption": "Delete for good instead of keeping it in Recently deleted",
+    "deleteForGoodOption": "Delete for good",
     "confirmDelete": "will be deleted. It is kept in Recently deleted for 14 days.",
     "selectionHint": "The notes are kept in Recently deleted for 14 days.",
     "confirmDeleteOne": "This note will be deleted for good. This cannot be undone.",
@@ -300,7 +300,7 @@
     "restored": "Note restored",
     "deletedForGood": "Note deleted for good",
     "emptied": "Recently deleted emptied",
-    "deletedOn": "Deleted on {date}",
+    "deletedOn": "Created {date}",
     "daysLeft": "Deleted for good within {count} days",
     "cannotRestoreLocked": "This note is protected by a deleted locked folder's password and cannot be restored"
   },

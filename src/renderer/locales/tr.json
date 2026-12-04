@@ -291,7 +291,7 @@
     "empty": "Silinen not bulunmuyor",
     "restore": "Geri yükle",
     "deleteForGood": "Kalıcı olarak sil",
-    "deleteForGoodOption": "Silinenlere taşımadan kalıcı olarak sil",
+    "deleteForGoodOption": "Kalıcı olarak sil",
     "confirmDelete": "notu silinecek. Not 14 gün boyunca Silinenler bölümünde saklanır.",
     "selectionHint": "Notlar 14 gün boyunca Silinenler bölümünde saklanır.",
     "confirmDeleteOne": "Bu not kalıcı olarak silinecek. Bu işlem geri alınamaz.",
@@ -300,7 +300,7 @@
     "restored": "Not geri yüklendi",
     "deletedForGood": "Not kalıcı olarak silindi",
     "emptied": "Silinenler temizlendi",
-    "deletedOn": "{date} tarihinde silindi",
+    "deletedOn": "{date} tarihinde oluşturuldu",
     "daysLeft": "{count} gün içinde kalıcı olarak silinecek",
     "cannotRestoreLocked": "Bu not, silinmiş kilitli bir klasörün şifresiyle korunduğu için geri yüklenemiyor"
   },

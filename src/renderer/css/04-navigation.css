@@ -641,7 +641,7 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  margin-right: 10px;
   cursor: default;
 }
 
@@ -711,29 +711,8 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   font-weight: 500;
 }
 
-.stat-reel-dots {
-  display: flex;
-  gap: 4px;
-}
-
-.stat-reel-dots span {
-  width: 5px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--divider);
-  transition:
-    width 300ms ease,
-    background-color 300ms ease;
-}
-
-.stat-reel-dots span.is-on {
-  width: 14px;
-  background: var(--tone);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .stat-reel-card,
-  .stat-reel-dots span {
+  .stat-reel-card {
     transition: none;
   }
 }
