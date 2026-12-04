@@ -321,6 +321,10 @@ export const APP_DIALOGS = /* HTML */ `
           <input id="confirmOptionCheck" type="checkbox" />
           <span id="confirmOptionLabel"></span>
         </label>
+        <label class="form-check confirm-option confirm-option-2 hidden" for="confirmOption2Check">
+          <input id="confirmOption2Check" type="checkbox" />
+          <span id="confirmOption2Label"></span>
+        </label>
       </div>
       <div class="modal-footer">
         <button id="cancelBtn" class="btn btn-secondary" data-i18n="buttons.cancel">İptal</button>

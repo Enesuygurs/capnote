@@ -20,6 +20,7 @@ export class ScreensFeature {
       reminders: this.remindersScreen,
       tags: this.tagsScreen,
       archive: this.archiveScreen,
+      trash: document.getElementById('trashScreen'),
       summary: this.summaryScreen,
       graph: this.graphScreen,
       todos: this.todosScreen,
@@ -61,6 +62,7 @@ export class ScreensFeature {
       todos: () => this.showTodosScreen(),
       tags: () => this.showTagsScreen(),
       archive: () => this.showArchiveScreen(),
+      trash: () => this.showTrashScreen(),
       graph: () => this.showNoteGraph(),
     };
     const note =

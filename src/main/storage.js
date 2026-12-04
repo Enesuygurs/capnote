@@ -18,6 +18,8 @@ const COLLECTIONS = [
   'todos',
   'templates',
   'settings',
+  // Deleted notes, kept for 14 days
+  'trash',
 ];
 const DAILY_BACKUPS_TO_KEEP = 7;
 // What a restore brings back: the user's data, not their settings

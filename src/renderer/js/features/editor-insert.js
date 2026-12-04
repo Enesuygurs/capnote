@@ -32,6 +32,21 @@ export class EditorInsertFeature {
     img.src = src;
     img.alt = name || '';
     img.className = 'embedded-image';
+    // On a scaled screen (125%, 150%...) a picture shown at its own size in CSS pixels is drawn
+    // larger than it is and looks blurred: a new one is shown one image pixel to one screen pixel
+    // (still no wider than the text)
+    const dpr = window.devicePixelRatio || 1;
+    if (dpr > 1) {
+      img.addEventListener(
+        'load',
+        () => {
+          if (img.style.width || !img.naturalWidth) return;
+          img.style.width = `${Math.round(img.naturalWidth / dpr)}px`;
+          this.trackContentChanges();
+        },
+        { once: true }
+      );
+    }
 
     const sel = window.getSelection();
     const range = sel && sel.rangeCount ? sel.getRangeAt(0) : null;

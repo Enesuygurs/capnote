@@ -610,19 +610,22 @@ export class NotesFeature {
     // A locked note is deleted only with its password (or while it is unlocked)
     if (!(await this.confirmLockedNotePassword(note))) return;
 
-    // A file note can take its file with it (to the Recycle Bin); by default the file stays
-    const option = this.isFileNote(note) ? i18n.t('files.deleteFileToo') : undefined;
+    // A file note can take its file with it (to the Recycle Bin); by default the file stays. Any
+    // other note goes to the deleted notes for 14 days, unless it is deleted for good.
+    const isFile = this.isFileNote(note);
+    const option = isFile ? i18n.t('files.deleteFileToo') : i18n.t('trash.deleteForGoodOption');
     this.showConfirm(
-      `"${this.displayTitle(note)}" ${i18n.t('messages.confirmDelete')}`,
-      (deleteFile) => {
-        this.performNoteDeletion(note);
-        if (deleteFile && option) this.trashNoteFiles([note]);
+      `"${this.displayTitle(note)}" ${i18n.t(isFile ? 'messages.confirmDelete' : 'trash.confirmDelete')}`,
+      (ticked) => {
+        this.performNoteDeletion(note, { permanent: isFile || ticked });
+        if (ticked && isFile) this.trashNoteFiles([note]);
       },
       { option }
     );
   }
 
-  performNoteDeletion(note) {
+  performNoteDeletion(note, { permanent = false } = {}) {
+    if (!permanent) this.trashNotes([note]);
     this.notes = this.notes.filter((n) => n !== note);
     this.saveNotes();
     this.removeNoteReferences([note.id]);
@@ -635,7 +638,10 @@ export class NotesFeature {
     // If the deleted note was open, follow the "on note delete" setting
     if (this.currentNote && this.currentNote.id === note.id) this.openAfterDelete([note.id]);
 
-    this.showNotification(i18n.t('messages.noteDeleted'), 'success');
+    this.showNotification(
+      i18n.t(permanent || !this.canTrash(note) ? 'messages.noteDeleted' : 'trash.movedOne'),
+      'success'
+    );
   }
 
   // Remove reminders and notifications that point at deleted notes

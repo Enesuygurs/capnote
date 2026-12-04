@@ -675,3 +675,25 @@
 .graph-empty p {
   max-width: 360px;
 }
+
+/* ============ Recently deleted ============ */
+.trash-note .list-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trash-lock {
+  font-size: var(--fs-xs);
+}
+
+.trash-note .list-card-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.trash-note .list-card-actions {
+  align-items: center;
+}
