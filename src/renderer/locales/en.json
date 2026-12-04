@@ -283,6 +283,8 @@
     "quickNote": "Quick note"
   },
   "trash": {
+    "deleteTitle": "Delete note",
+    "deleteFolderTitle": "Delete folder",
     "title": "Recently deleted",
     "subtitle": "Deleted notes are kept here for 14 days, then deleted for good",
     "emptyAll": "Delete all",

@@ -620,7 +620,7 @@ export class NotesFeature {
         this.performNoteDeletion(note, { permanent: isFile || ticked });
         if (ticked && isFile) this.trashNoteFiles([note]);
       },
-      { option }
+      { option, title: i18n.t('trash.deleteTitle'), confirmLabel: i18n.t('buttons.delete') }
     );
   }
 

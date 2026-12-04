@@ -228,7 +228,13 @@ export class SelectionFeature {
           this.showNotification(i18n.t('selection.deleted', { count: deleted }), 'success');
         if (filesToo) this.trashNoteFiles(fileNotes);
       },
-      permanentOption ? { option: permanentOption, option2: fileOption } : { option: fileOption }
+      {
+        ...(permanentOption
+          ? { option: permanentOption, option2: fileOption }
+          : { option: fileOption }),
+        title: i18n.t('trash.deleteTitle'),
+        confirmLabel: i18n.t('buttons.delete'),
+      }
     );
   }
 

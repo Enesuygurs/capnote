@@ -5,8 +5,8 @@
 import { i18n } from '../i18n.js';
 
 // The panel's ticker: how long each figure shows, and how long the move up takes
-const TICKER_SHOW_MS = 2800;
-const TICKER_MOVE_MS = 450;
+const TICKER_SHOW_MS = 3600;
+const TICKER_MOVE_MS = 520;
 
 export class RailFeature {
   // The rail's button for the screen on screen is marked
@@ -42,68 +42,102 @@ export class RailFeature {
     } catch {
       streak = 0;
     }
-    // One line each: its icon, its number and its word ("23 notes"); the first comes again at the
-    // end, so the ticker always moves up and starts over without a jump back
-    const line = ([icon, value, word, title, tone]) => {
-      const el = document.createElement('div');
-      el.className = `ticker-item tone-${tone}`;
-      el.title = title;
-      const i = document.createElement('i');
-      i.className = `fas ${icon}`;
-      const b = document.createElement('b');
-      b.textContent = value.toLocaleString(this.getLocale());
-      el.append(i, b, ` ${word}`);
-      return el;
-    };
-    const items = [
-      [
-        'fa-file-lines',
-        notes,
-        i18n.t('profile.numNotes'),
-        i18n.t('profile.statNotes', { count: notes }),
-        'amber',
-      ],
-      [
-        'fa-folder',
-        folders,
-        i18n.t('profile.numFolders'),
-        i18n.t('profile.statFolders', { count: folders }),
-        'blue',
-      ],
-      [
-        'fa-fire',
-        streak,
-        i18n.t('profile.numDays'),
-        i18n.t('profile.statStreak', { count: streak }),
-        'rose',
-      ],
+    this.panelStatItems = [
+      {
+        icon: 'fa-file-lines',
+        value: notes,
+        word: 'profile.numNotes',
+        title: 'profile.statNotes',
+        tone: 'amber',
+      },
+      {
+        icon: 'fa-folder',
+        value: folders,
+        word: 'profile.numFolders',
+        title: 'profile.statFolders',
+        tone: 'blue',
+      },
+      {
+        icon: 'fa-fire',
+        value: streak,
+        word: 'profile.numDays',
+        title: 'profile.statStreak',
+        tone: 'rose',
+      },
     ];
-    const track = document.createElement('div');
-    track.className = 'ticker-track';
-    track.append(...items.map(line), line(items[0]));
-    stats.replaceChildren(track);
-    this.tickerIndex = (this.tickerIndex || 0) % items.length;
-    track.style.transform = `translateY(${(-this.tickerIndex / (items.length + 1)) * 100}%)`;
+    this.tickerIndex = (this.tickerIndex || 0) % this.panelStatItems.length;
+    // The card on show is drawn again with the new figures, without moving
+    this.showPanelStat(this.tickerIndex, { animate: false });
   }
 
-  // The ticker moves up one line every few seconds (not while the pointer is on it)
+  // One figure in the panel's head: its icon on a disc of its color, its number counting up, its
+  // word under it; three dots under them say which of the three it is
+  showPanelStat(index, { animate = true } = {}) {
+    const box = document.getElementById('sidebarStats');
+    const item = this.panelStatItems?.[index];
+    if (!box || !item) return;
+    const card = document.createElement('div');
+    card.className = `stat-reel-card tone-${item.tone}`;
+    card.title = i18n.t(item.title, { count: item.value });
+    const disc = document.createElement('span');
+    disc.className = 'stat-reel-disc';
+    disc.innerHTML = `<i class="fas ${item.icon}"></i>`;
+    const text = document.createElement('span');
+    text.className = 'stat-reel-text';
+    const num = document.createElement('b');
+    const word = document.createElement('small');
+    word.textContent = i18n.t(item.word);
+    text.append(num, word);
+    card.append(disc, text);
+
+    let dots = box.querySelector('.stat-reel-dots');
+    let stage = box.querySelector('.stat-reel-stage');
+    if (!stage) {
+      stage = document.createElement('div');
+      stage.className = 'stat-reel-stage';
+      dots = document.createElement('div');
+      dots.className = 'stat-reel-dots';
+      box.replaceChildren(stage, dots);
+    }
+    dots.replaceChildren(
+      ...this.panelStatItems.map((it, i) => {
+        const dot = document.createElement('span');
+        dot.className = `tone-${it.tone}${i === index ? ' is-on' : ''}`;
+        return dot;
+      })
+    );
+
+    const locale = this.getLocale();
+    const old = stage.querySelector('.stat-reel-card:not(.is-leaving)');
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || !old || reduce) {
+      num.textContent = item.value.toLocaleString(locale);
+      stage.replaceChildren(card);
+      return;
+    }
+    // The old card turns up and away, the new one turns in from below and counts up to its number
+    old.classList.add('is-leaving');
+    card.classList.add('is-entering');
+    stage.appendChild(card);
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('is-entering')));
+    setTimeout(() => old.remove(), TICKER_MOVE_MS);
+    const started = performance.now();
+    const count = (now) => {
+      const t = Math.min(1, (now - started) / 700);
+      const eased = 1 - (1 - t) ** 3;
+      num.textContent = Math.round(item.value * eased).toLocaleString(locale);
+      if (t < 1) requestAnimationFrame(count);
+    };
+    num.textContent = '0';
+    requestAnimationFrame(count);
+  }
+
+  // The next figure every few seconds (not while the pointer is on it or the window is hidden)
   advanceTicker() {
     const box = document.getElementById('sidebarStats');
-    const track = box?.querySelector('.ticker-track');
-    if (!track || box.matches(':hover') || document.hidden) return;
-    const count = track.children.length - 1;
-    this.tickerIndex = (this.tickerIndex || 0) + 1;
-    const step = this.tickerIndex / track.children.length;
-    track.classList.add('is-moving');
-    track.style.transform = `translateY(${-step * 100}%)`;
-    // At the copy of the first line: back to the real first one, unseen
-    if (this.tickerIndex === count) {
-      setTimeout(() => {
-        track.classList.remove('is-moving');
-        this.tickerIndex = 0;
-        track.style.transform = 'translateY(0)';
-      }, TICKER_MOVE_MS + 20);
-    }
+    if (!box || !this.panelStatItems || box.matches(':hover') || document.hidden) return;
+    this.tickerIndex = ((this.tickerIndex || 0) + 1) % this.panelStatItems.length;
+    this.showPanelStat(this.tickerIndex);
   }
 
   // ============ Where the note is, in the title bar ============
