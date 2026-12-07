@@ -2,7 +2,7 @@
 // plain text or HTML file no toolbar, a Markdown file the toolbar of what Markdown says, written as
 // it reads, with no preview button); it cannot be copied, archived, exported, locked or looked back through its history, and none of those show.
 // Its viewer has a "File path" button. Titles keep the extension, also for file notes made before
-// (unless the title was changed); deleting one offers to delete the file too. Dragging files over
+// (unless the title was changed); deleting one offers to delete the file too (an ordinary note offers to skip the deleted notes). Dragging files over
 // the notes list shows where they open.
 
 export async function run() {
@@ -14,7 +14,7 @@ export async function run() {
     md: shown(a.toggleMarkdownBtn),
     sidebarBtn: shown(byId('toggleSidebar')),
     focus: shown(byId('focusModeBtn')),
-    sidebar: shown(a.editorSidebar),
+    sidebar: shown(a.noteProps),
     toolbar: shown(document.querySelector('.formatting-toolbar')),
   });
   const viewerButtons = () =>
@@ -161,7 +161,8 @@ export const expected = {
   noHistory: ['created'],
   txt: noButtons,
   // An ordinary note formats Markdown as it is typed: no preview button
-  plain: { md: false, sidebarBtn: true, focus: true, sidebar: true, toolbar: true },
+  // The note's properties are a row of chips under the title (no sidebar button any more)
+  plain: { md: false, sidebarBtn: false, focus: true, sidebar: true, toolbar: true },
   viewer: {
     file: {
       duplicateNoteBtn: false,
@@ -185,6 +186,7 @@ export const expected = {
     label: 'Dosyayı da sil',
     ticked: false,
   },
-  deletePlainNote: null,
+  // An ordinary note goes to the deleted notes; it can be deleted for good instead
+  deletePlainNote: { label: 'Kalıcı olarak sil', ticked: false },
   sidebarSetting: true,
 };

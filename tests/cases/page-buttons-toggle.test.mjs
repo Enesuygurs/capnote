@@ -1,5 +1,6 @@
-// The tags and archive buttons open their page, and a second click goes back to the screen they
-// were opened from (a note, the editor, another page or the home page), the button no longer active
+// A page's button in the left rail (the archive) opens its page, and a click on it on its own page
+// shows or hides the notes panel instead of going anywhere. The tags page's button goes back, on a
+// second click, to the screen it was opened from (the editor, another page), no longer active
 export async function run() {
   const a = window.app;
   a.createNewNote();
@@ -10,13 +11,16 @@ export async function run() {
       .filter((key) => !a[key].classList.contains('hidden'))
       .join();
   const active = (btn) => btn.classList.contains('active');
+  const panelShown = () => !document.getElementById('sidebar').classList.contains('hidden');
   const r = {};
 
   // From an open note
   a.archiveNavBtn.click();
   r.open = [where(), active(a.archiveNavBtn)];
   a.archiveNavBtn.click();
-  r.back = [where(), active(a.archiveNavBtn), a.currentNote.title];
+  r.panelHidden = [where(), active(a.archiveNavBtn), panelShown()];
+  a.archiveNavBtn.click();
+  r.panelBack = [where(), panelShown()];
 
   // From the editor: the edit is still there
   await a.editCurrentNote();
@@ -35,20 +39,15 @@ export async function run() {
   a.tagsNavBtn.click();
   r.backToArchive = where();
 
-  // From the home page
-  a.showWelcome();
-  a.archiveNavBtn.click();
-  a.archiveNavBtn.click();
-  r.home = where();
   return r;
 }
 
 export const expected = {
   open: ['archiveScreen', true],
-  back: ['noteViewer', false, 'Open note'],
+  panelHidden: ['archiveScreen', true, false],
+  panelBack: ['archiveScreen', true],
   tagsOpen: ['tagsScreen', true],
   backToEditor: ['noteEditor', false, 'Being edited'],
   switched: ['tagsScreen', false, true],
   backToArchive: 'archiveScreen',
-  home: 'welcomeScreen',
 };
