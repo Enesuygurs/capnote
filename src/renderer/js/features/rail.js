@@ -183,6 +183,20 @@ export class RailFeature {
     document
       .getElementById('railQuickNoteBtn')
       ?.addEventListener('click', () => window.electronAPI?.openQuickNote?.());
+    // A page's button on its own page shows or hides the notes panel (as Notes does on a note),
+    // rather than going anywhere
+    document.getElementById('appRail')?.addEventListener(
+      'click',
+      (e) => {
+        const item = e.target.closest('.rail-item[data-screens]');
+        if (!item || item.id === 'railNotesBtn') return;
+        if (!item.dataset.screens.split(' ').includes(this.currentScreen)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.toggleSidebar();
+      },
+      true
+    );
     // Notes: back to the open note (or the list); on the note already, it shows or hides the panel
     document.getElementById('railNotesBtn')?.addEventListener('click', () => {
       const sidebar = document.getElementById('sidebar');

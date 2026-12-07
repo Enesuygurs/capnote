@@ -283,6 +283,7 @@
     "quickNote": "Hızlı not"
   },
   "trash": {
+    "lockedNoView": "Kilitli notların içeriği görüntülenemez",
     "deleteTitle": "Notu sil",
     "deleteFolderTitle": "Klasörü sil",
     "title": "Silinenler",
@@ -303,6 +304,13 @@
     "deletedOn": "{date} tarihinde oluşturuldu",
     "daysLeft": "{count} gün içinde kalıcı olarak silinecek",
     "cannotRestoreLocked": "Bu not, silinmiş kilitli bir klasörün şifresiyle korunduğu için geri yüklenemiyor"
+  },
+  "gallery": {
+    "title": "Galeri",
+    "subtitle": "Kilitli olmayan notlarınızdaki tüm resimler",
+    "count": "· {count} resim",
+    "empty": "Notlarınızda henüz resim bulunmuyor",
+    "openNote": "Notu aç"
   },
   "props": {
     "mood": "Ruh hali",

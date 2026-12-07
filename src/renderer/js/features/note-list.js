@@ -59,9 +59,21 @@ export class NoteListFeature {
       .getElementById('pinnedSection')
       ?.classList.toggle('hidden', !pinnedList || !pinnedShown);
     this.setCount(document.getElementById('navPinnedCount'), pinnedShown);
-    // The notes' count leaves out the pinned notes (they have their own)
-    const pinnedNotes = pinnedList ? pinned.filter((item) => item.note).length : 0;
-    this.setCount(navCountEl, this.getVisibleNotesCount() - pinnedNotes, { alwaysShow: true });
+    // The notes' count leaves out what the pinned section shows: the pinned notes and the notes in
+    // pinned folders (and the folders inside them)
+    const pinnedNoteIds = new Set(pinned.filter((item) => item.note).map((item) => item.note.id));
+    const pinnedFolderIds = new Set(
+      pinned.filter((item) => item.folder).map((item) => item.folder.id)
+    );
+    const inPinnedFolder = (note) =>
+      !!note.folderId &&
+      (this.folderChain?.(note.folderId) || []).some((f) => pinnedFolderIds.has(f.id));
+    const listed = this.notes.filter(
+      (note) =>
+        this.matchesCurrentView(note) &&
+        !(pinnedList && (pinnedNoteIds.has(note.id) || inPinnedFolder(note)))
+    ).length;
+    this.setCount(navCountEl, listed, { alwaysShow: true });
     if (hasFolders) this.restoreFolderExpansion();
     this.renderEmptyNotesList();
 
