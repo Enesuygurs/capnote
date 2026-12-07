@@ -636,6 +636,8 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 /* At the right of the name: a figure (its icon in its color, its number, its word) over a chain
    of seven beads, whose shape says what the figure is (see showPanelStat) */
 .panel-stats {
+  /* The chain's own colors, the same in both themes: red streak, amber notes, blue folders */
+  --chain-empty: rgba(28, 25, 23, 0.07);
   flex: none;
   display: flex;
   flex-direction: column;
@@ -692,7 +694,7 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  background: var(--chain-empty);
   transition:
     height 420ms cubic-bezier(0.22, 1, 0.36, 1),
     border-radius 420ms ease,
@@ -705,9 +707,9 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 }
 
 .chain-beads span.is-today {
-  box-shadow:
-    0 0 0 1.5px var(--panel-bg),
-    0 0 0 3px color-mix(in srgb, var(--tone) 55%, transparent);
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 18%, transparent);
 }
 
 .chain-beads span.is-bar {
@@ -970,4 +972,29 @@ body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
 
 .sidebar-nav .folders-list:not(:empty) {
   margin-bottom: 4px;
+}
+
+.panel-stats[data-kind='streak'] {
+  --tone: #e5484d;
+}
+
+.panel-stats[data-kind='notes'] {
+  --tone: #f59e0b;
+}
+
+.panel-stats[data-kind='folders'] {
+  --tone: #3b82f6;
+}
+
+[data-theme='dark'] .panel-stats {
+  --chain-empty: rgba(255, 255, 255, 0.09);
+}
+
+/* The filter words: only their color changes under the pointer, never a background */
+.sidebar-top .segmented.filter-tabs .segment,
+.sidebar-top .segmented.filter-tabs .segment:hover,
+.sidebar-top .segmented.filter-tabs .segment:not(.active):hover,
+.sidebar-top .segmented.filter-tabs .segment.active {
+  background: transparent;
+  box-shadow: none;
 }
