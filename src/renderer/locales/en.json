@@ -307,7 +307,7 @@
   },
   "gallery": {
     "title": "Gallery",
-    "subtitle": "Every picture in your notes that are not locked",
+    "subtitle": "All visual content across your notes",
     "count": "· {count} pictures",
     "empty": "There are no pictures in your notes yet",
     "openNote": "Open note"

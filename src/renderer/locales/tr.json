@@ -307,7 +307,7 @@
   },
   "gallery": {
     "title": "Galeri",
-    "subtitle": "Kilitli olmayan notlarınızdaki tüm resimler",
+    "subtitle": "Notlarınızda yer alan tüm görsel içerikler",
     "count": "· {count} resim",
     "empty": "Notlarınızda henüz resim bulunmuyor",
     "openNote": "Notu aç"
@@ -623,7 +623,7 @@
     "subtitle": "Listede görünmeyen notlar ve klasörler; açın ya da arşivden çıkarın",
     "archive": "Arşivle",
     "unarchive": "Arşivden çıkar",
-    "badge": "Arşivde",
+    "badge": "Arşiv",
     "empty": "Arşivde not veya klasör yok",
     "archived": "{count} not arşivlendi",
     "unarchived": "{count} not arşivden çıkarıldı",
