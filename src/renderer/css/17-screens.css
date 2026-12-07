@@ -710,3 +710,96 @@
   justify-content: center;
   padding: var(--space-6);
 }
+
+/* ============ Gallery ============
+   Square tiles that fill the width, the picture cut to fill its tile; the note's name on a
+   shade along the bottom (a click on it opens the note, on the picture shows it large) */
+.gallery-count {
+  margin-left: 4px;
+  color: var(--text-muted);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+
+.gallery-tile {
+  position: relative;
+  aspect-ratio: 1;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--field);
+  cursor: zoom-in;
+}
+
+.gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.gallery-tile:hover img {
+  transform: scale(1.04);
+}
+
+.gallery-tile figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 22px 8px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.gallery-tile:hover figcaption {
+  opacity: 1;
+}
+
+.gallery-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.92);
+  color: #1c1917;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gallery-note span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A deleted note read in a dialog */
+.modal-content.note-preview {
+  width: min(720px, 92vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.note-preview .modal-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.note-preview-meta {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.note-preview .modal-body {
+  overflow-y: auto;
+}

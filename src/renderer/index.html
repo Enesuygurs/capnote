@@ -124,6 +124,14 @@
         </button>
         <button
           class="rail-item"
+          id="railGalleryBtn"
+          data-screens="gallery"
+          data-i18n-title="gallery.title"
+        >
+          <i class="fas fa-images"></i>
+        </button>
+        <button
+          class="rail-item"
           id="archiveNavBtn"
           data-screens="archive"
           data-i18n-title="archive.title"
@@ -522,6 +530,25 @@
           </div>
           <div class="page-body">
             <div id="archiveList" class="card-list"></div>
+          </div>
+        </div>
+
+        <!-- Gallery: the pictures of every note that is not locked -->
+        <div id="galleryScreen" class="screen gallery-screen hidden">
+          <div class="page-header">
+            <span class="page-icon tone-violet"><i class="fas fa-images"></i></span>
+            <div class="page-heading">
+              <h2 class="page-title" data-i18n="gallery.title">Galeri</h2>
+              <p class="page-subtitle">
+                <span data-i18n="gallery.subtitle"
+                  >Kilitli olmayan notlarınızdaki tüm resimler</span
+                >
+                <span id="galleryCount" class="gallery-count"></span>
+              </p>
+            </div>
+          </div>
+          <div class="page-body">
+            <div id="galleryGrid" class="gallery-grid"></div>
           </div>
         </div>
 

@@ -151,7 +151,7 @@ export class DeletedNotesFeature {
       const note = entry.note;
       const card = document.createElement('div');
       card.className = 'list-card trash-note';
-      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div></div><div class="list-card-actions"><button class="btn-tinted btn-small trash-restore"><i class="fas fa-rotate-left"></i> <span></span></button><button class="btn-icon btn-icon-sm btn-icon-danger trash-delete"><i class="fas fa-trash"></i></button></div>`;
+      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div></div><div class="list-card-actions"><button class="btn-secondary btn-small trash-view"><i class="fas fa-eye"></i> <span></span></button><button class="btn-tinted btn-small trash-restore"><i class="fas fa-rotate-left"></i> <span></span></button><button class="btn-icon btn-icon-sm btn-icon-danger trash-delete"><i class="fas fa-trash"></i></button></div>`;
       const title = card.querySelector('.list-card-title');
       if (note.isLocked) {
         const lock = document.createElement('i');
@@ -180,6 +180,13 @@ export class DeletedNotesFeature {
         .filter(Boolean)
         .join(' · ');
       card.querySelector('.trash-restore span').textContent = i18n.t('trash.restore');
+      const view = card.querySelector('.trash-view');
+      view.querySelector('span').textContent = i18n.t('messages.view');
+      if (note.isLocked) {
+        view.disabled = true;
+        view.title = i18n.t('trash.lockedNoView');
+      }
+      view.addEventListener('click', () => this.showNotePreview(note, entry));
       card.querySelector('.trash-delete').title = i18n.t('trash.deleteForGood');
       card
         .querySelector('.trash-restore')
@@ -189,6 +196,50 @@ export class DeletedNotesFeature {
         .addEventListener('click', () => this.deleteFromTrash(entry));
       list.appendChild(card);
     });
+  }
+
+  // A deleted note read in a dialog: its title, when it was written, its text; and the way back
+  showNotePreview(note, entry) {
+    document.getElementById('notePreviewModal')?.remove();
+    const modal = document.createElement('div');
+    modal.id = 'notePreviewModal';
+    modal.className = 'modal note-preview-modal';
+    modal.innerHTML = `<div class="modal-content note-preview"><div class="modal-header"><div class="modal-title"><h3></h3><small class="note-preview-meta"></small></div><button class="modal-close" type="button"><i class="fas fa-times"></i></button></div><div class="modal-body"><div class="formatted-content note-preview-body"></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary note-preview-close"></button><button type="button" class="btn btn-primary note-preview-restore"><i class="fas fa-rotate-left"></i> <span></span></button></div></div>`;
+    modal.querySelector('h3').textContent = note.title || i18n.t('messages.untitledNote');
+    modal.querySelector('.note-preview-meta').textContent = new Date(
+      note.createdAt || entry.deletedAt
+    ).toLocaleString(this.getLocale(), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const body = modal.querySelector('.note-preview-body');
+    if (note.isMarkdown && window.marked?.parse) {
+      body.innerHTML = this.sanitizeHtml(
+        window.marked.parse(String(note.content || '').replace(/</g, '&lt;'))
+      );
+    } else {
+      body.innerHTML = this.sanitizeHtml(note.content || '');
+    }
+    body.querySelectorAll('input, button, [contenteditable]').forEach((el) => {
+      el.disabled = true;
+      el.removeAttribute('contenteditable');
+    });
+    const close = () => this.hideModal(modal);
+    modal.querySelector('.note-preview-close').textContent = i18n.t('buttons.close');
+    modal.querySelector('.note-preview-restore span').textContent = i18n.t('trash.restore');
+    modal.querySelector('.modal-close').addEventListener('click', close);
+    modal.querySelector('.note-preview-close').addEventListener('click', close);
+    modal.addEventListener('click', (e) => e.target === modal && close());
+    modal.cancel = close;
+    modal.querySelector('.note-preview-restore').addEventListener('click', () => {
+      close();
+      this.restoreFromTrash(entry);
+    });
+    document.body.appendChild(modal);
+    this.showModal(modal);
   }
 
   setupDeletedNotes() {

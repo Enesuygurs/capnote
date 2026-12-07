@@ -283,6 +283,7 @@
     "quickNote": "Quick note"
   },
   "trash": {
+    "lockedNoView": "A locked note cannot be viewed",
     "deleteTitle": "Delete note",
     "deleteFolderTitle": "Delete folder",
     "title": "Recently deleted",
@@ -303,6 +304,13 @@
     "deletedOn": "Created {date}",
     "daysLeft": "Deleted for good within {count} days",
     "cannotRestoreLocked": "This note is protected by a deleted locked folder's password and cannot be restored"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "subtitle": "Every picture in your notes that are not locked",
+    "count": "· {count} pictures",
+    "empty": "There are no pictures in your notes yet",
+    "openNote": "Open note"
   },
   "props": {
     "mood": "Mood",

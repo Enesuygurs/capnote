@@ -20,6 +20,7 @@ import { NotePropsFeature } from './features/note-props.js';
 import { ProfileFeature } from './features/profile.js';
 import { RailFeature } from './features/rail.js';
 import { DeletedNotesFeature } from './features/deleted-notes.js';
+import { GalleryFeature } from './features/gallery.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { UiFeature } from './features/ui.js';
@@ -132,6 +133,7 @@ export class CapnoteApp {
     // The icon rail, the panel's name and counts, the saved state and the title bar's path
     this.setupRail();
     this.setupDeletedNotes();
+    this.setupGallery();
     // The older to-do page's tasks move into a note (the tasks page reads the notes)
     await this.migrateTodoSections();
     window.electronAPI?.setLanguage?.(i18n.getLanguage());
@@ -812,6 +814,7 @@ applyFeatures(CapnoteApp, [
   ProfileFeature,
   RailFeature,
   DeletedNotesFeature,
+  GalleryFeature,
   NotificationsFeature,
   TodosFeature,
   UiFeature,
