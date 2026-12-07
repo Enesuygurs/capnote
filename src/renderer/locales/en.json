@@ -252,6 +252,7 @@
     "every_monthly": "Every month"
   },
   "profile": {
+    "streakWord": "day streak",
     "displayName": "Display name",
     "numNotes": "notes",
     "numFolders": "folders",

@@ -4,9 +4,8 @@
 
 import { i18n } from '../i18n.js';
 
-// The panel's ticker: how long each figure shows, and how long the move up takes
+// The panel's figures: how long each one shows
 const TICKER_SHOW_MS = 3600;
-const TICKER_MOVE_MS = 520;
 
 export class RailFeature {
   // The rail's button for the screen on screen is marked
@@ -42,8 +41,32 @@ export class RailFeature {
     } catch {
       streak = 0;
     }
+    // The last seven days, today last: whether there was writing that day, and how many notes
+    // were made that day
+    const now = this.dashboardNow?.() || new Date();
+    const written = this.writingDays?.() || new Set();
+    const week = [];
+    for (let i = 6; i >= 0; i--) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = this.dayKey?.(day);
+      week.push({
+        on: written.has(key),
+        today: i === 0,
+        made: (this.notes || []).filter((n) => n.createdAt && this.dayKey(n.createdAt) === key)
+          .length,
+      });
+    }
     this.panelStatItems = [
       {
+        kind: 'streak',
+        icon: 'fa-fire',
+        value: streak,
+        word: 'profile.streakWord',
+        title: 'profile.statStreak',
+        tone: 'rose',
+      },
+      {
+        kind: 'notes',
         icon: 'fa-file-lines',
         value: notes,
         word: 'profile.numNotes',
@@ -51,75 +74,87 @@ export class RailFeature {
         tone: 'amber',
       },
       {
+        kind: 'folders',
         icon: 'fa-folder',
         value: folders,
         word: 'profile.numFolders',
         title: 'profile.statFolders',
         tone: 'blue',
       },
-      {
-        icon: 'fa-fire',
-        value: streak,
-        word: 'profile.numDays',
-        title: 'profile.statStreak',
-        tone: 'rose',
-      },
     ];
+    this.panelWeek = week;
     this.tickerIndex = (this.tickerIndex || 0) % this.panelStatItems.length;
-    // The card on show is drawn again with the new figures, without moving
     this.showPanelStat(this.tickerIndex, { animate: false });
   }
 
-  // One figure in the panel's head: its icon on a disc of its color, its number counting up, its
-  // word under it
+  // The chain: a number with its icon and word on top, seven beads under it. For the streak the
+  // beads are the last seven days (the written ones red, today ringed); for the notes they grow
+  // into bars of the notes made each day; for the folders they turn into a row of blue squares,
+  // one for each folder. Moving to the next figure, the beads change shape in place.
   showPanelStat(index, { animate = true } = {}) {
     const box = document.getElementById('sidebarStats');
     const item = this.panelStatItems?.[index];
     if (!box || !item) return;
-    const card = document.createElement('div');
-    card.className = `stat-reel-card tone-${item.tone}`;
-    card.title = i18n.t(item.title, { count: item.value });
-    const disc = document.createElement('span');
-    disc.className = 'stat-reel-disc';
-    disc.innerHTML = `<i class="fas ${item.icon}"></i>`;
-    const text = document.createElement('span');
-    text.className = 'stat-reel-text';
-    const num = document.createElement('b');
-    const word = document.createElement('small');
-    word.textContent = i18n.t(item.word);
-    text.append(num, word);
-    card.append(disc, text);
-
-    let stage = box.querySelector('.stat-reel-stage');
-    if (!stage) {
-      stage = document.createElement('div');
-      stage.className = 'stat-reel-stage';
-      box.replaceChildren(stage);
+    let head = box.querySelector('.chain-head');
+    let beads = box.querySelector('.chain-beads');
+    if (!head || !beads) {
+      head = document.createElement('div');
+      head.className = 'chain-head';
+      beads = document.createElement('div');
+      beads.className = 'chain-beads';
+      for (let i = 0; i < 7; i++) beads.appendChild(document.createElement('span'));
+      box.replaceChildren(head, beads);
     }
+    box.dataset.kind = item.kind;
+    box.className = `panel-stats tone-${item.tone}`;
+    box.title = i18n.t(item.title, { count: item.value });
 
-    const locale = this.getLocale();
-    const old = stage.querySelector('.stat-reel-card:not(.is-leaving)');
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!animate || !old || reduce) {
-      num.textContent = item.value.toLocaleString(locale);
-      stage.replaceChildren(card);
-      return;
-    }
-    // The old card turns up and away, the new one turns in from below and counts up to its number
-    old.classList.add('is-leaving');
-    card.classList.add('is-entering');
-    stage.appendChild(card);
-    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('is-entering')));
-    setTimeout(() => old.remove(), TICKER_MOVE_MS);
-    const started = performance.now();
-    const count = (now) => {
-      const t = Math.min(1, (now - started) / 700);
-      const eased = 1 - (1 - t) ** 3;
-      num.textContent = Math.round(item.value * eased).toLocaleString(locale);
-      if (t < 1) requestAnimationFrame(count);
+    const locale = this.getLocale();
+    const drawHead = () => {
+      head.innerHTML = `<i class="fas ${item.icon}"></i><b></b><span></span>`;
+      head.querySelector('b').textContent = item.value.toLocaleString(locale);
+      head.querySelector('span').textContent = i18n.t(item.word);
     };
-    num.textContent = '0';
-    requestAnimationFrame(count);
+    if (animate && !reduce) {
+      head.classList.add('is-swapping');
+      setTimeout(() => {
+        drawHead();
+        head.classList.remove('is-swapping');
+        const b = head.querySelector('b');
+        const started = performance.now();
+        const count = (t) => {
+          const k = Math.min(1, (t - started) / 600);
+          b.textContent = Math.round(item.value * (1 - (1 - k) ** 3)).toLocaleString(locale);
+          if (k < 1) requestAnimationFrame(count);
+        };
+        b.textContent = '0';
+        requestAnimationFrame(count);
+      }, 180);
+    } else {
+      drawHead();
+    }
+
+    const week = this.panelWeek || [];
+    const most = Math.max(1, ...week.map((d) => d.made));
+    [...beads.children].forEach((bead, i) => {
+      const day = week[i] || {};
+      bead.className = '';
+      bead.style.height = '';
+      bead.style.transitionDelay = animate && !reduce ? `${i * 45}ms` : '0ms';
+      if (item.kind === 'streak') {
+        bead.classList.add('is-dot');
+        bead.classList.toggle('is-on', !!day.on);
+        bead.classList.toggle('is-today', !!day.today);
+      } else if (item.kind === 'notes') {
+        bead.classList.add('is-bar');
+        bead.classList.toggle('is-on', day.made > 0);
+        bead.style.height = `${Math.max(3, Math.round((day.made / most) * 12))}px`;
+      } else {
+        bead.classList.add('is-square');
+        bead.classList.toggle('is-on', i < Math.min(7, item.value));
+      }
+    });
   }
 
   // The next figure every few seconds (not while the pointer is on it or the window is hidden)

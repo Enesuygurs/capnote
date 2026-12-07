@@ -633,88 +633,173 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   line-height: 20px;
 }
 
-/* At the right of the name: one figure at a time (notes, folders, the writing streak), its icon on
-   a disc of its color, its number counting up and its word under it, three dots under them for
-   which one it is. Every few seconds the card turns up and away and the next turns in from below. */
+/* At the right of the name: a figure (its icon in its color, its number, its word) over a chain
+   of seven beads, whose shape says what the figure is (see showPanelStat) */
 .panel-stats {
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  margin-right: 10px;
+  gap: 6px;
+  margin-right: 6px;
   cursor: default;
 }
 
-.stat-reel-stage {
-  position: relative;
-  height: 34px;
-  min-width: 92px;
-  perspective: 240px;
-}
-
-.stat-reel-card {
-  position: absolute;
-  right: 0;
-  top: 0;
+.chain-head {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
+  align-items: baseline;
+  gap: 5px;
+  height: 18px;
   white-space: nowrap;
-  transform-origin: 50% 50% -17px;
   transition:
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 420ms ease;
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
-.stat-reel-card.is-entering {
+.chain-head.is-swapping {
   opacity: 0;
-  transform: rotateX(-80deg) translateY(10px);
+  transform: translateY(-3px);
 }
 
-.stat-reel-card.is-leaving {
-  opacity: 0;
-  transform: rotateX(80deg) translateY(-10px);
-}
-
-.stat-reel-disc {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--tone) 16%, transparent);
+.chain-head i {
+  align-self: center;
   color: var(--tone);
-  font-size: 14px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
+  font-size: 12px;
 }
 
-.stat-reel-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1;
-}
-
-.stat-reel-text b {
+.chain-head b {
   color: var(--text-strong);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.stat-reel-text small {
-  margin-top: 3px;
+.chain-head span {
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
 }
 
+.chain-beads {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 12px;
+}
+
+.chain-beads span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  transition:
+    height 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 420ms ease,
+    background-color 420ms ease,
+    box-shadow 300ms ease;
+}
+
+.chain-beads span.is-on {
+  background: var(--tone);
+}
+
+.chain-beads span.is-today {
+  box-shadow:
+    0 0 0 1.5px var(--panel-bg),
+    0 0 0 3px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+.chain-beads span.is-bar {
+  border-radius: 2px;
+}
+
+.chain-beads span.is-square {
+  border-radius: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stat-reel-card {
+  .chain-head,
+  .chain-beads span {
     transition: none;
   }
+}
+
+/* ============ Search and filter, in type ============
+   The search is a plain line (a glass and its words, no box); the list filter is three large
+   words, the chosen one dark with an amber dot after it, the others faded */
+.sidebar-top .search-input {
+  height: 30px;
+  padding-left: 26px;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-md);
+}
+
+.sidebar-top .search-input:hover {
+  background: transparent;
+}
+
+.sidebar-top .search-input:focus {
+  box-shadow: none;
+}
+
+.sidebar-top .search-icon {
+  left: 6px;
+}
+
+.sidebar-top .search-shortcut {
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--text-muted) 75%, transparent);
+}
+
+.sidebar-top .search-container:focus-within .search-icon {
+  color: var(--accent-color);
+}
+
+.sidebar-top .segmented.filter-tabs {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0 0 2px;
+  padding: 0 6px;
+}
+
+.sidebar-top .filter-tabs .segment,
+.sidebar-top .filter-tabs .segment:hover,
+.sidebar-top .filter-tabs .segment.active {
+  flex: none;
+  position: relative;
+  height: auto;
+  padding: 0 7px 0 0;
+  background: transparent;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--text-muted) 70%, var(--panel-bg));
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 26px;
+  transition: color 160ms ease;
+}
+
+.sidebar-top .filter-tabs .segment:not(.active):hover {
+  color: var(--text-secondary);
+}
+
+.sidebar-top .filter-tabs .segment.active {
+  color: var(--text-strong);
+}
+
+.sidebar-top .filter-tabs .segment.active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-color);
 }
 
 /* Focus mode: only the note */
