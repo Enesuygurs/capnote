@@ -6,8 +6,9 @@ export async function run() {
   a.languageSelect.value = 'en';
   a.languageSelect.dispatchEvent(new Event('change'));
   return {
-    date: document.getElementById('reminderDateText').textContent,
-    time: document.getElementById('reminderTimeText').textContent,
+    date: document.querySelector('#reminderDateBtn .rem-row-label').textContent,
+    time: document.querySelector('#reminderTimeBtn .rem-row-label').textContent,
+    unset: document.getElementById('reminderDateText').textContent,
     imageButton: document.getElementById('browseImageBtn').getAttribute('aria-label'),
     iconButton: document.getElementById('editNoteBtn').getAttribute('aria-label'),
   };
@@ -16,6 +17,7 @@ export async function run() {
 export const expected = {
   date: 'Date',
   time: 'Time',
+  unset: 'Choose',
   imageButton: 'Image',
   iconButton: 'Edit',
 };

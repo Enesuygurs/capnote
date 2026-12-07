@@ -111,6 +111,10 @@ export async function run() {
   document.head.appendChild(still);
   const a = window.app;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // The figure beside the name turns every few seconds: it stays on its first one
+  a.advanceTicker = () => {};
+  a.tickerIndex = 0;
+  a.showPanelStat(0, { animate: false });
   // The overview counts from "today": a fixed day keeps its screenshot the same
   a.dashboardToday = '2026-03-02T12:00:00';
   a.calendarDate = null;
@@ -118,6 +122,10 @@ export async function run() {
   // Things that change with the clock
   const freeze = () => {
     if (a.noteDate) a.noteDate.textContent = 'Sunday, March 1, 2026';
+    // A note saved during the run says "edited just now" and today's date instead
+    const edited = document.getElementById('viewerEdited');
+    if (edited?.textContent) edited.textContent = 'Son düzenleme 9 ay önce';
+    if (a.lastModified) a.lastModified.textContent = '01.03.2026 12:30';
     document.querySelectorAll('.reminder-datetime-input').forEach((i) => (i.value = ''));
     a.renderReminderWhen();
     // Started from the test entry, the app reports Electron's version, which changes with updates
@@ -176,9 +184,9 @@ export async function run() {
     a.selectNote(byTitle('Weekly plan'));
     await a.editCurrentNote();
     await shot(theme + '-04-editor');
-    // The reminder's date picker, then its time picker, each open under its button
-    const side = document.querySelector('.editor-sidebar');
-    a.reminderDateBtn.scrollIntoView({ block: 'end' });
+    // The reminder's date picker, then its time picker, each open under its button (in the
+    // reminder chip's popover under the title)
+    a.togglePropsPopover('reminder');
     await wait(200);
     a.reminderDateBtn.click();
     a.reminderPicker.querySelector('[data-day="2026-03-05"]').click();
@@ -192,7 +200,7 @@ export async function run() {
     a.scrollTimeColumns();
     await shot(theme + '-04-reminder-time');
     a.resetReminderForm();
-    side.scrollTop = 0;
+    a.closePropsPopover();
     await wait(200);
     a.toggleMarkdownMode();
     await shot(theme + '-06-markdown-preview');

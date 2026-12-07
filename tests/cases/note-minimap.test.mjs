@@ -27,7 +27,12 @@ export async function run() {
   r.saved = a.settings.noteMinimap === true;
   r.shownInViewer = shown() && m().target?.el === a.viewerText;
   r.copiesTheNote = m().inner.querySelectorAll('h2').length;
-  r.textKeepsClear = getComputedStyle(a.viewerText).marginRight;
+  // The text ends before the map starts
+  {
+    const text = a.viewerText.getBoundingClientRect();
+    const map = m().map.getBoundingClientRect();
+    r.textKeepsClear = text.right <= map.left;
+  }
 
   // A click in the lower part of the map scrolls the note down
   const box = m().map.getBoundingClientRect();
@@ -75,7 +80,7 @@ export const expected = {
   saved: true,
   shownInViewer: true,
   copiesTheNote: 30,
-  textKeepsClear: '116px',
+  textKeepsClear: true,
   clickScrolls: true,
   boxFollows: true,
   shownInEditor: true,

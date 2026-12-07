@@ -26,7 +26,6 @@ export async function run() {
     },
     themeAttr: document.documentElement.getAttribute('data-theme'),
     inlineAccent: document.documentElement.style.getPropertyValue('--accent-color'),
-    sidebarHidden: a.editorSidebar.classList.contains('hidden'),
     welcome: !a.welcomeScreen.classList.contains('hidden'),
   };
 }
@@ -42,6 +41,5 @@ export const expected = {
   },
   themeAttr: null,
   inlineAccent: '#f59e0b',
-  sidebarHidden: false,
   welcome: true,
 };
