@@ -59,11 +59,6 @@ export const NOTE_DIALOGS = /* HTML */ `
     <!-- The user's own templates (saved from a note), filled when the menu opens -->
     <div class="menu-divider hidden" role="separator" id="userTemplatesDivider"></div>
     <div id="userTemplatesList"></div>
-    <div class="menu-divider" role="separator"></div>
-    <button class="menu-item" id="templateNewFolder" role="menuitem">
-      <i class="fas fa-folder-plus tone-amber"></i>
-      <span data-i18n="listMenu.newFolder">Klasör oluştur</span>
-    </button>
   </div>
 
   <!-- The day of a reminder: a month calendar -->
