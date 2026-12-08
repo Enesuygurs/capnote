@@ -79,7 +79,7 @@
   "placeholders": {
     "noteTitle": "Note title...",
     "noteContent": "Write your thoughts...",
-    "searchNotes": "Search notes...",
+    "searchNotes": "Search...",
     "addTag": "Add tag...",
     "folderName": "Enter folder name...",
     "password": "Enter password...",
@@ -648,6 +648,14 @@
     "image": "Image",
     "date": "Date",
     "time": "Time"
+  },
+  "searchBox": {
+    "all": "All",
+    "title": "Title",
+    "content": "Content",
+    "tags": "Tags",
+    "notes": "{count} notes",
+    "folders": "{count} folders"
   },
   "noteList": {
     "empty": "No notes yet",

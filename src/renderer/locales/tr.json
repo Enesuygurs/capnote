@@ -79,7 +79,7 @@
   "placeholders": {
     "noteTitle": "Not başlığı...",
     "noteContent": "Düşüncelerinizi yazın...",
-    "searchNotes": "Notlarda ara...",
+    "searchNotes": "Ara...",
     "addTag": "Etiket ekle...",
     "folderName": "Klasör adını girin...",
     "password": "Şifre girin...",
@@ -648,6 +648,14 @@
     "image": "Görsel",
     "date": "Tarih",
     "time": "Saat"
+  },
+  "searchBox": {
+    "all": "Tümü",
+    "title": "Başlık",
+    "content": "İçerik",
+    "tags": "Etiket",
+    "notes": "{count} not",
+    "folders": "{count} klasör"
   },
   "noteList": {
     "empty": "Henüz not yok",

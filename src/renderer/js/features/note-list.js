@@ -254,11 +254,17 @@ export class NoteListFeature {
   }
 
   // Decide if a note matches searchTerm, including mood/weather keyword mapping
+  // (only in the title, the text or the tags when the search is narrowed to one of them)
   noteMatchesText(note, searchTerm) {
-    if (this.normalizeForSearch(note.title).includes(searchTerm)) return true;
-    if (this.searchableText(note).includes(searchTerm)) return true;
-    if ((note.tags || []).some((tag) => this.normalizeForSearch(tag).includes(searchTerm)))
-      return true;
+    const scope = this.searchScope || 'all';
+    const inTitle = () => this.normalizeForSearch(note.title).includes(searchTerm);
+    const inText = () => this.searchableText(note).includes(searchTerm);
+    const inTags = () =>
+      (note.tags || []).some((tag) => this.normalizeForSearch(tag).includes(searchTerm));
+    if (scope === 'title') return inTitle();
+    if (scope === 'content') return inText();
+    if (scope === 'tags') return inTags();
+    if (inTitle() || inText() || inTags()) return true;
 
     // Mood and weather match a word that starts with the search term
     return (
@@ -863,6 +869,25 @@ export class NoteListFeature {
     this.updateNotesList();
     // Rebuild folders so search results hide/show folders correctly
     this.updateFoldersList();
+    this.updateSearchExtra();
+  }
+
+  // Under the search, while there is one: "3 notes · 1 folder" and the chips of where to look
+  updateSearchExtra() {
+    const box = document.getElementById('searchExtra');
+    if (!box) return;
+    const term = this.currentSearchTerm();
+    box.classList.toggle('hidden', !term);
+    document.getElementById('searchContainer')?.classList.toggle('has-term', !!term);
+    if (!term) return;
+    const found = this.notes.filter((note) => this.matchesCurrentView(note));
+    const folders = new Set(found.map((n) => n.folderId).filter(Boolean)).size;
+    const parts = [i18n.t('searchBox.notes', { count: found.length })];
+    if (folders) parts.push(i18n.t('searchBox.folders', { count: folders }));
+    document.getElementById('searchMeta').textContent = parts.join(' · ');
+    box.querySelectorAll('.search-scope').forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.scope === (this.searchScope || 'all'));
+    });
   }
 
   changeFilter(filter) {
@@ -876,6 +901,7 @@ export class NoteListFeature {
     this.updateNotesList();
     // Folders hidden by the previous filter come back (and empty ones hide)
     this.updateFoldersList();
+    this.updateSearchExtra();
   }
 
   changeSorting(sort) {
@@ -993,6 +1019,13 @@ export class NoteListFeature {
 
     // Search and filters
     this.searchInput.addEventListener('input', (e) => this.searchNotes(e.target.value));
+    document.querySelectorAll('#searchExtra .search-scope').forEach((chip) => {
+      chip.addEventListener('mousedown', (e) => e.preventDefault());
+      chip.addEventListener('click', () => {
+        this.searchScope = chip.dataset.scope;
+        this.searchNotes();
+      });
+    });
 
     this.sortBtn?.addEventListener('click', () => this.toggleSort());
 

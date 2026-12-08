@@ -199,6 +199,24 @@
             />
             <kbd class="search-shortcut" id="searchShortcut" aria-hidden="true">Ctrl + K</kbd>
           </div>
+          <!-- While searching: how much was found, and where to look -->
+          <div class="search-extra hidden" id="searchExtra">
+            <div class="search-meta" id="searchMeta"></div>
+            <div class="search-scopes" role="group">
+              <button type="button" class="search-scope active" data-scope="all">
+                <span data-i18n="searchBox.all">Tümü</span>
+              </button>
+              <button type="button" class="search-scope" data-scope="title">
+                <span data-i18n="searchBox.title">Başlık</span>
+              </button>
+              <button type="button" class="search-scope" data-scope="content">
+                <span data-i18n="searchBox.content">İçerik</span>
+              </button>
+              <button type="button" class="search-scope" data-scope="tags">
+                <span data-i18n="searchBox.tags">Etiket</span>
+              </button>
+            </div>
+          </div>
           <div class="segmented filter-tabs" role="tablist">
             <button class="segment active" data-filter="all" role="tab">
               <span data-i18n="nav.allNotes">Tümü</span>

@@ -730,14 +730,69 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 }
 
 /* ============ Search and filter, in type ============
-   The search is a plain line (a glass and its words, no box); the list filter is three large
-   words, the chosen one dark with an amber dot after it, the others faded */
+   The search is written in the size of the filter words (faded until something is typed, then
+   dark with an amber glass and caret); while searching, what was found and where to look show
+   under it. The list filter is three large words, the chosen one dark with an amber dot. */
 .sidebar-top .search-input {
   height: 30px;
-  padding-left: 26px;
+  padding-left: 30px;
   background: transparent;
   border-radius: var(--radius-sm);
-  font-size: var(--fs-md);
+  color: var(--text-strong);
+  caret-color: var(--accent-color);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.sidebar-top .search-input::placeholder {
+  color: color-mix(in srgb, var(--text-muted) 55%, var(--panel-bg));
+}
+
+.sidebar-top .search-container .search-icon {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--text-muted) 55%, var(--panel-bg));
+}
+
+.sidebar-top .search-container.has-term .search-icon {
+  color: var(--accent-color);
+}
+
+.search-extra {
+  padding: 0 6px 6px;
+}
+
+.search-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.search-scopes {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.search-scope {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--field);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.search-scope:hover {
+  background: var(--field-hover);
+}
+
+.search-scope.active {
+  background: var(--text-strong);
+  color: var(--panel-bg);
 }
 
 .sidebar-top .search-input:hover {
@@ -752,10 +807,9 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   left: 6px;
 }
 
+/* The shortcut is not shown at this size: Ctrl+K still works */
 .sidebar-top .search-shortcut {
-  border: 0;
-  background: transparent;
-  color: color-mix(in srgb, var(--text-muted) 75%, transparent);
+  display: none;
 }
 
 .sidebar-top .search-container:focus-within .search-icon {
