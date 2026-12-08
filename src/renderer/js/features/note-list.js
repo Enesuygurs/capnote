@@ -771,6 +771,12 @@ export class NoteListFeature {
     }
 
     const folderId = target.folderId || null;
+    // Into a locked folder only as a move to it would be allowed
+    if (
+      sources.some((s) => (s.folderId || null) !== folderId) &&
+      this.blockedByFolderLock(folderId)
+    )
+      return;
     sources.forEach((source) => {
       // Moving is not an edit: "last edited" stays as it was
       if ((source.folderId || null) !== folderId) source.folderId = folderId;

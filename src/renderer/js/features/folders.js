@@ -406,6 +406,7 @@ export class FoldersFeature {
     const notesContainer = document.createElement('div');
     notesContainer.className = 'folder-notes-container';
     notesContainer.setAttribute('data-folder-id', folder.id);
+    this.wireFolderNotesDrop(notesContainer);
 
     // Add expandable functionality - only expand/collapse, no filtering
     // Initialize expanded state from folder.expanded; while searching, a folder (shown only when
@@ -677,6 +678,55 @@ export class FoldersFeature {
 
   // The notes a drag moves: the whole selection when the dragged note is part of it
   // Pinned notes in the selection stay where they are
+  // A note dragged over the space of an open folder's list (between its notes, or at their left):
+  // it goes before or after the nearest note there, into the folder. Without this the drop fell
+  // to the section under it (in the pinned section: pinned at the top level, not in the folder).
+  wireFolderNotesDrop(container) {
+    const nearest = (e) => {
+      const rows = [...container.children].filter((el) => el.matches('.note-item[data-note-id]'));
+      let best = null;
+      rows.forEach((row) => {
+        const r = row.getBoundingClientRect();
+        const d =
+          e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
+        if (!best || d < best.d) best = { row, d, before: e.clientY < r.top + r.height / 2 };
+      });
+      return best;
+    };
+    const clear = () =>
+      container
+        .querySelectorAll('.insert-before, .insert-after')
+        .forEach((el) => el.classList.remove('insert-before', 'insert-after'));
+    const usable = () => {
+      if (!this.draggedNoteId || this.pinnedDragItem?.()) return false;
+      const dragged = this.notes.find((n) => n.id === this.draggedNoteId);
+      return !!dragged && !dragged.isArchived;
+    };
+    container.addEventListener('dragover', (e) => {
+      if (!usable() || e.target.closest('.note-item')) return;
+      const spot = nearest(e);
+      if (!spot || spot.row.dataset.noteId === this.draggedNoteId) return;
+      e.preventDefault();
+      e.stopPropagation();
+      clear();
+      spot.row.classList.add(spot.before ? 'insert-before' : 'insert-after');
+    });
+    container.addEventListener('dragleave', (e) => {
+      if (!container.contains(e.relatedTarget)) clear();
+    });
+    container.addEventListener('drop', (e) => {
+      if (!usable() || e.target.closest('.note-item')) return;
+      const spot = nearest(e);
+      clear();
+      if (!spot || spot.row.dataset.noteId === this.draggedNoteId) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ids = this.draggedNoteIds(this.draggedNoteId);
+      if (!ids.includes(spot.row.dataset.noteId))
+        this.reorderNote(ids, spot.row.dataset.noteId, spot.before);
+    });
+  }
+
   draggedNoteIds(noteId) {
     if (!(this.selectedNoteIds.has(noteId) && this.selectedNoteIds.size > 1)) return [noteId];
     return [...this.selectedNoteIds].filter(
