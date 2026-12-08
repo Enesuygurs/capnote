@@ -730,8 +730,8 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 }
 
 /* ============ Search and filter ============
-   The search is a soft grey pill with its shortcut as a small key; in use it turns white with a
-   thin amber ring, and a cross at its right empties it. The list filter is three large words,
+   The search is a soft grey pill with its shortcut as a small key, no lines anywhere; in use it
+   turns white with a faint shadow, and a cross at its right empties it. The list filter is three large words,
    the chosen one dark with an amber dot after it, the others faded. */
 .sidebar-top .search-input {
   height: 34px;
@@ -750,9 +750,7 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 
 .sidebar-top .search-input:focus {
   background: var(--card);
-  box-shadow:
-    0 0 0 1px var(--accent-color),
-    0 0 0 4px color-mix(in srgb, var(--accent-color) 18%, transparent);
+  box-shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
 }
 
 .sidebar-top .search-icon {
@@ -765,7 +763,6 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   border: 0;
   border-radius: 6px;
   background: var(--card);
-  box-shadow: 0 1px 0 var(--divider);
   color: var(--text-muted);
 }
 
