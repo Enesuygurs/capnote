@@ -452,6 +452,73 @@ export class EditorFeature {
     selection.addRange(range);
   }
 
+  // The caret stands only in the text of a line (where it is not, it is not drawn: see
+  // 05-editor.css, so its moving back is never seen). Left anywhere else (beside a task's box, in the
+  // note itself between its blocks, in a list between its items) it goes into a line's text:
+  // - beside a task's box: the start of that task's text; but when it came from that text (the
+  //   left arrow at its start), the end of the line before
+  // - between blocks: the next line's start, or the end of the one before when it was moving back
+  // True when it was moved.
+  snapCaretIntoLine() {
+    const sel = window.getSelection();
+    if (!sel?.rangeCount || !sel.isCollapsed) return false;
+    const { startContainer: node, startOffset: offset } = sel.getRangeAt(0);
+    const ed = this.richEditor;
+    if (!ed.contains(node)) return false;
+    const last = this.lastCaretPoint;
+    const here = document.createRange();
+    here.setStart(node, offset);
+    const backward =
+      !!last && last.node.isConnected && here.comparePoint(last.node, last.offset) > 0;
+    const keep = () => {
+      this.lastCaretPoint = { node, offset };
+      return false;
+    };
+    const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    const lines = () =>
+      [
+        ...ed.querySelectorAll('p, h1, h2, h3, h4, blockquote, pre, li, .checklist-item > label'),
+      ].filter((line) => !line.querySelector('p, li, .checklist-item, pre, blockquote'));
+    let target = null;
+    let atEnd = false;
+    const item = el.closest('.checklist-item');
+    if (item && ed.contains(item)) {
+      const label = item.querySelector('label');
+      if (!label || label.contains(node)) return keep();
+      const fromThisText = backward && last && label.contains(last.node);
+      if (fromThisText) {
+        const all = lines();
+        target = all[all.indexOf(label) - 1] || null;
+        atEnd = true;
+        if (!target) target = label;
+      } else {
+        target = label;
+        // After the text only when the caret is past its end
+        atEnd = here.comparePoint(label, label.childNodes.length) < 0;
+      }
+    } else if (node === ed || el.matches('ul, ol, .checklist')) {
+      const all = lines();
+      if (!all.length) return keep();
+      const next = all.find((line) => here.comparePoint(line, 0) >= 0);
+      const prev = [...all].reverse().find((line) => here.comparePoint(line, 0) < 0);
+      if (backward && prev) {
+        target = prev;
+        atEnd = true;
+      } else {
+        target = next || prev;
+        atEnd = !next;
+      }
+    } else return keep();
+    if (!target) return keep();
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    range.collapse(!atEnd);
+    this.lastCaretPoint = { node: range.startContainer, offset: range.startOffset };
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return true;
+  }
+
   clearSavedSelection() {
     this.savedSelection = null;
   }
@@ -505,6 +572,7 @@ export class EditorFeature {
     // Selection change for the entire document
     document.addEventListener('selectionchange', () => {
       if (document.activeElement === this.richEditor) {
+        if (this.snapCaretIntoLine()) return;
         this.captureEditorSelection();
         this.updateFormatPanelFromSelection();
       }
