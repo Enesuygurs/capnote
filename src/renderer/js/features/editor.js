@@ -452,7 +452,8 @@ export class EditorFeature {
     selection.addRange(range);
   }
 
-  // The caret stands only in the text of a line. Left anywhere else (beside a task's box, in the
+  // The caret stands only in the text of a line (where it is not, it is not drawn: see
+  // 05-editor.css, so its moving back is never seen). Left anywhere else (beside a task's box, in the
   // note itself between its blocks, in a list between its items) it goes into a line's text:
   // - beside a task's box: the start of that task's text; but when it came from that text (the
   //   left arrow at its start), the end of the line before
@@ -495,14 +496,8 @@ export class EditorFeature {
         // After the text only when the caret is past its end
         atEnd = here.comparePoint(label, label.childNodes.length) < 0;
       }
-    } else if (
-      node === ed ||
-      el.matches('ul, ol, .checklist') ||
-      this.isPictureLine(el.closest('p, div:not(.checklist)'))
-    ) {
-      // A line that is only a picture counts as a gap too: the caret would be a tiny line at
-      // the picture's lower corner
-      const all = lines().filter((line) => !this.isPictureLine(line));
+    } else if (node === ed || el.matches('ul, ol, .checklist')) {
+      const all = lines();
       if (!all.length) return keep();
       const next = all.find((line) => here.comparePoint(line, 0) >= 0);
       const prev = [...all].reverse().find((line) => here.comparePoint(line, 0) < 0);
@@ -522,17 +517,6 @@ export class EditorFeature {
     sel.removeAllRanges();
     sel.addRange(range);
     return true;
-  }
-
-  // A paragraph with a picture and no text
-  isPictureLine(line) {
-    return (
-      !!line &&
-      line !== this.richEditor &&
-      this.richEditor.contains(line) &&
-      !!line.querySelector('img') &&
-      !line.textContent.trim()
-    );
   }
 
   clearSavedSelection() {

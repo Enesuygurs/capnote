@@ -1216,3 +1216,33 @@
 .note-title-input[readonly] {
   cursor: default;
 }
+
+/* The caret is drawn only in the text of a line. Beside a task's box or between blocks (where it
+   lands for a moment before snapCaretIntoLine moves it into a line) it is not seen. An empty note
+   keeps its caret. */
+#noteContentEditable:not(:empty),
+#noteContentEditable .checklist,
+#noteContentEditable .checklist-item,
+#noteContentEditable :is(ul, ol) {
+  caret-color: transparent;
+}
+
+#noteContentEditable
+  :is(
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    blockquote,
+    pre,
+    li,
+    td,
+    th,
+    label,
+    div:not(.checklist, .checklist-item)
+  ) {
+  caret-color: auto;
+}
