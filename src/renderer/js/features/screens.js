@@ -31,6 +31,10 @@ export class ScreensFeature {
     if (name !== 'editor' && this.isFocusMode()) this.setFocusMode(false);
     if (name !== 'viewer') this.clearVersionPreview?.();
     this.currentScreen = name;
+    // The open note's row is marked only while the note is on screen
+    this.setActiveNoteInList?.(
+      ['viewer', 'editor'].includes(name) ? (this.currentNote?.id ?? null) : null
+    );
 
     const navItems = {
       reminders: this.remindersNav,

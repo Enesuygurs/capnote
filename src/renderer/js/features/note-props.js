@@ -42,11 +42,11 @@ export class NotePropsFeature {
   }
 
   // The note's coming reminders, the nearest first
-  upcomingNoteReminders() {
-    if (!this.currentNote) return [];
+  upcomingNoteReminders(note = this.currentNote) {
+    if (!note) return [];
     const now = new Date();
     return (this.reminders || [])
-      .filter((r) => r.noteId === this.currentNote.id && !r.dismissed && new Date(r.datetime) > now)
+      .filter((r) => r.noteId === note.id && !r.dismissed && new Date(r.datetime) > now)
       .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
   }
 

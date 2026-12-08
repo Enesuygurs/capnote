@@ -779,6 +779,12 @@ export class EditorBlocksFeature {
     document.execCommand('defaultParagraphSeparator', false, 'p');
     // The first keystroke in an empty note goes into a paragraph
     this.richEditor.addEventListener('beforeinput', (e) => {
+      // A format turned on by its shortcut (Ctrl+B...) in an empty note: the line first, so the
+      // format waits in it for the text
+      if (e.inputType.startsWith('format')) {
+        this.ensureEditorLine();
+        return;
+      }
       if (!e.inputType.startsWith('insert') || this.richEditor.firstElementChild) return;
       if (this.richEditor.textContent.trim()) return;
       this.richEditor.innerHTML = '<p><br></p>';

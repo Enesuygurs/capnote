@@ -198,6 +198,15 @@
               class="search-input"
             />
             <kbd class="search-shortcut" id="searchShortcut" aria-hidden="true">Ctrl + K</kbd>
+            <button
+              type="button"
+              class="search-clear"
+              id="searchClear"
+              data-i18n-title="buttons.clear"
+              tabindex="-1"
+            >
+              <i class="fas fa-circle-xmark"></i>
+            </button>
           </div>
           <div class="segmented filter-tabs" role="tablist">
             <button class="segment active" data-filter="all" role="tab">
@@ -246,14 +255,15 @@
                   <i class="fas fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
                 </div>
                 <div class="nav-section-controls">
+                  <!-- New folders come from the list's right-click menu -->
                   <button
-                    class="nav-control-btn"
+                    class="nav-control-btn hidden"
                     id="addFolderBtn"
                     data-i18n-title="titles.addFolder"
                   >
                     <i class="fas fa-folder-plus"></i>
                   </button>
-                  <button class="nav-control-btn" id="tagsNavBtn" data-i18n-title="nav.tags">
+                  <button class="nav-control-btn hidden" id="tagsNavBtn" data-i18n-title="nav.tags">
                     <i class="fas fa-tags"></i>
                   </button>
                   <button class="nav-control-btn" id="sortBtn" data-i18n-title="titles.sort">
@@ -600,11 +610,20 @@
             <div class="page-heading">
               <h2 id="viewerTitle" class="page-title"></h2>
               <div class="page-meta viewer-meta">
-                <span id="viewerFolder" class="viewer-folder"></span>
-                <span id="viewerDate"></span>
-                <span id="viewerEdited" class="viewer-edited"></span>
-                <span id="viewerMood"></span>
-                <span id="viewerWeather"></span>
+                <!-- When the note was written and edited; if it has a mood, a weather or a
+                     reminder, they take turns with those every few seconds -->
+                <span id="viewerMetaSwap" class="viewer-meta-swap">
+                  <span class="viewer-meta-dates">
+                    <span id="viewerFolder" class="viewer-folder"></span>
+                    <span id="viewerDate"></span>
+                    <span id="viewerEdited" class="viewer-edited"></span>
+                  </span>
+                  <span class="viewer-meta-props hidden">
+                    <span id="viewerMood" class="viewer-prop"></span>
+                    <span id="viewerWeather" class="viewer-prop"></span>
+                    <span id="viewerReminder" class="viewer-prop viewer-reminder"></span>
+                  </span>
+                </span>
                 <div id="viewerTags" class="viewer-tags"></div>
                 <button id="viewerFile" class="chip viewer-file hidden" type="button">
                   <i class="fas fa-file"></i>

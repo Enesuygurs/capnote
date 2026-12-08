@@ -327,7 +327,12 @@ export class NoteListFeature {
     this.listedNoteIds.add(note.id);
     div.draggable = true;
     div.setAttribute('data-note-id', note.id);
-    div.classList.toggle('active', !!this.currentNote && this.currentNote.id === note.id);
+    div.classList.toggle(
+      'active',
+      !!this.currentNote &&
+        this.currentNote.id === note.id &&
+        ['viewer', 'editor'].includes(this.currentScreen)
+    );
     div.classList.toggle('pinned', !!note.isPinned);
     div.classList.toggle('locked', !!note.isLocked);
 
@@ -766,6 +771,12 @@ export class NoteListFeature {
     }
 
     const folderId = target.folderId || null;
+    // Into a locked folder only as a move to it would be allowed
+    if (
+      sources.some((s) => (s.folderId || null) !== folderId) &&
+      this.blockedByFolderLock(folderId)
+    )
+      return;
     sources.forEach((source) => {
       // Moving is not an edit: "last edited" stays as it was
       if ((source.folderId || null) !== folderId) source.folderId = folderId;
@@ -982,6 +993,14 @@ export class NoteListFeature {
 
     // Search and filters
     this.searchInput.addEventListener('input', (e) => this.searchNotes(e.target.value));
+    // The cross in the field empties the search and keeps the field in use
+    const clear = document.getElementById('searchClear');
+    clear?.addEventListener('mousedown', (e) => e.preventDefault());
+    clear?.addEventListener('click', () => {
+      this.searchInput.value = '';
+      this.searchNotes();
+      this.searchInput.focus();
+    });
 
     this.sortBtn?.addEventListener('click', () => this.toggleSort());
 
