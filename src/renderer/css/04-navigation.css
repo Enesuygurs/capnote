@@ -729,87 +729,67 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
   }
 }
 
-/* ============ Search and filter, in type ============
-   The search is written in the size of the filter words (faded until something is typed, then
-   dark with an amber glass and caret); while searching, what was found and where to look show
-   under it. The list filter is three large words, the chosen one dark with an amber dot. */
+/* ============ Search and filter ============
+   The search is a soft grey pill with its shortcut as a small key; in use it turns white with a
+   thin amber ring, and a cross at its right empties it. The list filter is three large words,
+   the chosen one dark with an amber dot after it, the others faded. */
 .sidebar-top .search-input {
-  height: 30px;
-  padding-left: 30px;
-  background: transparent;
-  border-radius: var(--radius-sm);
-  color: var(--text-strong);
-  caret-color: var(--accent-color);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.sidebar-top .search-input::placeholder {
-  color: color-mix(in srgb, var(--text-muted) 55%, var(--panel-bg));
-}
-
-.sidebar-top .search-container .search-icon {
-  font-size: 14px;
-  color: color-mix(in srgb, var(--text-muted) 55%, var(--panel-bg));
-}
-
-.sidebar-top .search-container.has-term .search-icon {
-  color: var(--accent-color);
-}
-
-.search-extra {
-  padding: 0 6px 6px;
-}
-
-.search-meta {
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 16px;
-}
-
-.search-scopes {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.search-scope {
-  height: 20px;
-  padding: 0 8px;
-  border-radius: var(--radius-full);
+  height: 34px;
+  padding: 0 34px 0 36px;
   background: var(--field);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-.search-scope:hover {
-  background: var(--field-hover);
-}
-
-.search-scope.active {
-  background: var(--text-strong);
-  color: var(--panel-bg);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-md);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .sidebar-top .search-input:hover {
-  background: transparent;
+  background: var(--field-hover);
 }
 
 .sidebar-top .search-input:focus {
-  box-shadow: none;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--accent-color),
+    0 0 0 4px color-mix(in srgb, var(--accent-color) 18%, transparent);
 }
 
 .sidebar-top .search-icon {
-  left: 6px;
+  left: 13px;
 }
 
-/* The shortcut is not shown at this size: Ctrl+K still works */
 .sidebar-top .search-shortcut {
+  right: 6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--divider);
+  color: var(--text-muted);
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
   display: none;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  color: var(--text-secondary);
+}
+
+.search-input:not(:placeholder-shown) ~ .search-clear {
+  display: grid;
+  place-items: center;
 }
 
 .sidebar-top .search-container:focus-within .search-icon {

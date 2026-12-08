@@ -14,6 +14,7 @@
     "pinned": "Pinned"
   },
   "buttons": {
+    "clear": "Clear",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -79,7 +80,7 @@
   "placeholders": {
     "noteTitle": "Note title...",
     "noteContent": "Write your thoughts...",
-    "searchNotes": "Search...",
+    "searchNotes": "Search notes...",
     "addTag": "Add tag...",
     "folderName": "Enter folder name...",
     "password": "Enter password...",
@@ -648,14 +649,6 @@
     "image": "Image",
     "date": "Date",
     "time": "Time"
-  },
-  "searchBox": {
-    "all": "All",
-    "title": "Title",
-    "content": "Content",
-    "tags": "Tags",
-    "notes": "{count} notes",
-    "folders": "{count} folders"
   },
   "noteList": {
     "empty": "No notes yet",

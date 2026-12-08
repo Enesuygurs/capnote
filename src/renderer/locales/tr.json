@@ -14,6 +14,7 @@
     "pinned": "Sabitlenenler"
   },
   "buttons": {
+    "clear": "Temizle",
     "save": "Kaydet",
     "cancel": "İptal",
     "delete": "Sil",
@@ -79,7 +80,7 @@
   "placeholders": {
     "noteTitle": "Not başlığı...",
     "noteContent": "Düşüncelerinizi yazın...",
-    "searchNotes": "Ara...",
+    "searchNotes": "Notlarda ara...",
     "addTag": "Etiket ekle...",
     "folderName": "Klasör adını girin...",
     "password": "Şifre girin...",
@@ -648,14 +649,6 @@
     "image": "Görsel",
     "date": "Tarih",
     "time": "Saat"
-  },
-  "searchBox": {
-    "all": "Tümü",
-    "title": "Başlık",
-    "content": "İçerik",
-    "tags": "Etiket",
-    "notes": "{count} not",
-    "folders": "{count} klasör"
   },
   "noteList": {
     "empty": "Henüz not yok",
