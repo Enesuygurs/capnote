@@ -107,10 +107,21 @@ export class EditorFormattingFeature {
       .addEventListener('click', () => this.insertList('ol'));
   }
 
+  // An empty note has no line yet: it gets its empty line before a format is turned on, with the
+  // caret in it. (Made by the first keystroke instead, the line would drop the format waiting
+  // for the text: bold, underline... turned on in a new note did nothing.)
+  ensureEditorLine() {
+    const ed = this.richEditor;
+    if (ed.firstElementChild || ed.textContent.trim()) return;
+    ed.innerHTML = '<p><br></p>';
+    this.placeCaret(ed.firstChild, 0);
+  }
+
   // Format methods
   applyFormat(command, value) {
     this.restoreEditorSelection();
     this.richEditor.focus();
+    this.ensureEditorLine();
 
     try {
       if (command === 'color') {
@@ -199,6 +210,7 @@ export class EditorFormattingFeature {
   toggleFormat(command) {
     this.restoreEditorSelection();
     this.richEditor.focus();
+    this.ensureEditorLine();
     document.execCommand(command);
     this.updateFormatButtons();
     this.captureEditorSelection();
@@ -207,6 +219,7 @@ export class EditorFormattingFeature {
   applyAlignment(align) {
     this.restoreEditorSelection();
     this.richEditor.focus();
+    this.ensureEditorLine();
     try {
       if (align === 'justify') {
         // Some browsers expect 'justifyFull' for full justification

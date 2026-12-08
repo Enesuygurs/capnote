@@ -327,7 +327,12 @@ export class NoteListFeature {
     this.listedNoteIds.add(note.id);
     div.draggable = true;
     div.setAttribute('data-note-id', note.id);
-    div.classList.toggle('active', !!this.currentNote && this.currentNote.id === note.id);
+    div.classList.toggle(
+      'active',
+      !!this.currentNote &&
+        this.currentNote.id === note.id &&
+        ['viewer', 'editor'].includes(this.currentScreen)
+    );
     div.classList.toggle('pinned', !!note.isPinned);
     div.classList.toggle('locked', !!note.isLocked);
 

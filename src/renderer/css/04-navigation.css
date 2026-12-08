@@ -451,6 +451,8 @@ body:has(#templateMenu:not(.hidden)) .new-note-more i {
 }
 
 .nav-section-chevron {
+  /* Before the section's name */
+  order: -1;
   font-size: 9px;
   color: var(--text-muted);
   transition: transform 0.15s ease;

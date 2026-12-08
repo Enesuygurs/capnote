@@ -95,6 +95,8 @@ export class ViewerFeature {
       this.viewerWeather,
       lockedNow ? null : this.findWeatherButton(note.weather)
     );
+    this.renderViewerReminder(lockedNow ? null : note);
+    this.startViewerMetaTicker();
 
     // Tags
     this.displayViewerTags(note.tags || []);
@@ -139,10 +141,12 @@ export class ViewerFeature {
     this.updateFavoriteButtons();
   }
 
-  // Shows a copy of an editor button's icon, named by its title; empty when nothing is selected
+  // Shows a copy of an editor button's icon and its name; empty when nothing is selected
   showMoodWeatherIcon(target, button) {
     const icon = button?.querySelector('i');
-    target.replaceChildren(...(icon ? [icon.cloneNode()] : []));
+    const label = document.createElement('span');
+    if (icon) label.textContent = i18n.t(button.dataset.i18nTitle);
+    target.replaceChildren(...(icon ? [icon.cloneNode(), label] : []));
     target.title = icon ? button.title : '';
     // Carries the key so the icon gets the same color as in the editor
     target.dataset.tone = icon ? button.dataset.mood || button.dataset.weather : '';
@@ -576,6 +580,52 @@ export class ViewerFeature {
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(box);
     requestAnimationFrame(() => box.classList.add('open'));
+  }
+
+  // Above the title, the dates and the note's mood, weather and reminder take turns, with the
+  // same fade and rise as the figures beside the name; with none of those, the dates stay
+  startViewerMetaTicker() {
+    clearInterval(this.viewerMetaTimer);
+    const swap = document.getElementById('viewerMetaSwap');
+    if (!swap) return;
+    const dates = swap.querySelector('.viewer-meta-dates');
+    const props = swap.querySelector('.viewer-meta-props');
+    swap.classList.remove('is-swapping');
+    dates.classList.remove('hidden');
+    props.classList.add('hidden');
+    const any = [...props.children].some((el) => el.childNodes.length);
+    if (!any) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.viewerMetaTimer = setInterval(() => {
+      if (document.hidden || swap.matches(':hover') || this.currentScreen !== 'viewer') return;
+      const flip = () => {
+        dates.classList.toggle('hidden');
+        props.classList.toggle('hidden');
+      };
+      if (reduce) return flip();
+      swap.classList.add('is-swapping');
+      setTimeout(() => {
+        flip();
+        swap.classList.remove('is-swapping');
+      }, 180);
+    }, 3600);
+  }
+
+  // Above the title: the note's next reminder (a bell, "Tomorrow 09:00"); none when it has none
+  renderViewerReminder(note) {
+    const box = document.getElementById('viewerReminder');
+    if (!box) return;
+    box.replaceChildren();
+    const [next, ...more] = note && !note.isVersionPreview ? this.upcomingNoteReminders(note) : [];
+    if (!next) return;
+    const date = new Date(next.datetime);
+    const pad = (n) => String(n).padStart(2, '0');
+    const bell = document.createElement('i');
+    bell.className = 'fas fa-bell';
+    const when = document.createElement('span');
+    when.textContent = `${this.relativeDayLabel(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}${more.length ? ` +${more.length}` : ''}`;
+    box.append(bell, when);
+    box.title = i18n.t('props.reminder');
   }
 
   // Above the title: the note's folder (a small square in its color and its name) and when it was

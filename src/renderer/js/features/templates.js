@@ -246,6 +246,11 @@ export class TemplatesFeature {
         else this.createNoteFromTemplate(name);
       });
     });
+    document.getElementById('templateNewFolder')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.templateMenu.classList.add('hidden');
+      this.showFolderModal();
+    });
     this.newNoteTemplatesBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       this.showTemplateMenu();

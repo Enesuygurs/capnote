@@ -30,6 +30,7 @@ export class EditorToolsFeature {
   applyBlockStyle(tag) {
     this.restoreEditorSelection();
     this.richEditor.focus();
+    this.ensureEditorLine();
     const line = this.styledLine();
     if (!line) return;
     if (line.tagName.toLowerCase() !== tag) this.retagLine(line, tag);
@@ -49,6 +50,7 @@ export class EditorToolsFeature {
   toggleQuote() {
     this.restoreEditorSelection();
     this.richEditor.focus();
+    this.ensureEditorLine();
     const range = this.caretRange();
     const quote = range && range.startContainer.parentElement?.closest('blockquote');
     if (quote && this.richEditor.contains(quote)) {

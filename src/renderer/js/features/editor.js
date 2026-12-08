@@ -430,6 +430,20 @@ export class EditorFeature {
     if (!this.savedSelection) return;
     const selection = window.getSelection();
     if (!selection) return;
+    // Already there: left alone. Setting the same place again would drop the formats waiting for
+    // the next keystroke (bold, then underline: only the underline was kept)
+    if (selection.rangeCount) {
+      const now = selection.getRangeAt(0);
+      const saved = this.savedSelection;
+      if (
+        this.richEditor?.contains(now.commonAncestorContainer) &&
+        now.startContainer === saved.startContainer &&
+        now.startOffset === saved.startOffset &&
+        now.endContainer === saved.endContainer &&
+        now.endOffset === saved.endOffset
+      )
+        return;
+    }
 
     selection.removeAllRanges();
     const range = this.savedSelection.cloneRange

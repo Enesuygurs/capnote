@@ -281,7 +281,8 @@
 
 .stat-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  /* The five figures always side by side, however narrow the window */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -857,14 +858,67 @@
 }
 
 /* ============ Viewer ============ */
-#viewerMood,
-#viewerWeather {
+/* The dates and the note's properties take turns in one place (see startViewerMetaTicker) */
+.viewer-meta-swap,
+.viewer-meta-dates,
+.viewer-meta-props {
   display: inline-flex;
-  color: var(--tone, var(--text-secondary));
+  align-items: center;
+  gap: 6px 8px;
 }
 
-#viewerMood:empty,
-#viewerWeather:empty {
+.viewer-meta-swap {
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.viewer-meta-swap.is-swapping {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+.viewer-meta-swap .hidden {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-meta-swap {
+    transition: none;
+  }
+}
+
+/* Above the title: the mood, the weather and the next reminder, each a small pill with its icon
+   and its name, in a light wash of its color (as in the editor's row under the title) */
+.viewer-prop {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tone, var(--accent-color)) 14%, transparent);
+  color: var(--text-strong);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.viewer-prop > i {
+  color: var(--tone, var(--accent-color));
+  font-size: 11px;
+}
+
+.viewer-reminder {
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.viewer-reminder > i {
+  color: inherit;
+}
+
+.viewer-prop:empty {
   display: none;
 }
 
@@ -1143,7 +1197,7 @@
   align-items: flex-start;
   min-height: 0;
   /* The title clear of the buttons on its line */
-  padding: 28px max(var(--doc-pad), 172px) 0 var(--doc-pad);
+  padding: 28px max(var(--doc-pad), 172px) 12px var(--doc-pad);
   background: transparent;
   border-bottom: 0;
 }
@@ -1198,13 +1252,13 @@
   border-radius: 2px;
 }
 
-.viewer-meta > #viewerDate::before,
-.viewer-meta > .viewer-edited::before {
+.viewer-meta-dates > #viewerDate::before,
+.viewer-meta-dates > .viewer-edited::before {
   content: '·';
   margin-right: 8px;
 }
 
-.viewer-meta > .viewer-folder:empty + #viewerDate::before {
+.viewer-meta-dates > .viewer-folder:empty + #viewerDate::before {
   content: none;
 }
 
@@ -1228,7 +1282,9 @@
   /* The scrollbar's 8px always kept, and taken off the right side, so the text sits in the
      middle whether the note scrolls or not */
   scrollbar-gutter: stable;
-  padding: 26px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
+  /* 12px under the title stay clear when the note is scrolled (the header's own space), and
+     the text starts a little lower than that */
+  padding: 6px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
 }
 
 #viewerText,
