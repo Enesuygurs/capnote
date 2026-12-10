@@ -351,6 +351,8 @@
     "noHistory": "Henüz düzenleme yok"
   },
   "messages": {
+    "folderFavorited": "\"{name}\" favorilere eklendi",
+    "folderUnfavorited": "\"{name}\" favorilerden çıkarıldı",
     "dropOutsideFolders": "Klasörden çıkar",
     "noteSaved": "Not kaydedildi!",
     "noteDeleted": "Not silindi",

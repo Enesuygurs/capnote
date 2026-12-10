@@ -869,7 +869,7 @@
 
 .viewer-meta-swap {
   /* One fixed height whichever side shows, so nothing under it moves when they turn */
-  height: 18px;
+  height: 24px;
   transition:
     opacity 180ms ease,
     transform 180ms ease;
@@ -895,20 +895,20 @@
 .viewer-prop {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 18px;
-  padding: 0 7px;
-  border-radius: var(--radius-sm);
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--tone, var(--accent-color)) 14%, transparent);
   color: var(--text-strong);
-  font-size: var(--fs-xs);
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .viewer-prop > i {
   color: var(--tone, var(--accent-color));
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .viewer-reminder {
@@ -1214,8 +1214,11 @@
 .note-viewer .viewer-meta,
 .note-editor .note-meta {
   order: -1;
-  min-height: 0;
-  margin: 0 0 12px;
+  /* 24px: the height of the mood and weather pills that take turns with the dates (the title
+     stays where it was: 24 + 6 is the 18 + 12 of before) */
+  min-height: 24px;
+  align-items: center;
+  margin: 0 0 6px;
   gap: 6px 8px;
   color: var(--text-muted);
   font-size: var(--fs-sm);
@@ -1224,6 +1227,8 @@
 
 .note-viewer #viewerTitle,
 .note-editor .note-title-input {
+  /* The input as tall as its line, so the letters that hang below (ğ, g, y) are not cut */
+  height: 36px;
   font-size: 30px;
   font-weight: 650;
   letter-spacing: -0.028em;
