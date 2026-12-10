@@ -27,14 +27,13 @@ export class EditorToolsFeature {
   }
 
   // ============ Text style ============
+  // Every line the selection touches takes the style (a list item or a quote's line comes out of
+  // it); the selection stays
   applyBlockStyle(tag) {
     this.restoreEditorSelection();
     this.richEditor.focus();
     this.ensureEditorLine();
-    const line = this.styledLine();
-    if (!line) return;
-    if (line.tagName.toLowerCase() !== tag) this.retagLine(line, tag);
-    this.trackContentChanges();
+    if (!this.convertLines(tag)) return;
     this.updateBlockStyleSelect();
   }
 
@@ -46,32 +45,20 @@ export class EditorToolsFeature {
   }
 
   // ============ Quote ============
-  // The line becomes a quote; in a quote, the quote becomes a line again
+  // The lines the selection touches become one quote; lines already quoted become text again
   toggleQuote() {
     this.restoreEditorSelection();
     this.richEditor.focus();
     this.ensureEditorLine();
-    const range = this.caretRange();
-    const quote = range && range.startContainer.parentElement?.closest('blockquote');
-    if (quote && this.richEditor.contains(quote)) {
-      this.retagLine(quote, 'p');
-    } else {
-      const line = this.styledLine();
-      if (!line) return;
-      this.retagLine(line, 'blockquote');
-    }
-    this.trackContentChanges();
+    this.convertLines('quote');
   }
 
   // ============ Divider ============
   insertDivider() {
     const hr = this.insertBlockAtCaret('<hr>');
     if (!hr) return;
-    // The caret goes to the start of the line below it
-    const next = hr.nextElementSibling;
-    if (next && /^(P|DIV|H[1-6])$/.test(next.tagName) && !next.matches('.checklist'))
-      this.placeCaret(next, 0);
-    else this.placeCaret(this.paragraphNextTo(hr), 0);
+    // The caret goes to an empty line below it, so what is typed next does not join a line
+    this.placeCaret(this.paragraphNextTo(hr), 0);
     this.trackContentChanges();
   }
 

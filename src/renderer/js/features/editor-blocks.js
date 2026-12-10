@@ -75,6 +75,18 @@ export class EditorBlocksFeature {
     holder.innerHTML = html;
     const block = holder.firstElementChild;
     const line = this.topBlockOf(range.endContainer);
+    // In a list or a task list the block goes after the caret's item: the list is split there
+    if (line && line.matches('ul, ol, .checklist')) {
+      const el =
+        range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement;
+      let item = el.closest('.checklist-item, li');
+      while (item && item.parentElement !== line) item = item.parentElement?.closest('li');
+      if (item && item.nextElementSibling) {
+        const tail = line.cloneNode(false);
+        while (item.nextElementSibling) tail.appendChild(item.nextElementSibling);
+        line.after(tail);
+      }
+    }
     const isEmptyLine = (el) =>
       /^(P|DIV|H[1-6])$/.test(el.tagName) &&
       !el.matches(BLOCKS) &&
@@ -236,12 +248,48 @@ export class EditorBlocksFeature {
 
   // ============ Code block ============
   insertCodeBlockInRich() {
-    // Selected lines go into the code block, a line each; else an empty one is added
+    // Selected lines go into the code block, a line each; else an empty one is added. In a code
+    // block it becomes lines of text again.
     this.restoreEditorSelection();
+    const at = this.caretRange();
+    const inCode =
+      at &&
+      (at.startContainer.nodeType === 1
+        ? at.startContainer
+        : at.startContainer.parentElement
+      )?.closest('pre');
+    if (inCode && this.richEditor.contains(inCode)) {
+      this.codeToLines(inCode, at);
+      return;
+    }
     if (this.caretRange() && !this.caretRange().collapsed && this.convertLines('code')) return;
     const block = this.insertBlockAtCaret(`<pre><code>${ZW}</code></pre>`);
     if (!block) return;
     this.placeCaret(block.querySelector('code').firstChild, 1);
+    this.trackContentChanges();
+  }
+
+  // A code block back to lines of text, one paragraph per line, the caret on its line
+  codeToLines(pre, range) {
+    const text = pre.textContent.replace(new RegExp(ZW, 'g'), '');
+    const before = document.createRange();
+    before.setStart(pre, 0);
+    before.setEnd(range.startContainer, range.startOffset);
+    const head = before.toString().replace(new RegExp(ZW, 'g'), '');
+    const lineIndex = head.split('\n').length - 1;
+    const column = head.length - head.lastIndexOf('\n') - 1;
+    const lines = text
+      .replace(/\n$/, '')
+      .split('\n')
+      .map((line) => {
+        const p = document.createElement('p');
+        if (line) p.textContent = line;
+        else p.innerHTML = '<br>';
+        return p;
+      });
+    pre.replaceWith(...lines);
+    const target = lines[Math.min(lineIndex, lines.length - 1)];
+    this.placeCaretAtTextOffset(target, Math.min(column, target.textContent.length));
     this.trackContentChanges();
   }
 
@@ -305,6 +353,9 @@ export class EditorBlocksFeature {
     // Every selected line becomes an item (or a line again); the browser's command only for a
     // table cell or a code block
     if (this.convertLines(type)) return;
+    // A code block holds no list
+    const spot = this.caretRange()?.startContainer;
+    if ((spot?.nodeType === 1 ? spot : spot?.parentElement)?.closest('pre')) return;
     // The caret's place in its line, as a text position: the command moves it to the start
     const lineOf = (r) =>
       r && (r.startContainer.parentElement?.closest('li') || this.topBlockOf(r.startContainer));
@@ -981,11 +1032,8 @@ export class EditorBlocksFeature {
     });
     this.richEditor.addEventListener('input', () => this.repairBrokenChecklists(), true);
     this.richEditor.addEventListener('input', () => this.wrapLooseLineAtCaret(), true);
-    this.richEditor.addEventListener('input', (e) => {
-      if (/^(delete|insertParagraph|insertLineBreak)/.test(e.inputType || '')) {
-        this.dropRedundantSpans();
-      }
-    });
+    // Any change can leave them: joining lines, typing over a selection that spans lines
+    this.richEditor.addEventListener('input', () => this.dropRedundantSpans());
 
     // Toolbar buttons keep the caret in the note (a pressed button would take the focus)
     document.querySelectorAll('.formatting-toolbar button').forEach((btn) => {

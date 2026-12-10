@@ -1,10 +1,11 @@
-// Turning lines into a bulleted list, a numbered list or a task list, and back. Every line the
-// selection touches is converted on its own: a list item, a task, a paragraph or a heading, and
-// each line of a paragraph split by line breaks. Nothing is merged into one line and nothing is
-// dropped. When every touched line already is of that kind, they become plain lines again.
+// Turning lines into a bulleted list, a numbered list, a task list, a quote, a heading or plain
+// text, and back. Every line the selection touches is converted on its own: a list item, a task,
+// a paragraph or a heading, a quote's line, and each line of a paragraph split by line breaks.
+// Nothing is merged into one line and nothing is dropped. When every touched line already is a
+// list, task or quote of that kind, they become plain lines again (a heading stays a heading).
 //
-// A line is { kind: 'ul' | 'ol' | 'task' | 'p', html, checked, tag } (tag: the paragraph's or
-// heading's own tag, kept for lines that stay as they are).
+// A line is { kind: 'ul' | 'ol' | 'task' | 'quote' | 'p', html, checked, tag, style } (tag: the
+// paragraph's or heading's own tag; style: its alignment, kept when it becomes another line).
 
 const LINE_BLOCKS = /^(P|DIV|H[1-6])$/;
 
@@ -75,15 +76,29 @@ export class ListConvertFeature {
       });
       return lines;
     }
-    if (LINE_BLOCKS.test(block.tagName) && !block.matches('.checklist, .checklist-item')) {
+    const quote = block.tagName === 'BLOCKQUOTE';
+    // A quote of lines (one holding other blocks is left as it is)
+    if (
+      quote &&
+      block.querySelector(
+        ':scope > :is(p, div, ul, ol, pre, table, blockquote, hr, h1, h2, h3, h4, h5, h6)'
+      )
+    ) {
+      return null;
+    }
+    if (
+      quote ||
+      (LINE_BLOCKS.test(block.tagName) && !block.matches('.checklist, .checklist-item'))
+    ) {
       // A paragraph's lines, split at its line breaks
       const kids = [...block.childNodes];
       let start = 0;
       const push = (end) => {
         const nodes = kids.slice(start, end);
         lines.push({
-          kind: 'p',
-          tag: block.tagName,
+          kind: quote ? 'quote' : 'p',
+          tag: quote ? 'P' : block.tagName,
+          style: block.getAttribute('style') || '',
           html: this.htmlOf(nodes),
           touched: this.rangeTouches(range, block, start, block, end),
         });
@@ -127,6 +142,18 @@ export class ListConvertFeature {
       });
       return [list];
     }
+    if (kind === 'quote') {
+      // One quote, its lines split by line breaks
+      const quote = document.createElement('blockquote');
+      quote.innerHTML = lines.map((line) => line.html).join('<br>') || '<br>';
+      if (this.isBlank(quote.innerHTML) && !quote.querySelector('br')) quote.innerHTML = '<br>';
+      if (lines[0].style) quote.setAttribute('style', lines[0].style);
+      const subs = lines.filter((line) => line.sub);
+      if (!subs.length) return [quote];
+      const box = document.createElement('div');
+      box.innerHTML = subs.map((line) => line.sub).join('');
+      return [quote, ...box.children];
+    }
     // A task or a plain line cannot hold a list: an item's sub-list follows it as a list of its own
     const withSub = lines.findIndex((line) => line.sub);
     if (withSub !== -1 && withSub < lines.length) {
@@ -158,11 +185,13 @@ export class ListConvertFeature {
       const p = document.createElement(lines[0].tag || 'P');
       p.innerHTML = lines.map((line) => line.html).join('<br>') || '<br>';
       if (this.isBlank(p.innerHTML) && !p.querySelector('br')) p.innerHTML = '<br>';
+      if (lines[0].style) p.setAttribute('style', lines[0].style);
       return [p];
     }
     return lines.map((line) => {
       const p = document.createElement(line.tag && line.tag !== 'DIV' ? line.tag : 'P');
       p.innerHTML = content(line.html);
+      if (line.style) p.setAttribute('style', line.style);
       return p;
     });
   }
@@ -217,8 +246,9 @@ ${b.textContent.replace(/\u200b/g, '')}`;
     }
   }
 
-  // Convert the lines the selection (or the caret) touches into `target`: 'ul', 'ol' or 'task'.
-  // False when the selection is not in lines that can be converted (a table, a code block).
+  // Convert the lines the selection (or the caret) touches into `target`: 'ul', 'ol', 'task',
+  // 'quote', 'code', or a line of text: 'p', 'h1', 'h2', 'h3'. False when the selection is not in
+  // lines that can be converted (a table, a code block).
   convertLines(target) {
     const range = this.caretRange();
     if (!range) return false;
@@ -243,9 +273,14 @@ ${b.textContent.replace(/\u200b/g, '')}`;
     const touched = parsed.flatMap(({ lines }) => (lines || []).filter((l) => l.touched));
     if (!touched.length) return false;
 
-    // Already all of this kind: back to plain lines (a code block is made, never undone here)
-    const result =
-      target !== 'code' && touched.every((line) => line.kind === target) ? 'p' : target;
+    // Already all of this kind: back to plain lines (a code block is made, never undone here). A
+    // heading or plain text is a line with that tag.
+    const lineTag = /^(p|h[1-3])$/.test(target) ? target.toUpperCase() : null;
+    const result = lineTag
+      ? 'p'
+      : target !== 'code' && touched.every((line) => line.kind === target)
+        ? 'p'
+        : target;
     const caretLine = range.collapsed ? touched[0] : null;
     const caretOffset = caretLine ? this.caretOffsetInLine(range) : 0;
 
@@ -259,6 +294,10 @@ ${b.textContent.replace(/\u200b/g, '')}`;
         const keepTogether = !line.touched && line.kind === 'p';
         const last = runs[runs.length - 1];
         const entry = { ...line, keepTogether };
+        // A line that becomes text or a heading takes that tag; one taken out of a list or a
+        // quote is plain text
+        if (line.touched && kind === 'p')
+          entry.tag = lineTag || (line.kind === 'p' ? line.tag : 'P');
         if (last && last.kind === kind && last.touched === line.touched) last.lines.push(entry);
         else runs.push({ kind, touched: line.touched, lines: [entry] });
       });
@@ -278,6 +317,15 @@ ${b.textContent.replace(/\u200b/g, '')}`;
     converted.forEach(({ nodes }) =>
       nodes.forEach((node) => node.isConnected && this.mergeWithNeighbours(node))
     );
+    // Lines quoted now, one after another, are one quote
+    const quotes = converted.flatMap(({ nodes }) => nodes.filter((n) => n.matches('blockquote')));
+    quotes.forEach((quote) => {
+      const prev = quote.previousElementSibling;
+      if (!quote.isConnected || !prev || !quotes.includes(prev)) return;
+      prev.append(document.createElement('br'), ...quote.childNodes);
+      quote.remove();
+      converted.forEach((c) => (c.nodes = c.nodes.filter((n) => n !== quote)));
+    });
     const holders = converted
       .flatMap(({ nodes, kind }) => this.lineTextHolders(nodes, kind))
       .filter((el) => el.isConnected);
@@ -294,9 +342,23 @@ ${b.textContent.replace(/\u200b/g, '')}`;
       }
     }
     // A task list or code block at the very end gets a line below it, so the caret can leave it
-    // (a list is left with Enter on an empty item)
+    // (a list is left with Enter on an empty item); the one made for a block that is gone, still
+    // empty, goes with it
+    const tail = this.convertedTail;
+    if (
+      tail?.isConnected &&
+      tail === ed.lastElementChild &&
+      !tail.textContent.trim() &&
+      !tail.querySelector('img') &&
+      !tail.previousElementSibling?.matches('.checklist, pre') &&
+      !tail.contains(window.getSelection().anchorNode)
+    ) {
+      tail.remove();
+    }
     const lastBlock = ed.lastElementChild;
-    if (lastBlock && lastBlock.matches('.checklist, pre')) this.paragraphNextTo(lastBlock);
+    if (lastBlock && lastBlock.matches('.checklist, pre')) {
+      this.convertedTail = this.paragraphNextTo(lastBlock);
+    }
     this.trackContentChanges();
     return true;
   }
@@ -307,7 +369,7 @@ ${b.textContent.replace(/\u200b/g, '')}`;
     const el = node.nodeType === 1 ? node : node.parentElement;
     const holder =
       el.closest('li, .checklist-item > label') ||
-      (this.topBlockOf(node) && LINE_BLOCKS.test(this.topBlockOf(node).tagName)
+      (this.topBlockOf(node) && /^(P|DIV|H[1-6]|BLOCKQUOTE)$/.test(this.topBlockOf(node).tagName)
         ? this.topBlockOf(node)
         : null);
     if (!holder) return 0;

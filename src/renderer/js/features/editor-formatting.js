@@ -169,6 +169,18 @@ export class EditorFormattingFeature {
       if (end <= start) return;
       if (end < piece.length) piece.splitText(end);
       if (start > 0) piece = piece.splitText(start);
+      // Text that is all of a span with this style already: the span takes the new value
+      const parent = piece.parentElement;
+      if (
+        parent?.tagName === 'SPAN' &&
+        parent.style[property] &&
+        parent.childNodes.length === 1 &&
+        this.richEditor.contains(parent)
+      ) {
+        parent.style[property] = value;
+        spans.push(parent);
+        return;
+      }
       const span = document.createElement('span');
       span.style[property] = value;
       piece.replaceWith(span);
@@ -196,8 +208,13 @@ export class EditorFormattingFeature {
 
     const range = selection.getRangeAt(0);
 
-    // If nothing is selected, do nothing (don't apply to whole editor)
-    if (range.collapsed) return;
+    // Nothing selected: what is typed next gets the color, as it does with the text color
+    if (range.collapsed) {
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand('hiliteColor', false, colorValue);
+      document.execCommand('styleWithCSS', false, false);
+      return;
+    }
 
     try {
       this.styleSelectedText('backgroundColor', colorValue);
@@ -216,25 +233,44 @@ export class EditorFormattingFeature {
     this.captureEditorSelection();
   }
 
+  // Every line the selection touches is aligned as a whole: a paragraph (with its line breaks),
+  // a heading, a quote, a list item, a task or a table cell. Done by hand: the browser's command
+  // put a paragraph inside a paragraph split by line breaks.
   applyAlignment(align) {
     this.restoreEditorSelection();
     this.richEditor.focus();
     this.ensureEditorLine();
-    try {
-      if (align === 'justify') {
-        // Some browsers expect 'justifyFull' for full justification
-        document.execCommand('justifyFull');
-      } else {
-        document.execCommand('justify' + align.charAt(0).toUpperCase() + align.slice(1));
-      }
-    } catch (e) {
-      // Fallback to execCommand('justify') for older engines
-      try {
-        document.execCommand('justify');
-      } catch (err) {
-        console.warn('Alignment command failed', err);
+    const range = this.caretRange();
+    if (!range) return;
+    const ed = this.richEditor;
+    const UNIT = 'li, .checklist-item, td, th';
+    const unitOf = (node) => {
+      const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      const inner = el?.closest(UNIT);
+      if (inner && ed.contains(inner)) return inner;
+      const top = this.topBlockOf(node);
+      return top && !top.matches('ul, ol, .checklist, table, hr') ? top : null;
+    };
+    const units = new Set();
+    if (range.collapsed) {
+      const unit = unitOf(range.startContainer);
+      if (unit) units.add(unit);
+    } else {
+      const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!range.intersectsNode(n)) continue;
+        if (n.nodeType === Node.TEXT_NODE && !n.data.trim()) continue;
+        if (n.nodeType === Node.ELEMENT_NODE && !n.matches('img, br')) continue;
+        const unit = unitOf(n);
+        if (unit) units.add(unit);
       }
     }
+    units.forEach((unit) => {
+      if (align === 'left') unit.style.removeProperty('text-align');
+      else unit.style.textAlign = align;
+      if (!unit.getAttribute('style')) unit.removeAttribute('style');
+    });
+    this.trackContentChanges();
     this.captureEditorSelection();
     // Refresh format panel to ensure buttons reflect new state
     this.updateFormatPanelFromSelection();
