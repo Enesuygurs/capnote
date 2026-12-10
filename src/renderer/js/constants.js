@@ -40,6 +40,8 @@ export const DEFAULT_SETTINGS = {
   // What opens when the app starts: lastNote, home, newNote, todos or notifications
   startupPage: 'lastNote',
   nativeNotifications: true,
+  // The sound a reminder makes: one of Capnote's own (sounds.js), 'system' or 'none'
+  reminderSound: 'capnote',
   editorSidebarVisible: true,
   closeToTray: true,
   // Ctrl+Alt+N anywhere in the system opens a new note

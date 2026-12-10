@@ -265,7 +265,6 @@
   position: relative;
   min-height: 100%;
   outline: none;
-  white-space: pre-wrap;
 }
 
 /* Nothing written (empty, or one empty line left after deleting everything): the placeholder lies

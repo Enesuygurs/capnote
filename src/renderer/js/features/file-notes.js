@@ -106,7 +106,9 @@ export class FileNotesFeature {
       this.showNotification(i18n.t('files.saveLocked'), 'warning');
       return;
     }
-    const markdown = note.isMarkdown ? note.content || '' : this.htmlToMarkdown(note.content || '');
+    const markdown = note.isMarkdown
+      ? note.content || ''
+      : this.htmlToMarkdown(this.noteHtml(note.content || ''));
     const text = note.isMarkdown ? note.content || '' : this.htmlToText(note.content);
     const result = await api.saveAsNew({ name: this.displayTitle(note), markdown, text });
     if (result?.canceled) return;

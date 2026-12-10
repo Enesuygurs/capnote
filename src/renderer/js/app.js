@@ -297,6 +297,7 @@ export class CapnoteApp {
     // Settings elements
     this.settingsNav = document.getElementById('settingsNav');
     this.toggleNativeNotifications = document.getElementById('toggleNativeNotifications');
+    this.reminderSoundSelect = document.getElementById('reminderSoundSelect');
     this.testNativeNotifBtn = document.getElementById('testNativeNotifBtn');
     this.clearAllDataBtn = document.getElementById('clearAllDataBtn');
     this.clearAllContentBtn = document.getElementById('clearAllContentBtn');

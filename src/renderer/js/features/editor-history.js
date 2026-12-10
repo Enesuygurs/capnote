@@ -13,7 +13,7 @@ export class EditorHistoryFeature {
     const range = this.caretRange?.();
     return {
       html: this.richEditor.innerHTML,
-      caret: range ? this.textOffsetIn(this.richEditor, range) : null,
+      caret: range ? this.pointOffsetIn(this.richEditor, range) : null,
     };
   }
 
@@ -66,7 +66,7 @@ export class EditorHistoryFeature {
       this.prepareNoteLinks();
       this.restoreCheckboxStates();
       this.richEditor.focus();
-      if (snapshot.caret !== null) this.placeCaretAtTextOffset(this.richEditor, snapshot.caret);
+      if (snapshot.caret !== null) this.placeCaretAtPointOffset(this.richEditor, snapshot.caret);
       this.trackContentChanges();
       this.updateWordCount();
     } finally {

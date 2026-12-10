@@ -50,7 +50,8 @@ export const expected = {
   firstLine: '<p>hello</p>',
   heading: '<p>hello</p><h1>Title</h1>',
   undoTyping: '<p>hello</p><h1><br></h1>',
-  undoShortcut: '<p>hello</p><p># </p>',
+  // A space at the end of a line is written as a non-breaking one, or it would not show
+  undoShortcut: '<p>hello</p><p>#&nbsp;</p>',
   redo: '<p>hello</p><h1><br></h1>',
   shortcuts:
     '<ul><li>item</li></ul><div class="checklist"><div class="checklist-item"><input type="checkbox"><label>task</label></div></div><blockquote>said</blockquote>',

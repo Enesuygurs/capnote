@@ -103,7 +103,7 @@ export class ExportFeature {
       });
       if (block) end();
     };
-    walk(this.parseInertHtml(this.sanitizeHtml(html || '')));
+    walk(this.parseInertHtml(this.noteHtml(html || '')));
     end();
     return lines.join('\n');
   }
@@ -112,9 +112,9 @@ export class ExportFeature {
   buildExportBody(note) {
     const locale = this.getLocale();
     const content = this.parseInertHtml(
-      this.sanitizeHtml(
-        note.isMarkdown && window.marked ? marked.parse(note.content || '') : note.content || ''
-      )
+      note.isMarkdown && window.marked
+        ? this.sanitizeHtml(marked.parse(note.content || ''))
+        : this.noteHtml(note.content || '')
     );
     content.querySelectorAll('.code-copy-btn').forEach((btn) => btn.remove());
 

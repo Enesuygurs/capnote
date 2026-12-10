@@ -35,7 +35,7 @@ export class ViewerFeature {
           this.viewerText.textContent = note.content || '';
         }
       } else {
-        this.viewerText.innerHTML = this.sanitizeHtml(note.content);
+        this.viewerText.innerHTML = this.noteHtml(note.content);
       }
       // Attach copy buttons to code blocks in the viewer
       this.attachCopyButtonsToPre(this.viewerText);
@@ -536,12 +536,12 @@ export class ViewerFeature {
     const range = document.caretRangeFromPoint?.(e.clientX, e.clientY);
     const offset =
       range && this.viewerText.contains(range.startContainer)
-        ? this.textOffsetIn(this.viewerText, range)
+        ? this.pointOffsetIn(this.viewerText, range)
         : null;
     window.getSelection()?.removeAllRanges();
     await this.editCurrentNote();
     if (!this.isEditorOpen() || this.isMarkdownEditing?.()) return;
-    if (offset !== null) this.placeCaretAtTextOffset(this.richEditor, offset);
+    if (offset !== null) this.placeCaretAtPointOffset(this.richEditor, offset);
     else this.placeCaretAtEnd(this.richEditor);
   }
 

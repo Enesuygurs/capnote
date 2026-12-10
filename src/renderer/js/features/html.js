@@ -19,6 +19,53 @@ export class HtmlFeature {
     });
   }
 
+  // A rich note's HTML, sanitized and with its line breaks repaired: what the editor, the reading
+  // view and the exports all show
+  noteHtml(html) {
+    const body = this.parseInertHtml(this.sanitizeHtml(html));
+    return this.repairLineBreaks(body) ? body.innerHTML : this.sanitizeHtml(html);
+  }
+
+  // Line breaks typed as bare newline characters (the editor once kept its spaces and newlines as
+  // written, so Shift+Enter and pasted lines were saved that way) become <br>: a newline in text
+  // shows as nothing anywhere but in that editor. Code keeps its newlines; the spaces between
+  // blocks of a formatted file are left as they are. True when something changed.
+  repairLineBreaks(root) {
+    const doc = root.ownerDocument;
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) {
+      if (/[\r\n]/.test(walker.currentNode.nodeValue)) texts.push(walker.currentNode);
+    }
+    const BLOCK =
+      /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|TBODY|TD|TFOOT|TH|THEAD|TR|UL)$/;
+    const STRUCTURE = /^(DL|OL|TABLE|TBODY|TFOOT|THEAD|TR|UL)$/;
+    const isBlock = (node) => node?.nodeType === Node.ELEMENT_NODE && BLOCK.test(node.tagName);
+    let changed = false;
+    for (const text of texts) {
+      const parent = text.parentNode;
+      if (!parent || text.parentElement?.closest('pre, code, textarea, script, style')) continue;
+      const blank = !/\S/.test(text.nodeValue);
+      // Formatting between blocks or between a list's items: it never showed
+      if (
+        blank &&
+        (STRUCTURE.test(parent.nodeName) ||
+          isBlock(text.previousSibling) ||
+          isBlock(text.nextSibling))
+      )
+        continue;
+      const parts = text.nodeValue.split(/\r\n|\r|\n/);
+      const pieces = [];
+      parts.forEach((part, i) => {
+        if (i) pieces.push(doc.createElement('br'));
+        if (part) pieces.push(doc.createTextNode(part));
+      });
+      text.replaceWith(...pieces);
+      changed = true;
+    }
+    return changed;
+  }
+
   // Parse HTML into a detached document that never loads resources or runs handlers
   parseInertHtml(html) {
     return new DOMParser().parseFromString(String(html || ''), 'text/html').body;
