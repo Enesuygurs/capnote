@@ -232,9 +232,8 @@ export class FoldersFeature {
     // Only the top folders: each folder draws the folders inside it
     this.listedFolders(null).forEach((folder) => {
       if (folder.isPinned || amongNotes) return;
-      const visibleCount = this.getVisibleCountForFolder(folder.id);
       // If current filter/search should restrict visibility, hide folders with zero visible notes
-      if (treatAsFilter && visibleCount === 0) return;
+      if (treatAsFilter && this.folderHiddenByView(folder.id)) return;
       this.foldersList.appendChild(this.createFolderElement(folder));
     });
     this.updateNotesList();
@@ -277,7 +276,8 @@ export class FoldersFeature {
     // container (the folder's own one, not one of the folders it is in)
     if (this.isViewFiltered()) {
       const folderContainer = countEl.closest('.folder-container');
-      if (folderContainer) folderContainer.style.display = visibleCount === 0 ? 'none' : '';
+      if (folderContainer)
+        folderContainer.style.display = this.folderHiddenByView(folderId) ? 'none' : '';
     }
   }
 
@@ -362,7 +362,7 @@ export class FoldersFeature {
     }
     const filtered = this.isViewFiltered();
     this.listedFolders(folderId).forEach((child) => {
-      if (filtered && this.getVisibleCountForFolder(child.id) === 0) return;
+      if (filtered && this.folderHiddenByView(child.id)) return;
       const element = this.createFolderElement(child);
       container.appendChild(element);
       this.renderFolderNotes(element.querySelector('.folder-notes-container'));
@@ -371,8 +371,7 @@ export class FoldersFeature {
     notes.forEach((note) => container.appendChild(this.createNoteItem(note, true)));
     const wrapper = container.closest('.folder-container');
     if (wrapper) {
-      wrapper.style.display =
-        filtered && this.getVisibleCountForFolder(folderId) === 0 ? 'none' : '';
+      wrapper.style.display = filtered && this.folderHiddenByView(folderId) ? 'none' : '';
     }
   }
 
@@ -397,6 +396,7 @@ export class FoldersFeature {
                 : `<i class="fas fa-folder nav-icon" style="color: ${this.safeColor(folder.color)}"></i>`
             }
             <span class="nav-text">${this.escapeHtml(this.folderDisplayName(folder))}</span>
+            ${folder.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}
             ${folder.isLocked ? `<i class="fas ${lockedNow ? 'fa-lock' : 'fa-lock-open'} folder-lock tone-lock" aria-hidden="true"></i>` : ''}
             <span class="folder-count">${noteCount}</span>
             <i class="fas fa-chevron-down nav-expand"></i>
@@ -503,13 +503,15 @@ export class FoldersFeature {
     });
     folderHeader.addEventListener('dragover', (e) => {
       e.preventDefault();
+      // This row decides; the lists around it (a parent folder's notes, the pinned section) not
+      e.stopPropagation();
       const isFolderDrag = this.isDraggingFolder(e);
 
       // decide whether insertion would be before or after based on cursor position
       // but use the entire folder container (header + notes) so we don't allow inserting between header and its notes
       const containerRect = container.getBoundingClientRect();
       const headerRect = folderHeader.getBoundingClientRect();
-      const edgeThreshold = Math.max(8, Math.min(20, headerRect.height / 2));
+      const edgeThreshold = Math.max(6, Math.min(12, headerRect.height / 4));
 
       const nearTop = e.clientY - containerRect.top <= edgeThreshold;
       const nearBottom = containerRect.bottom - e.clientY <= edgeThreshold;
@@ -602,6 +604,8 @@ export class FoldersFeature {
 
     folderHeader.addEventListener('drop', (e) => {
       e.preventDefault();
+      // Handled here only: a parent folder's list or the pinned section would move it again
+      e.stopPropagation();
       folderHeader.classList.remove('drag-over');
       // First check for folder reorder payload
       const draggedFolderId = e.dataTransfer.getData('text/folder-id');
@@ -628,7 +632,7 @@ export class FoldersFeature {
           // Determine whether to insert before or after based on mouse position relative to the whole container
           const containerRect = container.getBoundingClientRect();
           const headerRect = folderHeader.getBoundingClientRect();
-          const edgeThreshold = Math.max(8, Math.min(20, headerRect.height / 2));
+          const edgeThreshold = Math.max(6, Math.min(12, headerRect.height / 4));
           const nearTop = e.clientY - containerRect.top <= edgeThreshold;
           const nearBottom = containerRect.bottom - e.clientY <= edgeThreshold;
 
@@ -703,7 +707,7 @@ export class FoldersFeature {
       return !!dragged && !dragged.isArchived;
     };
     container.addEventListener('dragover', (e) => {
-      if (!usable() || e.target.closest('.note-item')) return;
+      if (!usable() || e.target.closest('.note-item, .folder-item')) return;
       const spot = nearest(e);
       if (!spot || spot.row.dataset.noteId === this.draggedNoteId) return;
       e.preventDefault();
@@ -715,7 +719,7 @@ export class FoldersFeature {
       if (!container.contains(e.relatedTarget)) clear();
     });
     container.addEventListener('drop', (e) => {
-      if (!usable() || e.target.closest('.note-item')) return;
+      if (!usable() || e.target.closest('.note-item, .folder-item')) return;
       const spot = nearest(e);
       clear();
       if (!spot || spot.row.dataset.noteId === this.draggedNoteId) return;
@@ -841,6 +845,12 @@ export class FoldersFeature {
     this.hideListContextMenu?.();
     this.selectedFolderId = folderId;
     const folder = this.folders.find((f) => f.id === folderId);
+    const favItem = document.getElementById('favoriteFolderMenuItem');
+    if (favItem) {
+      favItem.querySelector('span').textContent = i18n.t(
+        folder?.isFavorite ? 'messages.removeFromFavorites' : 'messages.addToFavorites'
+      );
+    }
     if (this.pinFolderMenuItem) {
       this.pinFolderMenuItem.querySelector('span').textContent = i18n.t(
         folder?.isPinned ? 'folders.unpin' : 'folders.pin'
@@ -850,6 +860,20 @@ export class FoldersFeature {
     }
     this.updateFolderLockMenu(folder);
     this.positionMenu(this.contextMenu, x, y);
+  }
+
+  // A favorite folder shows in the favorites with all that is in it
+  async toggleFolderFavorite(folder) {
+    folder.isFavorite = !folder.isFavorite;
+    if (!folder.isFavorite) delete folder.isFavorite;
+    await this.saveFolders();
+    this.updateFoldersList();
+    this.showNotification(
+      i18n.t(folder.isFavorite ? 'messages.folderFavorited' : 'messages.folderUnfavorited', {
+        name: this.folderDisplayName(folder),
+      }),
+      'success'
+    );
   }
 
   hideContextMenu() {
@@ -973,6 +997,12 @@ export class FoldersFeature {
 
     this.newSubfolderMenuItem?.addEventListener('click', () => {
       if (this.selectedFolderId) this.showFolderModal(this.selectedFolderId);
+    });
+
+    document.getElementById('favoriteFolderMenuItem')?.addEventListener('click', () => {
+      const folder = this.folders.find((f) => f.id === this.selectedFolderId);
+      this.hideContextMenu();
+      if (folder) this.toggleFolderFavorite(folder);
     });
 
     this.pinFolderMenuItem?.addEventListener('click', () => {

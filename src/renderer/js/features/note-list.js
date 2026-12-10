@@ -46,7 +46,7 @@ export class NoteListFeature {
           list.appendChild(this.createNoteItem(note));
           return true;
         }
-        if (!this.isViewFiltered() || this.getVisibleCountForFolder(folder.id)) {
+        if (!this.folderHiddenByView(folder.id)) {
           list.appendChild(this.createFolderElement(folder));
           hasFolders = true;
           return true;
@@ -182,9 +182,33 @@ export class NoteListFeature {
     // So do the notes of a folder that is locked now
     if (this.isNoteHiddenByFolderLock(note)) return false;
     if (this.currentFilter === 'today' && !this.isCreatedToday(note)) return false;
-    if (this.currentFilter === 'favorites' && !note.isFavorite) return false;
+    // A favorite folder brings all that is in it (its folders too) into the favorites
+    if (
+      this.currentFilter === 'favorites' &&
+      !note.isFavorite &&
+      !this.inFavoriteFolder(note.folderId)
+    )
+      return false;
     if (this.currentTag && !this.noteHasTag(note, this.currentTag)) return false;
     return !searchTerm || this.noteMatchesSearch(note, searchTerm);
+  }
+
+  // Whether a folder, or one it is in, is a favorite
+  inFavoriteFolder(folderId) {
+    if (!folderId) return false;
+    return (this.folderChain?.(folderId) || []).some((f) => f.isFavorite);
+  }
+
+  // While filtering or searching, folders without matching notes are hidden; a favorite folder
+  // still shows in the favorites when it is empty (with no search or tag narrowing it)
+  folderHiddenByView(folderId) {
+    if (!this.isViewFiltered() || this.getVisibleCountForFolder(folderId)) return false;
+    return !(
+      this.currentFilter === 'favorites' &&
+      !this.currentTag &&
+      !this.currentSearchTerm() &&
+      this.inFavoriteFolder(folderId)
+    );
   }
 
   // While filtering or searching, folders without matching notes are hidden

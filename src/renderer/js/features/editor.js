@@ -479,8 +479,8 @@ export class EditorFeature {
       [
         ...ed.querySelectorAll('p, h1, h2, h3, h4, blockquote, pre, li, .checklist-item > label'),
       ].filter((line) => !line.querySelector('p, li, .checklist-item, pre, blockquote'));
-    let target = null;
-    let atEnd = false;
+    let target;
+    let atEnd;
     const item = el.closest('.checklist-item');
     if (item && ed.contains(item)) {
       const label = item.querySelector('label');

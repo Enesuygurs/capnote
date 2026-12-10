@@ -499,6 +499,10 @@ export const APP_DIALOGS = /* HTML */ `
       <i class="fas fa-folder-plus"></i>
       <span data-i18n="folders.newSubfolder">Yeni alt klasör</span>
     </div>
+    <div class="menu-item" id="favoriteFolderMenuItem" role="menuitem">
+      <i class="fas fa-heart tone-heart"></i>
+      <span></span>
+    </div>
     <div class="menu-item" id="pinFolderMenuItem" role="menuitem">
       <i class="fas fa-thumbtack tone-gold"></i>
       <span></span>

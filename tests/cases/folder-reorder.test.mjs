@@ -1,4 +1,5 @@
-// Dropping a folder near the top or bottom edge of another one reorders the folders
+// Dropping a folder near the top or bottom edge of another one reorders the folders; in the
+// middle of its row it goes into that folder
 
 export async function run() {
   const a = window.app;
@@ -35,7 +36,7 @@ export async function run() {
     start: order(),
     cToTopOfA: drop('C', 'A', 'top'),
     aToBottomOfB: drop('A', 'B', 'bottom'),
-    middleIgnored: drop('B', 'C', 'middle'),
+    middleNests: (drop('B', 'C', 'middle'), a.folders.find((f) => f.id === 'B').parentId),
   };
 }
 
@@ -43,5 +44,5 @@ export const expected = {
   start: 'ABC',
   cToTopOfA: 'CAB',
   aToBottomOfB: 'CBA',
-  middleIgnored: 'BCA',
+  middleNests: 'C',
 };

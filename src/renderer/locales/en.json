@@ -351,6 +351,8 @@
     "noHistory": "No edits yet"
   },
   "messages": {
+    "folderFavorited": "\"{name}\" added to favorites",
+    "folderUnfavorited": "\"{name}\" removed from favorites",
     "dropOutsideFolders": "Take out of folder",
     "noteSaved": "Note saved!",
     "noteDeleted": "Note deleted",
