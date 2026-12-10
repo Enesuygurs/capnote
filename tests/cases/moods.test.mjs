@@ -80,9 +80,10 @@ export const expected = {
     ['Unknown', null, 'sunny'],
   ],
   viewer: {
-    mood: '<i class="fas fa-face-grin-hearts" aria-hidden="true"></i>',
+    // The icon with its name beside it
+    mood: '<i class="fas fa-face-grin-hearts" aria-hidden="true"></i><span>Aşık</span>',
     moodTitle: 'Aşık',
-    weather: '<i class="fas fa-sun" aria-hidden="true"></i>',
+    weather: '<i class="fas fa-sun" aria-hidden="true"></i><span>Güneşli</span>',
   },
   searches: {
     love: ['Legacy'],

@@ -374,6 +374,8 @@ export class RemindersFeature {
     const now = new Date();
     let hasNotification = false;
     let changed = false;
+    // One sound however many reminders are due at once
+    let silent = null;
 
     this.reminders.forEach((reminder) => {
       if (reminder.dismissed) return;
@@ -396,6 +398,7 @@ export class RemindersFeature {
         notificationId: nid,
       });
 
+      if (silent === null) silent = this.playReminderAlert();
       // Also trigger a native OS notification via the preload bridge if the user enabled it
       try {
         const nativePref = this.settings.nativeNotifications;
@@ -409,7 +412,8 @@ export class RemindersFeature {
             .showNativeNotification({
               title: this.notificationTitle({ kind, noteId: reminder.noteId, noteTitle }),
               body: '',
-              silent: false,
+              // A second reminder at the same moment makes no sound of its own
+              silent: silent || hasNotification,
               notificationId: nid,
             })
             .catch((err) => console.warn('showNativeNotification rejected:', err));

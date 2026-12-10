@@ -221,7 +221,7 @@ export class DeletedNotesFeature {
         window.marked.parse(String(note.content || '').replace(/</g, '&lt;'))
       );
     } else {
-      body.innerHTML = this.sanitizeHtml(note.content || '');
+      body.innerHTML = this.noteHtml(note.content || '');
     }
     body.querySelectorAll('input, button, [contenteditable]').forEach((el) => {
       el.disabled = true;

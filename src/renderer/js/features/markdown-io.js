@@ -207,7 +207,9 @@ export class MarkdownIoFeature {
     if (note.isPinned) front.push('pinned: true');
     if (note.isArchived) front.push('archived: true');
     front.push('---', '');
-    const body = note.isMarkdown ? note.content || '' : this.htmlToMarkdown(note.content);
+    const body = note.isMarkdown
+      ? note.content || ''
+      : this.htmlToMarkdown(this.noteHtml(note.content));
     return `${front.join('\n')}\n# ${this.displayTitle(note)}\n\n${body}\n`;
   }
 

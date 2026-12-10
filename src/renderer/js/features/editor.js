@@ -89,7 +89,7 @@ export class EditorFeature {
         this.richEditor.innerHTML = '';
       }
     } else {
-      this.richEditor.innerHTML = this.sanitizeHtml(note.content);
+      this.richEditor.innerHTML = this.noteHtml(note.content);
       // Copy buttons are viewer UI and must not end up in edited content
       this.richEditor.querySelectorAll('.code-copy-btn').forEach((btn) => btn.remove());
       // ensure any images in loaded content are wrapped and wired for resizing
@@ -468,8 +468,15 @@ export class EditorFeature {
     const last = this.lastCaretPoint;
     const here = document.createRange();
     here.setStart(node, offset);
+    // The point before may be gone, or past the end of a text that got shorter
+    const lastLength =
+      last?.node.nodeType === Node.TEXT_NODE ? last.node.length : last?.node.childNodes.length;
     const backward =
-      !!last && last.node.isConnected && here.comparePoint(last.node, last.offset) > 0;
+      !!last &&
+      last.node.isConnected &&
+      ed.contains(last.node) &&
+      last.offset <= lastLength &&
+      here.comparePoint(last.node, last.offset) > 0;
     const keep = () => {
       this.lastCaretPoint = { node, offset };
       return false;

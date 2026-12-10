@@ -323,6 +323,23 @@ export const SETTINGS_DIALOG = /* HTML */ `
             <div class="settings-group">
               <div class="setting-item">
                 <div class="setting-info">
+                  <label data-i18n="settings.reminderSound">Hatırlatma sesi</label>
+                  <small data-i18n="settings.reminderSoundDesc"
+                    >Hatırlatma zamanı geldiğinde çalınacak sesi belirler</small
+                  >
+                </div>
+                <select id="reminderSoundSelect" class="select-small">
+                  <option value="capnote" data-i18n="settings.soundCapnote">Capnote</option>
+                  <option value="bell" data-i18n="settings.soundBell">Zil</option>
+                  <option value="soft" data-i18n="settings.soundSoft">Yumuşak</option>
+                  <option value="drop" data-i18n="settings.soundDrop">Damla</option>
+                  <option value="digital" data-i18n="settings.soundDigital">Dijital</option>
+                  <option value="system" data-i18n="settings.soundSystem">Sistem sesi</option>
+                  <option value="none" data-i18n="settings.soundNone">Sessiz</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
                   <label data-i18n="settings.systemNotifications">Sistem bildirimleri</label>
                   <small data-i18n="settings.systemNotificationsDesc"
                     >Hatırlatmalar için işletim sistemi bildirimlerini gösterir</small

@@ -150,6 +150,75 @@ export class EditorBlocksFeature {
     this.placeCaretAtEnd(el);
   }
 
+  // The caret's place in `el` counting each line break (<br>) as a character too, so a place
+  // around a break comes back on the right line: for undo, Tab and opening the editor at a click
+  pointOffsetIn(el, range) {
+    const before = document.createRange();
+    before.setStart(el, 0);
+    before.setEnd(range.startContainer, range.startOffset);
+    return before.toString().length + before.cloneContents().querySelectorAll('br').length;
+  }
+
+  placeCaretAtPointOffset(el, offset) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode: (n) =>
+        n.nodeType === Node.TEXT_NODE || n.tagName === 'BR'
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_SKIP,
+    });
+    let left = offset;
+    let node = walker.nextNode();
+    while (node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (left <= node.length) {
+          this.placeCaret(node, left);
+          return;
+        }
+        left -= node.length;
+      } else {
+        // Just before the break: the end of its line, or an empty line
+        if (left === 0) {
+          this.placeCaret(node.parentNode, [...node.parentNode.childNodes].indexOf(node));
+          return;
+        }
+        left -= 1;
+      }
+      node = walker.nextNode();
+    }
+    this.placeCaretAtEnd(el);
+  }
+
+  // Joining two lines (Backspace, Delete) makes Chromium wrap the joined text in a <span> with the
+  // styles it had (caret color, letter spacing): hidden formatting that stays in the note. Style
+  // the text already gets from its line is taken off, and a span left with nothing goes.
+  dropRedundantSpans() {
+    const range = this.caretRange();
+    if (!range) return;
+    const block = this.topBlockOf(range.startContainer) || this.richEditor;
+    const spans = [...block.querySelectorAll('span[style]')].filter(
+      (span) => span.attributes.length === 1
+    );
+    if (!spans.length) return;
+    const at = this.pointOffsetIn(block, range);
+    let unwrapped = false;
+    spans.forEach((span) => {
+      const own = getComputedStyle(span);
+      const parent = getComputedStyle(span.parentElement);
+      [...span.style].forEach((prop) => {
+        if (own.getPropertyValue(prop) === parent.getPropertyValue(prop)) {
+          span.style.removeProperty(prop);
+        }
+      });
+      if (span.style.length) return;
+      span.replaceWith(...span.childNodes);
+      unwrapped = true;
+    });
+    if (unwrapped) {
+      block.normalize();
+      this.placeCaretAtPointOffset(block, at);
+    }
+  }
+
   // Chromium puts a list made from a paragraph inside that paragraph; lift it out
   liftListsOutOfParagraphs() {
     this.richEditor.querySelectorAll('p > ul, p > ol').forEach((list) => {
@@ -534,6 +603,126 @@ export class EditorBlocksFeature {
     return true;
   }
 
+  // ============ Indenting ============
+  // Tab never takes the caret out of the note. In a list it moves the item (with what is under it)
+  // into the item above, Shift+Tab out again; elsewhere (code too) Tab indents with four spaces and
+  // Shift+Tab takes them back. Table cells have their own Tab.
+  handleIndentKeys(e, range) {
+    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return false;
+    e.preventDefault();
+    const start = range.startContainer;
+    const el = start.nodeType === Node.ELEMENT_NODE ? start : start.parentElement;
+    const li = el?.closest('li');
+    if (li && this.richEditor.contains(li)) {
+      // The caret keeps its place in the item's text, wherever the item goes
+      const at = this.pointOffsetIn(li, range);
+      const moved = e.shiftKey ? this.outdentListItem(li) : this.indentListItem(li);
+      if (moved) {
+        this.placeCaretAtPointOffset(moved, at);
+        this.trackContentChanges();
+      }
+      return true;
+    }
+    if (el?.closest('.checklist-item')) return true;
+    if (e.shiftKey) {
+      // Up to four spaces just before the caret go
+      if (!range.collapsed || start.nodeType !== Node.TEXT_NODE) return true;
+      const before = start.nodeValue.slice(0, range.startOffset);
+      const spaces = before.match(/[ \u00A0]{1,4}$/);
+      if (!spaces) return true;
+      const cut = document.createRange();
+      cut.setStart(start, range.startOffset - spaces[0].length);
+      cut.setEnd(start, range.startOffset);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(cut);
+      document.execCommand('delete');
+    } else {
+      // Code keeps plain spaces; elsewhere they would be squeezed into one
+      const space = el?.closest('pre') ? ' ' : '\u00A0';
+      document.execCommand('insertText', false, space.repeat(4));
+    }
+    this.trackContentChanges();
+    return true;
+  }
+
+  // The item goes into the item above it, at the end of that item's own list (made when it has
+  // none); the first item of a list stays. Returns the item when it moved.
+  indentListItem(li) {
+    const prev = li.previousElementSibling;
+    if (!prev || prev.tagName !== 'LI') return false;
+    const list = li.parentElement;
+    let sub = [...prev.children].reverse().find((c) => c.tagName === 'UL' || c.tagName === 'OL');
+    if (!sub) {
+      sub = document.createElement(list.tagName);
+      prev.appendChild(sub);
+    }
+    sub.appendChild(li);
+    // Its own items come up to its level, so they do not end two levels deeper
+    const own = [...li.children].find((c) => c.tagName === 'UL' || c.tagName === 'OL');
+    if (own && own !== sub) {
+      [...own.children].forEach((item) => sub.appendChild(item));
+      own.remove();
+    }
+    return li;
+  }
+
+  // The item comes out of the list it is in to follow the item that holds that list; the items
+  // after it go under it. An item of a list in the note itself becomes a line. Returns what holds
+  // its text now.
+  outdentListItem(li) {
+    const list = li.parentElement;
+    const parentItem = list.parentElement?.closest('li');
+    if (!parentItem || list.parentElement !== parentItem) {
+      if (list.parentElement !== this.richEditor) return false;
+      // Out of the list: a line between the items before and after it
+      const rest = [];
+      let next = li.nextElementSibling;
+      while (next) {
+        rest.push(next);
+        next = next.nextElementSibling;
+      }
+      const p = document.createElement('p');
+      const nested = [...li.children].filter((c) => c.tagName === 'UL' || c.tagName === 'OL');
+      nested.forEach((n) => n.remove());
+      while (li.firstChild) p.appendChild(li.firstChild);
+      if (!p.textContent && !p.querySelector('img, br')) p.innerHTML = '<br>';
+      list.after(p);
+      let after = p;
+      nested.forEach((n) => {
+        const copy = document.createElement(list.tagName);
+        while (n.firstChild) copy.appendChild(n.firstChild);
+        after.after(copy);
+        after = copy;
+      });
+      if (rest.length) {
+        const tail = list.cloneNode(false);
+        rest.forEach((item) => tail.appendChild(item));
+        after.after(tail);
+      }
+      li.remove();
+      if (!list.children.length) list.remove();
+      return p;
+    }
+    const rest = [];
+    let next = li.nextElementSibling;
+    while (next) {
+      rest.push(next);
+      next = next.nextElementSibling;
+    }
+    if (rest.length) {
+      let own = [...li.children].find((c) => c.tagName === 'UL' || c.tagName === 'OL');
+      if (!own) {
+        own = document.createElement(list.tagName);
+        li.appendChild(own);
+      }
+      rest.forEach((item) => own.appendChild(item));
+    }
+    parentItem.after(li);
+    if (!list.children.length) list.remove();
+    return li;
+  }
+
   // ============ Table ============
   // Tab moves to the next cell (a new row after the last one), Shift+Tab to the previous one
   handleTableKeys(e, range) {
@@ -769,9 +958,9 @@ export class EditorBlocksFeature {
   wrapLooseLineAtCaret() {
     const range = this.caretRange();
     if (!range || this.topBlockOf(range.startContainer)) return;
-    const offset = this.textOffsetIn(this.richEditor, range);
+    const offset = this.pointOffsetIn(this.richEditor, range);
     this.wrapLooseText();
-    this.placeCaretAtTextOffset(this.richEditor, offset);
+    this.placeCaretAtPointOffset(this.richEditor, offset);
   }
 
   setupBlockEvents() {
@@ -792,6 +981,11 @@ export class EditorBlocksFeature {
     });
     this.richEditor.addEventListener('input', () => this.repairBrokenChecklists(), true);
     this.richEditor.addEventListener('input', () => this.wrapLooseLineAtCaret(), true);
+    this.richEditor.addEventListener('input', (e) => {
+      if (/^(delete|insertParagraph|insertLineBreak)/.test(e.inputType || '')) {
+        this.dropRedundantSpans();
+      }
+    });
 
     // Toolbar buttons keep the caret in the note (a pressed button would take the focus)
     document.querySelectorAll('.formatting-toolbar button').forEach((btn) => {
@@ -810,7 +1004,8 @@ export class EditorBlocksFeature {
             this.handleCodeKeys(e, range) ||
             this.handleChecklistKeys(e, range) ||
             this.handleListKeys(e, range) ||
-            this.handleTableKeys(e, range);
+            this.handleTableKeys(e, range) ||
+            this.handleIndentKeys(e, range);
           if (handled) {
             e.stopImmediatePropagation();
             return;

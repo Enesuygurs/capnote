@@ -2,6 +2,7 @@
 
 import { DEFAULT_ACCENT, DEFAULT_SETTINGS, LEGACY_SETTING_KEYS } from '../constants.js';
 import { i18n } from '../i18n.js';
+import { REMINDER_SOUNDS, playReminderSound, systemSoundWanted } from '../sounds.js';
 
 export class SettingsFeature {
   readLegacySettings() {
@@ -105,6 +106,7 @@ export class SettingsFeature {
 
     if (this.toggleNativeNotifications)
       this.toggleNativeNotifications.checked = settings.nativeNotifications;
+    if (this.reminderSoundSelect) this.reminderSoundSelect.value = this.reminderSound();
     if (this.onNoteDeleteSelect) this.onNoteDeleteSelect.value = settings.onNoteDelete;
     // The notifications page is part of the reminders page now
     if (settings.startupPage === 'notifications') settings.startupPage = 'reminders';
@@ -217,6 +219,12 @@ export class SettingsFeature {
       if (!this.welcomeScreen.classList.contains('hidden')) this.renderDashboard();
     });
 
+    // Choosing a sound plays it
+    this.reminderSoundSelect?.addEventListener('change', (e) => {
+      this.setSetting('reminderSound', e.target.value);
+      playReminderSound(e.target.value);
+    });
+
     this.idleLockSelect?.addEventListener('change', (e) => {
       this.setSetting('idleLockMinutes', Number(e.target.value) || 0);
     });
@@ -322,12 +330,27 @@ export class SettingsFeature {
     }
   }
 
+  // The reminder sound chosen in the settings (an unknown one is Capnote's own)
+  reminderSound() {
+    const sound = this.settings.reminderSound;
+    return REMINDER_SOUNDS.includes(sound) ? sound : 'capnote';
+  }
+
+  // A reminder's sound: Capnote's own is played here, and the system notification stays silent
+  // unless the system's sound was chosen
+  playReminderAlert() {
+    const sound = this.reminderSound();
+    playReminderSound(sound);
+    return !systemSoundWanted(sound);
+  }
+
   testNativeNotification() {
     // Simple in-app notification + store
     const title = i18n.t('messages.testNotificationTitle');
     const body = i18n.t('messages.testNotificationBody');
     const nid = this.addNotification(null, title, 'test');
     this.showNotification(title, 'info', { notificationId: nid });
+    const silent = this.playReminderAlert();
 
     // Fire native notification if preference enabled
     try {
@@ -342,7 +365,7 @@ export class SettingsFeature {
           .showNativeNotification({
             title,
             body,
-            silent: false,
+            silent,
           })
           .catch((err) => console.warn('showNativeNotification rejected:', err));
       }
