@@ -95,6 +95,7 @@ export const expected = {
   middleOnly: ['OL:1', 'UL:2', 'OL:3'],
   undo: 6,
   codeBlock: { code: 'a1\na2', rest: true },
-  divider: ['P:b1', 'HR:', 'P:b2'],
+  // The caret gets an empty line under the divider; the next line follows it
+  divider: ['P:b1', 'HR:', 'P:'],
   highlight: { items: 6, texts: 'Madde 1|Madde 2|Madde 3|Madde 4|Madde 5|Madde 6', marked: 3 },
 };
