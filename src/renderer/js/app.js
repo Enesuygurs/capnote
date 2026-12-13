@@ -23,6 +23,7 @@ import { DeletedNotesFeature } from './features/deleted-notes.js';
 import { GalleryFeature } from './features/gallery.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
+import { RoutinesFeature } from './features/routines.js';
 import { UiFeature } from './features/ui.js';
 import { ExportFeature } from './features/export.js';
 import { BackupFeature } from './features/backup.js';
@@ -111,6 +112,7 @@ export class CapnoteApp {
     await this.loadReminders();
     await this.loadNotifications();
     await this.loadTodos();
+    await this.loadRoutines();
     this.loadTrash();
     this.loadUserTemplates();
     this.initializeElements();
@@ -143,6 +145,8 @@ export class CapnoteApp {
     this.updateStats();
     this.updateTodosCount();
     this.startReminderChecker();
+    // The routines page, its badge and the turns' notifications
+    this.setupRoutines();
     this.cleanupUploads();
     this.setupUpdates();
     this.announceRestore();
@@ -818,6 +822,7 @@ applyFeatures(CapnoteApp, [
   GalleryFeature,
   NotificationsFeature,
   TodosFeature,
+  RoutinesFeature,
   UiFeature,
   ExportFeature,
   BackupFeature,

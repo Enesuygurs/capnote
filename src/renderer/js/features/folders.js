@@ -305,9 +305,9 @@ export class FoldersFeature {
       }
       delete source.order;
     }
-    // In the custom order the top folders share the root list with the notes
-    if (this.currentSort === 'manual' && !parentId && !target.isPinned) {
-      this.placeInRootList([{ folder: source }], { folder: target }, insertBefore);
+    // In the custom order the folders share their list with the notes
+    if (this.currentSort === 'manual' && !target.isPinned) {
+      this.placeInList([{ folder: source }], { folder: target }, insertBefore, parentId);
       return;
     }
     const srcIndex = this.folders.findIndex((f) => String(f.id) === sourceId);
@@ -361,14 +361,25 @@ export class FoldersFeature {
       return;
     }
     const filtered = this.isViewFiltered();
-    this.listedFolders(folderId).forEach((child) => {
+    const notes = this.getSortedNotes(this.visibleFolderNotes(folderId));
+    // In the custom order the folders inside it stand among its notes, where they were dragged
+    const items =
+      this.currentSort === 'manual'
+        ? this.listItems(notes, folderId)
+        : [
+            ...this.listedFolders(folderId).map((folder) => ({ folder })),
+            ...notes.map((note) => ({ note })),
+          ];
+    items.forEach(({ note, folder: child }) => {
+      if (note) {
+        container.appendChild(this.createNoteItem(note, true));
+        return;
+      }
       if (filtered && this.folderHiddenByView(child.id)) return;
       const element = this.createFolderElement(child);
       container.appendChild(element);
       this.renderFolderNotes(element.querySelector('.folder-notes-container'));
     });
-    const notes = this.getSortedNotes(this.visibleFolderNotes(folderId));
-    notes.forEach((note) => container.appendChild(this.createNoteItem(note, true)));
     const wrapper = container.closest('.folder-container');
     if (wrapper) {
       wrapper.style.display = filtered && this.folderHiddenByView(folderId) ? 'none' : '';
@@ -581,11 +592,13 @@ export class FoldersFeature {
             s.classList.remove('insert-before', 'insert-after', 'drag-over');
           }
         });
-      } else if (pinned && besideAllowed && headerEdge) {
-        // A pinned note at the edge of a pinned folder: it goes before or after it
+      } else if (this.noteGoesBesideFolder(folder, folderHeader, e)) {
+        // A note at the top edge of a folder's row (or the bottom one of a closed folder): it
+        // goes before or after the folder, in the list the folder is in
+        const edge = this.noteGoesBesideFolder(folder, folderHeader, e);
         folderHeader.classList.remove('drag-over');
-        folderHeader.classList.toggle('insert-before', headerEdge === 'before');
-        folderHeader.classList.toggle('insert-after', headerEdge === 'after');
+        folderHeader.classList.toggle('insert-before', edge === 'before');
+        folderHeader.classList.toggle('insert-after', edge === 'after');
       } else {
         // For other drags (notes), preserve the previous behavior: show dashed border and no insertion line
         folderHeader.classList.add('drag-over');
@@ -672,12 +685,39 @@ export class FoldersFeature {
         }
       }
 
+      // At the edge of the row: before or after this folder
+      const edge = this.noteGoesBesideFolder(folder, folderHeader, e);
+      if (edge) {
+        folderHeader.classList.remove('insert-before', 'insert-after');
+        this.placeNotesBesideFolder(
+          this.draggedNoteIds(this.draggedNoteId),
+          folder,
+          edge === 'before'
+        );
+        return;
+      }
+
       // Otherwise a note (or the selected notes) was dropped onto this folder
       const noteId = this.draggedNoteId || e.dataTransfer.getData('text/plain');
       if (noteId) this.moveNotesToFolder(this.draggedNoteIds(noteId), folder.id);
     });
 
     return container;
+  }
+
+  // Whether a dragged note (not pinned) placed here goes before or after this folder instead of
+  // into it: the top quarter of an unpinned folder's row, or the bottom quarter when the folder
+  // is closed (an open one has its own notes under it). 'before', 'after' or null.
+  noteGoesBesideFolder(folder, header, e) {
+    if (!this.draggedNoteId || this.draggedFolderId || folder.isPinned || this.pinnedDragItem())
+      return null;
+    const dragged = this.notes.find((n) => n.id === this.draggedNoteId);
+    if (!dragged || dragged.isArchived) return null;
+    const rect = header.getBoundingClientRect();
+    if (e.clientY < rect.top + rect.height / 4) return 'before';
+    if (!header.classList.contains('expanded') && e.clientY > rect.bottom - rect.height / 4)
+      return 'after';
+    return null;
   }
 
   // The notes a drag moves: the whole selection when the dragged note is part of it
@@ -687,9 +727,13 @@ export class FoldersFeature {
   // to the section under it (in the pinned section: pinned at the top level, not in the folder).
   wireFolderNotesDrop(container) {
     const nearest = (e) => {
-      const rows = [...container.children].filter((el) => el.matches('.note-item[data-note-id]'));
+      // Its notes, and its folders (each whole, with what is open in it)
+      const rows = [...container.children].filter((el) =>
+        el.matches('.note-item[data-note-id], .folder-container')
+      );
       let best = null;
       rows.forEach((row) => {
+        if (row.style.display === 'none') return;
         const r = row.getBoundingClientRect();
         const d =
           e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
@@ -713,7 +757,9 @@ export class FoldersFeature {
       e.preventDefault();
       e.stopPropagation();
       clear();
-      spot.row.classList.add(spot.before ? 'insert-before' : 'insert-after');
+      // A folder shows the line on its row
+      const mark = spot.row.matches('.folder-container') ? spot.row.firstElementChild : spot.row;
+      mark.classList.add(spot.before ? 'insert-before' : 'insert-after');
     });
     container.addEventListener('dragleave', (e) => {
       if (!container.contains(e.relatedTarget)) clear();
@@ -726,6 +772,13 @@ export class FoldersFeature {
       e.preventDefault();
       e.stopPropagation();
       const ids = this.draggedNoteIds(this.draggedNoteId);
+      if (spot.row.matches('.folder-container')) {
+        const folder = this.folders.find(
+          (f) => f.id === spot.row.firstElementChild.dataset.folderId
+        );
+        if (folder) this.placeNotesBesideFolder(ids, folder, spot.before);
+        return;
+      }
       if (!ids.includes(spot.row.dataset.noteId))
         this.reorderNote(ids, spot.row.dataset.noteId, spot.before);
     });

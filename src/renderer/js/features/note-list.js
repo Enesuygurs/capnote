@@ -431,8 +431,16 @@ export class NoteListFeature {
     };
     // A folder dragged over a note of the root list goes before or after it (a pinned folder only
     // among the pinned notes and folders)
-    const takesFolder = () =>
-      this.draggedFolderId && !note.folderId && !note.isPinned && !this.pinnedDragItem();
+    const takesFolder = () => {
+      if (!this.draggedFolderId || note.isPinned || this.pinnedDragItem()) return false;
+      if (!note.folderId) return true;
+      // Beside a note of a folder: into that folder (not into itself or one inside it)
+      const folder = this.folders.find((f) => f.id === this.draggedFolderId);
+      return (
+        this.folderParentId(folder) === note.folderId ||
+        this.canNestFolder(this.draggedFolderId, note.folderId)
+      );
+    };
     div.addEventListener('dragover', (e) => {
       // A note dragged from the notes onto a note of the pinned section: it is pinned there
       if (this.pinsOnDrop(note)) {
@@ -491,12 +499,21 @@ export class NoteListFeature {
         e.preventDefault();
         e.stopPropagation();
         const folder = this.folders.find((f) => f.id === this.draggedFolderId);
-        if (folder && this.folderParentId(folder)) {
-          // A folder taken out of another one comes to the top of the list
-          delete folder.parentId;
+        const parentId = note.folderId || null;
+        if (
+          !folder ||
+          (this.folderParentId(folder) !== parentId && this.blockedByFolderLock(parentId))
+        )
+          return;
+        if (this.folderParentId(folder) !== parentId) {
+          // A folder taken out of another one (or put into the note's) starts from its new list
+          if (parentId) {
+            folder.parentId = parentId;
+            if (folder.isPinned) this.setPinned(folder, false);
+          } else delete folder.parentId;
           delete folder.order;
         }
-        if (folder) this.placeInRootList([{ folder }], { note }, dropBefore(e));
+        this.placeInList([{ folder }], { note }, dropBefore(e), parentId);
         return;
       }
       if (!this.draggedNoteId || this.draggedNoteId === note.id) return;
@@ -737,9 +754,15 @@ export class NoteListFeature {
   }
 
   rootListItems(notes) {
+    return this.listItems(notes, null);
+  }
+
+  // A list in the custom order (the root list, or what is in a folder): its notes (sorted) and
+  // its unpinned folders together. Pinned notes stay on top.
+  listItems(notes, parentId = null) {
     const items = [
       ...notes.map((note) => ({ note, key: note.isPinned ? -Infinity : (note.order ?? -1) })),
-      ...this.listedFolders(null)
+      ...this.listedFolders(parentId)
         .filter((folder) => !folder.isPinned)
         .map((folder, i) => ({ folder, key: folder.order ?? 1e6 + i })),
     ];
@@ -747,19 +770,23 @@ export class NoteListFeature {
     return items.sort((x, y) => x.key - y.key);
   }
 
-  // Put notes and folders of the root list before or after a note or folder of it, then number
-  // the whole list in its new order and switch to the custom order. Each item is { note } or
-  // { folder }.
   async placeInRootList(moving, target, before) {
+    return this.placeInList(moving, target, before, null);
+  }
+
+  // Put notes and folders of a list (the root list, or a folder's) before or after a note or
+  // folder of it, then number the whole list in its new order and switch to the custom order.
+  // Each item is { note } or { folder }.
+  async placeInList(moving, target, before, parentId = null) {
     const same = (x, y) => (x.note && x.note === y.note) || (x.folder && x.folder === y.folder);
-    const rootNotes = this.notes.filter((n) => !n.folderId && !n.isArchived);
-    // The list as it is shown now (in another order, the notes first and the folders after them)
+    const listNotes = this.notes.filter((n) => (n.folderId || null) === parentId && !n.isArchived);
+    // The list as it is shown now (in another order, the folders apart from the notes)
     const items =
       this.currentSort === 'manual'
-        ? this.rootListItems(this.getSortedNotes(rootNotes))
+        ? this.listItems(this.getSortedNotes(listNotes), parentId)
         : [
-            ...this.getSortedNotes(rootNotes).map((note) => ({ note })),
-            ...this.listedFolders(null)
+            ...this.getSortedNotes(listNotes).map((note) => ({ note })),
+            ...this.listedFolders(parentId)
               .filter((f) => !f.isPinned)
               .map((folder) => ({ folder })),
           ];
@@ -805,20 +832,30 @@ export class NoteListFeature {
       // Moving is not an edit: "last edited" stays as it was
       if ((source.folderId || null) !== folderId) source.folderId = folderId;
     });
-    const moving = this.getSortedNotes([...sources]);
-    // Number the notes of that list in the order they are shown now, with the notes in their new place
-    const siblings = this.getSortedNotes(
-      this.notes.filter((n) => !sources.includes(n) && (n.folderId || null) === folderId)
-    );
-    siblings.splice(siblings.indexOf(target) + (before ? 0 : 1), 0, ...moving);
-    siblings.forEach((n, i) => {
-      n.order = i;
-    });
+    // In a folder too the folders inside it take part in the order
+    const moving = this.getSortedNotes([...sources]).map((note) => ({ note }));
+    return this.placeInList(moving, { note: target }, before, folderId);
+  }
 
-    if (this.currentSort !== 'manual') this.changeSorting('manual');
-    await this.saveNotes();
-    this.updateNotesList();
-    this.updateFoldersList();
+  // Notes dropped at the edge of a folder's row go before or after that folder, into the list it
+  // is in (out of their own folder if need be)
+  async placeNotesBesideFolder(ids, folder, before) {
+    const parentId = this.folderParentId(folder);
+    const sources = this.notes.filter((n) => ids.includes(n.id) && !n.isArchived);
+    if (!sources.length) return;
+    if (
+      sources.some((s) => (s.folderId || null) !== parentId) &&
+      this.blockedByFolderLock(parentId)
+    )
+      return;
+    sources.forEach((source) => {
+      if ((source.folderId || null) !== parentId) {
+        source.folderId = parentId;
+        delete source.order;
+      }
+    });
+    const moving = this.getSortedNotes([...sources]).map((note) => ({ note }));
+    return this.placeInList(moving, { folder }, before, parentId);
   }
 
   // Play the "cannot move" shake on a row

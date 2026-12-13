@@ -1,0 +1,701 @@
+// Routines: what is done again and again (a walk every day, the plants every three days, a pill
+// every eight hours). Each one has its rhythm (every day, some days of the week, a day of the
+// month, every few days or every few hours) and a time. Its turn is open from that time until the
+// next one: its card ticks the turn off, counts the turns done in a row and shows the last seven.
+// When a turn comes, a notification says so (with the reminder sound) if the routine asks for one.
+
+import { i18n } from '../i18n.js';
+
+const DAY = 86400000;
+const HOUR = 3600000;
+const KINDS = ['daily', 'weekly', 'monthly', 'days', 'hours'];
+// What can be chosen for a routine
+export const ROUTINE_ICONS = [
+  'fa-repeat',
+  'fa-person-walking',
+  'fa-dumbbell',
+  'fa-book-open',
+  'fa-droplet',
+  'fa-glass-water',
+  'fa-pills',
+  'fa-bed',
+  'fa-spa',
+  'fa-seedling',
+  'fa-broom',
+  'fa-utensils',
+  'fa-pen',
+  'fa-language',
+  'fa-music',
+  'fa-briefcase',
+  'fa-dog',
+  'fa-heart',
+];
+export const ROUTINE_TONES = ['teal', 'sky', 'blue', 'violet', 'rose', 'amber', 'green', 'slate'];
+// The last turns a card shows
+const TRAIL = 7;
+
+const validTime = (value) => !isNaN(Date.parse(value));
+const dayStart = (d) => {
+  const day = new Date(d);
+  day.setHours(0, 0, 0, 0);
+  return day;
+};
+const addDays = (d, n) => {
+  const day = new Date(d);
+  day.setDate(day.getDate() + n);
+  return day;
+};
+
+export class RoutinesFeature {
+  // ============ Stored routines ============
+  async loadRoutines() {
+    const saved = Array.isArray(this.storedData?.routines) ? this.storedData.routines : [];
+    this.routines = saved.filter((r) => r && r.id).map((r) => this.normalizeRoutine(r));
+  }
+
+  async saveRoutines() {
+    await this.persist('routines', this.routines, 'routines.saveError');
+  }
+
+  normalizeRoutine(r) {
+    const createdAt = validTime(r.createdAt) ? r.createdAt : new Date().toISOString();
+    return {
+      id: String(r.id),
+      name: String(r.name || '').slice(0, 80),
+      icon: ROUTINE_ICONS.includes(r.icon) ? r.icon : ROUTINE_ICONS[0],
+      tone: ROUTINE_TONES.includes(r.tone) ? r.tone : ROUTINE_TONES[0],
+      kind: KINDS.includes(r.kind) ? r.kind : 'daily',
+      time: /^\d{2}:\d{2}$/.test(r.time) ? r.time : '09:00',
+      days: Array.isArray(r.days)
+        ? [...new Set(r.days.map(Number).filter((d) => d >= 0 && d <= 6))]
+        : [],
+      // 0: the last day of the month
+      monthDay:
+        Number.isInteger(r.monthDay) && r.monthDay >= 0 && r.monthDay <= 31 ? r.monthDay : 1,
+      every: Math.min(999, Math.max(1, Math.round(Number(r.every)) || 1)),
+      start: validTime(r.start) ? r.start : createdAt,
+      notify: r.notify !== false,
+      paused: !!r.paused,
+      // When each turn was ticked off (the latest ones)
+      done: Array.isArray(r.done) ? r.done.filter(validTime).slice(-500) : [],
+      // The last turn a notification was given for
+      notifiedAt: validTime(r.notifiedAt) ? r.notifiedAt : null,
+      createdAt,
+    };
+  }
+
+  // ============ Turns ============
+  // The routine's time on a given day
+  routineAt(day, r) {
+    const [h, m] = r.time.split(':').map(Number);
+    const at = new Date(day);
+    at.setHours(h, m, 0, 0);
+    return at;
+  }
+
+  // Whether a day has a turn (the routines that go by the calendar)
+  routineOnDay(r, day) {
+    if (r.kind === 'daily') return true;
+    if (r.kind === 'weekly') {
+      const days = r.days.length ? r.days : [new Date(r.start).getDay()];
+      return days.includes(day.getDay());
+    }
+    if (r.kind === 'monthly') {
+      const last = new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate();
+      return day.getDate() === (r.monthDay === 0 ? last : Math.min(r.monthDay, last));
+    }
+    return false;
+  }
+
+  // The first turn of a routine that counts from its start (every few days or hours)
+  routineFirst(r) {
+    return this.routineAt(dayStart(r.start), r);
+  }
+
+  // The last turn at or before `t` (null: none yet)
+  routineTurnBefore(r, t) {
+    const time = t.getTime();
+    if (r.kind === 'hours') {
+      const first = this.routineFirst(r).getTime();
+      if (time < first) return null;
+      const step = r.every * HOUR;
+      return new Date(first + Math.floor((time - first) / step) * step);
+    }
+    if (r.kind === 'days') {
+      const first = this.routineFirst(r);
+      if (time < first.getTime()) return null;
+      // Counted in calendar days: a day when the clocks change is not 24 hours long
+      const from = dayStart(first);
+      const days = Math.round((dayStart(t) - from) / DAY);
+      let k = Math.floor(days / r.every);
+      let turn = this.routineAt(addDays(from, k * r.every), r);
+      if (turn > t) {
+        k -= 1;
+        turn = k < 0 ? null : this.routineAt(addDays(from, k * r.every), r);
+      }
+      return turn;
+    }
+    const today = dayStart(t);
+    for (let i = 0; i < 400; i++) {
+      const day = addDays(today, -i);
+      if (!this.routineOnDay(r, day)) continue;
+      const at = this.routineAt(day, r);
+      if (at <= t) return at;
+    }
+    return null;
+  }
+
+  // The first turn after `t`
+  routineTurnAfter(r, t) {
+    const time = t.getTime();
+    if (r.kind === 'hours') {
+      const first = this.routineFirst(r).getTime();
+      if (time < first) return new Date(first);
+      const step = r.every * HOUR;
+      return new Date(first + (Math.floor((time - first) / step) + 1) * step);
+    }
+    if (r.kind === 'days') {
+      const before = this.routineTurnBefore(r, t);
+      if (!before) return this.routineFirst(r);
+      return this.routineAt(addDays(dayStart(before), r.every), r);
+    }
+    const today = dayStart(t);
+    for (let i = 0; i < 400; i++) {
+      const day = addDays(today, i);
+      if (!this.routineOnDay(r, day)) continue;
+      const at = this.routineAt(day, r);
+      if (at > t) return at;
+    }
+    return null;
+  }
+
+  routinePrevTurn(r, turn) {
+    return this.routineTurnBefore(r, new Date(turn.getTime() - 1));
+  }
+
+  routineDoneIn(r, from, to) {
+    return r.done.some((iso) => {
+      const t = Date.parse(iso);
+      return t >= from.getTime() && (!to || t < to.getTime());
+    });
+  }
+
+  // Where a routine stands now: its open turn (null before the first one), the next one, whether
+  // the open turn is done, the turns done in a row and the last turns (oldest first) as 'done',
+  // 'missed', 'open' (the current one, not done yet) or 'none' (before the routine was made)
+  routineState(r, now = new Date()) {
+    const created = new Date(r.createdAt);
+    // A turn that began on a day before the routine was made is not its own (one made at ten
+    // for eight every morning has today's turn, one made on Wednesday for Mondays starts next week)
+    const last = this.routineTurnBefore(r, now);
+    const current = last && !(last < created && dayStart(last) < dayStart(created)) ? last : null;
+    const next = this.routineTurnAfter(r, now);
+    const done = !!current && this.routineDoneIn(r, current, next);
+    // A turn that began before the routine was made counts only when it was done
+    const status = (turn, end, isCurrent) => {
+      if (this.routineDoneIn(r, turn, end)) return 'done';
+      if (isCurrent) return 'open';
+      return turn < created ? 'none' : 'missed';
+    };
+    const trail = [];
+    let streak = 0;
+    let counting = true;
+    let total = 0;
+    let made = 0;
+    let turn = current;
+    let end = next;
+    for (let i = 0; turn && i < 1000; i++) {
+      if (end && end <= created) break;
+      const s = status(turn, end, i === 0);
+      if (trail.length < TRAIL) trail.unshift(s);
+      if (counting) {
+        if (s === 'done') streak++;
+        else if (s === 'missed') counting = false;
+      }
+      if (s === 'done' || s === 'missed') {
+        total++;
+        if (s === 'done') made++;
+      }
+      // The trail and the run are known; the rate looks at the last 30 turns
+      if (trail.length >= TRAIL && !counting && total >= 30) break;
+      end = turn;
+      turn = this.routinePrevTurn(r, turn);
+    }
+    while (trail.length < TRAIL) trail.unshift('none');
+    return {
+      current,
+      next,
+      done,
+      streak,
+      trail,
+      rate: total ? Math.round((made / total) * 100) : null,
+    };
+  }
+
+  // A turn is waiting: begun, not done, the routine not paused
+  routineIsDue(r, now = new Date()) {
+    if (r.paused) return false;
+    const state = this.routineState(r, now);
+    return !!state.current && !state.done;
+  }
+
+  // ============ Text ============
+  // "Every day · 08:00", "Mon, Wed, Fri · 07:30", "Every 3 days · 20:00", "Every 8 hours"
+  routineRhythmText(r) {
+    const time = r.time;
+    const names = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    switch (r.kind) {
+      case 'weekly': {
+        const days = (r.days.length ? r.days : [new Date(r.start).getDay()]).slice();
+        if (days.length === 7) return i18n.t('routines.rhythm.daily', { time });
+        // From Monday to Sunday
+        days.sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+        const list = days.map((d) => i18n.t(`reminder.${names[d]}`)).join(', ');
+        return i18n.t('routines.rhythm.weekly', { days: list, time });
+      }
+      case 'monthly':
+        return r.monthDay === 0
+          ? i18n.t('routines.rhythm.monthlyLast', { time })
+          : i18n.t('routines.rhythm.monthly', { day: r.monthDay, time });
+      case 'days':
+        return r.every === 1
+          ? i18n.t('routines.rhythm.daily', { time })
+          : i18n.t('routines.rhythm.days', { count: r.every, time });
+      case 'hours':
+        return r.every === 1
+          ? i18n.t('routines.rhythm.hourly', { time })
+          : i18n.t('routines.rhythm.hours', { count: r.every, time });
+      default:
+        return i18n.t('routines.rhythm.daily', { time });
+    }
+  }
+
+  // "Today 20:00", "Tomorrow 08:00", "Fri 18 Dec 08:00"
+  routineWhenText(date, now = new Date()) {
+    const locale = this.getLocale();
+    const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    const days = Math.round((dayStart(date) - dayStart(now)) / DAY);
+    if (days === 0) return `${i18n.t('routines.today')} ${time}`;
+    if (days === 1) return `${i18n.t('routines.tomorrow')} ${time}`;
+    if (days === -1) return `${i18n.t('routines.yesterday')} ${time}`;
+    const day = date.toLocaleDateString(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
+    });
+    return `${day} ${time}`;
+  }
+
+  // ============ The page ============
+  showRoutinesScreen() {
+    this.hideAllModals?.();
+    this.showScreen('routines');
+    this.renderRoutines();
+  }
+
+  renderRoutines() {
+    const box = document.getElementById('routinesList');
+    if (!box) return;
+    const now = new Date();
+    const items = this.routines.map((r) => ({ r, state: this.routineState(r, now) }));
+    // Waiting first (the oldest turn first), then those to come, those done, the paused ones
+    const rank = ({ r, state }) => (r.paused ? 3 : !state.current ? 1 : state.done ? 2 : 0);
+    items.sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        (rank(a) === 0
+          ? a.state.current - b.state.current
+          : (a.state.next?.getTime() ?? Infinity) - (b.state.next?.getTime() ?? Infinity)) ||
+        a.r.name.localeCompare(b.r.name)
+    );
+    this.renderRoutinesSummary(items);
+    box.replaceChildren();
+    if (!items.length) {
+      box.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-repeat"></i><p></p><small></small></div>`;
+      box.querySelector('p').textContent = i18n.t('routines.empty');
+      box.querySelector('small').textContent = i18n.t('routines.emptyHint');
+      return;
+    }
+    items.forEach((item) => box.appendChild(this.routineCard(item, now)));
+  }
+
+  // Above the cards: how many turns are waiting and done, and the longest run
+  renderRoutinesSummary(items) {
+    const bar = document.getElementById('routinesSummary');
+    if (!bar) return;
+    const active = items.filter(({ r, state }) => !r.paused && state.current);
+    bar.classList.toggle('hidden', !items.length);
+    if (!items.length) return;
+    const done = active.filter(({ state }) => state.done).length;
+    const best = Math.max(0, ...items.map(({ state }) => state.streak));
+    const share = active.length ? done / active.length : 0;
+    const ring = bar.querySelector('.routine-ring');
+    ring.style.setProperty('--share', String(share));
+    ring.querySelector('b').textContent = `${done}/${active.length}`;
+    bar.querySelector('.routines-summary-title').textContent =
+      active.length && done === active.length
+        ? i18n.t('routines.allDone')
+        : i18n.t('routines.waiting', { count: active.length - done });
+    bar.querySelector('.routines-summary-text').textContent = i18n.t('routines.bestStreak', {
+      count: best,
+    });
+  }
+
+  routineCard({ r, state }, now) {
+    const card = document.createElement('div');
+    const due = !r.paused && !!state.current && !state.done;
+    card.className = `list-card routine-card tone-${r.tone}`;
+    card.classList.toggle('is-due', due);
+    card.classList.toggle('is-done', !r.paused && state.done);
+    card.classList.toggle('is-paused', r.paused);
+    card.dataset.routineId = r.id;
+    card.innerHTML = `
+      <button type="button" class="routine-open">
+        <span class="routine-icon"><i class="fas"></i></span>
+        <span class="routine-main">
+          <span class="routine-name"></span>
+          <span class="routine-meta"><span class="routine-rhythm"></span><span class="routine-when"></span></span>
+        </span>
+      </button>
+      <span class="routine-trail" aria-hidden="true"></span>
+      <span class="routine-streak"><i class="fas fa-fire"></i><b></b></span>
+      <button type="button" class="routine-check"><i class="fas fa-check"></i></button>`;
+    card.querySelector('.routine-icon i').classList.add(r.icon);
+    card.querySelector('.routine-name').textContent = r.name;
+    card.querySelector('.routine-rhythm').textContent = this.routineRhythmText(r);
+    const when = card.querySelector('.routine-when');
+    if (r.paused) when.textContent = i18n.t('routines.paused');
+    else if (due)
+      when.textContent = i18n.t('routines.dueSince', {
+        when: this.routineWhenText(state.current, now),
+      });
+    else if (state.next)
+      when.textContent = i18n.t('routines.nextAt', { when: this.routineWhenText(state.next, now) });
+    const trail = card.querySelector('.routine-trail');
+    state.trail.forEach((s) => {
+      const bead = document.createElement('span');
+      // A paused routine has no turn open
+      bead.className = `is-${r.paused && s === 'open' ? 'none' : s}`;
+      trail.appendChild(bead);
+    });
+    trail.title = state.rate === null ? '' : i18n.t('routines.rate', { count: state.rate });
+    const streak = card.querySelector('.routine-streak');
+    streak.querySelector('b').textContent = String(state.streak);
+    streak.title = i18n.t('routines.streak', { count: state.streak });
+    streak.classList.toggle('is-zero', !state.streak);
+    const check = card.querySelector('.routine-check');
+    check.disabled = r.paused || !state.current;
+    check.classList.toggle('is-on', state.done);
+    const label = i18n.t(state.done ? 'routines.undo' : 'routines.markDone');
+    check.title = label;
+    check.setAttribute('aria-label', label);
+    check.setAttribute('aria-pressed', String(state.done));
+    check.addEventListener('click', () => this.toggleRoutineDone(r.id));
+    card
+      .querySelector('.routine-open')
+      .addEventListener('click', () => this.showRoutineModal(r.id));
+    return card;
+  }
+
+  // Tick the open turn off (or back on)
+  async toggleRoutineDone(id) {
+    const r = this.routines.find((x) => x.id === id);
+    if (!r || r.paused) return;
+    const now = new Date();
+    const { current, next, done } = this.routineState(r, now);
+    if (!current) return;
+    if (done) {
+      r.done = r.done.filter((iso) => {
+        const t = Date.parse(iso);
+        return t < current.getTime() || (next && t >= next.getTime());
+      });
+    } else {
+      r.done.push(now.toISOString());
+      r.done = r.done.slice(-500);
+    }
+    await this.saveRoutines();
+    this.renderRoutines();
+    this.updateRoutinesCount();
+    if (!done) {
+      const check = document.querySelector(
+        `.routine-card[data-routine-id="${CSS.escape(id)}"] .routine-check`
+      );
+      check?.classList.add('is-popping');
+    }
+  }
+
+  // The rail's badge: the turns waiting
+  updateRoutinesCount() {
+    const badge = document.getElementById('routinesCount');
+    if (!badge) return;
+    const now = new Date();
+    this.setCount(badge, (this.routines || []).filter((r) => this.routineIsDue(r, now)).length);
+  }
+
+  // ============ The routine's form ============
+  showRoutineModal(id = null) {
+    const modal = document.getElementById('routineModal');
+    if (!modal) return;
+    const r = id ? this.routines.find((x) => x.id === id) : null;
+    this.editingRoutineId = r ? r.id : null;
+    const draft = r || {
+      name: '',
+      icon: ROUTINE_ICONS[0],
+      tone: ROUTINE_TONES[0],
+      kind: 'daily',
+      time: '09:00',
+      days: [new Date().getDay()],
+      monthDay: new Date().getDate(),
+      every: 2,
+      notify: true,
+      paused: false,
+    };
+    modal.querySelector('#routineModalTitle').textContent = i18n.t(
+      r ? 'routines.edit' : 'routines.new'
+    );
+    modal.querySelector('#routineNameInput').value = draft.name;
+    this.pickRoutineChoice('routineIconGrid', draft.icon);
+    this.pickRoutineChoice('routineToneRow', draft.tone);
+    const custom = draft.kind === 'days' || draft.kind === 'hours';
+    this.setRoutineKind(custom ? 'custom' : draft.kind);
+    modal.querySelectorAll('#routineWeekdays input').forEach((box) => {
+      box.checked = (draft.days.length ? draft.days : [new Date().getDay()]).includes(
+        Number(box.value)
+      );
+    });
+    const setSelect = (sel, value) => {
+      const select = modal.querySelector(sel);
+      select.value = String(value);
+      select.dispatchEvent(new Event('change'));
+    };
+    setSelect('#routineMonthDay', draft.monthDay);
+    setSelect('#routineUnit', draft.kind === 'hours' ? 'hours' : 'days');
+    modal.querySelector('#routineEvery').value = custom ? draft.every : 2;
+    modal.querySelector('#routineTime').value = draft.time;
+    modal.querySelector('#routineNotify').checked = draft.notify;
+    modal.querySelector('#routinePaused').checked = draft.paused;
+    modal.querySelector('#routinePausedRow').classList.toggle('hidden', !r);
+    modal.querySelector('#deleteRoutineBtn').classList.toggle('hidden', !r);
+    this.updateRoutineTimeLabel();
+    this.showModal(modal);
+    setTimeout(() => modal.querySelector('#routineNameInput').focus(), 30);
+  }
+
+  pickRoutineChoice(groupId, value) {
+    document
+      .querySelectorAll(`#${groupId} [data-value]`)
+      .forEach((btn) => btn.setAttribute('aria-checked', String(btn.dataset.value === value)));
+  }
+
+  routineChoice(groupId) {
+    return document.querySelector(`#${groupId} [aria-checked="true"]`)?.dataset.value;
+  }
+
+  setRoutineKind(kind) {
+    const modal = document.getElementById('routineModal');
+    modal.querySelectorAll('#routineKind .segment').forEach((btn) => {
+      const on = btn.dataset.value === kind;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', String(on));
+    });
+    modal.querySelector('#routineWeekdays').classList.toggle('hidden', kind !== 'weekly');
+    modal.querySelector('#routineMonthRow').classList.toggle('hidden', kind !== 'monthly');
+    modal.querySelector('#routineCustomRow').classList.toggle('hidden', kind !== 'custom');
+    this.updateRoutineTimeLabel();
+  }
+
+  // Every few hours, the time is when the first turn of the day is
+  updateRoutineTimeLabel() {
+    const modal = document.getElementById('routineModal');
+    const kind = this.routineChoice('routineKind');
+    const hours = kind === 'custom' && modal.querySelector('#routineUnit').value === 'hours';
+    modal.querySelector('#routineTimeLabel').textContent = i18n.t(
+      hours ? 'routines.startTime' : 'routines.time'
+    );
+  }
+
+  async saveRoutineFromModal() {
+    const modal = document.getElementById('routineModal');
+    const nameInput = modal.querySelector('#routineNameInput');
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      this.showNotification(i18n.t('routines.nameRequired'), 'warning');
+      return;
+    }
+    const choice = this.routineChoice('routineKind') || 'daily';
+    const unit = modal.querySelector('#routineUnit').value;
+    const kind = choice === 'custom' ? (unit === 'hours' ? 'hours' : 'days') : choice;
+    const days = [...modal.querySelectorAll('#routineWeekdays input:checked')].map((box) =>
+      Number(box.value)
+    );
+    if (kind === 'weekly' && !days.length) {
+      this.showNotification(i18n.t('routines.daysRequired'), 'warning');
+      return;
+    }
+    const every = Math.round(Number(modal.querySelector('#routineEvery').value));
+    if (choice === 'custom' && !(every >= 1 && every <= 999)) {
+      modal.querySelector('#routineEvery').focus();
+      this.showNotification(i18n.t('routines.everyRequired'), 'warning');
+      return;
+    }
+    const time = modal.querySelector('#routineTime').value || '09:00';
+    const now = new Date().toISOString();
+    const fields = {
+      name,
+      icon: this.routineChoice('routineIconGrid'),
+      tone: this.routineChoice('routineToneRow'),
+      kind,
+      time,
+      days,
+      monthDay: Number(modal.querySelector('#routineMonthDay').value),
+      every: choice === 'custom' ? every : 1,
+      notify: modal.querySelector('#routineNotify').checked,
+      paused: modal.querySelector('#routinePaused').checked,
+    };
+    const old = this.editingRoutineId
+      ? this.routines.find((x) => x.id === this.editingRoutineId)
+      : null;
+    if (old) {
+      const rhythm =
+        ['kind', 'time', 'every', 'monthDay'].some((k) => old[k] !== fields[k]) ||
+        old.days.join() !== fields.days.join();
+      Object.assign(old, this.normalizeRoutine({ ...old, ...fields }));
+      if (rhythm) {
+        // A new rhythm starts today; a turn that has passed is not announced again
+        if (kind === 'days' || kind === 'hours') old.start = now;
+        old.notifiedAt = now;
+      }
+    } else {
+      this.routines.push(
+        this.normalizeRoutine({
+          ...fields,
+          id: this.newId(),
+          start: now,
+          createdAt: now,
+          notifiedAt: now,
+        })
+      );
+    }
+    await this.saveRoutines();
+    this.hideModal(modal);
+    this.renderRoutines();
+    this.updateRoutinesCount();
+    this.armRoutineTimer();
+  }
+
+  deleteRoutineFromModal() {
+    const r = this.routines.find((x) => x.id === this.editingRoutineId);
+    if (!r) return;
+    const modal = document.getElementById('routineModal');
+    this.showConfirm(
+      i18n.t('routines.deleteConfirm', { name: r.name }),
+      async () => {
+        this.routines = this.routines.filter((x) => x !== r);
+        await this.saveRoutines();
+        this.hideModal(modal);
+        this.renderRoutines();
+        this.updateRoutinesCount();
+        this.armRoutineTimer();
+      },
+      { title: i18n.t('routines.delete'), confirmLabel: i18n.t('routines.delete') }
+    );
+  }
+
+  // ============ Notifications ============
+  // Each turn that began since the last check is announced once (not when it is done already)
+  checkDueRoutines(now = new Date()) {
+    if (!Array.isArray(this.routines)) return;
+    let changed = false;
+    let silent = null;
+    this.routines.forEach((r) => {
+      if (r.paused) return;
+      const turn = this.routineTurnBefore(r, now);
+      if (!turn) return;
+      const since = Date.parse(r.notifiedAt || r.createdAt);
+      if (turn.getTime() <= since) return;
+      r.notifiedAt = turn.toISOString();
+      changed = true;
+      if (!r.notify || this.routineDoneIn(r, turn, this.routineTurnAfter(r, turn))) return;
+      // Later than a couple of minutes: the app was not running when it came
+      const kind = now - turn > 2 * 60000 ? 'routineMissed' : 'routineDue';
+      const nid = this.addNotification(null, r.name, kind, turn.toISOString());
+      const title = this.notificationTitle({ kind, noteTitle: r.name });
+      this.showNotification(title, 'info', { notificationId: nid });
+      if (silent === null) silent = this.playReminderAlert();
+      if (this.settings.nativeNotifications && window.electronAPI?.showNativeNotification) {
+        window.electronAPI
+          .showNativeNotification({ title, body: '', silent: true, notificationId: nid })
+          .catch((err) => console.warn('showNativeNotification rejected:', err));
+      }
+    });
+    if (changed) this.saveRoutines();
+    this.updateRoutinesCount();
+    if (this.currentScreen === 'routines') this.renderRoutines();
+    this.armRoutineTimer();
+  }
+
+  // Wake up when the next turn of any routine begins (its badge and card change then)
+  armRoutineTimer() {
+    clearTimeout(this.routineTimer);
+    const now = new Date();
+    const next = (this.routines || [])
+      .filter((r) => !r.paused)
+      .map((r) => this.routineTurnAfter(r, now)?.getTime())
+      .filter((t) => Number.isFinite(t))
+      .sort((a, b) => a - b)[0];
+    if (next === undefined) return;
+    const delay = Math.min(Math.max(next - Date.now(), 0) + 50, 2 ** 31 - 1);
+    this.routineTimer = setTimeout(() => this.checkDueRoutines(), delay);
+  }
+
+  setupRoutines() {
+    document.getElementById('routinesNav')?.addEventListener('click', () => {
+      if (this.currentScreen !== 'routines') this.showRoutinesScreen();
+    });
+    document
+      .getElementById('newRoutineBtn')
+      ?.addEventListener('click', () => this.showRoutineModal());
+    const modal = document.getElementById('routineModal');
+    if (modal) {
+      const grid = modal.querySelector('#routineIconGrid');
+      grid.innerHTML = ROUTINE_ICONS.map(
+        (icon) =>
+          `<button type="button" class="routine-icon-choice" role="radio" data-value="${icon}"><i class="fas ${icon}"></i></button>`
+      ).join('');
+      const tones = modal.querySelector('#routineToneRow');
+      tones.innerHTML = ROUTINE_TONES.map(
+        (tone) =>
+          `<button type="button" class="routine-tone-choice tone-${tone}" role="radio" data-value="${tone}"></button>`
+      ).join('');
+      grid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-value]');
+        if (btn) this.pickRoutineChoice('routineIconGrid', btn.dataset.value);
+      });
+      tones.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-value]');
+        if (btn) this.pickRoutineChoice('routineToneRow', btn.dataset.value);
+      });
+      modal.querySelector('#routineKind').addEventListener('click', (e) => {
+        const btn = e.target.closest('.segment');
+        if (btn) this.setRoutineKind(btn.dataset.value);
+      });
+      modal
+        .querySelector('#routineUnit')
+        .addEventListener('change', () => this.updateRoutineTimeLabel());
+      modal
+        .querySelector('#saveRoutineBtn')
+        .addEventListener('click', () => this.saveRoutineFromModal());
+      modal
+        .querySelector('#deleteRoutineBtn')
+        .addEventListener('click', () => this.deleteRoutineFromModal());
+      const close = () => this.hideModal(modal);
+      modal.querySelector('#cancelRoutineBtn').addEventListener('click', close);
+      modal.querySelector('#closeRoutineModal').addEventListener('click', close);
+      this.enhanceSelects?.(modal);
+    }
+    this.updateRoutinesCount();
+    this.checkDueRoutines();
+  }
+}

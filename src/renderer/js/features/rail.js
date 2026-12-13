@@ -90,7 +90,7 @@ export class RailFeature {
   // The chain: a number with its icon and word on top, seven beads under it. For the streak the
   // beads are the last seven days (the written ones red, today ringed); for the notes they grow
   // into bars of the notes made each day; for the folders they turn into a row of blue squares,
-  // one for each folder. Moving to the next figure, the beads change shape in place.
+  // one for each folder. Moving to the next figure, the chain fades out and back in.
   showPanelStat(index, { animate = true } = {}) {
     const box = document.getElementById('sidebarStats');
     const item = this.panelStatItems?.[index];
@@ -105,35 +105,31 @@ export class RailFeature {
       for (let i = 0; i < 7; i++) beads.appendChild(document.createElement('span'));
       box.replaceChildren(head, beads);
     }
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const draw = () => this.drawPanelStat(box, head, beads, item);
+    clearTimeout(this.panelStatSwap);
+    if (animate && !reduce) {
+      // The whole chain fades out, changes while unseen and fades back in. Only the opacity
+      // moves: a number counted up frame by frame and beads growing one after another restyled
+      // and redrew at every frame (on a fast screen hundreds of times a second), every few
+      // seconds, for as long as the app ran
+      box.classList.add('is-swapping');
+      this.panelStatSwap = setTimeout(() => {
+        draw();
+        box.classList.remove('is-swapping');
+      }, 160);
+    } else {
+      draw();
+    }
+  }
+
+  drawPanelStat(box, head, beads, item) {
     box.dataset.kind = item.kind;
     box.className = `panel-stats tone-${item.tone}`;
     box.title = i18n.t(item.title, { count: item.value });
-
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const locale = this.getLocale();
-    const drawHead = () => {
-      head.innerHTML = `<i class="fas ${item.icon}"></i><b></b><span></span>`;
-      head.querySelector('b').textContent = item.value.toLocaleString(locale);
-      head.querySelector('span').textContent = i18n.t(item.word);
-    };
-    if (animate && !reduce) {
-      head.classList.add('is-swapping');
-      setTimeout(() => {
-        drawHead();
-        head.classList.remove('is-swapping');
-        const b = head.querySelector('b');
-        const started = performance.now();
-        const count = (t) => {
-          const k = Math.min(1, (t - started) / 600);
-          b.textContent = Math.round(item.value * (1 - (1 - k) ** 3)).toLocaleString(locale);
-          if (k < 1) requestAnimationFrame(count);
-        };
-        b.textContent = '0';
-        requestAnimationFrame(count);
-      }, 180);
-    } else {
-      drawHead();
-    }
+    head.innerHTML = `<i class="fas ${item.icon}"></i><b></b><span></span>`;
+    head.querySelector('b').textContent = item.value.toLocaleString(this.getLocale());
+    head.querySelector('span').textContent = i18n.t(item.word);
 
     const week = this.panelWeek || [];
     const most = Math.max(1, ...week.map((d) => d.made));
@@ -141,7 +137,6 @@ export class RailFeature {
       const day = week[i] || {};
       bead.className = '';
       bead.style.height = '';
-      bead.style.transitionDelay = animate && !reduce ? `${i * 45}ms` : '0ms';
       if (item.kind === 'streak') {
         bead.classList.add('is-dot');
         bead.classList.toggle('is-on', !!day.on);
@@ -157,12 +152,18 @@ export class RailFeature {
     });
   }
 
-  // The next figure every few seconds (not while the pointer is on it or the window is hidden)
+  // The next figure every few seconds (not while the pointer is on it, nor while the window is
+  // hidden or another window is in use: an app in the background does no work)
   advanceTicker() {
     const box = document.getElementById('sidebarStats');
-    if (!box || !this.panelStatItems || box.matches(':hover') || document.hidden) return;
+    if (!box || !this.panelStatItems || box.matches(':hover') || !this.windowInUse()) return;
     this.tickerIndex = ((this.tickerIndex || 0) + 1) % this.panelStatItems.length;
     this.showPanelStat(this.tickerIndex);
+  }
+
+  // The window is on screen and the one being used
+  windowInUse() {
+    return !document.hidden && document.hasFocus();
   }
 
   // ============ Where the note is, in the title bar ============

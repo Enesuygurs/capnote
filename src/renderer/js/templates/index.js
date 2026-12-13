@@ -4,12 +4,14 @@
 import { NOTE_EDITOR } from './note-editor.js';
 import { SETTINGS_DIALOG } from './settings-dialog.js';
 import { NOTE_DIALOGS, APP_DIALOGS } from './dialogs.js';
+import { ROUTINE_DIALOG } from './routines.js';
 
 const TEMPLATES = {
   'note-editor': NOTE_EDITOR,
   'note-dialogs': NOTE_DIALOGS,
   'settings-dialog': SETTINGS_DIALOG,
   'app-dialogs': APP_DIALOGS,
+  'routine-dialog': ROUTINE_DIALOG,
 };
 
 // Replaces each <div data-template="name"> placeholder with its markup (static, trusted HTML)

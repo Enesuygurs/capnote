@@ -16,6 +16,8 @@ const COLLECTIONS = [
   'reminders',
   'notifications',
   'todos',
+  // Routines and the turns ticked off
+  'routines',
   'templates',
   'settings',
   // Deleted notes, kept for 14 days

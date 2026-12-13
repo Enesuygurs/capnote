@@ -251,5 +251,12 @@ export class TemplatesFeature {
       this.showTemplateMenu();
     });
     document.addEventListener('click', () => this.templateMenu.classList.add('hidden'));
+    // The arrow of the button turns while the menu is open
+    new MutationObserver(() =>
+      this.newNoteTemplatesBtn.classList.toggle(
+        'is-open',
+        !this.templateMenu.classList.contains('hidden')
+      )
+    ).observe(this.templateMenu, { attributes: true, attributeFilter: ['class'] });
   }
 }

@@ -3,7 +3,7 @@
 import { i18n } from '../i18n.js';
 
 export class NotificationsFeature {
-  // kind is 'reminderDue', 'reminderMissed' or 'test'; at is the reminder time for reminders.
+  // kind is 'reminderDue', 'reminderMissed', 'routineDue', 'routineMissed' or 'test'; at is the reminder time for reminders.
   // The text is not stored, so it follows the language the app is in when the list is shown.
   addNotification(noteId, noteTitle, kind, at = null) {
     const notification = {
@@ -25,6 +25,9 @@ export class NotificationsFeature {
   // A reminder's notification is titled "Reminder: <note>" ("Missed reminder: <note>")
   notificationTitle(n) {
     if (n.kind === 'test') return i18n.t('messages.testNotificationTitle');
+    // A routine's turn: "Routine: <name>" ("Missed routine: <name>")
+    if (n.kind === 'routineDue') return `${i18n.t('routines.notifyPrefix')} ${n.noteTitle}`;
+    if (n.kind === 'routineMissed') return `${i18n.t('routines.missedPrefix')} ${n.noteTitle}`;
     const title = this.titleForNote(n.noteId, n.noteTitle);
     if (n.kind === 'reminderDue') return `${i18n.t('messages.reminderPrefix')} ${title}`;
     if (n.kind === 'reminderMissed') return `${i18n.t('messages.reminderMissed')} ${title}`;
@@ -34,7 +37,8 @@ export class NotificationsFeature {
   // A reminder needs no text below its title; older notifications keep the text they stored
   notificationMessage(n) {
     if (n.kind === 'test') return i18n.t('messages.testNotificationBody');
-    if (n.kind === 'reminderDue' || n.kind === 'reminderMissed') return '';
+    if (['reminderDue', 'reminderMissed', 'routineDue', 'routineMissed'].includes(n.kind))
+      return '';
     return n.message || '';
   }
 

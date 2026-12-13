@@ -195,8 +195,7 @@
   transition: color 180ms ease;
 }
 
-.task-row.is-done span,
-.task-row:has(input:checked) span {
+.task-row.is-done span {
   text-decoration: line-through;
   color: var(--text-muted);
 }
@@ -802,4 +801,364 @@
 
 .note-preview .modal-body {
   overflow-y: auto;
+}
+
+/* ============ Routines ============
+   A ring above the cards: the turns done of those open now. Each card: the routine's icon in
+   its color, its name and rhythm with when it comes next (or since when it waits), its last
+   seven turns as small beads, the run of turns done, and a round button that ticks the open
+   turn off. A waiting card has a thin line of its color at the left; a done one is quieter. */
+.routines-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.routine-ring {
+  --share: 0;
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--tone-teal) calc(var(--share) * 360deg),
+    var(--field) calc(var(--share) * 360deg)
+  );
+}
+
+.routine-ring::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.routine-ring b {
+  position: relative;
+  color: var(--text-strong);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.routines-summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.routines-summary-title {
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.routines-summary-text {
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+}
+
+.routine-card {
+  position: relative;
+  flex-wrap: nowrap;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.routine-card.is-due::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--tone);
+}
+
+.routine-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  cursor: pointer;
+}
+
+.routine-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone);
+  font-size: 16px;
+}
+
+.routine-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.routine-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.routine-open:hover .routine-name {
+  text-decoration: underline;
+  text-decoration-color: var(--divider);
+  text-underline-offset: 3px;
+}
+
+.routine-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+}
+
+.routine-card.is-due .routine-when {
+  color: var(--tone);
+  font-weight: 500;
+}
+
+/* The last seven turns, the newest at the right: done ones full, missed ones a faint ring of
+   the color, the open one ringed, those before the routine was made barely there */
+.routine-trail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.routine-trail span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--field);
+}
+
+.routine-trail .is-done {
+  background: var(--tone);
+}
+
+.routine-trail .is-missed {
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+}
+
+.routine-trail .is-open {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
+
+.routine-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 40px;
+  flex-shrink: 0;
+  color: var(--tone-red);
+  font-size: var(--fs-md);
+}
+
+.routine-streak b {
+  color: var(--text-strong);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.routine-streak.is-zero {
+  opacity: 0.4;
+}
+
+.routine-check {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tone) 45%, transparent);
+  color: transparent;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.routine-check:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: color-mix(in srgb, var(--tone) 70%, transparent);
+}
+
+.routine-check.is-on {
+  background: var(--tone);
+  box-shadow: none;
+  color: #fff;
+}
+
+.routine-check.is-on:hover {
+  background: color-mix(in srgb, var(--tone) 85%, black);
+  color: #fff;
+}
+
+.routine-check:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.routine-check.is-popping {
+  animation: routine-pop 260ms ease-out;
+}
+
+@keyframes routine-pop {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.routine-card.is-done .routine-name,
+.routine-card.is-paused .routine-name {
+  color: var(--text-secondary);
+}
+
+.routine-card.is-paused .routine-icon {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .routine-check.is-popping {
+    animation: none;
+  }
+}
+
+/* Narrow: the beads go, the rest stays on one line */
+@media (max-width: 720px) {
+  .routine-trail {
+    display: none;
+  }
+}
+
+/* The form */
+.routine-modal .form-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.routine-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.routine-icon-choice {
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.routine-icon-choice:hover {
+  background: var(--field-hover);
+  color: var(--text-strong);
+}
+
+.routine-icon-choice[aria-checked='true'] {
+  background: var(--accent-tint-strong);
+  color: var(--accent-text);
+}
+
+.routine-tone-row {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.routine-tone-choice {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tone);
+  cursor: pointer;
+}
+
+.routine-tone-choice[aria-checked='true'] {
+  box-shadow: var(--swatch-ring);
+}
+
+.routine-modal .routine-weekdays,
+.routine-modal .routine-inline:not(.form-group) {
+  margin-top: var(--space-3);
+}
+
+.routine-modal .weekday-pill {
+  display: flex;
+  margin: 0;
+}
+
+.routine-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+}
+
+.routine-inline.hidden,
+.routine-switch-row.hidden {
+  display: none;
+}
+
+.routine-modal .routine-inline label {
+  margin: 0;
+  min-width: 0;
+}
+
+.routine-every {
+  width: 72px;
+}
+
+.routine-time {
+  width: 120px;
+  margin-left: auto;
+}
+
+.routine-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+}
+
+.routine-modal .modal-footer .routine-delete {
+  margin-right: auto;
 }
