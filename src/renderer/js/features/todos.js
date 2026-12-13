@@ -69,10 +69,10 @@ export class TodosFeature {
       section.className = 'list-card task-group';
       section.dataset.noteId = note.id;
       const open = all.filter((t) => !t.done).length;
-      // A chevron folds the group to its title; which groups are folded is kept
+      // A chevron at the right folds the group to its title; which groups are folded is kept
       const folded = this.foldedTaskGroups().has(note.id);
       section.classList.toggle('is-folded', folded);
-      section.innerHTML = `<div class="task-group-head"><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button><button type="button" class="task-group-title"><i class="fas fa-file-lines"></i><span></span><small></small></button></div><div class="task-group-list"></div>`;
+      section.innerHTML = `<div class="task-group-head"><button type="button" class="task-group-title"><i class="fas fa-file-lines"></i><span></span><small></small></button><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
       const toggle = section.querySelector('.task-group-toggle');
       const label = () => {
         const text = i18n.t(
