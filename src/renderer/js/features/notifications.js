@@ -75,6 +75,13 @@ export class NotificationsFeature {
         </div>
         <div class="list-card-actions">
           ${
+            n.kind === 'routineDue' || n.kind === 'routineMissed'
+              ? `<button class="btn-secondary btn-small view-notification-routines-btn" data-notification-id="${n.id}">
+            <i class="fas fa-repeat"></i> ${i18n.t('routines.open')}
+          </button>`
+              : ''
+          }
+          ${
             n.noteId && this.notes.some((note) => note.id === n.noteId)
               ? `<button class="btn-secondary btn-small view-notification-note-btn" data-note-id="${n.noteId}" data-notification-id="${n.id}">
             <i class="fas fa-eye"></i> ${i18n.t('messages.viewNote')}
@@ -97,6 +104,13 @@ export class NotificationsFeature {
         const note = this.notes.find((n) => n.id === noteId);
         this.markNotificationAsRead(notificationId);
         if (note) this.openNote(note);
+      });
+    });
+
+    this.notificationsList.querySelectorAll('.view-notification-routines-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        this.markNotificationAsRead(e.currentTarget.dataset.notificationId);
+        this.showRoutinesScreen?.();
       });
     });
 

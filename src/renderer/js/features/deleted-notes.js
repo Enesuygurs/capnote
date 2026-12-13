@@ -232,7 +232,12 @@ export class DeletedNotesFeature {
     modal.querySelector('.note-preview-restore span').textContent = i18n.t('trash.restore');
     modal.querySelector('.modal-close').addEventListener('click', close);
     modal.querySelector('.note-preview-close').addEventListener('click', close);
-    modal.addEventListener('click', (e) => e.target === modal && close());
+    // Only a click that began outside the dialog closes it (not a text selection let go there)
+    let pressedOutside = false;
+    modal.addEventListener('mousedown', (e) => {
+      pressedOutside = e.target === modal;
+    });
+    modal.addEventListener('click', (e) => pressedOutside && e.target === modal && close());
     modal.cancel = close;
     modal.querySelector('.note-preview-restore').addEventListener('click', () => {
       close();

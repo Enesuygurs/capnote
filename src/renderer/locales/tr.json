@@ -845,11 +845,17 @@
     "streak": "Art arda {count} kez yapıldı",
     "rate": "Başarı oranı: %{count}",
     "waiting": "{count} rutin bekliyor",
-    "allDone": "Bekleyen rutin kalmadı",
+    "allDone": "Bugünün rutinleri tamamlandı",
     "bestStreak": "En uzun seri: {count}",
     "empty": "Henüz rutin yok",
     "emptyHint": "Düzenli yaptığınız bir işi eklediğinizde zamanı geldiğinde burada ve bildirimlerde görünür.",
     "notifyPrefix": "Rutin:",
-    "missedPrefix": "Kaçırılan rutin:"
+    "missedPrefix": "Kaçırılan rutin:",
+    "todayRing": "Bugün: {count} rutinden {done} tanesi tamamlandı",
+    "noneToday": "Bugün için planlanmış rutin yok",
+    "laterToday": "Bugün {count} rutin daha var",
+    "nextUp": "Sıradaki: {name}, {when}",
+    "resume": "Sürdür",
+    "open": "Rutinlere git"
   }
 }
