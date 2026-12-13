@@ -69,32 +69,37 @@ export class TodosFeature {
       section.className = 'list-card task-group';
       section.dataset.noteId = note.id;
       const open = all.filter((t) => !t.done).length;
-      // A chevron at the right folds the group to its title; which groups are folded is kept
+      // The group's head is one bar: its note's name opens the note, a click anywhere else on
+      // the bar (its chevron at the right too) folds the group to the bar. Folded groups are kept.
       const folded = this.foldedTaskGroups().has(note.id);
       section.classList.toggle('is-folded', folded);
-      section.innerHTML = `<div class="task-group-head"><button type="button" class="task-group-title"><i class="fas fa-file-lines"></i><span></span><small></small></button><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+      section.innerHTML = `<div class="task-group-title"><i class="fas fa-file-lines"></i><button type="button" class="task-group-name"></button><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+      const head = section.querySelector('.task-group-title');
       const toggle = section.querySelector('.task-group-toggle');
       const label = () => {
         const text = i18n.t(
           section.classList.contains('is-folded') ? 'todos.expand' : 'todos.collapse'
         );
-        toggle.title = text;
+        head.title = text;
         toggle.setAttribute('aria-label', text);
         toggle.setAttribute('aria-expanded', String(!section.classList.contains('is-folded')));
       };
       label();
-      toggle.addEventListener('click', () => {
+      const name = section.querySelector('.task-group-name');
+      name.textContent = this.displayTitle(note);
+      name.title = i18n.t('todos.openNote');
+      name.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.selectNote(note);
+      });
+      head.addEventListener('click', () => {
         const now = section.classList.toggle('is-folded');
         this.setTaskGroupFolded(note.id, now);
         label();
       });
-      section.querySelector('.task-group-title span').textContent = this.displayTitle(note);
       section.querySelector('.task-group-title small').textContent = i18n.t('todos.openCount', {
         count: open,
       });
-      section
-        .querySelector('.task-group-title')
-        .addEventListener('click', () => this.selectNote(note));
       const list = section.querySelector('.task-group-list');
       tasks.forEach((task) => {
         const row = document.createElement('label');

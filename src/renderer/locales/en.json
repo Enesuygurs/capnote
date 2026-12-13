@@ -344,7 +344,8 @@
     "openCount": "{count} open",
     "migratedTitle": "To-dos",
     "collapse": "Collapse",
-    "expand": "Expand"
+    "expand": "Expand",
+    "openNote": "Open the note"
   },
   "tasks": {
     "priority1": "Priority 1 · Urgent",

@@ -112,58 +112,14 @@
 }
 
 /* ============ Tasks ============
-   The tasks of each note in a card: the note's title (it opens the note) with how many are open,
+   The tasks of each note in a card: a bar with the note's name (it opens the note), how many are open
+   and a chevron (the rest of the bar folds the card),
    then its tasks, a box and the text each; a done one crossed out */
 .task-group {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-2);
-}
-
-/* A group's head: its note's title (which opens the note), then at the right the chevron that
-   folds it */
-.task-group-head {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0;
-}
-
-.task-group-toggle {
-  width: var(--control-sm);
-  height: var(--control-sm);
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  color: var(--text-muted);
-  font-size: 11px;
-  cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-.task-group-toggle:hover {
-  background: var(--tint-hover);
-  color: var(--text-strong);
-}
-
-.task-group-toggle i {
-  transition: transform var(--transition-fast);
-}
-
-.task-group.is-folded .task-group-toggle i {
-  transform: rotate(-90deg);
-}
-
-.task-group.is-folded .task-group-list {
-  display: none;
-}
-
-.task-group-head .task-group-title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
 }
 
 .task-group-title {
@@ -190,12 +146,53 @@
   font-size: var(--fs-sm);
 }
 
-.task-group-title span {
-  flex: 1;
+/* The note's name: opens the note (underlined under the pointer); the rest of the bar folds */
+.task-group-name {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  color: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-group-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.task-group-title small {
+  margin-left: auto;
+}
+
+.task-group-toggle {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.task-group-title:hover .task-group-toggle {
+  color: var(--text-strong);
+}
+
+.task-group-toggle i {
+  transition: transform var(--transition-fast);
+}
+
+.task-group.is-folded .task-group-toggle i {
+  transform: rotate(-90deg);
+}
+
+.task-group.is-folded .task-group-list {
+  display: none;
 }
 
 .task-group-title small {
@@ -226,10 +223,11 @@
   background: var(--tint-hover);
 }
 
-/* Level with the text's first line, as in a note (measured); more specific than the app's checkbox
-   rule, which sets no margin */
+/* Level with the text's first line: centered on its letters (between the capitals' middle and the
+   small letters' middle), not on the top of the line, which left it about two pixels high. More
+   specific than the app's checkbox rule, which sets no margin. */
 .task-group-list .task-row input[type='checkbox'] {
-  margin-top: 1px;
+  margin-top: 3px;
 }
 
 .task-row span {
