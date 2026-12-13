@@ -101,6 +101,10 @@ export class UiFeature {
 
   // Modal methods
   showModal(modal) {
+    // The window opened last is on top of any still open (a question asked from a form is not
+    // hidden behind it)
+    if (modal.parentElement === document.body && modal !== document.body.lastElementChild)
+      document.body.appendChild(modal);
     modal.classList.remove('hidden');
     setTimeout(() => modal.classList.add('show'), 10);
 
