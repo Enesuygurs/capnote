@@ -121,6 +121,50 @@
   gap: var(--space-2);
 }
 
+/* A group's head: the chevron that folds it, then its note's title (which opens the note) */
+.task-group-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0;
+}
+
+.task-group-toggle {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.task-group-toggle:hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
+}
+
+.task-group-toggle i {
+  transition: transform var(--transition-fast);
+}
+
+.task-group.is-folded .task-group-toggle i {
+  transform: rotate(-90deg);
+}
+
+.task-group.is-folded .task-group-list {
+  display: none;
+}
+
+.task-group-head .task-group-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
 .task-group-title {
   display: flex;
   align-items: center;

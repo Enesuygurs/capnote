@@ -69,7 +69,25 @@ export class TodosFeature {
       section.className = 'list-card task-group';
       section.dataset.noteId = note.id;
       const open = all.filter((t) => !t.done).length;
-      section.innerHTML = `<button type="button" class="task-group-title"><i class="fas fa-file-lines"></i><span></span><small></small></button><div class="task-group-list"></div>`;
+      // A chevron folds the group to its title; which groups are folded is kept
+      const folded = this.foldedTaskGroups().has(note.id);
+      section.classList.toggle('is-folded', folded);
+      section.innerHTML = `<div class="task-group-head"><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button><button type="button" class="task-group-title"><i class="fas fa-file-lines"></i><span></span><small></small></button></div><div class="task-group-list"></div>`;
+      const toggle = section.querySelector('.task-group-toggle');
+      const label = () => {
+        const text = i18n.t(
+          section.classList.contains('is-folded') ? 'todos.expand' : 'todos.collapse'
+        );
+        toggle.title = text;
+        toggle.setAttribute('aria-label', text);
+        toggle.setAttribute('aria-expanded', String(!section.classList.contains('is-folded')));
+      };
+      label();
+      toggle.addEventListener('click', () => {
+        const now = section.classList.toggle('is-folded');
+        this.setTaskGroupFolded(note.id, now);
+        label();
+      });
       section.querySelector('.task-group-title span').textContent = this.displayTitle(note);
       section.querySelector('.task-group-title small').textContent = i18n.t('todos.openCount', {
         count: open,
@@ -97,6 +115,29 @@ export class TodosFeature {
       });
       box.appendChild(section);
     });
+  }
+
+  // The notes whose groups are folded on the tasks page (kept on this computer)
+  foldedTaskGroups() {
+    if (!this._foldedTaskGroups) {
+      let ids;
+      try {
+        ids = JSON.parse(localStorage.getItem('capnote-folded-task-groups') || '[]');
+      } catch {
+        ids = [];
+      }
+      this._foldedTaskGroups = new Set(Array.isArray(ids) ? ids : []);
+    }
+    return this._foldedTaskGroups;
+  }
+
+  setTaskGroupFolded(noteId, folded) {
+    const set = this.foldedTaskGroups();
+    if (folded) set.add(noteId);
+    else set.delete(noteId);
+    // Notes that are gone are forgotten
+    const ids = [...set].filter((id) => this.notes.some((n) => n.id === id));
+    localStorage.setItem('capnote-folded-task-groups', JSON.stringify(ids));
   }
 
   // Tick (or untick) a task in its note

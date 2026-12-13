@@ -342,7 +342,9 @@
     "showDone": "Show completed",
     "hideDone": "Hide completed",
     "openCount": "{count} open",
-    "migratedTitle": "To-dos"
+    "migratedTitle": "To-dos",
+    "collapse": "Collapse",
+    "expand": "Expand"
   },
   "tasks": {
     "priority1": "Priority 1 · Urgent",
