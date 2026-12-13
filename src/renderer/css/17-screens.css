@@ -121,7 +121,8 @@
   gap: var(--space-2);
 }
 
-/* A group's head: the chevron that folds it, then its note's title (which opens the note) */
+/* A group's head: its note's title (which opens the note), then at the right the chevron that
+   folds it */
 .task-group-head {
   display: flex;
   align-items: center;
