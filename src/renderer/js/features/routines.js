@@ -687,13 +687,14 @@ export class RoutinesFeature {
   confirmDeleteRoutine(id) {
     const r = this.routines.find((x) => x.id === id);
     if (!r) return;
+    // The form closes first: the question is the only window on screen
     const modal = document.getElementById('routineModal');
+    if (!modal.classList.contains('hidden')) this.hideModal(modal);
     this.showConfirm(
       i18n.t('routines.deleteConfirm', { name: r.name }),
       async () => {
         this.routines = this.routines.filter((x) => x !== r);
         await this.saveRoutines();
-        if (!modal.classList.contains('hidden')) this.hideModal(modal);
         this.renderRoutines();
         this.updateRoutinesCount();
         this.armRoutineTimer();
