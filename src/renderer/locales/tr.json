@@ -344,7 +344,8 @@
     "openCount": "{count} açık",
     "migratedTitle": "Yapılacaklar",
     "collapse": "Daralt",
-    "expand": "Genişlet"
+    "expand": "Genişlet",
+    "openNote": "Notu aç"
   },
   "tasks": {
     "priority1": "Öncelik 1 · Acil",
