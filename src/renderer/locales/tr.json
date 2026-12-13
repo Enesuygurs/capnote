@@ -342,7 +342,9 @@
     "showDone": "Tamamlananları göster",
     "hideDone": "Tamamlananları gizle",
     "openCount": "{count} açık",
-    "migratedTitle": "Yapılacaklar"
+    "migratedTitle": "Yapılacaklar",
+    "collapse": "Daralt",
+    "expand": "Genişlet"
   },
   "tasks": {
     "priority1": "Öncelik 1 · Acil",
