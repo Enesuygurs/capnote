@@ -25,6 +25,7 @@ export class ScreensFeature {
       summary: this.summaryScreen,
       graph: this.graphScreen,
       todos: this.todosScreen,
+      routines: document.getElementById('routinesScreen'),
       folderLock: this.folderLockScreen,
     };
     Object.entries(screens).forEach(([key, el]) => el?.classList.toggle('hidden', key !== name));
@@ -65,6 +66,7 @@ export class ScreensFeature {
     const reopen = {
       reminders: () => this.showRemindersScreen(),
       todos: () => this.showTodosScreen(),
+      routines: () => this.showRoutinesScreen(),
       tags: () => this.showTagsScreen(),
       archive: () => this.showArchiveScreen(),
       trash: () => this.showTrashScreen(),

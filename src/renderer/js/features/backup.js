@@ -16,6 +16,7 @@ export class BackupFeature {
       reminders: this.reminders || [],
       notifications: this.notifications || [],
       todos: this.todoSections || [],
+      routines: this.routines || [],
       templates: this.userTemplates || [],
       settings: {},
     };
@@ -131,6 +132,7 @@ export class BackupFeature {
       const remindersCount = Array.isArray(data.reminders) ? data.reminders.length : 0;
       const notifsCount = Array.isArray(data.notifications) ? data.notifications.length : 0;
       const todosCount = Array.isArray(data.todos) ? data.todos.length : 0;
+      const routinesCount = Array.isArray(data.routines) ? data.routines.length : 0;
 
       // Ask user which types to import and whether to merge or replace
       const importOptions = await this.showImportOptionsDialog({
@@ -139,6 +141,7 @@ export class BackupFeature {
         reminders: remindersCount > 0,
         notifications: notifsCount > 0,
         todos: todosCount > 0,
+        routines: routinesCount > 0,
         settings: !!data.settings,
       });
 
@@ -156,6 +159,7 @@ export class BackupFeature {
         if (importOptions.reminders) this.reminders = [];
         if (importOptions.notifications) this.notifications = [];
         if (importOptions.todos) this.todoSections = [];
+        if (importOptions.routines) this.routines = [];
       }
 
       // Remap folder IDs to avoid collisions when merging
@@ -317,6 +321,19 @@ export class BackupFeature {
         });
       }
 
+      // Routines are merged by name (one already here is kept); imported ones get fresh ids
+      if (Array.isArray(data.routines) && importOptions.routines) {
+        const names = new Set(this.routines.map((r) => r.name));
+        data.routines.forEach((routine) => {
+          if (!routine || typeof routine !== 'object' || names.has(routine.name)) return;
+          this.routines.push(this.normalizeRoutine({ ...routine, id: this.newId() }));
+          names.add(routine.name);
+        });
+        await this.saveRoutines();
+        this.updateRoutinesCount?.();
+        this.armRoutineTimer?.();
+      }
+
       // The user's templates come with the notes, merged by name (one already here is kept)
       if (Array.isArray(data.templates) && importOptions.notes) {
         const names = new Set(this.userTemplates.map((t) => t.name));
@@ -422,7 +439,15 @@ export class BackupFeature {
 
       const form = document.createElement('div');
       form.className = 'form-block';
-      const types = ['notes', 'folders', 'reminders', 'notifications', 'todos', 'settings'];
+      const types = [
+        'notes',
+        'folders',
+        'reminders',
+        'notifications',
+        'todos',
+        'routines',
+        'settings',
+      ];
       const inputs = {};
       types.forEach((t) => {
         if (!available[t]) return;
@@ -443,6 +468,7 @@ export class BackupFeature {
             reminders: 'nav.reminders',
             notifications: 'nav.notifications',
             todos: 'nav.todos',
+            routines: 'routines.title',
             settings: 'nav.settings',
           }[t]
         );
@@ -510,6 +536,7 @@ export class BackupFeature {
           reminders: !!(inputs.reminders && inputs.reminders.checked),
           notifications: !!(inputs.notifications && inputs.notifications.checked),
           todos: !!(inputs.todos && inputs.todos.checked),
+          routines: !!(inputs.routines && inputs.routines.checked),
           settings: !!(inputs.settings && inputs.settings.checked),
         };
         cleanup();

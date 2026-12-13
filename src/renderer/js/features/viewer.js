@@ -597,7 +597,7 @@ export class ViewerFeature {
     if (!any) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.viewerMetaTimer = setInterval(() => {
-      if (document.hidden || swap.matches(':hover') || this.currentScreen !== 'viewer') return;
+      if (!this.windowInUse() || swap.matches(':hover') || this.currentScreen !== 'viewer') return;
       const flip = () => {
         dates.classList.toggle('hidden');
         props.classList.toggle('hidden');
@@ -607,7 +607,7 @@ export class ViewerFeature {
       setTimeout(() => {
         flip();
         swap.classList.remove('is-swapping');
-      }, 180);
+      }, 160);
     }, 3600);
   }
 

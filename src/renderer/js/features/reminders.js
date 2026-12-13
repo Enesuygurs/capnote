@@ -435,6 +435,8 @@ export class RemindersFeature {
       this.updateActiveNotificationsCount();
     }
     this.armReminderTimer();
+    // The routines' turns too (after sleep or the tray, as the reminders)
+    this.checkDueRoutines?.(now);
   }
 
   // Move a fired reminder to its next occurrence after `now`, or dismiss it.

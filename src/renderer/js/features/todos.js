@@ -89,7 +89,10 @@ export class TodosFeature {
         const box = row.querySelector('input');
         box.checked = task.done;
         row.querySelector('span').textContent = task.text || '…';
-        box.addEventListener('change', () => this.setTaskDone(note, task, box.checked));
+        box.addEventListener('change', () => {
+          row.classList.toggle('is-done', box.checked);
+          this.setTaskDone(note, task, box.checked);
+        });
         list.appendChild(row);
       });
       box.appendChild(section);

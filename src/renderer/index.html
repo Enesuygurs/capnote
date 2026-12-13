@@ -109,6 +109,16 @@
           <i class="fas fa-list-check"></i>
           <span class="nav-count rail-badge is-accent hidden" id="todosCount">0</span>
         </button>
+        <!-- Routines: the turns waiting are counted on it -->
+        <button
+          class="rail-item"
+          id="routinesNav"
+          data-screens="routines"
+          data-i18n-title="routines.title"
+        >
+          <i class="fas fa-repeat"></i>
+          <span class="nav-count rail-badge is-accent hidden" id="routinesCount">0</span>
+        </button>
         <!-- Reminders: the ones that came due (the count of unread ones) and those to come -->
         <button
           class="rail-item"
@@ -602,6 +612,34 @@
           </div>
         </div>
 
+        <!-- Routines: what is done again and again, each with its rhythm, its run and its last turns -->
+        <div id="routinesScreen" class="screen routines-screen hidden">
+          <div class="page-header">
+            <span class="page-icon tone-teal"><i class="fas fa-repeat"></i></span>
+            <div class="page-heading">
+              <h2 class="page-title" data-i18n="routines.title">Rutinler</h2>
+              <p class="page-subtitle" data-i18n="routines.subtitle">
+                Düzenli olarak yaptığınız işler ve alışkanlıklarınız
+              </p>
+            </div>
+            <div class="page-actions">
+              <button id="newRoutineBtn" class="btn-primary btn-small">
+                <i class="fas fa-plus"></i> <span data-i18n="routines.new">Yeni rutin</span>
+              </button>
+            </div>
+          </div>
+          <div class="page-body">
+            <div id="routinesSummary" class="routines-summary hidden">
+              <span class="routine-ring"><b></b></span>
+              <span class="routines-summary-body">
+                <span class="routines-summary-title"></span>
+                <span class="routines-summary-text"></span>
+              </span>
+            </div>
+            <div id="routinesList" class="card-list"></div>
+          </div>
+        </div>
+
         <div data-template="note-editor"></div>
 
         <!-- Note viewer -->
@@ -758,6 +796,8 @@
     <div data-template="settings-dialog"></div>
 
     <div data-template="app-dialogs"></div>
+
+    <div data-template="routine-dialog"></div>
 
     <!-- Toast -->
     <div id="notification" class="notification hidden">

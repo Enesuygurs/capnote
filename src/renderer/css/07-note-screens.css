@@ -870,14 +870,15 @@
 .viewer-meta-swap {
   /* One fixed height whichever side shows, so nothing under it moves when they turn */
   height: 24px;
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+  /* Its turns move only its opacity, on a layer of its own: the graphics card puts those frames
+     together without restyling or redrawing the page, in four steps rather than at every frame */
+  contain: layout style;
+  will-change: opacity;
+  transition: opacity 160ms steps(4, end);
 }
 
 .viewer-meta-swap.is-swapping {
   opacity: 0;
-  transform: translateY(-3px);
 }
 
 .viewer-meta-swap .hidden {

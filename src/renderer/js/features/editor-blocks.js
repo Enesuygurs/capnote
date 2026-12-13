@@ -321,6 +321,35 @@ export class EditorBlocksFeature {
       return true;
     }
 
+    // Backspace at the very start of the code (or Delete at its very end) would pull the code
+    // into the line above, or that line into the block: an empty line there goes instead, and
+    // a line with text stays where it is
+    if (
+      (e.key === 'Backspace' || e.key === 'Delete') &&
+      range.collapsed &&
+      !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)
+    ) {
+      const backwards = e.key === 'Backspace';
+      const zw = new RegExp(ZW, 'g');
+      const side = document.createRange();
+      if (backwards) {
+        side.setStart(pre, 0);
+        side.setEnd(range.startContainer, range.startOffset);
+      } else {
+        side.setStart(range.endContainer, range.endOffset);
+        side.setEnd(pre, pre.childNodes.length);
+      }
+      if (!side.toString().replace(zw, '')) {
+        e.preventDefault();
+        const line = backwards ? pre.previousElementSibling : pre.nextElementSibling;
+        if (line && this.isEmptyLine(line)) {
+          line.remove();
+          this.trackContentChanges();
+        }
+        return true;
+      }
+    }
+
     if (e.key === 'Enter' && !e.shiftKey && !(e.ctrlKey || e.metaKey)) {
       // Text after the caret, without markers: nothing means the caret is on the last line
       const after = document.createRange();
@@ -823,6 +852,35 @@ export class EditorBlocksFeature {
     return block && block.matches('hr, pre, table') ? block : null;
   }
 
+  // An empty line (nothing but its line break)
+  isEmptyLine(el) {
+    return (
+      el.tagName === 'P' &&
+      !el.textContent.replace(new RegExp(ZW, 'g'), '').trim() &&
+      !el.querySelector('img, hr, table, pre, input')
+    );
+  }
+
+  // An empty line right after a code block or a table (Backspace) or right before one (Delete)
+  // goes, as an empty line does anywhere else, and the caret goes into the block's edge: the
+  // block is selected only from a line with text
+  leaveEmptyLineByBlock(range, backwards) {
+    if (!range.collapsed) return false;
+    const line = this.topBlockOf(range.startContainer);
+    if (!line || !this.isEmptyLine(line)) return false;
+    const block = backwards ? line.previousElementSibling : line.nextElementSibling;
+    if (!block || !block.matches('pre, table')) return false;
+    line.remove();
+    const spot = block.matches('pre')
+      ? block.querySelector('code') || block
+      : [...block.querySelectorAll('td, th')].at(backwards ? -1 : 0);
+    if (!spot) return false;
+    if (backwards) this.placeCaretAtEnd(spot);
+    else this.placeCaret(spot, 0);
+    this.trackContentChanges();
+    return true;
+  }
+
   selectAtomicBlock(block) {
     this.selectedBlock = block;
     let mark = this.blockSelectionMark;
@@ -862,6 +920,10 @@ export class EditorBlocksFeature {
       this.clearAtomicBlockSelection();
       selected.remove();
       this.trackContentChanges();
+      return true;
+    }
+    if (this.leaveEmptyLineByBlock(range, e.key === 'Backspace')) {
+      e.preventDefault();
       return true;
     }
     const block = this.atomicBlockNextTo(range, e.key === 'Backspace');
