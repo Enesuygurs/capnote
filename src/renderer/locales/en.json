@@ -845,11 +845,17 @@
     "streak": "Done {count} times in a row",
     "rate": "Success rate: {count}%",
     "waiting": "Routines waiting: {count}",
-    "allDone": "No routines waiting",
+    "allDone": "Today's routines are done",
     "bestStreak": "Longest streak: {count}",
     "empty": "No routines yet",
     "emptyHint": "Add something you do regularly; when it is time, it shows here and in your notifications.",
     "notifyPrefix": "Routine:",
-    "missedPrefix": "Missed routine:"
+    "missedPrefix": "Missed routine:",
+    "todayRing": "Today: {done} of {count} routines done",
+    "noneToday": "No routines planned for today",
+    "laterToday": "Routines left today: {count}",
+    "nextUp": "Next: {name}, {when}",
+    "resume": "Resume",
+    "open": "Go to routines"
   }
 }

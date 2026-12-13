@@ -4,9 +4,6 @@
 
 import { i18n } from '../i18n.js';
 
-// The panel's figures: how long each one shows
-const TICKER_SHOW_MS = 3600;
-
 export class RailFeature {
   // The rail's button for the screen on screen is marked
   markRail(name) {
@@ -15,8 +12,8 @@ export class RailFeature {
     });
   }
 
-  // Above the name a greeting for the time of day ("Good morning,"); under it three small figures:
-  // the notes, the folders and the writing streak in days (a click on it opens the overview)
+  // Above the name a greeting for the time of day ("Good morning,"); beside it the writing
+  // streak (a click on it opens the overview)
   renderPanelStats() {
     const greeting = document.getElementById('panelGreeting');
     if (greeting) {
@@ -41,8 +38,7 @@ export class RailFeature {
     } catch {
       streak = 0;
     }
-    // The last seven days, today last: whether there was writing that day, and how many notes
-    // were made that day
+    // The last seven days, today last: whether there was writing that day
     const now = this.dashboardNow?.() || new Date();
     const written = this.writingDays?.() || new Set();
     const week = [];
@@ -52,113 +48,36 @@ export class RailFeature {
       week.push({
         on: written.has(key),
         today: i === 0,
-        made: (this.notes || []).filter((n) => n.createdAt && this.dayKey(n.createdAt) === key)
-          .length,
       });
     }
-    this.panelStatItems = [
-      {
-        kind: 'streak',
-        icon: 'fa-fire',
-        value: streak,
-        word: 'profile.streakWord',
-        title: 'profile.statStreak',
-        tone: 'rose',
-      },
-      {
-        kind: 'notes',
-        icon: 'fa-file-lines',
-        value: notes,
-        word: 'profile.numNotes',
-        title: 'profile.statNotes',
-        tone: 'amber',
-      },
-      {
-        kind: 'folders',
-        icon: 'fa-folder',
-        value: folders,
-        word: 'profile.numFolders',
-        title: 'profile.statFolders',
-        tone: 'blue',
-      },
-    ];
-    this.panelWeek = week;
-    this.tickerIndex = (this.tickerIndex || 0) % this.panelStatItems.length;
-    this.showPanelStat(this.tickerIndex, { animate: false });
+    this.drawPanelStreak(stats, { streak, notes, folders, week });
   }
 
-  // The chain: a number with its icon and word on top, seven beads under it. For the streak the
-  // beads are the last seven days (the written ones red, today ringed); for the notes they grow
-  // into bars of the notes made each day; for the folders they turn into a row of blue squares,
-  // one for each folder. Moving to the next figure, the chain fades out and back in.
-  showPanelStat(index, { animate = true } = {}) {
-    const box = document.getElementById('sidebarStats');
-    const item = this.panelStatItems?.[index];
-    if (!box || !item) return;
-    let head = box.querySelector('.chain-head');
-    let beads = box.querySelector('.chain-beads');
-    if (!head || !beads) {
-      head = document.createElement('div');
-      head.className = 'chain-head';
-      beads = document.createElement('div');
-      beads.className = 'chain-beads';
-      for (let i = 0; i < 7; i++) beads.appendChild(document.createElement('span'));
-      box.replaceChildren(head, beads);
-    }
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const draw = () => this.drawPanelStat(box, head, beads, item);
-    clearTimeout(this.panelStatSwap);
-    if (animate && !reduce) {
-      // The whole chain fades out, changes while unseen and fades back in. Only the opacity
-      // moves: a number counted up frame by frame and beads growing one after another restyled
-      // and redrew at every frame (on a fast screen hundreds of times a second), every few
-      // seconds, for as long as the app ran
-      box.classList.add('is-swapping');
-      this.panelStatSwap = setTimeout(() => {
-        draw();
-        box.classList.remove('is-swapping');
-      }, 160);
-    } else {
-      draw();
-    }
-  }
-
-  drawPanelStat(box, head, beads, item) {
-    box.dataset.kind = item.kind;
-    box.className = `panel-stats tone-${item.tone}`;
-    box.title = i18n.t(item.title, { count: item.value });
-    head.innerHTML = `<i class="fas ${item.icon}"></i><b></b><span></span>`;
-    head.querySelector('b').textContent = item.value.toLocaleString(this.getLocale());
-    head.querySelector('span').textContent = i18n.t(item.word);
-
-    const week = this.panelWeek || [];
-    const most = Math.max(1, ...week.map((d) => d.made));
-    [...beads.children].forEach((bead, i) => {
-      const day = week[i] || {};
-      bead.className = '';
-      bead.style.height = '';
-      if (item.kind === 'streak') {
-        bead.classList.add('is-dot');
-        bead.classList.toggle('is-on', !!day.on);
-        bead.classList.toggle('is-today', !!day.today);
-      } else if (item.kind === 'notes') {
-        bead.classList.add('is-bar');
-        bead.classList.toggle('is-on', day.made > 0);
-        bead.style.height = `${Math.max(3, Math.round((day.made / most) * 12))}px`;
-      } else {
-        bead.classList.add('is-square');
-        bead.classList.toggle('is-on', i < Math.min(7, item.value));
-      }
+  // At the right of the name, still: the writing streak in days over the last seven days as
+  // beads (the written ones red, today ringed). The notes and folders are in its tooltip. It
+  // used to turn through the notes, the folders and the streak every few seconds; it no longer
+  // moves at all.
+  drawPanelStreak(box, { streak, notes, folders, week }) {
+    box.dataset.kind = 'streak';
+    box.title = [
+      i18n.t('profile.statStreak', { count: streak }),
+      i18n.t('profile.statNotes', { count: notes }),
+      i18n.t('profile.statFolders', { count: folders }),
+    ].join(' · ');
+    const head = document.createElement('div');
+    head.className = 'chain-head';
+    head.innerHTML = '<i class="fas fa-fire"></i><b></b><span></span>';
+    head.querySelector('b').textContent = streak.toLocaleString(this.getLocale());
+    head.querySelector('span').textContent = i18n.t('profile.streakWord');
+    const beads = document.createElement('div');
+    beads.className = 'chain-beads';
+    week.forEach((day) => {
+      const bead = document.createElement('span');
+      bead.classList.toggle('is-on', day.on);
+      bead.classList.toggle('is-today', day.today);
+      beads.appendChild(bead);
     });
-  }
-
-  // The next figure every few seconds (not while the pointer is on it, nor while the window is
-  // hidden or another window is in use: an app in the background does no work)
-  advanceTicker() {
-    const box = document.getElementById('sidebarStats');
-    if (!box || !this.panelStatItems || box.matches(':hover') || !this.windowInUse()) return;
-    this.tickerIndex = ((this.tickerIndex || 0) + 1) % this.panelStatItems.length;
-    this.showPanelStat(this.tickerIndex);
+    box.replaceChildren(head, beads);
   }
 
   // The window is on screen and the one being used
@@ -251,7 +170,6 @@ export class RailFeature {
     this.renderPanelStats();
     // The greeting follows the time of day
     setInterval(() => this.renderPanelStats(), 5 * 60 * 1000);
-    setInterval(() => this.advanceTicker(), TICKER_SHOW_MS);
     this.markRail(this.currentScreen || 'welcome');
     this.noteTitle?.addEventListener('input', () => this.updateTitlebarCrumb());
     const main = document.querySelector('.main-content');

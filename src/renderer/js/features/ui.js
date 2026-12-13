@@ -63,11 +63,18 @@ export class UiFeature {
       });
     });
 
-    // Click outside to close
+    // Click outside to close. Only a click that also began outside: selecting text in a field
+    // and letting go of the button outside the dialog is not a click outside.
     document.querySelectorAll('.modal').forEach((modal) => {
+      let pressedOutside = false;
+      modal.addEventListener('mousedown', (e) => {
+        pressedOutside = e.target === modal;
+      });
       modal.addEventListener('click', (e) => {
+        const outside = pressedOutside && e.target === modal;
+        pressedOutside = false;
         // A dialog that must be answered (the first start's) stays
-        if (e.target === modal && !modal.dataset.required) {
+        if (outside && !modal.dataset.required) {
           // The settings dialog closes without the animation
           if (modal.id === 'settingsModal') {
             modal.classList.remove('show');

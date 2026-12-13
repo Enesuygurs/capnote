@@ -100,14 +100,22 @@ export const ROUTINE_DIALOG = /* HTML */ `
           </div>
           <div id="routineCustomRow" class="routine-inline hidden">
             <span data-i18n="routines.every">Her</span>
-            <input
-              type="number"
-              id="routineEvery"
-              class="form-input routine-every"
-              min="1"
-              max="999"
-              value="2"
-            />
+            <span class="routine-stepper">
+              <button type="button" class="routine-step" data-step="-1" aria-label="-">
+                <i class="fas fa-minus"></i>
+              </button>
+              <input
+                type="number"
+                id="routineEvery"
+                class="form-input routine-every"
+                min="1"
+                max="999"
+                value="2"
+              />
+              <button type="button" class="routine-step" data-step="1" aria-label="+">
+                <i class="fas fa-plus"></i>
+              </button>
+            </span>
             <select id="routineUnit" class="select-small">
               <option value="days" data-i18n="routines.unitDays">günde bir</option>
               <option value="hours" data-i18n="routines.unitHours">saatte bir</option>
@@ -115,8 +123,16 @@ export const ROUTINE_DIALOG = /* HTML */ `
           </div>
         </div>
         <div class="form-group routine-inline">
-          <label for="routineTime" id="routineTimeLabel" data-i18n="routines.time">Saat</label>
-          <input type="time" id="routineTime" class="form-input routine-time" value="09:00" />
+          <label for="routineHour" id="routineTimeLabel" data-i18n="routines.time">Saat</label>
+          <span class="routine-clock">
+            <select id="routineHour" class="select-small">
+              ${Array.from({ length: 24 }, (_, i) => `<option value="${String(i).padStart(2, '0')}">${String(i).padStart(2, '0')}</option>`).join('')}
+            </select>
+            <span class="routine-clock-sep">:</span>
+            <select id="routineMinute" class="select-small">
+              ${Array.from({ length: 12 }, (_, i) => `<option value="${String(i * 5).padStart(2, '0')}">${String(i * 5).padStart(2, '0')}</option>`).join('')}
+            </select>
+          </span>
         </div>
         <div class="routine-switch-row">
           <span data-i18n="routines.notify">Zamanı geldiğinde bildir</span>

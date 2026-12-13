@@ -637,10 +637,9 @@ button.profile-avatar:hover {
   line-height: 20px;
 }
 
-/* At the right of the name: a figure (its icon in its color, its number, its word) over a chain
-   of seven beads, whose shape says what the figure is (see showPanelStat) */
+/* At the right of the name, still: the writing streak (its flame, its number, its word) over
+   the last seven days as beads */
 .panel-stats {
-  /* The chain's own colors, the same in both themes: red streak, amber notes, blue folders */
   --chain-empty: rgba(28, 25, 23, 0.07);
   flex: none;
   display: flex;
@@ -649,17 +648,6 @@ button.profile-avatar:hover {
   gap: 6px;
   margin-right: 6px;
   cursor: default;
-  /* Every few seconds it fades out, changes and fades back in: only its opacity moves, on a layer
-     of its own, so those frames are put together by the graphics card without restyling or
-     redrawing anything; in four steps rather than at every frame of the screen (on a fast screen
-     hundreds a second) */
-  contain: layout paint style;
-  will-change: opacity;
-  transition: opacity 160ms steps(4, end);
-}
-
-.panel-stats.is-swapping {
-  opacity: 0;
 }
 
 .chain-head {
@@ -712,20 +700,6 @@ button.profile-avatar:hover {
   width: 9px;
   height: 9px;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 18%, transparent);
-}
-
-.chain-beads span.is-bar {
-  border-radius: 2px;
-}
-
-.chain-beads span.is-square {
-  border-radius: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panel-stats {
-    transition: none;
-  }
 }
 
 /* ============ Search and filter ============
@@ -1009,14 +983,6 @@ body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
 
 .panel-stats[data-kind='streak'] {
   --tone: #e5484d;
-}
-
-.panel-stats[data-kind='notes'] {
-  --tone: #f59e0b;
-}
-
-.panel-stats[data-kind='folders'] {
-  --tone: #3b82f6;
 }
 
 [data-theme='dark'] .panel-stats {

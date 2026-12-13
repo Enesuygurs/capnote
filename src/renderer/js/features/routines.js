@@ -309,7 +309,7 @@ export class RoutinesFeature {
           : (a.state.next?.getTime() ?? Infinity) - (b.state.next?.getTime() ?? Infinity)) ||
         a.r.name.localeCompare(b.r.name)
     );
-    this.renderRoutinesSummary(items);
+    this.renderRoutinesSummary(items, now);
     box.replaceChildren();
     if (!items.length) {
       box.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-repeat"></i><p></p><small></small></div>`;
@@ -320,26 +320,45 @@ export class RoutinesFeature {
     items.forEach((item) => box.appendChild(this.routineCard(item, now)));
   }
 
-  // Above the cards: how many turns are waiting and done, and the longest run
-  renderRoutinesSummary(items) {
+  // Above the cards, today: of the routines with a turn today (or one still waiting), how many
+  // are done, what waits or comes next, and the longest run
+  renderRoutinesSummary(items, now = new Date()) {
     const bar = document.getElementById('routinesSummary');
     if (!bar) return;
-    const active = items.filter(({ r, state }) => !r.paused && state.current);
     bar.classList.toggle('hidden', !items.length);
     if (!items.length) return;
-    const done = active.filter(({ state }) => state.done).length;
-    const best = Math.max(0, ...items.map(({ state }) => state.streak));
-    const share = active.length ? done / active.length : 0;
+    const today = dayStart(now).getTime();
+    const isToday = (d) => !!d && dayStart(d).getTime() === today;
+    const live = items.filter(({ r }) => !r.paused);
+    const waiting = live.filter(({ state }) => state.current && !state.done);
+    const plan = live.filter(
+      ({ state }) => (state.current && !state.done) || isToday(state.current) || isToday(state.next)
+    );
+    const done = plan.filter(({ state }) => state.done && isToday(state.current)).length;
+    const upcoming = live
+      .filter(({ state }) => state.next)
+      .sort((x, y) => x.state.next - y.state.next)[0];
     const ring = bar.querySelector('.routine-ring');
-    ring.style.setProperty('--share', String(share));
-    ring.querySelector('b').textContent = `${done}/${active.length}`;
-    bar.querySelector('.routines-summary-title').textContent =
-      active.length && done === active.length
-        ? i18n.t('routines.allDone')
-        : i18n.t('routines.waiting', { count: active.length - done });
-    bar.querySelector('.routines-summary-text').textContent = i18n.t('routines.bestStreak', {
-      count: best,
-    });
+    ring.style.setProperty('--share', String(plan.length ? done / plan.length : 0));
+    ring.querySelector('b').textContent = plan.length ? `${done}/${plan.length}` : '–';
+    ring.title = i18n.t('routines.todayRing', { done, count: plan.length });
+    let title;
+    if (waiting.length) title = i18n.t('routines.waiting', { count: waiting.length });
+    else if (!plan.length) title = i18n.t('routines.noneToday');
+    else if (done === plan.length) title = i18n.t('routines.allDone');
+    else title = i18n.t('routines.laterToday', { count: plan.length - done });
+    bar.querySelector('.routines-summary-title').textContent = title;
+    const best = Math.max(0, ...items.map(({ state }) => state.streak));
+    const parts = [];
+    if (upcoming)
+      parts.push(
+        i18n.t('routines.nextUp', {
+          name: upcoming.r.name,
+          when: this.routineWhenText(upcoming.state.next, now),
+        })
+      );
+    parts.push(i18n.t('routines.bestStreak', { count: best }));
+    bar.querySelector('.routines-summary-text').textContent = parts.join(' · ');
   }
 
   routineCard({ r, state }, now) {
@@ -395,7 +414,65 @@ export class RoutinesFeature {
     card
       .querySelector('.routine-open')
       .addEventListener('click', () => this.showRoutineModal(r.id));
+    card.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      this.showRoutineMenu(r.id, e.clientX, e.clientY);
+    });
     return card;
+  }
+
+  // Right-click on a card: edit, pause or go on, delete
+  showRoutineMenu(id, x, y) {
+    const r = this.routines.find((item) => item.id === id);
+    if (!r) return;
+    let menu = this.routineMenu;
+    if (!menu) {
+      menu = document.createElement('div');
+      menu.className = 'context-menu menu routine-menu hidden';
+      menu.setAttribute('role', 'menu');
+      document.body.appendChild(menu);
+      this.routineMenu = menu;
+      const hide = () => menu.classList.add('hidden');
+      document.addEventListener('mousedown', (e) => !menu.contains(e.target) && hide());
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && hide());
+      window.addEventListener('blur', hide);
+      document.addEventListener('scroll', hide, true);
+      menu.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-action]');
+        if (!item) return;
+        hide();
+        const target = menu.dataset.routineId;
+        if (item.dataset.action === 'edit') this.showRoutineModal(target);
+        else if (item.dataset.action === 'pause') this.toggleRoutinePaused(target);
+        else if (item.dataset.action === 'delete') this.confirmDeleteRoutine(target);
+      });
+    }
+    menu.dataset.routineId = id;
+    const row = (action, icon, label, danger = false) =>
+      `<button type="button" class="menu-item${danger ? ' menu-item-danger' : ''}" role="menuitem" data-action="${action}"><i class="fas ${icon}"></i><span>${this.escapeHtml(label)}</span></button>`;
+    menu.innerHTML = [
+      row('edit', 'fa-pen', i18n.t('routines.edit')),
+      row(
+        'pause',
+        r.paused ? 'fa-play' : 'fa-pause',
+        i18n.t(r.paused ? 'routines.resume' : 'routines.pause')
+      ),
+      '<div class="menu-divider" role="separator"></div>',
+      row('delete', 'fa-trash', i18n.t('routines.delete'), true),
+    ].join('');
+    this.positionMenu(menu, x, y);
+  }
+
+  async toggleRoutinePaused(id) {
+    const r = this.routines.find((item) => item.id === id);
+    if (!r) return;
+    r.paused = !r.paused;
+    // Going on again: a turn that came while it was paused is not announced
+    if (!r.paused) r.notifiedAt = new Date().toISOString();
+    await this.saveRoutines();
+    this.renderRoutines();
+    this.updateRoutinesCount();
+    this.armRoutineTimer();
   }
 
   // Tick the open turn off (or back on)
@@ -457,6 +534,7 @@ export class RoutinesFeature {
     modal.querySelector('#routineNameInput').value = draft.name;
     this.pickRoutineChoice('routineIconGrid', draft.icon);
     this.pickRoutineChoice('routineToneRow', draft.tone);
+    this.tintRoutineIcons(draft.tone);
     const custom = draft.kind === 'days' || draft.kind === 'hours';
     this.setRoutineKind(custom ? 'custom' : draft.kind);
     modal.querySelectorAll('#routineWeekdays input').forEach((box) => {
@@ -472,7 +550,18 @@ export class RoutinesFeature {
     setSelect('#routineMonthDay', draft.monthDay);
     setSelect('#routineUnit', draft.kind === 'hours' ? 'hours' : 'days');
     modal.querySelector('#routineEvery').value = custom ? draft.every : 2;
-    modal.querySelector('#routineTime').value = draft.time;
+    const [hour, minute] = draft.time.split(':');
+    const minutes = modal.querySelector('#routineMinute');
+    // A minute off the five-minute steps (from an older routine) is offered as it is
+    minutes.querySelectorAll('option.is-extra').forEach((o) => o.remove());
+    if (![...minutes.options].some((o) => o.value === minute)) {
+      const extra = new Option(minute, minute);
+      extra.className = 'is-extra';
+      const after = [...minutes.options].find((o) => o.value > minute);
+      minutes.insertBefore(extra, after || null);
+    }
+    setSelect('#routineHour', hour);
+    setSelect('#routineMinute', minute);
     modal.querySelector('#routineNotify').checked = draft.notify;
     modal.querySelector('#routinePaused').checked = draft.paused;
     modal.querySelector('#routinePausedRow').classList.toggle('hidden', !r);
@@ -480,6 +569,12 @@ export class RoutinesFeature {
     this.updateRoutineTimeLabel();
     this.showModal(modal);
     setTimeout(() => modal.querySelector('#routineNameInput').focus(), 30);
+  }
+
+  // The icons take the chosen color, so the form shows how the card will look
+  tintRoutineIcons(tone) {
+    const grid = document.getElementById('routineIconGrid');
+    ROUTINE_TONES.forEach((t) => grid.classList.toggle(`tone-${t}`, t === tone));
   }
 
   pickRoutineChoice(groupId, value) {
@@ -540,7 +635,7 @@ export class RoutinesFeature {
       this.showNotification(i18n.t('routines.everyRequired'), 'warning');
       return;
     }
-    const time = modal.querySelector('#routineTime').value || '09:00';
+    const time = `${modal.querySelector('#routineHour').value}:${modal.querySelector('#routineMinute').value}`;
     const now = new Date().toISOString();
     const fields = {
       name,
@@ -586,7 +681,11 @@ export class RoutinesFeature {
   }
 
   deleteRoutineFromModal() {
-    const r = this.routines.find((x) => x.id === this.editingRoutineId);
+    this.confirmDeleteRoutine(this.editingRoutineId);
+  }
+
+  confirmDeleteRoutine(id) {
+    const r = this.routines.find((x) => x.id === id);
     if (!r) return;
     const modal = document.getElementById('routineModal');
     this.showConfirm(
@@ -594,7 +693,7 @@ export class RoutinesFeature {
       async () => {
         this.routines = this.routines.filter((x) => x !== r);
         await this.saveRoutines();
-        this.hideModal(modal);
+        if (!modal.classList.contains('hidden')) this.hideModal(modal);
         this.renderRoutines();
         this.updateRoutinesCount();
         this.armRoutineTimer();
@@ -675,8 +774,18 @@ export class RoutinesFeature {
       });
       tones.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-value]');
-        if (btn) this.pickRoutineChoice('routineToneRow', btn.dataset.value);
+        if (!btn) return;
+        this.pickRoutineChoice('routineToneRow', btn.dataset.value);
+        this.tintRoutineIcons(btn.dataset.value);
       });
+      // The steps of "every N days/hours"
+      modal.querySelectorAll('.routine-step').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const input = modal.querySelector('#routineEvery');
+          const value = Math.round(Number(input.value)) || 1;
+          input.value = String(Math.min(999, Math.max(1, value + Number(btn.dataset.step))));
+        })
+      );
       modal.querySelector('#routineKind').addEventListener('click', (e) => {
         const btn = e.target.closest('.segment');
         if (btn) this.setRoutineKind(btn.dataset.value);
