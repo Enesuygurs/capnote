@@ -178,6 +178,154 @@
   color: var(--text-secondary);
 }
 
+/* The theme: three choices under the words, each a small picture of the window in that theme
+   (the system's half dark, half light) and its name; the chosen one ringed in the accent. The
+   pictures keep their own colors, whatever the theme in use. */
+.setting-item.theme-setting {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.theme-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.theme-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--field);
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.theme-choice:hover {
+  background: var(--field-hover);
+}
+
+.theme-choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.theme-choice.active {
+  background: color-mix(in srgb, var(--accent-color) 8%, var(--field));
+  box-shadow: inset 0 0 0 2px var(--accent-color);
+}
+
+.theme-preview {
+  height: 74px;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  --p-bg: #fdfcfa;
+  --p-rail: #ece9e4;
+  --p-side: #f4f2ee;
+  --p-line: #dcd8d1;
+}
+
+.theme-preview.is-dark {
+  --p-bg: #1c1c1f;
+  --p-rail: #121214;
+  --p-side: #18181b;
+  --p-line: #3a3a40;
+}
+
+.theme-preview.is-light,
+.theme-preview.is-dark {
+  background: var(--p-bg);
+}
+
+/* The system's: the dark picture, the light one over it cut along the diagonal */
+.theme-preview.is-system {
+  position: relative;
+}
+
+.theme-preview.is-system > .theme-preview {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.theme-preview.is-system > .is-light {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.theme-preview-rail {
+  width: 14px;
+  background: var(--p-rail);
+}
+
+.theme-preview-side {
+  width: 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 5px;
+  background: var(--p-side);
+}
+
+.theme-preview-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 9px;
+}
+
+.theme-preview i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--p-line);
+}
+
+.theme-preview i.is-accent {
+  width: 60%;
+  background: var(--accent-color);
+}
+
+.theme-preview i.is-title {
+  width: 70%;
+  height: 7px;
+}
+
+.theme-preview i.is-long {
+  width: 85%;
+}
+
+.theme-preview i.is-short {
+  width: 60%;
+}
+
+.theme-choice-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 2px;
+  color: var(--text-strong);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.theme-radio {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+
+.theme-choice.active .theme-radio {
+  box-shadow: inset 0 0 0 4px var(--accent-color);
+}
+
 /* Accent color swatches */
 .theme-swatches {
   display: flex;

@@ -29,8 +29,13 @@ export class UiFeature {
     });
 
     // Settings modal
-    this.darkModeToggle.addEventListener('change', (e) => {
-      this.toggleDarkMode(e.target.checked);
+    this.themeChoices?.addEventListener('click', (e) => {
+      const choice = e.target.closest('[data-theme-choice]');
+      if (choice) this.chooseTheme(choice.dataset.themeChoice);
+    });
+    // The system's theme changed: the app follows it when set to
+    window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (this.settings.followSystemTheme) this.applyChosenTheme();
     });
 
     // New combined import/export handlers

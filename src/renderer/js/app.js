@@ -306,7 +306,7 @@ export class CapnoteApp {
     this.testNativeNotifBtn = document.getElementById('testNativeNotifBtn');
     this.clearAllDataBtn = document.getElementById('clearAllDataBtn');
     this.clearAllContentBtn = document.getElementById('clearAllContentBtn');
-    this.darkModeToggle = document.getElementById('darkModeToggle');
+    this.themeChoices = document.getElementById('themeChoices');
     this.languageSelect = document.getElementById('languageSelect');
     this.accentYellowBtn = document.getElementById('accentYellow');
     this.accentCherryBtn = document.getElementById('accentCherry');

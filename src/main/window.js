@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { app, BrowserWindow, ipcMain, screen, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeTheme, screen, shell } from 'electron';
 import { ICONS_DIR, RENDERER_DIR, PRELOAD_FILE, uploadsDir } from './paths.js';
 import { uploadPathFromUrl } from './uploads.js';
 import { setupContextMenu } from './context-menu.js';
@@ -224,7 +224,15 @@ function registerWindowIpc() {
   });
 }
 
+// Whether the windows open dark: the theme chosen in the settings, or the system's when the
+// settings follow it (the tray leaves the theme source to the system then)
+function prefersDarkTheme(settings) {
+  if (settings && settings.followSystemTheme) return nativeTheme.shouldUseDarkColors;
+  return !!(settings && settings.darkMode);
+}
+
 export {
+  prefersDarkTheme,
   createMainWindow,
   getMainWindow,
   showMainWindow,

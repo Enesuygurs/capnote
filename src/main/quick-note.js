@@ -5,7 +5,7 @@
 
 import path from 'path';
 import { BrowserWindow, globalShortcut, ipcMain, screen } from 'electron';
-import { showMainWindow, getMainWindow, lockDownNavigation } from './window.js';
+import { showMainWindow, getMainWindow, lockDownNavigation, prefersDarkTheme } from './window.js';
 import { RENDERER_DIR, QUICK_NOTE_PRELOAD_FILE } from './paths.js';
 
 const ACCELERATOR = 'CommandOrControl+Alt+N';
@@ -37,7 +37,7 @@ function openQuickNote() {
     return;
   }
   const settings = readSettings() || {};
-  const dark = !!settings.darkMode;
+  const dark = prefersDarkTheme(settings);
   quickWindow = new BrowserWindow({
     ...cornerBounds(),
     frame: false,

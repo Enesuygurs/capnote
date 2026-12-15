@@ -9,7 +9,7 @@ export async function run() {
   // Tasks live in notes; an old to-do section is still cleared
   a.todoSections = [{ id: 't', name: 'T', todos: [] }];
   a.setAccentColor('#8b5cf6');
-  a.toggleDarkMode(true);
+  a.chooseTheme('dark');
   a.toggleEditorSidebar();
   a.languageSelect.value = 'en';
   a.languageSelect.dispatchEvent(new Event('change'));

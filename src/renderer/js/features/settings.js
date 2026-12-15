@@ -81,8 +81,7 @@ export class SettingsFeature {
     this.currentSort = settings.noteSort;
     this.markSortOption(settings.noteSort);
 
-    this.darkModeToggle.checked = settings.darkMode;
-    this.applyTheme(settings.darkMode);
+    this.applyChosenTheme();
     // Without a saved accent the default one is in use, so its swatch shows as selected
     this.setAccentColor(settings.accentColor || DEFAULT_ACCENT, { persist: false });
 
@@ -313,13 +312,38 @@ export class SettingsFeature {
     this.updateFolderNotes();
   }
 
-  toggleDarkMode(enabled) {
-    this.applyTheme(enabled);
-    this.setSetting('darkMode', enabled);
-    this.showNotification(
-      enabled ? i18n.t('messages.darkModeEnabled') : i18n.t('messages.lightModeEnabled'),
-      'info'
-    );
+  // Light, dark or the system's: the settings keep whether the system is followed and, apart from
+  // it, light or dark (so leaving "the system's" goes back to a fixed theme)
+  chooseTheme(choice) {
+    if (choice === 'system') this.setSetting('followSystemTheme', true);
+    else {
+      this.setSetting('followSystemTheme', false);
+      this.setSetting('darkMode', choice === 'dark');
+    }
+    this.applyChosenTheme();
+    const message = {
+      light: 'messages.lightModeEnabled',
+      dark: 'messages.darkModeEnabled',
+      system: 'messages.systemThemeEnabled',
+    }[choice];
+    this.showNotification(i18n.t(message), 'info');
+  }
+
+  // The theme in use: the system's when it is followed, the chosen one otherwise; the theme
+  // pictures in the settings mark the choice
+  applyChosenTheme() {
+    const settings = this.settings;
+    const system = !!settings.followSystemTheme;
+    const dark = system
+      ? !!window.matchMedia?.('(prefers-color-scheme: dark)').matches
+      : !!settings.darkMode;
+    this.applyTheme(dark);
+    const chosen = system ? 'system' : settings.darkMode ? 'dark' : 'light';
+    this.themeChoices?.querySelectorAll('[data-theme-choice]').forEach((button) => {
+      const on = button.dataset.themeChoice === chosen;
+      button.classList.toggle('active', on);
+      button.setAttribute('aria-checked', String(on));
+    });
   }
 
   applyTheme(isDark) {

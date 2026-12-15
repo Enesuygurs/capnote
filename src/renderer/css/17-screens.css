@@ -1067,29 +1067,75 @@
    the color, the open one ringed, those before the routine was made barely there */
 .routine-trail {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 5px;
   flex-shrink: 0;
 }
 
-.routine-trail span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--field);
+/* A turn: a square (ticked in the routine's color when done, ringed when open, a faint ring when
+   missed or before the first turn) and its day under it, today's in bold */
+.routine-day {
+  min-width: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
-.routine-trail .is-done {
+.routine-day-box {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 10px;
+}
+
+.routine-day.is-done .routine-day-box {
   background: var(--tone);
 }
 
-.routine-trail .is-missed {
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+.routine-day.is-missed .routine-day-box {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-muted) 55%, transparent);
 }
 
-.routine-trail .is-open {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--tone);
+.routine-day.is-open .routine-day-box {
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+
+.routine-day.is-none .routine-day-box {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-muted) 25%, transparent);
+}
+
+.routine-day-label {
+  min-height: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.routine-day.is-today .routine-day-label {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* The success rate: the share over its word */
+.routine-rate {
+  width: 48px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.routine-rate b {
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+  font-variant-numeric: tabular-nums;
 }
 
 .routine-streak {
@@ -1173,7 +1219,7 @@
   }
 }
 
-/* Narrow: the beads go, the rest stays on one line */
+/* Narrow: the last turns go, the rest stays on one line */
 @media (max-width: 720px) {
   .routine-trail {
     display: none;

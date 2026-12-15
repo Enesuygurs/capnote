@@ -395,6 +395,7 @@ export class RoutinesFeature {
       </button>
       <span class="routine-trail" aria-hidden="true"></span>
       <span class="routine-streak"><i class="fas fa-fire"></i><b></b></span>
+      <span class="routine-rate"><b></b><span></span></span>
       <button type="button" class="routine-check"><i class="fas fa-check"></i></button>`;
     card.querySelector('.routine-icon i').classList.add(r.icon);
     card.querySelector('.routine-name').textContent = r.name;
@@ -407,14 +408,39 @@ export class RoutinesFeature {
       });
     else if (state.next)
       when.textContent = i18n.t('routines.nextAt', { when: this.routineWhenText(state.next, now) });
+    // The last turns, oldest first: a square each (ticked when done, ringed when open), with its
+    // day under it (its time for a routine of every few hours); turns before the first have no day
     const trail = card.querySelector('.routine-trail');
-    state.trail.forEach((s) => {
-      const bead = document.createElement('span');
+    const turns = [];
+    let t = state.current;
+    while (t && turns.length < state.trail.length) {
+      turns.unshift(t);
+      t = this.routinePrevTurn(r, t);
+    }
+    const locale = this.getLocale();
+    const today = dayStart(now).getTime();
+    state.trail.forEach((s, i) => {
+      const turn = turns[i - (state.trail.length - turns.length)];
+      const day = document.createElement('span');
       // A paused routine has no turn open
-      bead.className = `is-${r.paused && s === 'open' ? 'none' : s}`;
-      trail.appendChild(bead);
+      day.className = `routine-day is-${r.paused && s === 'open' ? 'none' : s}`;
+      day.classList.toggle('is-today', !!turn && dayStart(turn).getTime() === today);
+      day.innerHTML =
+        '<span class="routine-day-box"></span><span class="routine-day-label"></span>';
+      if (s === 'done') day.firstChild.innerHTML = '<i class="fas fa-check"></i>';
+      if (turn)
+        day.lastChild.textContent =
+          r.kind === 'hours'
+            ? turn.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+            : turn.toLocaleDateString(locale, { weekday: 'short' }).slice(0, 3);
+      trail.appendChild(day);
     });
-    trail.title = state.rate === null ? '' : i18n.t('routines.rate', { count: state.rate });
+    // The share of the last turns done, beside the streak
+    const rate = card.querySelector('.routine-rate');
+    rate.querySelector('b').textContent =
+      state.rate === null ? '–' : i18n.t('routines.ratePercent', { count: state.rate });
+    rate.querySelector('span').textContent = i18n.t('routines.rateLabel');
+    rate.title = state.rate === null ? '' : i18n.t('routines.rate', { count: state.rate });
     const streak = card.querySelector('.routine-streak');
     streak.querySelector('b').textContent = String(state.streak);
     streak.title = i18n.t('routines.streak', { count: state.streak });
