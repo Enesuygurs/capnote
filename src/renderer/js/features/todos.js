@@ -35,6 +35,35 @@ export class TodosFeature {
     }));
   }
 
+  // No tasks: a small picture of a task list, what the page gathers, and two ways to start (a
+  // task here, or a new note with a task list); the whole in the middle of the page
+  tasksEmptyState() {
+    const box = document.createElement('div');
+    box.className = 'empty-state empty-state-large tasks-empty';
+    const row = (done, width) =>
+      `<span class="tasks-empty-row"><b class="${done ? 'is-done' : ''}"></b><s style="width:${width}px"></s></span>`;
+    box.innerHTML = `<div class="tasks-empty-art" aria-hidden="true"><div class="tasks-empty-card is-back">${row(false, 70)}${row(false, 50)}${row(false, 60)}</div><div class="tasks-empty-card">${row(true, 80)}${row(true, 56)}${row(false, 70)}</div></div><h3></h3><p></p><div class="tasks-empty-actions"><button type="button" class="btn-primary btn-small" data-act="task"><i class="fas fa-plus"></i><span></span></button><button type="button" class="btn-tinted btn-small" data-act="note"><i class="fas fa-file-lines"></i><span></span></button></div>`;
+    // Tasks all done (and hidden) is not "no tasks yet"
+    const allDone =
+      !this.showDoneTasks &&
+      ((this.looseTasks || []).some((t) => t.done) ||
+        this.taskNotes().some((note) => this.tasksOfNote(note).some((t) => t.done)));
+    box.querySelector('h3').textContent = i18n.t(allDone ? 'todos.allDone' : 'todos.noTodos');
+    box.querySelector('p').innerHTML = this.escapeHtml(i18n.t('todos.noTodosHint')).replace(
+      '[]',
+      '<kbd>[]</kbd>'
+    );
+    box.querySelector('[data-act="task"] span').textContent = i18n.t('todos.emptyAddTask');
+    box.querySelector('[data-act="note"] span').textContent = i18n.t('todos.emptyAddNote');
+    box.querySelector('[data-act="task"]').addEventListener('click', () => this.openTaskDraft());
+    box.querySelector('[data-act="note"]').addEventListener('click', () => {
+      this.createNewNote();
+      this.richEditor?.focus();
+      this.insertChecklist?.();
+    });
+    return box;
+  }
+
   renderTodosSections() {
     const box = this.todosSectionsContainer;
     if (!box) return;
@@ -67,12 +96,7 @@ export class TodosFeature {
     if (loose.length) box.appendChild(this.looseTaskGroup(loose));
     if (!groups.length && !loose.length) {
       if (this._taskDraft) return;
-      box.insertAdjacentHTML(
-        'beforeend',
-        `<div class="empty-state empty-state-large"><i class="fas fa-list-check"></i><p></p><small></small></div>`
-      );
-      box.querySelector('p').textContent = i18n.t('todos.noTodos');
-      box.querySelector('small').textContent = i18n.t('todos.noTodosHint');
+      box.appendChild(this.tasksEmptyState());
       return;
     }
     groups.forEach(({ note, tasks, all }) => {
