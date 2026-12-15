@@ -28,6 +28,10 @@ export const SETTINGS_DIALOG = /* HTML */ `
             <i class="fas fa-database tone-green"></i>
             <span data-i18n="sections.dataManagement">Veri Yönetimi</span>
           </button>
+          <button class="settings-tab" data-tab="shortcuts">
+            <i class="fas fa-keyboard tone-teal"></i>
+            <span data-i18n="shortcuts.tab">Kısayollar</span>
+          </button>
           <button class="settings-tab" data-tab="about">
             <i class="fas fa-circle-info tone-violet"></i>
             <span data-i18n="sections.about">Hakkında</span>
@@ -563,6 +567,115 @@ export const SETTINGS_DIALOG = /* HTML */ `
                   <i class="fas fa-rotate-left"></i>
                   <span data-i18n="buttons.reset">Sıfırla</span>
                 </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Shortcuts Tab: the keyboard shortcuts, by where they work -->
+        <div class="settings-tab-content" data-content="shortcuts">
+          <h4 class="settings-title" data-i18n="shortcuts.tab">Kısayollar</h4>
+          <section class="settings-section">
+            <h5 class="section-label" data-i18n="shortcuts.group_general">Genel</h5>
+            <div class="settings-group">
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.palette">Komut paleti</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.newNote">Yeni not</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>N</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.search">Notlarda ara</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.quickNote"
+                  >Hızlı not (her yerden)</span
+                >
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>N</kbd></span>
+              </div>
+            </div>
+          </section>
+          <section class="settings-section">
+            <h5 class="section-label" data-i18n="shortcuts.group_openNote">Açık not</h5>
+            <div class="settings-group">
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.edit">Düzenle</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>E</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.duplicate">Çoğalt</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>D</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.find">Notta bul</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>F</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.replace">Bul ve değiştir</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>H</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.selectAll"
+                  >Notun tamamını seç</span
+                >
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>A</kbd></span>
+              </div>
+            </div>
+          </section>
+          <section class="settings-section">
+            <h5 class="section-label" data-i18n="shortcuts.group_editor">Editör</h5>
+            <div class="settings-group">
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.bold">Kalın</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>B</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.italic">İtalik</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>I</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.link">Bağlantı ekle</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.undo">Geri al</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.redo">Yinele</span>
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Y</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.copyLine"
+                  >Seçim yokken satırı kopyala</span
+                >
+                <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>C</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.slash"
+                  >Komut menüsü (satır başında)</span
+                >
+                <span class="shortcut-keys"><kbd>/</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.taskList"
+                  >Görev listesi (satır başında)</span
+                >
+                <span class="shortcut-keys"
+                  ><kbd>[]</kbd><kbd data-i18n="shortcuts.space">Boşluk</kbd></span
+                >
+              </div>
+            </div>
+          </section>
+          <section class="settings-section">
+            <h5 class="section-label" data-i18n="shortcuts.group_anywhere">Her yerde</h5>
+            <div class="settings-group">
+              <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.escape">Kapat / geri çık</span>
+                <span class="shortcut-keys"><kbd>Esc</kbd></span>
               </div>
             </div>
           </section>

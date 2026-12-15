@@ -1461,3 +1461,101 @@
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
+
+/* ============ Tasks: nothing yet ============
+   A small picture of two task cards, a title, what the page gathers and two buttons; the empty
+   page's rule above puts the whole in the middle of the page, both ways */
+.tasks-empty {
+  gap: var(--space-3);
+}
+
+.tasks-empty-art {
+  position: relative;
+  width: 150px;
+  height: 104px;
+  margin-bottom: var(--space-2);
+}
+
+.tasks-empty-card {
+  position: absolute;
+  inset: 6px 20px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--divider),
+    0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.tasks-empty-card.is-back {
+  opacity: 0.5;
+  transform: rotate(-7deg) translateY(4px);
+}
+
+.tasks-empty-card.is-back > * {
+  visibility: hidden;
+}
+
+.tasks-empty-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tasks-empty-row b {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 4px;
+}
+
+.tasks-empty-row b.is-done {
+  border-color: #eab308;
+  background: #eab308;
+}
+
+.tasks-empty-row s {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--field);
+}
+
+.tasks-empty h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.tasks-empty p {
+  max-width: 340px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.tasks-empty kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--text-secondary);
+  font: 600 11px var(--font-sans);
+}
+
+.tasks-empty-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* The picture is not an icon: no faded big glyph */
+.tasks-empty i {
+  margin: 0;
+  font-size: inherit;
+  opacity: 1;
+}
