@@ -317,7 +317,9 @@
     "emptied": "Recently deleted emptied",
     "deletedOn": "Created {date}",
     "daysLeft": "Deleted for good within {count} days",
-    "cannotRestoreLocked": "This note is protected by a deleted locked folder's password and cannot be restored"
+    "cannotRestoreLocked": "This note is protected by a deleted locked folder's password and cannot be restored",
+    "openLockedFolderFirst": "This note's folder is locked. Unlock the folder first to restore it.",
+    "restoredToArchive": "Note restored; it is in the archive, as its folder \"{name}\" is"
   },
   "gallery": {
     "title": "Gallery",
@@ -442,7 +444,8 @@
     "reminderMissed": "Missed reminder:",
     "renameFolder": "Rename Folder",
     "confirmDeleteFolder": "folder will be deleted. This action cannot be undone. Do you want to continue?",
-    "confirmDeleteFolderWithNotes": "folder and its {count} notes will be permanently deleted. This action cannot be undone. Do you want to continue?",
+    "confirmDeleteFolderWithNotes": "folder and its {count} notes will be deleted.",
+    "folderLockedNotesKept": "{count} locked notes that are not open are not deleted; they move to the main list.",
     "confirmResetApp": "Reset the app? Notes, folders and settings return to their defaults. This cannot be undone.",
     "untitledNote": "Untitled Note",
     "copyCode": "Copy code",
@@ -515,6 +518,7 @@
     "locked": "“{name}” is locked",
     "removed": "The lock on “{name}” was removed",
     "unlockFirst": "This folder is locked. Unlock it first.",
+    "unlockSubfolderFirst": "This folder contains a locked folder. Unlock that folder first to delete it.",
     "noteInLockedFolder": "This note is in a locked folder. Unlock the folder first.",
     "lockedWithFolder": "This note is protected by its folder's lock. Manage the lock from the folder's menu.",
     "isLocked": "This folder is locked",
@@ -569,8 +573,8 @@
     "todayRoutines": "routines today",
     "todayReminders": "reminders",
     "todayNewNote": "New note",
-    "thisWeek": "This week",
-    "daysWritten": "Written on {count} of the last 7 days",
+    "lastYear": "The last year",
+    "lastYearFacts": "Written on {days} days · Current streak {current} days · Longest streak {longest} days",
     "title": "Overview",
     "notes": "Notes",
     "activeDays": "Days written",
@@ -680,6 +684,27 @@
     "image": "Image",
     "date": "Date",
     "time": "Time"
+  },
+  "search": {
+    "resultCount": "{count} results",
+    "inTitle": "In the title",
+    "inText": "In the text"
+  },
+  "palette": {
+    "placeholder": "Search notes, pages or commands…",
+    "notes": "Notes",
+    "pages": "Pages",
+    "commands": "Commands",
+    "foundInText": "in the text",
+    "navigate": "move",
+    "open": "open",
+    "close": "close",
+    "empty": "No results",
+    "newNote": "New note",
+    "toggleTheme": "Switch theme",
+    "settings": "Settings",
+    "quickNote": "Quick note",
+    "yearSummary": "Year in review"
   },
   "noteList": {
     "empty": "No notes yet",

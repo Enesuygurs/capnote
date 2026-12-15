@@ -387,10 +387,10 @@ export class TodosFeature {
     this.setCount(this.todosCount, this.openTaskCount());
   }
 
-  // The tasks still open, in notes and without a note
+  // The tasks still open, in notes and without a note (an empty one too: the page lists it)
   openTaskCount() {
     return this.taskNotes().reduce(
-      (sum, note) => sum + this.tasksOfNote(note).filter((t) => !t.done && t.text).length,
+      (sum, note) => sum + this.tasksOfNote(note).filter((t) => !t.done).length,
       (this.looseTasks || []).filter((t) => !t.done).length
     );
   }

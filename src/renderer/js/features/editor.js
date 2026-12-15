@@ -31,11 +31,14 @@ export class EditorFeature {
     this.updateWordCount();
   }
 
+  // The editor's date line: the note's own date (when it was created), as its reading view shows
+  // it; a note just being created shows now
   updateCurrentDate() {
     if (this.noteDate) {
-      const now = new Date();
+      const created = new Date(this.currentNote?.createdAt || Date.now());
+      const date = Number.isNaN(created.getTime()) ? new Date() : created;
       const locale = this.getLocale();
-      this.noteDate.textContent = now.toLocaleDateString(locale, {
+      this.noteDate.textContent = date.toLocaleDateString(locale, {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -275,6 +278,38 @@ export class EditorFeature {
     this.lastSavedContent = this.getCurrentNoteContent();
     this.isAutoSaved = true;
     this.updateSaveButtonState();
+  }
+
+  // Whether the editor holds something not saved into the note yet (since it was loaded or saved
+  // last). Tags are compared with the note's own, as the editor's tag list changes in place.
+  editorHasUnsavedEdits() {
+    const note = this.currentNote;
+    const last = this.lastSavedContent;
+    if (!note || !last || typeof last !== 'object') return !!note;
+    const now = this.getCurrentNoteContent();
+    const tags = (list) => JSON.stringify([...(list || [])].sort());
+    return (
+      now.title !== last.title ||
+      now.content !== last.content ||
+      (now.mood || null) !== (last.mood || null) ||
+      (now.weather || null) !== (last.weather || null) ||
+      tags(now.tags) !== tags(note.tags)
+    );
+  }
+
+  // The editor is hidden (another page opens) or the app quits: what it holds is saved now, without
+  // waiting for the automatic save, which only saves while the editor is on screen
+  keepEditorEdits() {
+    // (cancelling lets the edits go)
+    if (this.discardingEdits || !this.currentNote || !this.isEditorOpen()) return;
+    this.cancelAutoSave?.();
+    const note = this.currentNote;
+    // A note removed meanwhile (a new note cancelled) is not added back; a note locked again
+    // meanwhile is not written with what the editor still shows
+    if (!this.notes.includes(note)) return;
+    if (this.isNoteLockedForView?.(note) || this.isNoteHiddenByFolderLock?.(note)) return;
+    if (this.isCurrentNoteEmpty() || !this.editorHasUnsavedEdits()) return;
+    this.saveNote(true);
   }
 
   // The app is quitting (or installing an update): what the editor holds is saved now, without

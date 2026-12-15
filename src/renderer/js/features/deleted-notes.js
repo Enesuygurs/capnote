@@ -8,6 +8,8 @@
 // saved. A note's images and attached files stay in the uploads while its entry is here (the
 // uploads cleanup keeps what the deleted notes use), and go with the next cleanup after it.
 // A locked note is kept as it is stored: encrypted, so it is no easier to read here.
+// Its reminders wait with it (in its entry): they do not come due while it is here, and come back
+// with it when it is put back; deleted for good, they go with it.
 
 import { i18n } from '../i18n.js';
 
@@ -40,10 +42,14 @@ export class DeletedNotesFeature {
       .map((note) => {
         const [stored] = this.serializeNotesList([note]);
         const folder = note.folderId ? this.folders.find((f) => f.id === note.folderId) : null;
+        const reminders = (this.reminders || []).filter(
+          (r) => r.noteId !== null && r.noteId !== undefined && String(r.noteId) === String(note.id)
+        );
         return {
           note: JSON.parse(JSON.stringify(stored)),
           deletedAt: now,
           folderName: folder ? this.folderDisplayName(folder) : null,
+          ...(reminders.length ? { reminders: JSON.parse(JSON.stringify(reminders)) } : {}),
         };
       });
     if (!entries.length) return;
@@ -77,21 +83,59 @@ export class DeletedNotesFeature {
       this.showNotification(i18n.t('trash.cannotRestoreLocked'), 'warning');
       return;
     }
+    // Its folder was locked after it was deleted and is not open: put back there it would stay
+    // unencrypted, out of the folder's lock. The folder is opened first.
+    if (folder && !note.isLocked && this.isFolderLockedForView(folder.id)) {
+      this.showNotification(i18n.t('trash.openLockedFolderFirst'), 'warning');
+      return;
+    }
     if (!folder) note.folderId = null;
     delete note.order;
     note.isPinned = false;
     delete note.pinnedAt;
+    // Its folder was archived meanwhile: it is archived with the folder (as the notes in it are)
+    // and shows with it in the archive
+    // (archived with a folder that has come back since: it comes back too)
+    if (note.archivedWithFolder) {
+      note.isArchived = false;
+      delete note.archivedWithFolder;
+    }
+    const archivedWith = this.archiveWithFolder(note);
     // Its id may have been taken meanwhile (a restored backup): it gets a new one
     if (this.notes.some((n) => String(n.id) === String(note.id))) note.id = this.newId();
     this.trash = this.trash.filter((e) => e !== entry);
     this.notes.unshift(note);
+    this.restoreTrashedReminders(entry, note);
     await this.saveNotes();
     await this.saveTrash();
     this.updateNotesList();
     this.updateFoldersList();
     this.updateStats();
     this.renderTrashScreen();
-    this.showNotification(i18n.t('trash.restored'), 'success');
+    if (archivedWith) this.updateArchiveView?.();
+    this.showNotification(
+      archivedWith
+        ? i18n.t('trash.restoredToArchive', { name: this.folderDisplayName(archivedWith) })
+        : i18n.t('trash.restored'),
+      'success'
+    );
+  }
+
+  // The reminders the note had when it was deleted come back with it (pointing at its id now)
+  restoreTrashedReminders(entry, note) {
+    const saved = Array.isArray(entry.reminders) ? entry.reminders : [];
+    if (!saved.length) return;
+    const ids = new Set((this.reminders || []).map((r) => String(r.id)));
+    saved.forEach((reminder) => {
+      const copy = { ...reminder, noteId: note.id };
+      if (ids.has(String(copy.id))) copy.id = this.newId();
+      ids.add(String(copy.id));
+      this.reminders.push(copy);
+    });
+    this.saveReminders();
+    this.updateRemindersView?.();
+    this.updateActiveRemindersCount?.();
+    if (this.currentNote === note) this.updateNoteRemindersDisplay?.();
   }
 
   deleteFromTrash(entry) {

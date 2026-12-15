@@ -15,7 +15,13 @@ export async function run() {
   const a = window.app;
   const stored = async () => (await window.electronAPI.storage.load()).data;
   const r = {};
-  const today = new Date().toISOString().slice(0, 10);
+  // The backups are named by the local day
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
 
   r.listed = (await window.electronAPI.backups.list()).map((b) => [b.id === today, b.notes]);
 

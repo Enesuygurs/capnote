@@ -207,7 +207,9 @@
               placeholder="Notlarda ara..."
               class="search-input"
             />
-            <kbd class="search-shortcut" id="searchShortcut" aria-hidden="true">Ctrl + K</kbd>
+            <kbd class="search-shortcut" id="searchShortcut" aria-hidden="true"
+              >Ctrl + Shift + F</kbd
+            >
             <button
               type="button"
               class="search-clear"
@@ -323,6 +325,8 @@
               </div>
             </div>
           </nav>
+          <!-- While searching: the notes found, by title and by text -->
+          <div class="search-results hidden" id="searchResults"></div>
         </div>
       </div>
 
@@ -347,8 +351,8 @@
               <!-- Today: a greeting, the date and the streak; what is waiting today; a new note -->
               <section class="card today-card" id="todayCard"></section>
               <div class="stat-tiles" id="statTiles"></div>
-              <!-- This week: the last seven days, a square for each (filled: written), and the streak -->
-              <section class="card week-card" id="weekCard"></section>
+              <!-- The last year: a square for each day, deeper for more writing -->
+              <section class="card year-card" id="yearCard"></section>
               <div class="dashboard-grid">
                 <section class="card calendar-card">
                   <div class="calendar-header">

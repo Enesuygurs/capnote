@@ -310,10 +310,10 @@ export class UiFeature {
             this.createNewNote();
             break;
           case 'k':
-            // Search the notes (while writing a note, Ctrl+K adds a link instead)
+            // The command palette (while writing a note, Ctrl+K adds a link instead)
             if (document.activeElement?.closest('#noteContentEditable')) break;
             e.preventDefault();
-            this.toggleSearch();
+            this.openPalette();
             break;
           case 'f':
             e.preventDefault();

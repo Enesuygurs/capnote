@@ -317,7 +317,9 @@
     "emptied": "Silinenler temizlendi",
     "deletedOn": "{date} tarihinde oluşturuldu",
     "daysLeft": "{count} gün içinde kalıcı olarak silinecek",
-    "cannotRestoreLocked": "Bu not, silinmiş kilitli bir klasörün şifresiyle korunduğu için geri yüklenemiyor"
+    "cannotRestoreLocked": "Bu not, silinmiş kilitli bir klasörün şifresiyle korunduğu için geri yüklenemiyor",
+    "openLockedFolderFirst": "Bu notun klasörü kilitli. Geri yüklemek için önce klasörün kilidini açın.",
+    "restoredToArchive": "Not geri yüklendi; \"{name}\" klasörü arşivde olduğu için not da arşivde"
   },
   "gallery": {
     "title": "Galeri",
@@ -442,7 +444,8 @@
     "reminderMissed": "Kaçırılan hatırlatma:",
     "renameFolder": "Klasörü Yeniden Adlandır",
     "confirmDeleteFolder": "klasörü silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?",
-    "confirmDeleteFolderWithNotes": "klasörü ve içindeki {count} not kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?",
+    "confirmDeleteFolderWithNotes": "klasörü ve içindeki {count} not silinecek.",
+    "folderLockedNotesKept": "Kilidi açılmamış {count} not silinmez; ana listeye taşınır.",
     "confirmResetApp": "Uygulamayı sıfırlamak istiyor musunuz? Notlar, klasörler ve ayarlar varsayılanlara dönecek. Bu işlem geri alınamaz.",
     "untitledNote": "Başlıksız Not",
     "copyCode": "Kodu kopyala",
@@ -515,6 +518,7 @@
     "locked": "“{name}” klasörü kilitlendi",
     "removed": "“{name}” klasörünün kilidi kaldırıldı",
     "unlockFirst": "Bu klasör kilitli. Önce kilidini açın.",
+    "unlockSubfolderFirst": "Bu klasörün içinde kilitli bir klasör bulunuyor. Silmek için önce o klasörün kilidini açın.",
     "noteInLockedFolder": "Bu not kilitli bir klasörde. Önce klasörün kilidini açın.",
     "lockedWithFolder": "Bu not, bulunduğu klasörün kilidiyle korunuyor. Kilidi klasörün menüsünden yönetebilirsiniz.",
     "isLocked": "Bu klasör kilitli",
@@ -569,8 +573,8 @@
     "todayRoutines": "rutin bugün",
     "todayReminders": "hatırlatma",
     "todayNewNote": "Yeni not",
-    "thisWeek": "Bu hafta",
-    "daysWritten": "Son 7 günün {count} gününde yazıldı",
+    "lastYear": "Son bir yıl",
+    "lastYearFacts": "{days} günde yazıldı · Süren seri {current} gün · En uzun seri {longest} gün",
     "title": "Genel bakış",
     "notes": "Not",
     "activeDays": "Yazılan gün",
@@ -680,6 +684,27 @@
     "image": "Görsel",
     "date": "Tarih",
     "time": "Saat"
+  },
+  "search": {
+    "resultCount": "{count} sonuç",
+    "inTitle": "Başlıkta",
+    "inText": "İçerikte"
+  },
+  "palette": {
+    "placeholder": "Not, sayfa veya komut arayın…",
+    "notes": "Notlar",
+    "pages": "Sayfalar",
+    "commands": "Komutlar",
+    "foundInText": "içerikte",
+    "navigate": "gezin",
+    "open": "aç",
+    "close": "kapat",
+    "empty": "Sonuç bulunamadı",
+    "newNote": "Yeni not",
+    "toggleTheme": "Temayı değiştir",
+    "settings": "Ayarlar",
+    "quickNote": "Hızlı not",
+    "yearSummary": "Yıllık özet"
   },
   "noteList": {
     "empty": "Henüz not yok",

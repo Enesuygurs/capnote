@@ -154,6 +154,7 @@ export class FoldersFeature {
       const folder = this.folders.find((f) => f.id === this._renamingFolderId);
       if (folder) {
         folder.name = name;
+        await this.resealFolderName(folder);
         await this.saveFolders();
         this.updateFoldersList();
         this.hideFolderModal();
@@ -940,20 +941,30 @@ export class FoldersFeature {
     const folder = this.folders.find((f) => f.id === this.selectedFolderId);
     if (!folder) return;
     // A locked folder is opened before it can be deleted
-    if (this.blockedByFolderLock(folder.id)) {
+    // (and so is a locked folder inside it)
+    if (this.blockedByFolderLock(folder.id) || this.blockedByLockedSubfolder(folder.id)) {
       this.hideContextMenu();
       return;
     }
 
-    // The notes in this folder and in the folders inside it (they are deleted with it)
+    // The notes in this folder and in the folders inside it (they are deleted with it); a locked
+    // note that is not open is not deleted: it stays, in the root list
     const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
     const notesInFolder = this.notes.filter((note) => note.folderId && inside.has(note.folderId));
-    const noteCount = notesInFolder.length;
+    const lockedCount = notesInFolder.filter((note) => this.isNoteLockedForView(note)).length;
+    const noteCount = notesInFolder.length - lockedCount;
 
-    const message =
-      noteCount > 0
-        ? `"${folder.name}" ${i18n.t('messages.confirmDeleteFolderWithNotes').replace('{count}', noteCount)}`
-        : `"${folder.name}" ${i18n.t('messages.confirmDeleteFolder')}`;
+    const message = [
+      `"${folder.name}" ${
+        noteCount > 0
+          ? i18n.t('messages.confirmDeleteFolderWithNotes', { count: noteCount })
+          : i18n.t('messages.confirmDeleteFolder')
+      }`,
+      noteCount > 0 ? i18n.t('trash.selectionHint') : null,
+      lockedCount > 0 ? i18n.t('messages.folderLockedNotesKept', { count: lockedCount }) : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     // Store folderId locally before hiding context menu
     const folderIdToDelete = this.selectedFolderId;
@@ -961,13 +972,13 @@ export class FoldersFeature {
     this.hideContextMenu();
     // Its notes go to the deleted notes, unless they are deleted for good
     this.showConfirm(
-      noteCount > 0 ? `${message} ${i18n.t('trash.selectionHint')}` : message,
+      message,
       (forGood) => {
         // Locked notes of the folder stay, in the root list
-        const { kept } = this.removeNotesAndFolders([], [folderIdToDelete], {
+        const { kept, blocked } = this.removeNotesAndFolders([], [folderIdToDelete], {
           permanent: forGood,
         });
-        if (kept) return;
+        if (kept || blocked) return;
         this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
       },
       {

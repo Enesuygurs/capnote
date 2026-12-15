@@ -4,10 +4,9 @@
 import { i18n } from '../i18n.js';
 
 export class TagsFeature {
+  // The same folding as the search, so "İş" and "iş" are one tag in every UI language
   tagKey(tag) {
-    return String(tag || '')
-      .trim()
-      .toLocaleLowerCase(this.getLocale());
+    return this.foldCase(String(tag || '').trim());
   }
 
   // Every tag with how many notes have it, most used first
@@ -100,7 +99,8 @@ export class TagsFeature {
     this.tagNotesLabel.textContent = `#${chosen.name} · ${i18n.t('tags.notesCount', { count: chosen.count })}`;
     const list = this.tagNotesList;
     list.innerHTML = '';
-    this.notes
+    // The notes the count is of: not those in a folder locked now or whose title is hidden
+    shown
       .filter((note) => this.noteHasTag(note, chosen.key))
       .sort((x, y) => new Date(y.updatedAt || y.createdAt) - new Date(x.updatedAt || x.createdAt))
       .forEach((note) => {
@@ -116,7 +116,7 @@ export class TagsFeature {
             month: 'long',
             day: 'numeric',
           }),
-          folder ? folder.name : null,
+          folder ? this.folderDisplayName(folder) : null,
         ]
           .filter(Boolean)
           .join(' · ');

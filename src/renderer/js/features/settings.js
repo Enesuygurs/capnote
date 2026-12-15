@@ -143,6 +143,39 @@ export class SettingsFeature {
 
     // Keep the main process in sync with the stored close-to-tray preference
     window.electronAPI?.setCloseToTray?.(settings.closeToTray);
+    this.syncMainProcessSettings();
+  }
+
+  // The settings the main process applies (the quick note shortcut, the right-click menu entry)
+  // follow the settings again after a reset or an imported backup changed them. At startup the
+  // main process has applied them already from the stored settings.
+  syncMainProcessSettings() {
+    const settings = this.settings;
+    const applied = this.mainProcessSettings;
+    this.mainProcessSettings = {
+      quickNoteShortcut: settings.quickNoteShortcut,
+      fileContextMenu: settings.fileContextMenu,
+    };
+    if (!applied) return;
+    const api = window.electronAPI;
+    if (applied.quickNoteShortcut !== settings.quickNoteShortcut) {
+      Promise.resolve(api?.setQuickNoteShortcut?.(!!settings.quickNoteShortcut))
+        .then((result) => {
+          // Another app uses the keys: the shortcut stays off, as the toggle does
+          if (result && !result.ok && settings.quickNoteShortcut) {
+            if (this.quickNoteShortcutToggle) this.quickNoteShortcutToggle.checked = false;
+            this.setSetting('quickNoteShortcut', false);
+            this.mainProcessSettings.quickNoteShortcut = false;
+            this.showNotification(i18n.t('messages.shortcutInUse'), 'warning');
+          }
+        })
+        .catch((err) => console.warn('Applying the quick note shortcut failed:', err));
+    }
+    if (applied.fileContextMenu !== settings.fileContextMenu && api?.platform === 'win32') {
+      Promise.resolve(api?.files?.setContextMenu?.(!!settings.fileContextMenu)).catch((err) =>
+        console.warn('Applying the right-click menu entry failed:', err)
+      );
+    }
   }
 
   // The compact list shows no icons: the folder color and note icon settings change nothing
@@ -194,10 +227,12 @@ export class SettingsFeature {
       if (result && !result.ok) {
         e.target.checked = false;
         this.setSetting('quickNoteShortcut', false);
+        if (this.mainProcessSettings) this.mainProcessSettings.quickNoteShortcut = false;
         this.showNotification(i18n.t('messages.shortcutInUse'), 'warning');
         return;
       }
       this.setSetting('quickNoteShortcut', enabled);
+      if (this.mainProcessSettings) this.mainProcessSettings.quickNoteShortcut = enabled;
     });
 
     // When opened locked notes lock again; back to "when the note closes", the open ones (but the
@@ -441,6 +476,7 @@ export class SettingsFeature {
       this.looseTasks = [];
       this.userTemplates = [];
       this.trash = [];
+      this.routines = [];
       this.currentNote = null;
       this.unlockedNotes.clear();
 
@@ -457,6 +493,7 @@ export class SettingsFeature {
         this.saveLooseTasks(),
         this.saveUserTemplates(),
         this.saveTrash(),
+        this.saveRoutines(),
         this.persist('settings', this.settings),
       ]);
 
@@ -473,6 +510,9 @@ export class SettingsFeature {
       this.updateNotificationsView();
       this.renderTodosSections();
       this.updateTodosCount();
+      this.updateRoutinesCount?.();
+      this.armRoutineTimer?.();
+      if (this.currentScreen === 'routines') this.renderRoutines?.();
       this.updateActiveRemindersCount();
       this.updateActiveNotificationsCount();
       this.updateStats();
@@ -589,6 +629,7 @@ export class SettingsFeature {
     this.fileContextMenuToggle?.addEventListener('change', async (e) => {
       const enabled = e.target.checked;
       this.setSetting('fileContextMenu', enabled);
+      if (this.mainProcessSettings) this.mainProcessSettings.fileContextMenu = enabled;
       const result = await window.electronAPI?.files?.setContextMenu(enabled);
       if (result?.error === 'dev') {
         this.showNotification(i18n.t('files.contextMenuDev'), 'info');

@@ -51,6 +51,7 @@ import { YearSummaryFeature } from './features/year-summary.js';
 import { QuickNoteFeature } from './features/quick-note.js';
 import { NoteGraphFeature } from './features/note-graph.js';
 import { DashboardFeature } from './features/dashboard.js';
+import { CommandPaletteFeature } from './features/command-palette.js';
 import { TemplatesFeature } from './features/templates.js';
 import { SelectMenusFeature } from './features/select-menus.js';
 import { WindowDragFeature } from './features/window-drag.js';
@@ -209,7 +210,7 @@ export class CapnoteApp {
     this.searchInput = document.getElementById('searchInput');
     // Its shortcut, as the system writes it (Cmd on macOS)
     const shortcut = document.getElementById('searchShortcut');
-    if (shortcut && window.electronAPI?.platform === 'darwin') shortcut.textContent = '⌘ + K';
+    if (shortcut && window.electronAPI?.platform === 'darwin') shortcut.textContent = '⌘ + ⇧ + F';
     this.tagInput = document.getElementById('tagInput');
     this.tagsList = document.getElementById('tagsList');
 
@@ -852,6 +853,7 @@ applyFeatures(CapnoteApp, [
   QuickNoteFeature,
   NoteGraphFeature,
   DashboardFeature,
+  CommandPaletteFeature,
   TemplatesFeature,
   SelectMenusFeature,
   WindowDragFeature,

@@ -55,6 +55,24 @@ export class FolderLockFeature {
     return true;
   }
 
+  // A folder inside this one that is locked now: deleting this folder would take it (and its
+  // encrypted notes) without its password, so it is opened first. True when it stops the action.
+  blockedByLockedSubfolder(folderId) {
+    if (!folderId) return false;
+    const closed = this.folderDescendantIds(folderId).some((id) => this.isFolderLockedForView(id));
+    if (!closed) return false;
+    this.showNotification(i18n.t('folderLock.unlockSubfolderFirst'), 'warning');
+    return true;
+  }
+
+  // A renamed folder of an opened locked folder: its hidden name is encrypted again, so locking
+  // it again does not bring back the old name
+  async resealFolderName(folder) {
+    if (!folder?.isLocked) return;
+    const password = this.unlockedFolders?.get(folder.id);
+    if (password) await this.sealFolderName(folder, password);
+  }
+
   async checkFolderPassword(folder, password) {
     if (!folder?.lockCheck || !password) return false;
     try {

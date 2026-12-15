@@ -32,11 +32,13 @@ export class DashboardFeature {
   writingStreaks(days = this.writingDays(), today = this.dashboardNow()) {
     const has = (date) => days.has(this.dayKey(date));
     let current = 0;
-    let cursor = new Date(today);
-    if (!has(cursor)) cursor = new Date(cursor.getTime() - DAY_MS);
+    // Back a calendar day at a time (a day is not always 24 hours where the clocks change)
+    const back = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1, 12);
+    let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+    if (!has(cursor)) cursor = back(cursor);
     while (has(cursor)) {
       current += 1;
-      cursor = new Date(cursor.getTime() - DAY_MS);
+      cursor = back(cursor);
     }
     let longest = 0;
     let run = 0;
@@ -146,7 +148,7 @@ export class DashboardFeature {
       ['longestStreak', longest, 'fa-trophy', 'violet'],
       ['wordsLast30Days', wordsLast30Days, 'fa-pen-nib', 'rose'],
     ];
-    this.renderWeekStrip(days, current);
+    this.renderYearStrip(current, longest);
     this.statTiles.innerHTML = '';
     tiles.forEach(([key, value, icon, tone]) => {
       const tile = document.createElement('div');
@@ -213,55 +215,118 @@ export class DashboardFeature {
     add.addEventListener('click', () => this.createNewNote());
   }
 
-  // The last seven days, today last: a square for each, filled with a tick on a day with writing,
-  // today ringed; at the side the streak
-  renderWeekStrip(days, current) {
-    const card = document.getElementById('weekCard');
+  // The last year, a square per day with the weeks as columns (Monday on top), today last: the
+  // accent in four steps for how many notes were written that day (created or edited), a faint
+  // field for a day without writing. The header tells the active days and the streaks; month
+  // names above, Mon / Wed / Fri on the left, a legend at the right; each square tells its day.
+  renderYearStrip(current, longest) {
+    const card = document.getElementById('yearCard');
     if (!card) return;
-    const now = this.dashboardNow();
     const locale = this.getLocale();
-    const text = document.createElement('div');
-    text.className = 'week-text';
-    const title = document.createElement('h3');
-    title.className = 'week-title';
-    title.textContent = i18n.t('dashboard.thisWeek');
-    const streak = document.createElement('div');
-    streak.className = 'week-streak';
-    const fire = document.createElement('i');
-    fire.className = 'fas fa-fire';
-    streak.append(fire, i18n.t('profile.statStreak', { count: current }));
-    text.append(title, streak);
+    const now = this.dashboardNow();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // Per day: the notes written (created or edited) and how many times there was writing, which
+    // sets the square's step
+    const perDay = new Map();
+    const add = (key, note) => {
+      const day = perDay.get(key) || { notes: new Set(), times: 0 };
+      day.notes.add(note.id);
+      day.times += 1;
+      perDay.set(key, day);
+    };
+    // (the history's "created" entry is the creation itself, counted once)
+    this.notes.forEach((note) => {
+      const times = new Set([note.createdAt, ...(note.history || []).map((entry) => entry.ts)]);
+      times.forEach((ts) => ts && add(this.dayKey(ts), note));
+    });
+    // 52 full weeks back from this week's Monday, then this week up to today
+    const thisMonday = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - ((today.getDay() + 6) % 7)
+    );
+    const start = new Date(
+      thisMonday.getFullYear(),
+      thisMonday.getMonth(),
+      thisMonday.getDate() - 52 * 7
+    );
+    const weeks = 53;
 
-    const strip = document.createElement('div');
-    strip.className = 'week-days';
-    let written = 0;
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-      const on = days.has(this.dayKey(date));
-      if (on) written += 1;
-      const day = document.createElement('div');
-      day.className = 'week-day';
-      day.classList.toggle('is-on', on);
-      day.classList.toggle('is-today', i === 0);
-      day.title = date.toLocaleDateString(locale, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      });
-      const box = document.createElement('span');
-      box.className = 'week-box';
-      if (on) box.innerHTML = '<i class="fas fa-check"></i>';
+    const head = document.createElement('div');
+    head.className = 'year-head';
+    const title = document.createElement('h3');
+    title.className = 'year-title';
+    title.textContent = i18n.t('dashboard.lastYear');
+    const facts = document.createElement('span');
+    facts.className = 'year-facts';
+    const legend = document.createElement('span');
+    legend.className = 'heatmap-legend';
+    legend.innerHTML = `<span></span>${[0, 1, 2, 3, 4].map((l) => `<span class="heatmap-day" data-level="${l}"></span>`).join('')}<span></span>`;
+    legend.firstChild.textContent = i18n.t('summary.heatmapLess');
+    legend.lastChild.textContent = i18n.t('summary.heatmapMore');
+
+    const months = document.createElement('div');
+    months.className = 'heatmap-months';
+    const weekdays = document.createElement('div');
+    weekdays.className = 'heatmap-weekdays';
+    [0, 2, 4].forEach((offset) => {
       const label = document.createElement('span');
-      label.className = 'week-label';
-      label.textContent = date.toLocaleDateString(locale, { weekday: 'short' });
-      day.append(box, label);
-      strip.appendChild(day);
+      label.style.gridRow = String(offset + 1);
+      label.textContent = new Date(2024, 0, 1 + offset).toLocaleDateString(locale, {
+        weekday: 'short',
+      });
+      weekdays.appendChild(label);
+    });
+    const grid = document.createElement('div');
+    grid.className = 'heatmap-grid';
+    let active = 0;
+    for (let i = 0; i < weeks * 7; i++) {
+      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const cell = document.createElement('span');
+      cell.className = 'heatmap-day';
+      if (date > today) {
+        cell.classList.add('is-outside');
+      } else {
+        const key = this.dayKey(date);
+        const day = perDay.get(key);
+        const count = day ? day.notes.size : 0;
+        if (count) active += 1;
+        cell.dataset.level = day ? Math.min(4, day.times) : 0;
+        cell.dataset.day = key;
+        cell.classList.toggle('is-today', i === Math.round((today - start) / DAY_MS));
+        const name = date.toLocaleDateString(locale, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+        cell.title = count
+          ? `${name} · ${i18n.t('tags.notesCount', { count })}`
+          : `${name} · ${i18n.t('summary.heatmapNone')}`;
+        // A month's name over the week its first day is in (not over the first, cut-off week)
+        if (date.getDate() === 1 && i >= 7 && i < (weeks - 2) * 7) {
+          const label = document.createElement('span');
+          label.style.gridColumn = `${Math.floor(i / 7) + 1} / span 4`;
+          label.textContent = date.toLocaleDateString(locale, { month: 'short' });
+          months.appendChild(label);
+        }
+      }
+      grid.appendChild(cell);
     }
-    const count = document.createElement('div');
-    count.className = 'week-count';
-    count.textContent = i18n.t('dashboard.daysWritten', { count: written });
-    text.appendChild(count);
-    card.replaceChildren(text, strip);
+    facts.textContent = i18n.t('dashboard.lastYearFacts', {
+      days: active.toLocaleString(locale),
+      current,
+      longest,
+    });
+    head.append(title, facts, legend);
+    const body = document.createElement('div');
+    body.className = 'heatmap-body';
+    body.append(weekdays, grid);
+    const map = document.createElement('div');
+    map.className = 'summary-heatmap year-map';
+    map.style.setProperty('--weeks', weeks);
+    map.append(months, body);
+    card.replaceChildren(head, map);
   }
 
   // ============ Calendar ============
@@ -282,9 +347,10 @@ export class DashboardFeature {
     this.renderCalendar();
   }
 
+  // A day's notes, as the calendar shows them: never the ones a closed locked folder hides
   notesOfDay(key) {
     return this.notes
-      .filter((n) => this.dayKey(n.createdAt) === key)
+      .filter((n) => this.dayKey(n.createdAt) === key && !this.isNoteHiddenByFolderLock(n))
       .sort((x, y) => new Date(y.createdAt) - new Date(x.createdAt));
   }
 

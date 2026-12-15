@@ -33,6 +33,8 @@ export const ROUTINE_ICONS = [
 export const ROUTINE_TONES = ['teal', 'sky', 'blue', 'violet', 'rose', 'amber', 'green', 'slate'];
 // The last turns a card shows
 const TRAIL = 7;
+// The turns the success rate looks at
+const RATE_TURNS = 30;
 
 const validTime = (value) => !isNaN(Date.parse(value));
 const dayStart = (d) => {
@@ -59,11 +61,54 @@ export class RoutinesFeature {
 
   normalizeRoutine(r) {
     const createdAt = validTime(r.createdAt) ? r.createdAt : new Date().toISOString();
+    const notifiedAt = validTime(r.notifiedAt) ? r.notifiedAt : null;
+    const paused = !!r.paused;
+    // The rhythms it had before an edit, each until the moment it was changed (oldest first):
+    // the turns before an edit are still the old rhythm's
+    const past = (Array.isArray(r.past) ? r.past : [])
+      .filter((p) => p && validTime(p.until))
+      .map((p) => ({ ...this.normalizeRhythm(p, createdAt), until: p.until }))
+      .sort((a, b) => Date.parse(a.until) - Date.parse(b.until))
+      .slice(-20);
+    // The times it was paused: a turn that began then is not its own (to: null, still paused)
+    const pauses = (Array.isArray(r.pauses) ? r.pauses : [])
+      .filter((p) => p && validTime(p.from) && (p.to === null || validTime(p.to)))
+      .map((p) => ({ from: p.from, to: p.to ?? null }))
+      .sort((a, b) => Date.parse(a.from) - Date.parse(b.from));
+    // Only the last one can still be going on
+    pauses.forEach((p, i) => {
+      if (i < pauses.length - 1 && p.to === null) p.to = pauses[i + 1].from;
+    });
+    const open = pauses.length && pauses[pauses.length - 1].to === null;
+    // Saved before the pauses were kept: a paused routine is taken as paused since the last
+    // turn it announced, one going on again as paused until then
+    if (paused && !open) pauses.push({ from: notifiedAt || createdAt, to: null });
+    if (!paused && open) {
+      const last = pauses[pauses.length - 1];
+      if (notifiedAt && Date.parse(notifiedAt) > Date.parse(last.from)) last.to = notifiedAt;
+      else pauses.pop();
+    }
     return {
       id: String(r.id),
       name: String(r.name || '').slice(0, 80),
       icon: ROUTINE_ICONS.includes(r.icon) ? r.icon : ROUTINE_ICONS[0],
       tone: ROUTINE_TONES.includes(r.tone) ? r.tone : ROUTINE_TONES[0],
+      ...this.normalizeRhythm(r, createdAt),
+      notify: r.notify !== false,
+      paused,
+      pauses: pauses.slice(-50),
+      past,
+      // When each turn was ticked off (the latest ones)
+      done: Array.isArray(r.done) ? r.done.filter(validTime).slice(-500) : [],
+      // The last turn a notification was given for
+      notifiedAt,
+      createdAt,
+    };
+  }
+
+  // A rhythm: its kind, time, week days, day of the month, every few days or hours and start
+  normalizeRhythm(r, createdAt) {
+    return {
       kind: KINDS.includes(r.kind) ? r.kind : 'daily',
       time: /^\d{2}:\d{2}$/.test(r.time) ? r.time : '09:00',
       days: Array.isArray(r.days)
@@ -74,14 +119,15 @@ export class RoutinesFeature {
         Number.isInteger(r.monthDay) && r.monthDay >= 0 && r.monthDay <= 31 ? r.monthDay : 1,
       every: Math.min(999, Math.max(1, Math.round(Number(r.every)) || 1)),
       start: validTime(r.start) ? r.start : createdAt,
-      notify: r.notify !== false,
-      paused: !!r.paused,
-      // When each turn was ticked off (the latest ones)
-      done: Array.isArray(r.done) ? r.done.filter(validTime).slice(-500) : [],
-      // The last turn a notification was given for
-      notifiedAt: validTime(r.notifiedAt) ? r.notifiedAt : null,
-      createdAt,
     };
+  }
+
+  // What makes two rhythms give the same turns
+  rhythmKey(r) {
+    const days = r.kind === 'weekly' ? [...r.days].sort().join() : '';
+    const monthDay = r.kind === 'monthly' ? r.monthDay : '';
+    const every = r.kind === 'days' || r.kind === 'hours' ? r.every : '';
+    return [r.kind, r.time, days, monthDay, every].join('|');
   }
 
   // ============ Turns ============
@@ -112,8 +158,47 @@ export class RoutinesFeature {
     return this.routineAt(dayStart(r.start), r);
   }
 
-  // The last turn at or before `t` (null: none yet)
+  // The routine's rhythms, each with the time it held: the older ones until they were changed,
+  // the routine's own from then on
+  routineEras(r) {
+    const eras = [];
+    let from = -Infinity;
+    (r.past || []).forEach((p) => {
+      const until = Date.parse(p.until);
+      eras.push({ rhythm: p, from, until });
+      from = until;
+    });
+    eras.push({ rhythm: r, from, until: Infinity });
+    return eras;
+  }
+
+  // The last turn at or before `t` (null: none yet), by the rhythm it had then
   routineTurnBefore(r, t) {
+    const eras = this.routineEras(r);
+    const time = t.getTime();
+    for (let i = eras.length - 1; i >= 0; i--) {
+      const { rhythm, from, until } = eras[i];
+      if (time < from) continue;
+      const turn = this.rhythmTurnBefore(rhythm, new Date(Math.min(time, until - 1)));
+      if (turn && turn.getTime() >= from) return turn;
+    }
+    return null;
+  }
+
+  // The first turn after `t`, by the rhythm it has then
+  routineTurnAfter(r, t) {
+    const eras = this.routineEras(r);
+    const time = t.getTime();
+    for (const { rhythm, from, until } of eras) {
+      if (time >= until) continue;
+      const turn = this.rhythmTurnAfter(rhythm, new Date(Math.max(time, from - 1)));
+      if (turn && turn.getTime() < until) return turn;
+    }
+    return null;
+  }
+
+  // The last turn of a rhythm at or before `t` (null: none yet)
+  rhythmTurnBefore(r, t) {
     const time = t.getTime();
     if (r.kind === 'hours') {
       const first = this.routineFirst(r).getTime();
@@ -145,8 +230,8 @@ export class RoutinesFeature {
     return null;
   }
 
-  // The first turn after `t`
-  routineTurnAfter(r, t) {
+  // The first turn of a rhythm after `t`
+  rhythmTurnAfter(r, t) {
     const time = t.getTime();
     if (r.kind === 'hours') {
       const first = this.routineFirst(r).getTime();
@@ -155,7 +240,7 @@ export class RoutinesFeature {
       return new Date(first + (Math.floor((time - first) / step) + 1) * step);
     }
     if (r.kind === 'days') {
-      const before = this.routineTurnBefore(r, t);
+      const before = this.rhythmTurnBefore(r, t);
       if (!before) return this.routineFirst(r);
       return this.routineAt(addDays(dayStart(before), r.every), r);
     }
@@ -180,49 +265,63 @@ export class RoutinesFeature {
     });
   }
 
+  // A turn is the routine's own: it began after the routine was made and not while it was paused
+  routineOwnsTurn(r, turn) {
+    if (turn < new Date(r.createdAt)) return false;
+    const time = turn.getTime();
+    return !(r.pauses || []).some(
+      (p) => time > Date.parse(p.from) && (p.to === null || time < Date.parse(p.to))
+    );
+  }
+
   // Where a routine stands now: its open turn (null before the first one), the next one, whether
   // the open turn is done, the turns done in a row and the last turns (oldest first) as 'done',
-  // 'missed', 'open' (the current one, not done yet) or 'none' (before the routine was made)
+  // 'missed', 'open' (the current one, not done yet) or 'none' (before the routine was made or
+  // while it was paused)
   routineState(r, now = new Date()) {
     const created = new Date(r.createdAt);
     // A turn that began before the routine was made is not its own: one made at noon for nine
     // every morning starts tomorrow at nine, one made on Wednesday for Mondays starts next week
+    // (the same for a turn that began while it was paused)
     const last = this.routineTurnBefore(r, now);
-    const current = last && last >= created ? last : null;
+    const current = last && this.routineOwnsTurn(r, last) ? last : null;
     const next = this.routineTurnAfter(r, now);
     const done = !!current && this.routineDoneIn(r, current, next);
-    // A turn that began before the routine was made counts only when it was done
+    // A turn that is not its own counts only when it was done
     const status = (turn, end, isCurrent) => {
       if (this.routineDoneIn(r, turn, end)) return 'done';
       if (isCurrent) return 'open';
-      return turn < created ? 'none' : 'missed';
+      return this.routineOwnsTurn(r, turn) ? 'missed' : 'none';
     };
     const trail = [];
     let streak = 0;
     let counting = true;
     let total = 0;
     let made = 0;
-    let turn = current;
+    // From the last turn back (a paused routine's too: its run is kept while it waits)
+    let turn = last;
     let end = next;
     for (let i = 0; turn && i < 1000; i++) {
       if (end && end <= created) break;
-      const s = status(turn, end, i === 0);
+      const s = status(turn, end, i === 0 && !!current);
       if (trail.length < TRAIL) trail.unshift(s);
       if (counting) {
         if (s === 'done') streak++;
         else if (s === 'missed') counting = false;
       }
-      if (s === 'done' || s === 'missed') {
+      // The rate: the share done of the last 30 turns that count
+      if ((s === 'done' || s === 'missed') && total < RATE_TURNS) {
         total++;
         if (s === 'done') made++;
       }
       // The trail and the run are known; the rate looks at the last 30 turns
-      if (trail.length >= TRAIL && !counting && total >= 30) break;
+      if (trail.length >= TRAIL && !counting && total >= RATE_TURNS) break;
       end = turn;
       turn = this.routinePrevTurn(r, turn);
     }
     while (trail.length < TRAIL) trail.unshift('none');
     return {
+      last,
       current,
       next,
       done,
@@ -240,14 +339,16 @@ export class RoutinesFeature {
   }
 
   // A turn of the routine today is still not done (done ones and those before the routine was
-  // made do not count; a paused routine has none)
+  // made or while it was paused do not count; a paused routine has none)
   routineLeftToday(r, now = new Date()) {
     if (r.paused) return false;
     const start = dayStart(now);
-    const created = new Date(r.createdAt);
     let turn = this.routineTurnBefore(r, new Date(addDays(start, 1).getTime() - 1));
     for (let i = 0; turn && turn >= start && i < 1000; i++) {
-      if (turn >= created && !this.routineDoneIn(r, turn, this.routineTurnAfter(r, turn))) {
+      if (
+        this.routineOwnsTurn(r, turn) &&
+        !this.routineDoneIn(r, turn, this.routineTurnAfter(r, turn))
+      ) {
         return true;
       }
       turn = this.routinePrevTurn(r, turn);
@@ -412,7 +513,7 @@ export class RoutinesFeature {
     // day under it (its time for a routine of every few hours); turns before the first have no day
     const trail = card.querySelector('.routine-trail');
     const turns = [];
-    let t = state.current;
+    let t = state.last;
     while (t && turns.length < state.trail.length) {
       turns.unshift(t);
       t = this.routinePrevTurn(r, t);
@@ -508,13 +609,26 @@ export class RoutinesFeature {
   async toggleRoutinePaused(id) {
     const r = this.routines.find((item) => item.id === id);
     if (!r) return;
-    r.paused = !r.paused;
-    // Going on again: a turn that came while it was paused is not announced
-    if (!r.paused) r.notifiedAt = new Date().toISOString();
+    this.setRoutinePaused(r, !r.paused);
     await this.saveRoutines();
     this.renderRoutines();
     this.updateRoutinesCount();
     this.armRoutineTimer();
+  }
+
+  // Pause or go on, keeping when: the turns that begin while it is paused are not missed
+  setRoutinePaused(r, paused, at = new Date().toISOString()) {
+    if (r.paused === paused) return;
+    r.paused = paused;
+    r.pauses = r.pauses || [];
+    if (paused) r.pauses.push({ from: at, to: null });
+    else {
+      const last = r.pauses[r.pauses.length - 1];
+      if (last && last.to === null) last.to = at;
+      // Going on again: a turn that came while it was paused is not announced
+      r.notifiedAt = at;
+    }
+    r.pauses = r.pauses.slice(-50);
   }
 
   // Tick the open turn off (or back on)
@@ -695,15 +809,12 @@ export class RoutinesFeature {
       ? this.routines.find((x) => x.id === this.editingRoutineId)
       : null;
     if (old) {
-      const rhythm =
-        ['kind', 'time', 'every', 'monthDay'].some((k) => old[k] !== fields[k]) ||
-        old.days.join() !== fields.days.join();
-      Object.assign(old, this.normalizeRoutine({ ...old, ...fields }));
-      if (rhythm) {
-        // A new rhythm starts today; a turn that has passed is not announced again
-        if (kind === 'days' || kind === 'hours') old.start = now;
-        old.notifiedAt = now;
-      }
+      const wasPaused = old.paused;
+      const before = { ...old };
+      const changed = this.rhythmKey(old) !== this.rhythmKey(this.normalizeRhythm(fields, now));
+      Object.assign(old, this.normalizeRoutine({ ...old, ...fields, paused: wasPaused }));
+      if (changed) this.changeRoutineRhythm(old, before, new Date(now));
+      this.setRoutinePaused(old, fields.paused, now);
     } else {
       this.routines.push(
         this.normalizeRoutine({
@@ -720,6 +831,39 @@ export class RoutinesFeature {
     this.renderRoutines();
     this.updateRoutinesCount();
     this.armRoutineTimer();
+  }
+
+  // A new rhythm from `at` on: the turns before it stay the old rhythm's, so their done marks, the
+  // run and the rate are kept. Its turns begin after the edit, as a new routine's would; one on
+  // the same day as the old rhythm's turn in progress (within one step, every few hours) is that
+  // same turn moved, not a second one.
+  changeRoutineRhythm(r, before, at) {
+    const last = this.routineTurnBefore(before, at);
+    // Every few days or hours counts on from the last turn (from now when there was none); only
+    // a new time keeps the count
+    const interval = r.kind === 'days' || r.kind === 'hours';
+    if (interval && !(before.kind === r.kind && before.every === r.every)) {
+      r.start = (last || at).toISOString();
+    }
+    let until = at.getTime();
+    const first = this.rhythmTurnAfter(r, new Date(until - 1));
+    const oldNext = this.routineTurnAfter(before, at);
+    if (last && first && (!oldNext || oldNext > first)) {
+      const same =
+        r.kind === 'hours'
+          ? first - last < r.every * HOUR
+          : dayStart(first).getTime() === dayStart(last).getTime();
+      if (same) until = first.getTime() + 1;
+    }
+    const iso = new Date(until).toISOString();
+    // An earlier edit that has not come into force yet gives way to this one
+    const past = (before.past || []).map((p) =>
+      Date.parse(p.until) > until ? { ...p, until: iso } : p
+    );
+    past.push({ ...this.normalizeRhythm(before, before.createdAt), until: iso });
+    r.past = past.slice(-20);
+    // A turn that has passed is not announced again
+    r.notifiedAt = at.toISOString();
   }
 
   deleteRoutineFromModal() {
