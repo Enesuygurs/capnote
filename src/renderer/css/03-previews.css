@@ -142,10 +142,10 @@
   accent-color: var(--accent-color);
 }
 
-/* The box's middle on the middle of the first line's small letters (halfway between them and the
-   capitals' middle still looked a little high), measured from the text's baseline in Inter's own
-   proportions (baseline 0.364em below the line's middle, small letters 0.546em tall), so it holds
-   for any size and line height. The box takes the text's font and line height
+/* The box's middle on the middle of the first line's letters: halfway between the capitals'
+   middle and the small letters' middle, measured from the text's baseline in Inter's own
+   proportions (baseline 0.364em below the line's middle, capitals 0.727em, small letters 0.546em
+   tall), so it holds for any size and line height. The box takes the text's font and line height
    (1em and 1lh are the text's). More specific than the app's checkbox rule, which sets no margin.
    The tasks page uses the same rule (17-screens.css). */
 .checklist .checklist-item input[type='checkbox'] {
@@ -155,7 +155,7 @@
   height: 15px;
   border: 0;
   border-radius: 4px;
-  margin-top: calc(0.5lh + 0.0908em - 7.5px);
+  margin-top: calc(0.5lh + 0.0455em - 7.5px);
 }
 
 /* Read view: no text is selected (a double-click opens the editor, a click on a task ticks it);
