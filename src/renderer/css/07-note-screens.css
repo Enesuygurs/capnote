@@ -283,7 +283,7 @@
   display: grid;
   /* The five figures always side by side, however narrow the window */
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: 10px;
   margin-bottom: var(--space-4);
 }
 
@@ -291,29 +291,39 @@
 /* The icon beside the number, the label under both: a compact tile */
 .stat-tile {
   display: grid;
+  /* The icon in a tinted square at the left, the number over its label beside it */
   grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
   align-items: center;
-  column-gap: var(--space-2);
-  row-gap: 2px;
+  column-gap: var(--space-3);
+  row-gap: 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--card);
 }
 
-.stat-tile-label {
-  grid-column: 1 / -1;
-}
-
 .stat-tile i {
-  font-size: var(--fs-md);
+  grid-row: 1 / 3;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tone, var(--text-muted)) 15%, transparent);
+  font-size: 15px;
   color: var(--tone, var(--text-muted));
 }
 
 .stat-tile-value {
-  font-size: var(--fs-3xl);
+  align-self: end;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 32px;
+  line-height: 1.1;
   color: var(--text-strong);
+}
+
+.stat-tile-label {
+  align-self: start;
 }
 
 /* On one line; a narrow window lets a long label take a second line rather than cut it */
@@ -334,8 +344,82 @@
 .dashboard .page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* The figures, this week's strip, then the cards */
-  grid-template-rows: auto auto minmax(656px, 1fr);
+  /* Today's card, the figures, this week's strip, then the cards */
+  grid-template-rows: auto auto auto minmax(656px, 1fr);
+}
+
+/* Today: a greeting with the day and the streak, what waits today in its pages' colors, a new
+   note at the right; a soft glow of the accent from its corner */
+.today-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-bottom: var(--space-4);
+  padding: 22px var(--space-6);
+  background: radial-gradient(
+    120% 140% at 0% 0%,
+    color-mix(in srgb, var(--accent-color) 16%, var(--card)) 0%,
+    var(--card) 60%
+  );
+}
+
+.today-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.today-sub {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+}
+
+.today-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.today-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 34px;
+  padding: 0 12px 0 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+}
+
+.today-chip i {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--tone);
+  color: #fff;
+  font-size: 11px;
+}
+
+.today-chip b {
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.today-new {
+  flex-shrink: 0;
 }
 
 .dashboard-grid {
@@ -1182,7 +1266,7 @@
    nothing moves between reading and editing. */
 .note-viewer,
 .note-editor {
-  --doc-width: 760px;
+  --doc-width: 700px;
   /* The same room on both sides, so the column stays in the middle; never less than the note's
      buttons in the top right corner take (12px + 36px + 8px), and the note map beside them when it
      shows, so neither ever covers the text */
@@ -1241,12 +1325,28 @@
   overflow-wrap: anywhere;
 }
 
-/* The folder, the date and the edit time with a dot between them */
+/* The folder, the date and the edit time with a dot between them; the folder in a tag of its
+   color, and a soft band of that color across the top of the note */
 .viewer-folder {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
+}
+
+.note-viewer.has-folder-tone {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--folder-tone) 10%, transparent) 0,
+    transparent 200px
+  );
+}
+
+.has-folder-tone .viewer-folder:not(:empty) {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--folder-tone) 18%, transparent);
+  color: color-mix(in srgb, var(--folder-tone) 60%, var(--text-strong));
 }
 
 .viewer-folder:empty,
@@ -1297,8 +1397,8 @@
 
 #viewerText,
 #noteContentEditable {
-  font-size: 14.5px;
-  line-height: 1.72;
+  font-size: 15.5px;
+  line-height: 1.8;
   letter-spacing: -0.006em;
 }
 

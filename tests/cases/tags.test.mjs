@@ -1,4 +1,5 @@
-// The tags page lists every tag with its count (tags match without case); choosing one filters the
+// The tags page lists every tag as a card with its count and its last notes (tags match without
+// case); choosing one filters the
 // sidebar list and lists its notes; a tag on a note opens the page; the filter can be removed
 
 export async function run() {
@@ -20,16 +21,19 @@ export async function run() {
   a.updateFoldersList();
 
   a.tagsNavBtn.click();
-  const cloud = [...a.tagsCloud.querySelectorAll('.tag-chip')].map(
+  const cloud = [...a.tagsCloud.querySelectorAll('.tag-card')].map(
     (c) =>
-      c.querySelector('.tag-chip-name').textContent +
+      c.querySelector('.tag-card-name').textContent +
       ':' +
-      c.querySelector('.tag-chip-count').textContent
+      parseInt(c.querySelector('.tag-card-count').textContent, 10)
+  );
+  const cardNotes = [...a.tagsCloud.querySelectorAll('.tag-card')].map((c) =>
+    [...c.querySelectorAll('.tag-card-note')].map((n) => n.textContent).sort()
   );
   const navActive = a.tagsNavBtn.classList.contains('active');
 
   // Choose "work"
-  a.tagsCloud.querySelector('.tag-chip').click();
+  a.tagsCloud.querySelector('.tag-card').click();
   const pageNotes = [...a.tagNotesList.querySelectorAll('.list-card-title')]
     .map((t) => t.textContent)
     .sort();
@@ -46,7 +50,7 @@ export async function run() {
   // A tag on the note opens the tags page with that tag chosen
   a.selectNote(two);
   a.viewerTags.querySelector('.viewer-tag').click();
-  const fromViewer = a.tagsCloud.querySelector('.tag-chip.active .tag-chip-name')?.textContent;
+  const fromViewer = a.tagsCloud.querySelector('.tag-card.active .tag-card-name')?.textContent;
 
   // Removing the filter brings every note back
   a.clearTagFilterBtn.click();
@@ -55,6 +59,7 @@ export async function run() {
 
   return {
     cloud,
+    cardNotes,
     navActive,
     pageNotes,
     rootList,
@@ -69,6 +74,7 @@ export async function run() {
 
 export const expected = {
   cloud: ['Work:3', 'home:1'],
+  cardNotes: [['One', 'Three', 'Two'], ['One']],
   navActive: true,
   pageNotes: ['One', 'Three', 'Two'],
   rootList: ['One', 'Two'],

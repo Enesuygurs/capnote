@@ -384,11 +384,15 @@ export class TodosFeature {
   // The header icon's count: the tasks still open (in notes and without a note)
   updateTodosCount() {
     if (!this.todosCount) return;
-    const open = this.taskNotes().reduce(
+    this.setCount(this.todosCount, this.openTaskCount());
+  }
+
+  // The tasks still open, in notes and without a note
+  openTaskCount() {
+    return this.taskNotes().reduce(
       (sum, note) => sum + this.tasksOfNote(note).filter((t) => !t.done && t.text).length,
       (this.looseTasks || []).filter((t) => !t.done).length
     );
-    this.setCount(this.todosCount, open);
   }
 
   // The older to-do page's sections go into a note ("Yapılacaklar"), a heading and a task list

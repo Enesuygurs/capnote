@@ -593,17 +593,20 @@ button.profile-avatar:hover {
    reminders red (brighter than the app's muted tones, so a count catches the eye) */
 #todosCount,
 #todosScreen .page-icon,
-#todosScreen .task-group-bar {
+#todosScreen .task-group-bar,
+.today-chip[data-kind='todos'] {
   --tone: #eab308;
 }
 
 #routinesCount,
-#routinesScreen .page-icon {
+#routinesScreen .page-icon,
+.today-chip[data-kind='routines'] {
   --tone: #3b82f6;
 }
 
 #activeNotificationsCount,
-#remindersScreen .page-icon {
+#remindersScreen .page-icon,
+.today-chip[data-kind='reminders'] {
   --tone: #f43f5e;
 }
 
