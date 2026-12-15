@@ -181,7 +181,7 @@ export class DashboardFeature {
       return !r.dismissed && at > now && at < end;
     }).length;
     const routines = (this.routines || []).filter((r) => this.routineLeftToday(r, now)).length;
-    card.innerHTML = `<div class="today-text"><h3 class="today-title"></h3><p class="today-sub"></p><div class="today-chips"></div></div><button type="button" class="btn-primary today-new"><i class="fas fa-pen-to-square"></i><span></span></button>`;
+    card.innerHTML = `<div class="today-text"><h3 class="today-title"></h3><p class="today-sub"></p><div class="today-chips"></div></div><button type="button" class="btn-primary btn-small today-new"><i class="fas fa-pen-to-square"></i><span></span></button>`;
     card.querySelector('.today-title').textContent =
       `${i18n.t(`profile.greeting.${part}`)} ${i18n.t('dashboard.todayQuestion')}`;
     const day = now.toLocaleDateString(this.getLocale(), {
@@ -203,9 +203,9 @@ export class DashboardFeature {
       const chip = document.createElement('span');
       chip.className = 'today-chip';
       chip.dataset.kind = kind;
-      chip.innerHTML = `<i class="fas ${icon}"></i><b></b><span></span>`;
+      chip.innerHTML = `<i class="fas ${icon}"></i><span><b></b> </span>`;
       chip.querySelector('b').textContent = count.toLocaleString(this.getLocale());
-      chip.querySelector('span').textContent = i18n.t(`dashboard.${label}`);
+      chip.querySelector('span').append(i18n.t(`dashboard.${label}`));
       chips.appendChild(chip);
     });
     const add = card.querySelector('.today-new');
