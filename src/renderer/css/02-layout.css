@@ -228,7 +228,7 @@
 
 /* ============ Moving the window ============
    Besides the titlebar, the window moves by the sidebar's top and bottom and by every page's
-   header (the empty parts of them). The sections' headers do not: a click on them opens and closes
+   header (the empty parts of them), not by a note's header. The sections' headers do not: a click on them opens and closes
    their lists. What is clicked in them stays clickable. The note list and the
    note's text do not move it: a drag area takes every mouse event (scrolling, clicks, double-clicks,
    dragging notes) from what is in it. */
@@ -246,5 +246,12 @@
 .menu,
 .context-menu,
 .modal {
+  -webkit-app-region: no-drag;
+}
+
+/* A note's header (viewer and editor) does not move the window, and a double-click on it does not
+   maximize the window */
+.page-header.viewer-header,
+.page-header.editor-header {
   -webkit-app-region: no-drag;
 }
