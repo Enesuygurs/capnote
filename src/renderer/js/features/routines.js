@@ -185,10 +185,10 @@ export class RoutinesFeature {
   // 'missed', 'open' (the current one, not done yet) or 'none' (before the routine was made)
   routineState(r, now = new Date()) {
     const created = new Date(r.createdAt);
-    // A turn that began on a day before the routine was made is not its own (one made at ten
-    // for eight every morning has today's turn, one made on Wednesday for Mondays starts next week)
+    // A turn that began before the routine was made is not its own: one made at noon for nine
+    // every morning starts tomorrow at nine, one made on Wednesday for Mondays starts next week
     const last = this.routineTurnBefore(r, now);
-    const current = last && !(last < created && dayStart(last) < dayStart(created)) ? last : null;
+    const current = last && last >= created ? last : null;
     const next = this.routineTurnAfter(r, now);
     const done = !!current && this.routineDoneIn(r, current, next);
     // A turn that began before the routine was made counts only when it was done
