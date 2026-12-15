@@ -1283,8 +1283,8 @@
   position: relative;
   align-items: flex-start;
   min-height: 0;
-  /* The title clear of the buttons on its line */
-  padding: 28px max(var(--doc-pad), 172px) 12px var(--doc-pad);
+  /* The title clear of the buttons on its line (the buttons keep the column's room at the right) */
+  padding: 28px calc(var(--doc-pad) + 160px) 12px var(--doc-pad);
   background: transparent;
   border-bottom: 0;
 }
@@ -1321,6 +1321,10 @@
 }
 
 .note-viewer #viewerTitle {
+  /* A long title goes on to more lines, none of them cut */
+  height: auto;
+  min-height: 36px;
+  overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -1370,12 +1374,12 @@
   content: none;
 }
 
-/* The actions: quiet, in a row at the right on the title's line (28px above the header, the 18px
-   date line and its 12px gap), the more menu last */
+/* The actions: quiet, in a row on the title's line (28px above the header, the 18px date line and
+   its 12px gap), the more menu last; as far from the right edge as the title is from the left */
 .note-viewer .viewer-actions {
   position: absolute;
   top: 58px;
-  right: 12px;
+  right: var(--doc-pad);
   gap: 2px;
 }
 

@@ -163,9 +163,7 @@ export class NoteListFeature {
   // is not in the text); nothing for a locked note
   searchSnippet(note, text, before = 40, length = 140) {
     if (note.isLocked) return '';
-    const plain = (note.isMarkdown ? note.content : this.getPlainText(note.content))
-      .replace(/\s+/g, ' ')
-      .trim();
+    const plain = this.plainTextOf(note).replace(/\s+/g, ' ').trim();
     if (!plain) return '';
     const at = text ? this.foldCase(plain).indexOf(text) : -1;
     if (at < 0) return plain.slice(0, length);
@@ -348,15 +346,24 @@ export class NoteListFeature {
     return this.foldCase(text).trim();
   }
 
-  // Visible text of a note (no HTML markup), cached until the content changes
+  // Visible text of a note (no HTML markup) as it is written, and folded for search; both cached
+  // until the content changes, so searching does not read every note's HTML on each key
+  plainTextOf(note) {
+    return this.cachedNoteText(note).plain;
+  }
+
   searchableText(note) {
+    return this.cachedNoteText(note).text;
+  }
+
+  cachedNoteText(note) {
     if (!this.searchTextCache) this.searchTextCache = new WeakMap();
     const cached = this.searchTextCache.get(note);
-    if (cached && cached.content === note.content) return cached.text;
-    const raw = note.isMarkdown ? note.content : this.getPlainText(note.content);
-    const text = this.normalizeForSearch(raw);
-    this.searchTextCache.set(note, { content: note.content, text });
-    return text;
+    if (cached && cached.content === note.content) return cached;
+    const plain = note.isMarkdown ? note.content || '' : this.getPlainText(note.content);
+    const entry = { content: note.content, plain, text: this.normalizeForSearch(plain) };
+    this.searchTextCache.set(note, entry);
+    return entry;
   }
 
   // Words describing a note's mood and weather: their names in the UI language plus English keywords
@@ -1039,7 +1046,20 @@ export class NoteListFeature {
     menu.style.top = Math.max(margin, Math.min(y, window.innerHeight - height - margin)) + 'px';
   }
 
+  // Typing in the search field: the results are drawn at once; the notes and folders under them
+  // (hidden while searching) are drawn again once the typing stops, so a key costs only the results
+  searchFromInput() {
+    clearTimeout(this._searchListTimer);
+    if (!this.currentSearchTerm()) {
+      this.searchNotes();
+      return;
+    }
+    this.renderSearchResults();
+    this._searchListTimer = setTimeout(() => this.searchNotes(), 300);
+  }
+
   searchNotes() {
+    clearTimeout(this._searchListTimer);
     this.updateNotesList();
     // Rebuild folders so search results hide/show folders correctly
     this.updateFoldersList();
@@ -1190,7 +1210,7 @@ export class NoteListFeature {
     this.sidebarContent?.addEventListener('scroll', closeListMenu, { passive: true });
 
     // Search and filters
-    this.searchInput.addEventListener('input', (e) => this.searchNotes(e.target.value));
+    this.searchInput.addEventListener('input', () => this.searchFromInput());
     // The cross in the field empties the search and keeps the field in use
     const clear = document.getElementById('searchClear');
     clear?.addEventListener('mousedown', (e) => e.preventDefault());

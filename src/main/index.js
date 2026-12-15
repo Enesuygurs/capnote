@@ -175,8 +175,19 @@ registerFileIpc({
   notes: () => getDataStore().read('notes'),
 });
 
+// Capnote keeps nothing in the browser's database: what is there was left by an earlier version
+// (the voice typing model, about 240 MB), so it goes before any window opens
+function removeUnusedBrowserDatabase() {
+  try {
+    fs.rmSync(path.join(app.getPath('userData'), 'IndexedDB'), { recursive: true, force: true });
+  } catch {
+    // Kept for the next start when a file is in use
+  }
+}
+
 app.whenReady().then(() => {
   if (!isPrimaryInstance) return;
+  removeUnusedBrowserDatabase();
   handleUploadProtocol();
   setCloseToTray(readCloseToTrayPreference());
   // Started with Windows: only the tray icon, the window opens from there
