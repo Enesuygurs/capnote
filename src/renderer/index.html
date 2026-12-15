@@ -107,7 +107,7 @@
         </button>
         <button class="rail-item" id="todosNav" data-screens="todos" data-i18n-title="nav.todos">
           <i class="fas fa-list-check"></i>
-          <span class="nav-count rail-badge is-accent hidden" id="todosCount">0</span>
+          <span class="nav-count rail-badge tone-violet hidden" id="todosCount">0</span>
         </button>
         <!-- Routines: the turns waiting are counted on it -->
         <button
@@ -117,7 +117,7 @@
           data-i18n-title="routines.title"
         >
           <i class="fas fa-repeat"></i>
-          <span class="nav-count rail-badge is-accent hidden" id="routinesCount">0</span>
+          <span class="nav-count rail-badge tone-teal hidden" id="routinesCount">0</span>
         </button>
         <!-- Reminders: the ones that came due (the count of unread ones) and those to come -->
         <button
@@ -127,7 +127,7 @@
           data-i18n-title="nav.reminders"
         >
           <i class="fas fa-bell"></i>
-          <span class="nav-count rail-badge hidden" id="activeNotificationsCount">0</span>
+          <span class="nav-count rail-badge tone-red hidden" id="activeNotificationsCount">0</span>
         </button>
         <button class="rail-item" id="railTagsBtn" data-screens="tags" data-i18n-title="nav.tags">
           <i class="fas fa-tags"></i>
@@ -445,7 +445,7 @@
         <!-- Reminders: those still to come first, then those that came due (unread ones marked) -->
         <div id="remindersScreen" class="screen reminders-screen hidden">
           <div class="page-header">
-            <span class="page-icon tone-amber"><i class="fas fa-bell"></i></span>
+            <span class="page-icon tone-red"><i class="fas fa-bell"></i></span>
             <div class="page-heading">
               <h2 class="page-title" data-i18n="notifications.remindersTitle">Hatırlatmalar</h2>
               <p class="page-subtitle" data-i18n="notifications.remindersSubtitle">
@@ -598,9 +598,15 @@
             <span class="page-icon tone-violet"><i class="fas fa-list-check"></i></span>
             <div class="page-heading">
               <h2 class="page-title" data-i18n="nav.todos">Görevler</h2>
-              <p class="page-subtitle" data-i18n="todos.todosSubtitle">Notlarınızdaki görevler</p>
+              <p class="page-subtitle" data-i18n="todos.todosSubtitle">
+                Notlarınızdaki ve notsuz tüm görevleriniz
+              </p>
             </div>
             <div class="page-actions">
+              <button id="newTaskBtn" class="btn-primary btn-small">
+                <i class="fas fa-plus"></i>
+                <span data-i18n="todos.newTask">Yeni görev</span>
+              </button>
               <button id="showDoneTasksBtn" class="btn-tinted btn-small">
                 <i class="fas fa-circle-check"></i>
                 <span data-i18n="todos.showDone">Tamamlananları göster</span>

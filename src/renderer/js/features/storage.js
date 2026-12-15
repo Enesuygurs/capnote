@@ -244,4 +244,21 @@ export class StorageFeature {
   async saveTodos() {
     await this.persist('todos', this.todoSections);
   }
+
+  // Tasks added on the tasks page without a note: { id, text, done, createdAt }
+  loadLooseTasks() {
+    const saved = Array.isArray(this.storedData?.tasks) ? this.storedData.tasks : [];
+    this.looseTasks = saved
+      .filter((t) => t && t.id && typeof t.text === 'string' && t.text.trim())
+      .map((t) => ({
+        id: String(t.id),
+        text: t.text.trim(),
+        done: !!t.done,
+        createdAt: t.createdAt || new Date().toISOString(),
+      }));
+  }
+
+  async saveLooseTasks() {
+    await this.persist('tasks', this.looseTasks || []);
+  }
 }

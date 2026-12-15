@@ -16,6 +16,8 @@ const COLLECTIONS = [
   'reminders',
   'notifications',
   'todos',
+  // Tasks of the tasks page that belong to no note
+  'tasks',
   // Routines and the turns ticked off
   'routines',
   'templates',

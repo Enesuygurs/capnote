@@ -560,7 +560,7 @@ button.profile-avatar:hover {
   flex: 1;
 }
 
-/* A count on the icon's top right, cut out from the chrome: reminders red, to-dos the accent */
+/* A count on the icon's top right, cut out from the chrome */
 /* Round (as wide as tall for one digit, a pill for more), the number in its exact middle */
 .rail .rail-badge {
   position: absolute;
@@ -589,15 +589,9 @@ button.profile-avatar:hover {
   display: none;
 }
 
-/* The to-dos' count is always amber, whatever the accent color is */
-.rail .rail-badge.is-accent,
-.rail .rail-badge.is-emphasized.is-accent {
-  background: #f59e0b;
-  color: #fff;
-}
-
-.rail .rail-badge.is-emphasized {
-  background: #ef4444;
+/* A count wears the tone of its page's title icon (to-dos violet, routines teal, reminders red) */
+.rail .rail-badge[class*='tone-'] {
+  background: var(--tone);
   color: #fff;
 }
 
@@ -907,6 +901,23 @@ body:not(.compact-list) .sidebar-nav .note-item.active > .nav-icon {
 
 [data-theme='dark'] .sidebar-nav .note-item.active > .nav-icon {
   color: var(--accent-color);
+}
+
+/* While notes or folders are picked with Ctrl/Cmd+click, the open note (if not picked itself)
+   looks like any other row, so only the picked rows are marked */
+body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected) {
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+}
+
+body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected):hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
+}
+
+body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected) > .nav-icon {
+  color: var(--tone, var(--text-muted));
 }
 
 /* Folders: the arrow first, the name in the text color, the count as plain small numbers */

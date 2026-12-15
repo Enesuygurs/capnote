@@ -966,10 +966,13 @@
   font-weight: 600;
 }
 
-.routine-open:hover .routine-name {
-  text-decoration: underline;
-  text-decoration-color: var(--divider);
-  text-underline-offset: 3px;
+/* Hovering a routine tints its whole card a shade toward the routine's own color */
+.routine-card {
+  transition: background-color var(--transition-fast);
+}
+
+.routine-card:hover {
+  background: color-mix(in srgb, var(--tone) 7%, var(--card));
 }
 
 .routine-meta {
@@ -1254,4 +1257,86 @@
 
 .routine-modal .modal-footer .routine-delete {
   margin-right: auto;
+}
+
+/* ============ Tasks without a note ============ */
+
+/* Their group's name is not a link: it opens nothing */
+.task-group.is-loose .task-group-name {
+  cursor: inherit;
+}
+
+.task-group.is-loose .task-group-name:hover {
+  text-decoration: none;
+}
+
+/* A task without a note is removed from its row (shown under the pointer) */
+.task-row-remove {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 12px;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.task-row:hover .task-row-remove,
+.task-row-remove:focus-visible {
+  opacity: 1;
+}
+
+.task-row-remove:hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
+}
+
+/* New tasks are typed in a group like a note's: its title and each task a field in place */
+.task-draft .task-group-title {
+  cursor: default;
+}
+
+.task-draft .task-group-title:hover {
+  background: transparent;
+}
+
+.task-draft-title,
+.task-draft-row input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  padding: 0;
+}
+
+.task-draft-row input[type='text'] {
+  color: var(--text-primary);
+}
+
+.task-draft-title::placeholder,
+.task-draft-row input[type='text']::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.task-draft-row {
+  cursor: text;
+}
+
+.task-draft-row input[type='checkbox'] {
+  pointer-events: none;
+}
+
+.task-draft-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }

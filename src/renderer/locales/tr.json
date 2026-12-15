@@ -336,7 +336,7 @@
     "upcoming": "Yaklaşanlar"
   },
   "todos": {
-    "todosSubtitle": "Notlarınızdaki görevler",
+    "todosSubtitle": "Notlarınızdaki ve notsuz tüm görevleriniz",
     "noTodos": "Notlarınızda tamamlanmamış görev yok",
     "noTodosHint": "Bir notta görev listesi oluşturduğunuzda burada görünür.",
     "showDone": "Tamamlananları göster",
@@ -345,7 +345,13 @@
     "migratedTitle": "Yapılacaklar",
     "collapse": "Daralt",
     "expand": "Genişlet",
-    "openNote": "Notu aç"
+    "openNote": "Notu aç",
+    "newTask": "Yeni görev",
+    "looseTitle": "Notsuz görevler",
+    "removeTask": "Görevi kaldır",
+    "draftTitle": "Başlık (isteğe bağlı; girilirse not oluşturulur)",
+    "draftTask": "Görev",
+    "addTasks": "Ekle"
   },
   "tasks": {
     "priority1": "Öncelik 1 · Acil",

@@ -414,6 +414,7 @@ export class SettingsFeature {
       this.reminders = [];
       this.notifications = [];
       this.todoSections = [];
+      this.looseTasks = [];
       this.userTemplates = [];
       this.trash = [];
       this.currentNote = null;
@@ -429,6 +430,7 @@ export class SettingsFeature {
         this.saveReminders(),
         this.saveNotifications(),
         this.saveTodos(),
+        this.saveLooseTasks(),
         this.saveUserTemplates(),
         this.saveTrash(),
         this.persist('settings', this.settings),

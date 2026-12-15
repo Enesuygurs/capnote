@@ -336,7 +336,7 @@
     "upcoming": "Upcoming"
   },
   "todos": {
-    "todosSubtitle": "The tasks in your notes",
+    "todosSubtitle": "All your tasks, in notes or on their own",
     "noTodos": "No open tasks in your notes",
     "noTodosHint": "Task lists you write in a note show here.",
     "showDone": "Show completed",
@@ -345,7 +345,13 @@
     "migratedTitle": "To-dos",
     "collapse": "Collapse",
     "expand": "Expand",
-    "openNote": "Open the note"
+    "openNote": "Open the note",
+    "newTask": "New task",
+    "looseTitle": "Tasks without a note",
+    "removeTask": "Remove the task",
+    "draftTitle": "Title (optional; with a title a note is created)",
+    "draftTask": "Task",
+    "addTasks": "Add"
   },
   "tasks": {
     "priority1": "Priority 1 · Urgent",
