@@ -126,6 +126,8 @@ export class NoteListFeature {
   // folders); every other row loses it (a list redrawn meanwhile may have left more than one)
   setActiveNoteInList(noteId) {
     const id = noteId == null ? null : String(noteId);
+    // Opening a note marks its row again
+    document.body.classList.remove('open-note-unmarked');
     const mark = () => {
       document.querySelectorAll('.sidebar .note-item[data-note-id]').forEach((row) => {
         row.classList.toggle('active', row.getAttribute('data-note-id') === id);
@@ -926,6 +928,12 @@ export class NoteListFeature {
     this.updateFoldersList();
   }
 
+  // The list lets go of what is picked and of the open note's mark; the note stays open
+  unmarkList() {
+    this.clearSelection?.();
+    if (this.currentNote) document.body.classList.add('open-note-unmarked');
+  }
+
   changeFilter(filter) {
     this.currentFilter = filter;
 
@@ -1025,6 +1033,18 @@ export class NoteListFeature {
     window.addEventListener('resize', closeNoteMenu);
     this.sidebarContent?.addEventListener('scroll', closeNoteMenu, { passive: true });
 
+    // A click on an empty spot of the notes area lets go of the selection and the open note's mark
+    this.sidebarContent?.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (
+        e.target.closest(
+          '.note-item, .folder-item, button, a, input, textarea, select, .menu, .nav-section-header, [contenteditable]'
+        )
+      )
+        return;
+      this.unmarkList();
+    });
+
     // Right-click on an empty spot of the notes area: a new note or a new folder
     this.sidebarContent?.addEventListener('contextmenu', (e) => {
       if (e.target.closest('.note-item, .folder-item, input, textarea')) return;
@@ -1080,6 +1100,7 @@ export class NoteListFeature {
     this.filterTabs.forEach((item) => {
       item.addEventListener('click', (e) => {
         const clickedFilter = e.currentTarget.dataset.filter;
+        this.unmarkList();
 
         // Toggle functionality: if clicking the same filter, deactivate it
         if (this.currentFilter === clickedFilter) {

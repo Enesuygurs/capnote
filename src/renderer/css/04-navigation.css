@@ -904,19 +904,23 @@ body:not(.compact-list) .sidebar-nav .note-item.active > .nav-icon {
 }
 
 /* While notes or folders are picked with Ctrl/Cmd+click, the open note (if not picked itself)
-   looks like any other row, so only the picked rows are marked */
-body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected) {
+   looks like any other row, so only the picked rows are marked. The same after a click on the
+   list's empty space or its filters: the note stays open, its row unmarked. */
+body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected),
+body.open-note-unmarked .sidebar-nav .note-item.active:not(.is-selected) {
   background: transparent;
   color: inherit;
   font-weight: inherit;
 }
 
-body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected):hover {
+body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected):hover,
+body.open-note-unmarked .sidebar-nav .note-item.active:not(.is-selected):hover {
   background: var(--tint-hover);
   color: var(--text-strong);
 }
 
-body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected) > .nav-icon {
+body.has-list-selection .sidebar-nav .note-item.active:not(.is-selected) > .nav-icon,
+body.open-note-unmarked .sidebar-nav .note-item.active:not(.is-selected) > .nav-icon {
   color: var(--tone, var(--text-muted));
 }
 
