@@ -5,6 +5,9 @@ import { i18n } from '../i18n.js';
 export class ScreensFeature {
   // Show exactly one of the main screens and highlight its sidebar entry (if it has one)
   showScreen(name) {
+    // Leaving the editor for another page keeps what was written (the automatic save waits for
+    // the editor to be on screen, and quitting from the other page would lose it)
+    if (name !== 'editor') this.keepEditorEdits?.();
     this.placeTaskFlag?.(null);
     this.hideTaskPriorityMenu?.();
     this.hideNoteLinkMenu?.();

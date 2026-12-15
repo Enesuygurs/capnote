@@ -365,6 +365,16 @@ export class NotesFeature {
   // before it opens; a note already stored just shows again
   cancelEdit() {
     this.cancelAutoSave?.();
+    // What the editor holds is let go: leaving it here does not save it
+    this.discardingEdits = true;
+    try {
+      this.leaveEditorWithoutSaving();
+    } finally {
+      this.discardingEdits = false;
+    }
+  }
+
+  leaveEditorWithoutSaving() {
     const fresh = this.currentNote && this.currentNote.id === this.freshNoteId;
     if (fresh) {
       this.freshNoteId = null;
@@ -416,6 +426,7 @@ export class NotesFeature {
     this.updateNotesList();
     this.updateFoldersList();
     this.updateStats();
+    if (duplicate.isArchived) this.refreshArchivePage();
     this.showNotification(i18n.t('messages.noteCopied'), 'success');
 
     this.selectNote(duplicate);
@@ -434,6 +445,7 @@ export class NotesFeature {
     this.updateNotesList();
     this.updateFoldersList();
     this.updateStats();
+    if (copies.some((c) => c.isArchived)) this.refreshArchivePage();
     this.showNotification(i18n.t('selection.duplicated', { count: copies.length }), 'success');
   }
 
@@ -468,7 +480,30 @@ export class NotesFeature {
     delete duplicate.filePath;
     delete duplicate.fileKind;
     delete duplicate.fileMtime;
+    // In an archived folder (a note opened from the archive): archived with that folder, as the
+    // notes in it are, so it shows with them and comes back with the folder
+    delete duplicate.archivedWithFolder;
+    this.archiveWithFolder(duplicate);
     return duplicate;
+  }
+
+  // A note put into an archived folder (copied there, or put back from the deleted notes) is
+  // archived with it: kept out of the list as the folder is, and back when the folder comes back.
+  // Returns the archived folder (null: the note is not in one).
+  archiveWithFolder(note) {
+    const folder = note.folderId
+      ? this.folderChain(note.folderId).find((f) => f.isArchived) || null
+      : null;
+    if (!folder) return null;
+    note.isArchived = true;
+    note.archivedWithFolder = folder.id;
+    return folder;
+  }
+
+  refreshArchivePage() {
+    if (this.archiveScreen && !this.archiveScreen.classList.contains('hidden'))
+      this.renderArchiveScreen?.();
+    this.updateArchiveView?.();
   }
 
   /**

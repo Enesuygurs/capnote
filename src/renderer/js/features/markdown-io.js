@@ -9,8 +9,50 @@ import { toMoodKey, toWeatherKey } from '../data/moods.js';
 
 export class MarkdownIoFeature {
   // ============ HTML -> Markdown ============
+  // Text that Markdown would read as markup gets a backslash: emphasis, code, links, strikes, a
+  // tag ("<b>") and a character reference ("&copy;")
   escapeMarkdown(text) {
-    return text.replace(/([\\`*_[\]])/g, '\\$1');
+    return text
+      .replace(/([\\`*_[\]~])/g, '\\$1')
+      .replace(/<(?=[A-Za-z/!?])/g, '\\<')
+      .replace(/&(?=#?[A-Za-z0-9]+;)/g, '\\&');
+  }
+
+  // A line of text that would start a block: a heading ("# "), a quote ("> "), a list item ("- ",
+  // "+ ", "2024. ") or a rule / heading underline ("---", "===") gets a backslash there
+  escapeLineStarts(text) {
+    return text
+      .split('\n')
+      .map((line) => {
+        const [, space, rest] = line.match(/^(\s*)([\s\S]*)$/);
+        if (/^(#{1,6}(\s|$)|>|[-+](\s|$)|=+\s*$|-+\s*$)/.test(rest)) return `${space}\\${rest}`;
+        const ordered = rest.match(/^(\d{1,9})([.)])(\s[\s\S]*|)$/);
+        if (ordered) return `${space}${ordered[1]}\\${ordered[2]}${ordered[3]}`;
+        return line;
+      })
+      .join('\n');
+  }
+
+  // Inline code: fenced with more backticks than it holds in a row, with a space inside the
+  // fences where the code itself starts or ends with a backtick (or with spaces at both ends)
+  inlineCode(code) {
+    const longest = Math.max(0, ...(code.match(/`+/g) || []).map((run) => run.length));
+    const fence = '`'.repeat(longest + 1);
+    const pad = /^`|`$/.test(code) || (/^ [\s\S]* $/.test(code) && code.trim()) ? ' ' : '';
+    return `${fence}${pad}${code}${pad}${fence}`;
+  }
+
+  // A link or image address as Markdown reads it back: one with spaces is written as <address>,
+  // brackets that do not pair up get a backslash
+  markdownUrl(url) {
+    const out = url.replace(/</g, '%3C').replace(/>/g, '%3E');
+    if (/\s/.test(out)) return `<${out}>`;
+    let depth = 0;
+    for (const ch of out) {
+      if (ch === '(') depth++;
+      else if (ch === ')' && --depth < 0) break;
+    }
+    return depth === 0 ? out : out.replace(/[()]/g, '\\$&');
   }
 
   inlineMarkdown(node) {
@@ -37,17 +79,18 @@ export class MarkdownIoFeature {
       case 'U':
         return `<u>${inner()}</u>`;
       case 'CODE':
-        return `\`${node.textContent}\``;
+        return this.inlineCode(node.textContent.replace(/\u200B/g, ''));
       case 'BR':
-        return '  \n';
+        // A table cell is one line: a line break in it stays a <br>
+        return this.markdownInCell ? '<br>' : '  \n';
       case 'IMG':
-        return `![${node.getAttribute('alt') || ''}](${this.markdownImageSrc(node.getAttribute('src') || '')})`;
+        return `![${this.escapeMarkdown(node.getAttribute('alt') || '')}](${this.markdownUrl(this.markdownImageSrc(node.getAttribute('src') || ''))})`;
       case 'A': {
         if (node.classList.contains('note-link')) {
           const target = this.notes.find((n) => n.id === node.dataset.noteId);
           return `[[${target ? this.displayTitle(target) : node.textContent}]]`;
         }
-        return `[${inner()}](${node.getAttribute('href') || ''})`;
+        return `[${inner()}](${this.markdownUrl(node.getAttribute('href') || '')})`;
       }
       case 'INPUT':
         return '';
@@ -72,28 +115,35 @@ export class MarkdownIoFeature {
 
   blockMarkdown(node, depth = 0) {
     if (node.nodeType === Node.TEXT_NODE) {
-      const text = this.inlineMarkdown(node).trim();
+      const text = this.escapeLineStarts(this.inlineMarkdown(node).trim());
       return text ? [text] : [];
     }
     if (node.nodeType !== Node.ELEMENT_NODE) return [];
     const tag = node.tagName;
     const inline = () =>
-      [...node.childNodes]
-        .map((c) => this.inlineMarkdown(c))
-        .join('')
-        .trim();
+      this.escapeLineStarts(
+        [...node.childNodes]
+          .map((c) => this.inlineMarkdown(c))
+          .join('')
+          .trim()
+      );
     const children = () => [...node.childNodes].flatMap((c) => this.blockMarkdown(c, depth));
 
-    if (/^H[1-6]$/.test(tag)) return [`${'#'.repeat(Number(tag[1]))} ${inline()}`];
+    // A "#" at the end of a heading's text would be read as its closing marks
+    if (/^H[1-6]$/.test(tag))
+      return [`${'#'.repeat(Number(tag[1]))} ${inline().replace(/(^|\s)(#+)(\s*)$/, '$1\\$2$3')}`];
     // An empty line is kept as one holding &nbsp; where asked (a .md file being written)
     const blank = () => (this.markdownKeepBlank && !node.querySelector('img') ? ['&nbsp;'] : []);
     if (tag === 'P') return inline() ? [inline()] : blank();
     if (tag === 'HR') return ['---'];
     if (tag === 'PRE') {
       const lang = (node.querySelector('code')?.className.match(/language-(\S+)/) || [])[1] || '';
-      // One block: the fences and the code are joined by single line breaks
+      // One block: the fences and the code are joined by single line breaks. The fences are
+      // longer than any run of backticks in the code, so a fence inside it stays code.
       const code = node.textContent.replace(/\u200B/g, '').replace(/\n$/, '');
-      return ['```' + lang + '\n' + code + '\n```'];
+      const longest = Math.max(0, ...(code.match(/`+/g) || []).map((run) => run.length));
+      const fence = '`'.repeat(Math.max(3, longest + 1));
+      return [fence + lang + '\n' + code + '\n' + fence];
     }
     if (tag === 'BLOCKQUOTE') {
       const lines = node.querySelector('p, div, ul, ol') ? children() : [inline()];
@@ -112,10 +162,12 @@ export class MarkdownIoFeature {
             const done = item.querySelector('input')?.hasAttribute('checked');
             const label = item.querySelector('label');
             const text = label
-              ? [...label.childNodes]
-                  .map((c) => this.inlineMarkdown(c))
-                  .join('')
-                  .trim()
+              ? this.escapeLineStarts(
+                  [...label.childNodes]
+                    .map((c) => this.inlineMarkdown(c))
+                    .join('')
+                    .trim()
+                )
               : '';
             return `- [${done ? 'x' : ' '}] ${text}`;
           })
@@ -127,11 +179,13 @@ export class MarkdownIoFeature {
       const lines = [];
       [...node.children].forEach((li, index) => {
         const marker = tag === 'OL' ? `${index + 1}.` : '-';
-        const own = [...li.childNodes]
-          .filter((c) => !(c.nodeType === Node.ELEMENT_NODE && /^(UL|OL)$/.test(c.tagName)))
-          .map((c) => this.inlineMarkdown(c))
-          .join('')
-          .trim();
+        const own = this.escapeLineStarts(
+          [...li.childNodes]
+            .filter((c) => !(c.nodeType === Node.ELEMENT_NODE && /^(UL|OL)$/.test(c.tagName)))
+            .map((c) => this.inlineMarkdown(c))
+            .join('')
+            .trim()
+        );
         lines.push(`${indent}${marker} ${own}`);
         li.querySelectorAll(':scope > ul, :scope > ol').forEach((sub) =>
           lines.push(...this.blockMarkdown(sub, depth + 1))
@@ -140,15 +194,21 @@ export class MarkdownIoFeature {
       return depth ? lines : [lines.join('\n')];
     }
     if (tag === 'TABLE') {
-      const rows = [...node.querySelectorAll('tr')].map((tr) =>
-        [...tr.children].map((cell) =>
-          [...cell.childNodes]
-            .map((c) => this.inlineMarkdown(c))
-            .join('')
-            .trim()
-            .replace(/\|/g, '\\|')
-        )
-      );
+      this.markdownInCell = true;
+      let rows;
+      try {
+        rows = [...node.querySelectorAll('tr')].map((tr) =>
+          [...tr.children].map((cell) =>
+            [...cell.childNodes]
+              .map((c) => this.inlineMarkdown(c))
+              .join('')
+              .trim()
+              .replace(/\|/g, '\\|')
+          )
+        );
+      } finally {
+        this.markdownInCell = false;
+      }
       if (!rows.length) return [];
       const width = Math.max(...rows.map((r) => r.length));
       const line = (cells) =>
@@ -213,14 +273,25 @@ export class MarkdownIoFeature {
     return `${front.join('\n')}\n# ${this.displayTitle(note)}\n\n${body}\n`;
   }
 
+  // A name Windows (and other systems) can use as a file or folder: no characters they refuse, no
+  // ".." or other name that is only dots, no reserved device name (CON, NUL, COM1...), no dot or
+  // space at its end
+  safeFileName(name, fallback = 'note') {
+    let safe = [...String(name ?? '')]
+      .map((ch) => (ch.charCodeAt(0) < 32 ? '_' : ch))
+      .join('')
+      .replace(/[\\/:*?"<>|]+/g, '_')
+      .trim()
+      .replace(/[. ]+$/, '');
+    if (/^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i.test(safe)) safe = `_${safe}`;
+    return safe.slice(0, 120).replace(/[. ]+$/, '') || fallback;
+  }
+
   // Every readable note as { path, content }; locked notes stay out
   markdownFiles() {
     this.markdownAttachments = new Set();
     const used = new Set();
-    const safe = (name) =>
-      String(name)
-        .replace(/[\\/:*?"<>|]+/g, '_')
-        .trim() || 'note';
+    const safe = (name) => this.safeFileName(name);
     const files = [];
     let locked = 0;
     this.notes.forEach((note) => {
@@ -230,7 +301,9 @@ export class MarkdownIoFeature {
       }
       // A folder in other folders is a folder in those folders
       const folder = this.folders.find((f) => f.id === note.folderId);
-      const path = folder ? this.folderAncestors(folder).map((f) => safe(f.name)) : [];
+      const path = folder
+        ? this.folderAncestors(folder).map((f) => this.safeFileName(f.name, '_'))
+        : [];
       const dir = path.map((part) => `${part}/`).join('');
       let name = `${dir}${safe(this.displayTitle(note))}`;
       let candidate = `${name}.md`;
@@ -258,7 +331,10 @@ export class MarkdownIoFeature {
     }
     if (result && result.ok) {
       this.showNotification(
-        i18n.t('markdown.exported', { count: files.length, folder: result.folder }),
+        i18n.t('markdown.exported', {
+          count: Number.isInteger(result.written) ? result.written : files.length,
+          folder: result.folder,
+        }),
         'success'
       );
       if (locked)
@@ -346,6 +422,15 @@ export class MarkdownIoFeature {
     return body.innerHTML;
   }
 
+  // Plain text to the editor's HTML: a paragraph a line, an empty line an empty paragraph
+  plainTextToNoteHtml(text) {
+    return String(text)
+      .replace(/\r\n?/g, '\n')
+      .split('\n')
+      .map((line) => (line.trim() ? `<p>${this.escapeHtml(line)}</p>` : '<p><br></p>'))
+      .join('');
+  }
+
   // "[[Title]]" in imported notes links to the note with that title, if there is one
   linkWikiTitles(html) {
     return html.replace(/\[\[([^[\]\n<>]+)\]\]/g, (whole, title) => {
@@ -362,14 +447,16 @@ export class MarkdownIoFeature {
     const created = [];
     files.forEach((file) => {
       let text = String(file.content || '').replace(/^\uFEFF/, '');
+      // A plain text file (.txt) is its text as it is, line by line: nothing in it is markup
+      const plain = file.kind === 'text' || (!file.kind && /\.txt$/i.test(String(file.name)));
       Object.entries(file.images || {}).forEach(([ref, url]) => {
         text = text.split(`](${ref})`).join(`](${url})`);
       });
-      const { data, body } = this.parseFrontMatter(text);
+      const { data, body } = plain ? { data: {}, body: text } : this.parseFrontMatter(text);
       let markdown = body.trim();
       // The first heading is the title unless the front matter has one
       let title = data.title || '';
-      const heading = markdown.match(/^#\s+(.+)\r?\n?/);
+      const heading = !plain && markdown.match(/^#\s+(.+)\r?\n?/);
       if (
         heading &&
         (!title || this.normalizeForSearch(heading[1]) === this.normalizeForSearch(title))
@@ -383,7 +470,7 @@ export class MarkdownIoFeature {
       const note = {
         id: this.newId(),
         title,
-        content: this.markdownToNoteHtml(markdown),
+        content: plain ? this.plainTextToNoteHtml(markdown) : this.markdownToNoteHtml(markdown),
         createdAt: date(data.created || data.date) || now,
         updatedAt: date(data.updated) || date(data.created || data.date) || now,
         tags: Array.isArray(data.tags)

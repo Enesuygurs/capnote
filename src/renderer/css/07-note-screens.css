@@ -344,7 +344,7 @@
 .dashboard .page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* Today's card, the figures, this week's strip, then the cards */
+  /* Today's card, the figures, the last year's map, then the cards */
   grid-template-rows: auto auto auto minmax(656px, 1fr);
 }
 
@@ -355,7 +355,7 @@
   align-items: center;
   gap: var(--space-6);
   margin-bottom: var(--space-4);
-  /* The same room inside as this week's card */
+  /* The same room inside as the last year's card */
   padding: var(--space-4) var(--space-5);
   background: radial-gradient(
     120% 140% at 0% 0%,
@@ -1458,87 +1458,39 @@
   letter-spacing: -0.015em;
 }
 
-/* ============ This week, on the overview ============
-   The streak on the left; the last seven days on the right, a square each (filled with a tick on a
-   day with writing, today ringed) over its short day name */
-.week-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
+/* ============ The last year, on the overview ============
+   A heat map of the last 53 weeks under a header with the active days, the streaks and a legend;
+   the room below it is the same as under the other cards */
+.year-card {
   margin-bottom: var(--space-4);
   padding: var(--space-4) var(--space-5, 20px);
 }
 
-.week-title {
+.year-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.year-title {
   margin: 0;
   color: var(--text-strong);
   font-size: var(--fs-base);
   font-weight: 600;
 }
 
-.week-streak {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  color: var(--text-strong);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-}
-
-.week-streak i {
-  color: var(--priority-1, #e5484d);
-}
-
-.week-count {
-  margin-top: 2px;
+.year-facts {
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 
-.week-days {
-  display: flex;
-  gap: var(--space-2);
+.year-head .heatmap-legend {
+  margin-left: auto;
 }
 
-.week-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.week-box {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--field);
-  display: grid;
-  place-items: center;
-  color: var(--text-on-accent);
-  font-size: 12px;
-}
-
-.week-day.is-on .week-box {
-  background: var(--accent-color);
-}
-
-.week-day.is-today .week-box {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 4px color-mix(in srgb, var(--accent-color) 55%, transparent);
-}
-
-.week-label {
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-}
-
-.week-day.is-today .week-label {
-  color: var(--text-strong);
-  font-weight: 700;
+.year-map .heatmap-day.is-today {
+  box-shadow: 0 0 0 1.5px var(--text-strong);
 }
 
 /* The toolbar's tools start at the column's left edge, as the title and the text do */

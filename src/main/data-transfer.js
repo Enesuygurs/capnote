@@ -8,6 +8,7 @@ import path from 'path';
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { uploadsDir } from './paths.js';
 import { newUploadName } from './upload-names.js';
+import { readText } from './text-encoding.js';
 
 // A backup holds its images, so it may be larger than a Markdown file
 const MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;
@@ -84,6 +85,8 @@ function registerDataTransferIpc() {
         path.basename(target).replace(/\.(md|markdown)$/i, '')
       );
       fs.mkdirSync(folder, { recursive: true });
+      // How many notes were written, so the app does not count one that was left out
+      let written = 0;
       files.forEach((file) => {
         if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') return;
         // Only paths inside the export folder
@@ -91,6 +94,7 @@ function registerDataTransferIpc() {
         if (!where.startsWith(folder + path.sep)) return;
         fs.mkdirSync(path.dirname(where), { recursive: true });
         fs.writeFileSync(where, file.content, 'utf8');
+        written++;
       });
       attachments.forEach((name) => {
         const plain = typeof name === 'string' ? path.basename(name) : '';
@@ -99,15 +103,16 @@ function registerDataTransferIpc() {
         fs.mkdirSync(path.join(folder, 'attachments'), { recursive: true });
         fs.copyFileSync(source, path.join(folder, 'attachments', plain));
       });
-      return { ok: true, folder: path.basename(folder), path: folder };
+      return { ok: true, folder: path.basename(folder), path: folder, written };
     } catch (err) {
       console.error('Markdown export failed:', err);
       return { ok: false, error: String(err && err.message ? err.message : err) };
     }
   });
 
-  // The files the user picks: [{ name, kind: 'backup' | 'markdown', content, images }]. A Markdown
-  // file's images (given by a path next to it) are copied into the uploads: images is ref -> URL.
+  // The files the user picks: [{ name, kind: 'backup' | 'markdown' | 'text', content, images }]. A
+  // Markdown file's images (given by a path next to it) are copied into the uploads: images is
+  // ref -> URL.
   ipcMain.handle('data:import', async (event, payload) => {
     const { label = 'Capnote' } = payload || {};
     const parent = BrowserWindow.fromWebContents(event.sender);
@@ -121,9 +126,16 @@ function registerDataTransferIpc() {
       try {
         const limit = /\.json$/i.test(file) ? MAX_BACKUP_BYTES : MAX_MARKDOWN_BYTES;
         if (fs.statSync(file).size > limit) return;
-        const content = fs.readFileSync(file, 'utf8');
+        // Decoded as the file was saved: UTF-8 with or without a byte order mark, UTF-16 or the
+        // Turkish Windows code page
+        const { text: content } = readText(fs.readFileSync(file));
         if (/\.json$/i.test(file)) {
           files.push({ name: path.basename(file), kind: 'backup', content });
+          return;
+        }
+        // A text file is plain text, not Markdown
+        if (/\.txt$/i.test(file)) {
+          files.push({ name: path.basename(file), kind: 'text', content, images: {} });
           return;
         }
         const images = {};

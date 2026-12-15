@@ -3,6 +3,21 @@
 import { SCHEMA_VERSION, DEFAULT_SETTINGS, LOCAL_ONLY_SETTINGS } from '../constants.js';
 import { i18n } from '../i18n.js';
 import { toMoodKey, toWeatherKey } from '../data/moods.js';
+import { REMINDER_SOUNDS } from '../sounds.js';
+
+// What a backup's settings may hold (see isValidSettingValue)
+const SUPPORTED_LANGUAGES = ['tr', 'en'];
+const NOTE_SORTS = [
+  'date-desc',
+  'date-asc',
+  'updated-desc',
+  'updated-asc',
+  'title-asc',
+  'title-desc',
+  'manual',
+];
+// The profile photo is a small square JPEG; anything far larger is not one
+const MAX_AVATAR_LENGTH = 2 * 1024 * 1024;
 
 export class BackupFeature {
   // Everything in one object: notes, folders, reminders, notifications, to-dos, portable settings
@@ -29,9 +44,11 @@ export class BackupFeature {
 
     // Embed the uploaded files the notes use so images survive a move to another machine
     const attachmentNames = new Set();
-    exportData.notes.forEach((note) =>
-      (note.attachments || []).forEach((name) => attachmentNames.add(name))
-    );
+    exportData.notes.forEach((note) => {
+      (note.attachments || []).forEach((name) => attachmentNames.add(name));
+      // The files attached to the note (its "Ekler" strip)
+      (note.attachedFiles || []).forEach((file) => file?.name && attachmentNames.add(file.name));
+    });
     exportData.templates.forEach((t) =>
       this.extractUploadNames(t.content).forEach((name) => attachmentNames.add(name))
     );
@@ -94,7 +111,8 @@ export class BackupFeature {
     for (const file of result.files.filter((f) => f.kind === 'backup')) {
       await this.importBackupText(file.content);
     }
-    const markdown = result.files.filter((f) => f.kind === 'markdown');
+    // Markdown files and plain text files (.txt) become notes
+    const markdown = result.files.filter((f) => f.kind === 'markdown' || f.kind === 'text');
     if (markdown.length) {
       const notes = await this.importMarkdownFiles(markdown);
       this.showNotification(i18n.t('markdown.imported', { count: notes.length }), 'success');
@@ -105,7 +123,8 @@ export class BackupFeature {
   // Import a backup's text, asking which parts to take and whether to merge or replace
   async importBackupText(text) {
     try {
-      let data = JSON.parse(text || '{}');
+      // A file saved with a byte order mark (Notepad's "UTF-8 with BOM") is the same JSON
+      let data = JSON.parse(String(text || '{}').replace(/^\uFEFF/, '') || '{}');
 
       // Validate structure
       if (!data || typeof data !== 'object') throw new Error(i18n.t('messages.invalidFileFormat'));
@@ -170,47 +189,73 @@ export class BackupFeature {
 
       // Remap folder IDs to avoid collisions when merging
       const folderIdMap = {};
+      // The imported folder each new id stands for (its lock is checked against notes below)
+      const sourceFolders = {};
       if (Array.isArray(data.folders) && importOptions.folders) {
-        const added = [];
-        data.folders.forEach((f) => {
-          // A top folder with the same name as one at the top here takes the imported notes
-          // instead of a copy of it
-          const sameName =
-            !f.parentId &&
-            this.childFolders(null).find(
-              (existing) =>
-                String(existing.name || '').toLowerCase() === String(f.name || '').toLowerCase()
-            );
+        const valid = data.folders.filter(
+          (f) => f && typeof f === 'object' && f.id !== undefined && f.id !== null
+        );
+        const byId = new Map(valid.map((f) => [String(f.id), f]));
+        const addedIds = new Set();
+        const lockOf = (f) => (f.isLocked ? JSON.stringify(f.lockCheck || null) : '');
+        const visiting = new Set();
+        // A folder is placed after the folder it is in, so a folder inside another one is matched
+        // by name inside where that one went. A folder chain that leads back to itself is cut
+        // where it closes: that folder goes to the top.
+        const place = (f) => {
+          const key = String(f.id);
+          if (key in folderIdMap) return folderIdMap[key];
+          visiting.add(key);
+          const parent =
+            f.parentId !== undefined && f.parentId !== null ? byId.get(String(f.parentId)) : null;
+          const parentId = parent && !visiting.has(String(parent.id)) ? place(parent) : null;
+          visiting.delete(key);
+          // A folder with the same name in the same place here takes the imported notes instead
+          // of a copy of it (a locked one only when it is the same lock)
+          const sameName = this.childFolders(parentId).find(
+            (existing) =>
+              !addedIds.has(existing.id) &&
+              String(existing.name || '').toLowerCase() === String(f.name || '').toLowerCase() &&
+              lockOf(existing) === lockOf(f)
+          );
           if (sameName) {
-            folderIdMap[f.id] = sameName.id;
-            return;
+            folderIdMap[key] = sameName.id;
+            sourceFolders[sameName.id] = f;
+            return sameName.id;
           }
-          const newId = this.newId();
-          folderIdMap[f.id] = newId;
-          const newFolder = { ...f, id: newId };
+          const newFolder = { ...f, id: this.newId() };
+          if (parentId) newFolder.parentId = parentId;
+          else delete newFolder.parentId;
           newFolder.expanded = newFolder.expanded !== undefined ? newFolder.expanded : true;
           this.folders.push(newFolder);
-          added.push({ folder: newFolder, parentId: f.parentId });
-        });
-        // The imported folders keep their places in each other, under their new ids
-        added.forEach(({ folder, parentId }) => {
-          const mapped = parentId && folderIdMap[parentId];
-          if (mapped && mapped !== folder.id) folder.parentId = mapped;
-          else delete folder.parentId;
-        });
+          addedIds.add(newFolder.id);
+          folderIdMap[key] = newFolder.id;
+          sourceFolders[newFolder.id] = f;
+          return newFolder.id;
+        };
+        valid.forEach(place);
       }
 
       // Import notes and remap folderId + build noteId map
       const noteIdMap = {};
       let skippedDuplicates = 0;
       if (Array.isArray(data.notes) && importOptions.notes) {
+        const sealOf = (n) => (n && n.isLocked && n.encrypted ? JSON.stringify(n.encrypted) : '');
         data.notes.forEach((note) => {
+          if (!note || typeof note !== 'object') return;
           const oldId = note.id;
-          // Re-importing the same backup must not duplicate notes
-          const existing = this.notes.find(
-            (n) =>
-              n.createdAt === note.createdAt && n.title === note.title && n.content === note.content
-          );
+          // Re-importing the same backup must not duplicate notes. A locked note is the same one
+          // by its id or its encrypted text: an opened one holds its plain text here, while the
+          // backup holds none.
+          const existing = this.notes.find((n) => {
+            if (n.createdAt !== note.createdAt) return false;
+            if (note.isLocked && n.isLocked) {
+              if (oldId !== undefined && oldId !== null && String(n.id) === String(oldId))
+                return true;
+              return !!sealOf(note) && sealOf(n) === sealOf(note);
+            }
+            return n.title === note.title && n.content === note.content;
+          });
           if (existing) {
             skippedDuplicates++;
             if (oldId !== undefined && oldId !== null) noteIdMap[oldId] = existing.id;
@@ -229,6 +274,22 @@ export class BackupFeature {
             createdAt: note.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           };
+          // A note locked with its folder's password follows that folder to its new id. Without
+          // that folder here (not imported, or another folder's lock) it keeps the same lock as a
+          // note of its own: the folder's password still opens it.
+          if (note.lockedByFolder !== undefined && note.lockedByFolder !== null) {
+            const target = folderIdMap[note.lockedByFolder];
+            const source = target && sourceFolders[target];
+            const folder = target && this.folders.find((f) => f.id === target);
+            const sameLock =
+              folder &&
+              folder.isLocked &&
+              source &&
+              String(source.id) === String(note.lockedByFolder) &&
+              JSON.stringify(folder.lockCheck || null) === JSON.stringify(source.lockCheck || null);
+            if (sameLock) newNote.lockedByFolder = target;
+            else delete newNote.lockedByFolder;
+          }
           // Compute word/char counts for imported note so stats reflect correctly
           try {
             const counts = this.countWordsAndCharsFromHtml(newNote.content || '');
@@ -258,8 +319,15 @@ export class BackupFeature {
               newR.noteId = null;
             }
           }
+          // The same reminder: same note, time and words (reminders without a note at the same
+          // time are told apart by what they say)
+          const words = (x) =>
+            JSON.stringify([x.title, x.noteTitle, x.text, x.message].map((v) => v ?? ''));
           const exists = this.reminders.some(
-            (r2) => r2.noteId === newR.noteId && r2.datetime === newR.datetime
+            (r2) =>
+              (r2.noteId ?? null) === (newR.noteId ?? null) &&
+              r2.datetime === newR.datetime &&
+              (newR.noteId || words(r2) === words(newR))
           );
           if (!exists) this.reminders.push(newR);
         });
@@ -302,8 +370,11 @@ export class BackupFeature {
           const expected = typeof defaults[name];
           if (expected === 'boolean' && typeof value === 'string')
             value = value === 'true' || value === '1';
-          if (expected === 'number' && typeof value === 'string') value = parseInt(value, 10);
+          if (expected === 'number' && typeof value === 'string')
+            value = value.trim() === '' ? NaN : Number(value);
           if (defaults[name] !== null && typeof value !== expected) return;
+          // Only a value the app can use: one of the choices, a colour, a picture...
+          if (!this.isValidSettingValue(name, value)) return;
           this.settings[name] = value;
         });
         await this.persist('settings', this.settings);
@@ -429,6 +500,41 @@ export class BackupFeature {
     } catch (err) {
       console.error('Import all data error', err);
       this.showNotification(`${i18n.t('messages.dataImportError')} ${err.message || err}`, 'error');
+    }
+  }
+
+  // Whether a setting read from a backup is one the app can use: a choice the settings offer, a
+  // colour, the profile picture as an image... (the type was checked already)
+  isValidSettingValue(name, value) {
+    const oneOf = (...choices) => choices.includes(value);
+    switch (name) {
+      case 'language':
+        return oneOf(...SUPPORTED_LANGUAGES);
+      case 'accentColor':
+        return value === null || (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value));
+      case 'profileAvatar':
+        return (
+          value === null ||
+          (typeof value === 'string' &&
+            value.length <= MAX_AVATAR_LENGTH &&
+            /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(value))
+        );
+      case 'profileName':
+        return value.length <= 100;
+      case 'idleLockMinutes':
+        return oneOf(0, 1, 5, 15, 30);
+      case 'noteSort':
+        return oneOf(...NOTE_SORTS);
+      case 'onNoteDelete':
+        return oneOf('lastNote', 'home');
+      case 'relockOn':
+        return oneOf('leave', 'quit');
+      case 'startupPage':
+        return oneOf('lastNote', 'home', 'newNote', 'todos', 'reminders', 'notifications');
+      case 'reminderSound':
+        return oneOf(...REMINDER_SOUNDS);
+      default:
+        return typeof value !== 'number' || Number.isFinite(value);
     }
   }
 

@@ -29,6 +29,13 @@ const DAILY_BACKUPS_TO_KEEP = 7;
 // What a restore brings back: the user's data, not their settings
 const RESTORED = COLLECTIONS.filter((key) => key !== 'settings');
 const BEFORE_RESTORE = 'before-restore';
+// YYYY-MM-DD of the local day
+const localDay = (date) =>
+  [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
 const isBackupId = (id) => /^\d{4}-\d{2}-\d{2}$/.test(id) || id === BEFORE_RESTORE;
 
 class JsonStore {
@@ -88,8 +95,8 @@ class JsonStore {
   }
 
   // A locked note must not stay readable in an older copy (the daily backups, the .bak of the
-  // last write): there such a note is put in as it is stored now, encrypted. Runs when the locked
-  // notes change, not on every save.
+  // last write, the trash and its copies): there such a note is put in as it is stored now,
+  // encrypted. Runs when the locked notes change, not on every save.
   sealOlderCopies(notes) {
     const locked = new Map(
       (Array.isArray(notes) ? notes : []).filter((n) => n && n.isLocked).map((n) => [n.id, n])
@@ -106,21 +113,30 @@ class JsonStore {
       !!String(copy.content || '').trim() ||
       (copy.history || []).some((entry) => entry && entry.version) ||
       (!!note.sealedMeta && (!!copy.title || (copy.tags || []).length > 0));
+    // The notes files hold the notes; the trash files hold { note, deletedAt, ... } entries, where
+    // a note deleted while it was readable may still be
+    const trashFile = this.fileFor('trash');
     const files = [
-      `${this.fileFor('notes')}.bak`,
-      ...this.backupIds().map((id) => path.join(this.backupDir, id, 'notes.json')),
+      [`${this.fileFor('notes')}.bak`, false],
+      [trashFile, true],
+      [`${trashFile}.bak`, true],
+      ...this.backupIds().flatMap((id) => [
+        [path.join(this.backupDir, id, 'notes.json'), false],
+        [path.join(this.backupDir, id, 'trash.json'), true],
+      ]),
     ];
-    files.forEach((file) => {
+    files.forEach(([file, isTrash]) => {
       try {
         if (!fs.existsSync(file)) return;
         const copies = this.readFile(file);
         if (!Array.isArray(copies)) return;
         let changed = false;
-        const sealed = copies.map((copy) => {
+        const sealed = copies.map((item) => {
+          const copy = isTrash ? item?.note : item;
           const note = copy && locked.get(copy.id);
-          if (!note || !readable(copy, note)) return copy;
+          if (!note || !readable(copy, note)) return item;
           changed = true;
-          return note;
+          return isTrash ? { ...item, note } : note;
         });
         if (!changed) return;
         const tmp = `${file}.tmp`;
@@ -132,9 +148,10 @@ class JsonStore {
     });
   }
 
-  // Copy all collections into backups/YYYY-MM-DD once a day and prune old days
-  backupDaily() {
-    const today = new Date().toISOString().slice(0, 10);
+  // Copy all collections into backups/YYYY-MM-DD once a day and prune old days. The day is the
+  // local one, as the list in the settings shows it (older folders named by the UTC day still read).
+  backupDaily(now = new Date()) {
+    const today = localDay(now);
     const target = path.join(this.backupDir, today);
     if (fs.existsSync(target)) return;
     try {

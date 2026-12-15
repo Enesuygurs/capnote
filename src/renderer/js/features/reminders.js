@@ -452,6 +452,12 @@ export class RemindersFeature {
       reminder.recurrenceDays.length > 0
         ? reminder.recurrenceDays
         : null;
+    // A monthly reminder kept from before its day was stored keeps the day of its date, so the
+    // 31st goes to Feb 28 and back to Mar 31 (not on to the 28th every month)
+    if (reminder.recurrence === 'monthly' && !reminder.anchorDay) {
+      const day = new Date(reminder.datetime).getDate();
+      if (day) reminder.anchorDay = day;
+    }
     let next = new Date(reminder.datetime);
     for (let i = 0; i < 5000 && next <= now; i++) {
       const candidate = weeklyDays

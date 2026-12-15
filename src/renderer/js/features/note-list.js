@@ -76,6 +76,7 @@ export class NoteListFeature {
     this.setCount(navCountEl, listed, { alwaysShow: true });
     if (hasFolders) this.restoreFolderExpansion();
     this.renderEmptyNotesList();
+    this.renderSearchResults();
 
     // Also update folder notes for custom folders
     this.updateFolderNotes();
@@ -83,6 +84,109 @@ export class NoteListFeature {
     if (this.currentNote && this.isViewerOpen?.() && !this.currentNote.isVersionPreview) {
       this.renderBacklinks?.(this.currentNote);
     }
+  }
+
+  // While searching, the list makes way for the results: the notes found by their title first,
+  // then the ones found in their text (or tags, mood, weather), newest first; each with its
+  // folder's color, its title and a short piece of its text around the search, the search marked
+  renderSearchResults() {
+    const box = document.getElementById('searchResults');
+    const nav = document.querySelector('.sidebar-nav');
+    if (!box || !nav) return;
+    const term = this.currentSearchTerm();
+    box.classList.toggle('hidden', !term);
+    nav.classList.toggle('hidden', !!term);
+    if (!term) {
+      box.replaceChildren();
+      return;
+    }
+    // The words to mark: the search without its #tags
+    const text = term
+      .split(/\s+/)
+      .filter((w) => w && !w.startsWith('#'))
+      .join(' ');
+    const newest = (x, y) =>
+      new Date(y.updatedAt || y.createdAt) - new Date(x.updatedAt || x.createdAt);
+    const found = this.notes.filter((note) => this.matchesCurrentView(note, term)).sort(newest);
+    const inTitle = found.filter((n) => text && this.normalizeForSearch(n.title).includes(text));
+    const inText = found.filter((n) => !inTitle.includes(n));
+
+    const head = document.createElement('div');
+    head.className = 'search-results-head';
+    head.innerHTML = '<b></b><span></span>';
+    head.querySelector('b').textContent = i18n.t('search.resultCount', { count: found.length });
+    head.querySelector('span').textContent = `“${this.searchInput.value.trim()}”`;
+    const parts = [head];
+    const group = (key, notes) => {
+      if (!notes.length) return;
+      const title = document.createElement('div');
+      title.className = 'search-results-group';
+      title.textContent = i18n.t(key);
+      parts.push(title, ...notes.map((note) => this.searchResultRow(note, text)));
+    };
+    group('search.inTitle', inTitle);
+    group('search.inText', inText);
+    if (!found.length) {
+      const empty = document.createElement('div');
+      empty.className = 'notes-list-empty';
+      empty.textContent = i18n.t('noteList.noMatch');
+      parts.push(empty);
+    }
+    box.replaceChildren(...parts);
+  }
+
+  searchResultRow(note, text) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'search-result';
+    row.dataset.noteId = note.id;
+    row.classList.toggle('active', note.id === this.currentNote?.id);
+    row.innerHTML =
+      '<span class="search-result-title"><i class="search-result-dot"></i><span></span></span><span class="search-result-text"></span>';
+    const folder = note.folderId && this.folders.find((f) => f.id === note.folderId);
+    const dot = row.querySelector('.search-result-dot');
+    if (folder?.color) dot.style.background = folder.color;
+    else dot.classList.add('is-root');
+    row.querySelector('.search-result-title span').innerHTML = this.markSearch(
+      this.displayTitle(note),
+      text
+    );
+    const snippet = this.searchSnippet(note, text);
+    const textEl = row.querySelector('.search-result-text');
+    if (snippet) textEl.innerHTML = this.markSearch(snippet, text);
+    else textEl.remove();
+    row.addEventListener('click', () => this.selectNote(note));
+    return row;
+  }
+
+  // A piece of a note's text around the first place the search is found (its start when the search
+  // is not in the text); nothing for a locked note
+  searchSnippet(note, text, before = 40, length = 140) {
+    if (note.isLocked) return '';
+    const plain = (note.isMarkdown ? note.content : this.getPlainText(note.content))
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!plain) return '';
+    const at = text ? this.foldCase(plain).indexOf(text) : -1;
+    if (at < 0) return plain.slice(0, length);
+    const from = Math.max(0, at - before);
+    return `${from ? '…' : ''}${plain.slice(from, from + length)}`;
+  }
+
+  // Text as safe HTML with each place the search is found wrapped in <mark>
+  markSearch(value, text) {
+    const plain = String(value || '');
+    if (!text) return this.escapeHtml(plain);
+    const folded = this.foldCase(plain);
+    let html = '';
+    let from = 0;
+    let at = folded.indexOf(text);
+    while (at >= 0) {
+      html += `${this.escapeHtml(plain.slice(from, at))}<mark>${this.escapeHtml(plain.slice(at, at + text.length))}</mark>`;
+      from = at + text.length;
+      at = folded.indexOf(text, from);
+    }
+    return html + this.escapeHtml(plain.slice(from));
   }
 
   // Nothing in the list: no notes yet (a way to write the first one), or none matching the
@@ -129,9 +233,13 @@ export class NoteListFeature {
     // Opening a note marks its row again
     document.body.classList.remove('open-note-unmarked');
     const mark = () => {
-      document.querySelectorAll('.sidebar .note-item[data-note-id]').forEach((row) => {
-        row.classList.toggle('active', row.getAttribute('data-note-id') === id);
-      });
+      document
+        .querySelectorAll(
+          '.sidebar .note-item[data-note-id], .sidebar .search-result[data-note-id]'
+        )
+        .forEach((row) => {
+          row.classList.toggle('active', row.getAttribute('data-note-id') === id);
+        });
     };
     mark();
     // A folder's notes drawn a moment later (render timing): marked then too
@@ -228,12 +336,16 @@ export class NoteListFeature {
     return this.notes.filter((note) => this.matchesCurrentView(note)).length;
   }
 
-  // Normalize strings for search (lowercase, trim)
+  // Lowercase that is the same in every UI language, by Turkish rules (İ → i, I → ı): "izmir" finds
+  // "İzmir" in English too, while "ilik" and "ılık" stay different words. Every letter stays one
+  // letter, so a place in the folded text is the same place in the original.
+  foldCase(text) {
+    return String(text || '').toLocaleLowerCase('tr');
+  }
+
+  // Normalize strings for search (folded case, trimmed)
   normalizeForSearch(text) {
-    // Locale-aware so Turkish I/İ fold correctly
-    return String(text || '')
-      .toLocaleLowerCase(this.getLocale())
-      .trim();
+    return this.foldCase(text).trim();
   }
 
   // Visible text of a note (no HTML markup), cached until the content changes
@@ -293,6 +405,11 @@ export class NoteListFeature {
     );
   }
 
+  // Titles in the UI language's alphabetical order (a note without a title sorts as empty)
+  compareTitles(a, b) {
+    return String(a.title || '').localeCompare(String(b.title || ''), this.getLocale());
+  }
+
   getSortedNotes(notes) {
     return notes.sort((a, b) => {
       // Always show pinned notes first, in their own order
@@ -311,9 +428,9 @@ export class NoteListFeature {
         case 'updated-desc':
           return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
         case 'title-asc':
-          return a.title.localeCompare(b.title);
+          return this.compareTitles(a, b);
         case 'title-desc':
-          return b.title.localeCompare(a.title);
+          return this.compareTitles(b, a);
         case 'manual':
           // Dragged notes keep their place; newer notes without one come first
           return (a.order ?? -1) - (b.order ?? -1) || new Date(b.createdAt) - new Date(a.createdAt);

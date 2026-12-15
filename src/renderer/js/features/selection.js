@@ -159,6 +159,12 @@ export class SelectionFeature {
   removeNotesAndFolders(noteIdList, folderIdList, { permanent = false } = {}) {
     // A folder goes with the folders inside it
     const folderIds = new Set(folderIdList.flatMap((id) => [id, ...this.folderDescendantIds(id)]));
+    // A locked folder that is not open (or one inside a deleted folder) is not deleted without its
+    // password: nothing is, its notes would be left encrypted with a folder that is gone
+    if ([...folderIds].some((id) => this.isFolderLockedForView(id))) {
+      this.showNotification(i18n.t('folderLock.unlockSubfolderFirst'), 'warning');
+      return { deleted: 0, kept: 0, blocked: true };
+    }
     const noteIds = new Set(noteIdList);
     this.notes.forEach((n) => {
       if (n.folderId && folderIds.has(n.folderId)) noteIds.add(n.id);
@@ -198,7 +204,10 @@ export class SelectionFeature {
     inFolders.forEach((n) => noteIds.add(n.id));
     if (!noteIds.size && !folderIds.size) return;
     // A locked folder is opened before it can be deleted
-    if ([...folderIds].some((id) => this.blockedByFolderLock(id))) return;
+    if (
+      [...folderIds].some((id) => this.blockedByFolderLock(id) || this.blockedByLockedSubfolder(id))
+    )
+      return;
 
     const message = folderIds.size
       ? i18n.t('selection.confirmDeleteWithFolders', {
@@ -223,10 +232,12 @@ export class SelectionFeature {
         // The choices in the order they show: the deleted-notes one first when both are there
         const forGood = permanentOption ? first : false;
         const filesToo = fileOption ? (permanentOption ? second : first) : false;
-        const { deleted, kept } = this.removeNotesAndFolders([...noteIds], [...folderIds], {
-          permanent: forGood,
-        });
-        if (!kept)
+        const { deleted, kept, blocked } = this.removeNotesAndFolders(
+          [...noteIds],
+          [...folderIds],
+          { permanent: forGood }
+        );
+        if (!kept && !blocked)
           this.showNotification(i18n.t('selection.deleted', { count: deleted }), 'success');
         if (filesToo) this.trashNoteFiles(fileNotes);
       },
@@ -279,6 +290,8 @@ export class SelectionFeature {
         note.title = title;
         note.updatedAt = new Date().toISOString();
         await this.saveNotes();
+        // A locked note keeps its title encrypted too (when titles of locked notes are hidden)
+        if (note.isLocked) this.resealNote(note);
         if (this.currentNote === note && this.isViewerOpen()) this.displayNote(note);
         this.updateRemindersView?.();
       }
@@ -333,7 +346,8 @@ export class SelectionFeature {
       if (done) return;
       done = true;
       const name = input.value.trim();
-      const taken = this.folders.some(
+      // Only folders side by side (in the same folder) cannot share a name, as when one is made
+      const taken = this.childFolders(this.folderParentId(folder)).some(
         (f) => f.id !== folder.id && f.name.toLowerCase() === name.toLowerCase()
       );
       if (save && name && name !== folder.name) {
@@ -341,6 +355,7 @@ export class SelectionFeature {
           this.showNotification(i18n.t('messages.folderNameExists'), 'warning');
         } else {
           folder.name = name;
+          await this.resealFolderName(folder);
           await this.saveFolders();
           this.showNotification(i18n.t('messages.folderRenamed', { name }), 'success');
         }

@@ -7,6 +7,51 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import { RENDERER_DIR } from './paths.js';
+import { uploadPathFromUrl } from './uploads.js';
+import { lockedImageResponse } from './locked-images.js';
+
+const IMAGE_TYPES = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  bmp: 'image/bmp',
+  svg: 'image/svg+xml',
+  avif: 'image/avif',
+  ico: 'image/x-icon',
+};
+
+// The note's images (capnote-file URLs, which only the app can open) written into the page as data
+// URLs, so the HTML file shows them wherever it is opened. An image of an opened locked note is
+// taken as it is shown; one that cannot be read keeps its address.
+async function embedUploadImages(bodyHtml) {
+  const pattern = /(<img\b[^>]*?\bsrc=")(capnote-file:\/\/upload\/[^"]+)(")/gi;
+  const urls = [...new Set([...bodyHtml.matchAll(pattern)].map((m) => m[2]))];
+  const data = new Map();
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const file = uploadPathFromUrl(url.replace(/&amp;/g, '&'));
+        if (!file) return;
+        const type =
+          IMAGE_TYPES[path.extname(file).slice(1).toLowerCase()] || 'application/octet-stream';
+        let bytes = null;
+        if (fs.existsSync(file)) bytes = fs.readFileSync(file);
+        else {
+          const response = await lockedImageResponse(path.basename(file));
+          if (response && response.ok) bytes = Buffer.from(await response.arrayBuffer());
+        }
+        if (bytes) data.set(url, `data:${type};base64,${bytes.toString('base64')}`);
+      } catch (err) {
+        console.warn('An image could not be put into the HTML export:', url, err);
+      }
+    })
+  );
+  return bodyHtml.replace(pattern, (whole, start, url, end) =>
+    data.has(url) ? `${start}${data.get(url)}${end}` : whole
+  );
+}
 
 // Ask where to save; null when the user cancels
 async function askSavePath(event, fileName, filters) {
@@ -80,7 +125,8 @@ function registerExportIpc() {
     const filePath = await askSavePath(event, fileName, FILTERS.html);
     if (!filePath) return { ok: false, canceled: true };
     try {
-      fs.writeFileSync(filePath, exportDocument(title, bodyHtml, true), 'utf8');
+      const page = exportDocument(title, await embedUploadImages(bodyHtml), true);
+      fs.writeFileSync(filePath, page, 'utf8');
       return { ok: true, filePath };
     } catch (err) {
       return { ok: false, error: String(err && err.message ? err.message : err) };

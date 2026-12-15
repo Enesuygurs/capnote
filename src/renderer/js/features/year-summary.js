@@ -20,12 +20,10 @@ export class YearSummaryFeature {
     notes.forEach((n) => (months[new Date(n.createdAt).getMonth()].notes += 1));
     const topMonth = months.reduce((best, m) => (m.notes > best.notes ? m : best), months[0]);
 
-    const moods = this.spreadOf('mood', this.findMoodButton).map((entry) => ({
-      ...entry,
-      count: notes.filter((n) => n.mood === entry.key).length,
-    }));
-    const withMood = notes.filter((n) => n.mood).length;
-    const topMood = moods.filter((m) => m.count > 0).sort((a, b) => b.count - a.count)[0] || null;
+    // The moods as the overview counts them: a locked note's only when the setting allows it
+    const moods = this.spreadOf('mood', this.findMoodButton, notes);
+    const withMood = moods.reduce((sum, m) => sum + m.count, 0);
+    const topMood = moods[0] || null;
 
     // The longest run of writing days within the year
     const days = [...this.writingDays()].filter((key) => key.startsWith(`${year}-`)).sort();
