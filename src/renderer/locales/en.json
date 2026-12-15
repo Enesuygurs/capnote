@@ -341,7 +341,7 @@
     "noTodosHint": "Task lists you write in a note show here.",
     "showDone": "Show completed",
     "hideDone": "Hide completed",
-    "openCount": "{count} open",
+    "progress": "{done} of {total} tasks done",
     "migratedTitle": "To-dos",
     "collapse": "Collapse",
     "expand": "Expand",
