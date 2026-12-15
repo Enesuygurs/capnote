@@ -252,15 +252,72 @@ export const SETTINGS_DIALOG = /* HTML */ `
                   ></button>
                 </div>
               </div>
-              <div class="setting-item">
+              <!-- The theme: light, dark or the system's, each with a small picture of the window -->
+              <div class="setting-item theme-setting">
                 <div class="setting-info">
-                  <label data-i18n="settings.darkMode">Karanlık Mod</label>
-                  <small data-i18n="settings.darkModeDesc">Arayüzü koyu renklerle gösterir</small>
+                  <label data-i18n="settings.theme">Tema</label>
+                  <small data-i18n="settings.themeDesc"
+                    >Uygulamanın açık ya da koyu görünmesini veya sistem ayarını izlemesini
+                    belirler.</small
+                  >
                 </div>
-                <label class="toggle-switch">
-                  <input type="checkbox" id="darkModeToggle" />
-                  <span class="toggle-slider"></span>
-                </label>
+                <div class="theme-choices" id="themeChoices" role="radiogroup">
+                  <button type="button" class="theme-choice" data-theme-choice="light" role="radio">
+                    <span class="theme-preview is-light"
+                      ><span class="theme-preview-rail"></span
+                      ><span class="theme-preview-side"
+                        ><i class="is-accent"></i><i></i><i></i><i></i></span
+                      ><span class="theme-preview-main"
+                        ><i class="is-title"></i><i></i><i class="is-long"></i
+                        ><i class="is-short"></i></span
+                    ></span>
+                    <span class="theme-choice-name"
+                      ><span class="theme-radio"></span
+                      ><span data-i18n="settings.themeLight">Açık</span></span
+                    >
+                  </button>
+                  <button type="button" class="theme-choice" data-theme-choice="dark" role="radio">
+                    <span class="theme-preview is-dark"
+                      ><span class="theme-preview-rail"></span
+                      ><span class="theme-preview-side"
+                        ><i class="is-accent"></i><i></i><i></i><i></i></span
+                      ><span class="theme-preview-main"
+                        ><i class="is-title"></i><i></i><i class="is-long"></i
+                        ><i class="is-short"></i></span
+                    ></span>
+                    <span class="theme-choice-name"
+                      ><span class="theme-radio"></span
+                      ><span data-i18n="settings.themeDark">Koyu</span></span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    class="theme-choice"
+                    data-theme-choice="system"
+                    role="radio"
+                  >
+                    <span class="theme-preview is-system"
+                      ><span class="theme-preview is-dark"
+                        ><span class="theme-preview-rail"></span
+                        ><span class="theme-preview-side"
+                          ><i class="is-accent"></i><i></i><i></i><i></i></span
+                        ><span class="theme-preview-main"
+                          ><i class="is-title"></i><i></i><i class="is-long"></i
+                          ><i class="is-short"></i></span></span
+                      ><span class="theme-preview is-light"
+                        ><span class="theme-preview-rail"></span
+                        ><span class="theme-preview-side"
+                          ><i class="is-accent"></i><i></i><i></i><i></i></span
+                        ><span class="theme-preview-main"
+                          ><i class="is-title"></i><i></i><i class="is-long"></i
+                          ><i class="is-short"></i></span></span
+                    ></span>
+                    <span class="theme-choice-name"
+                      ><span class="theme-radio"></span
+                      ><span data-i18n="settings.themeSystem">Sistemle aynı</span></span
+                    >
+                  </button>
+                </div>
               </div>
               <div class="setting-item">
                 <div class="setting-info">

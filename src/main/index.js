@@ -8,6 +8,7 @@ import { app, BrowserWindow, globalShortcut, ipcMain } from 'electron';
 import { JsonStore } from './storage.js';
 import { registerUploadScheme, handleUploadProtocol, registerUploadIpc } from './uploads.js';
 import {
+  prefersDarkTheme,
   createMainWindow,
   getMainWindow,
   showMainWindow,
@@ -88,8 +89,7 @@ function readQuickNotePreference() {
 }
 
 function readDarkModePreference() {
-  const settings = getDataStore().read('settings');
-  return !!(settings && settings.darkMode);
+  return prefersDarkTheme(getDataStore().read('settings'));
 }
 
 // The chosen accent color, for the window's first paint

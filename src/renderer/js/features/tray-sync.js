@@ -1,4 +1,4 @@
-// The tray menu (main process, tray.js) shows the app's theme and the notes edited last. The page
+// The tray menu (main process, tray.js) shows the app's theme (or the system's, when it is followed) and the notes edited last. The page
 // tells it both, only when they change: after the notes or a setting are saved. A locked note is
 // never in the list (its title would show outside the lock); archived ones are left out too.
 // Choosing a note there opens it here.
@@ -12,7 +12,11 @@ export class TraySyncFeature {
       .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
       .slice(0, TRAY_RECENT)
       .map((n) => ({ id: n.id, title: this.displayTitle(n) }));
-    return { dark: !!this.settings?.darkMode, recent };
+    return {
+      dark: !!this.settings?.darkMode,
+      system: !!this.settings?.followSystemTheme,
+      recent,
+    };
   }
 
   syncTray() {

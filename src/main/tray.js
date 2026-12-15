@@ -16,6 +16,11 @@ let tray = null;
 let trayLanguage = 'tr';
 // What the page reports: the theme, and the notes edited last (id and title)
 let trayDark = false;
+// The app follows the system's theme: the menus do too, and change with it
+let trayFollowSystem = false;
+
+// The menu's theme: the system's when the app follows it, the app's otherwise
+const trayIsDark = () => (trayFollowSystem ? nativeTheme.shouldUseDarkColors : trayDark);
 let recentNotes = [];
 const MAX_RECENT = 5;
 const MAX_TITLE = 40;
@@ -76,7 +81,7 @@ function resolveTrayIcon() {
 const iconCache = new Map();
 function rowIcon(name) {
   if (!ROW_ICONS) return undefined;
-  const file = path.join(ICONS_DIR, 'menu', `${name}-${trayDark ? 'dark' : 'light'}.png`);
+  const file = path.join(ICONS_DIR, 'menu', `${name}-${trayIsDark() ? 'dark' : 'light'}.png`);
   if (!iconCache.has(file)) {
     const image = fs.existsSync(file) ? nativeImage.createFromPath(file) : null;
     iconCache.set(file, image && !image.isEmpty() ? image : undefined);
@@ -107,7 +112,8 @@ function updateTrayMenu() {
   if (!tray) return;
   const labels = TRAY_LABELS[trayLanguage] || TRAY_LABELS.tr;
   // Electron draws its menus in the theme it is given
-  nativeTheme.themeSource = trayDark ? 'dark' : 'light';
+  const source = trayFollowSystem ? 'system' : trayDark ? 'dark' : 'light';
+  if (nativeTheme.themeSource !== source) nativeTheme.themeSource = source;
   const win = getMainWindow();
   const shown = !!win && win.isVisible() && !win.isMinimized();
   const recent = recentNotes.map((note) => ({
@@ -165,6 +171,11 @@ function followWindow(win) {
 function createTray({ settings } = {}) {
   try {
     trayDark = !!(settings?.() || {}).darkMode;
+    trayFollowSystem = !!(settings?.() || {}).followSystemTheme;
+    // The system's theme changed: the menu follows it when the app does
+    nativeTheme.on('updated', () => {
+      if (trayFollowSystem) updateTrayMenu();
+    });
     const icon = resolveTrayIcon();
     if (!icon && process.platform !== 'win32') {
       console.warn('Tray icon asset not found; skipping tray on this platform');
@@ -214,6 +225,7 @@ function registerTrayIpc() {
     const win = getMainWindow();
     if (!win || event.sender !== win.webContents) return;
     trayDark = !!state?.dark;
+    trayFollowSystem = !!state?.system;
     recentNotes = cleanRecent(state?.recent);
     updateTrayMenu();
   });

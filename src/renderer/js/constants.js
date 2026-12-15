@@ -15,6 +15,8 @@ export const DEFAULT_SETTINGS = {
   profileName: '',
   profileAvatar: null,
   darkMode: false,
+  // The theme follows the system's light or dark setting (darkMode is kept for when it stops)
+  followSystemTheme: false,
   accentColor: null,
   syncFolderAccent: false,
   // The icons at the left of the notes in the note list are hidden
