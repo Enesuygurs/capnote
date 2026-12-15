@@ -76,7 +76,7 @@ export class NotesFeature {
       this.currentNote &&
       this.isEditorOpen() &&
       this.hasUnsavedChanges() &&
-      !this.isCurrentNoteEmpty()
+      this.mayStoreEditor()
     ) {
       this.saveNote(true);
     }
@@ -217,6 +217,15 @@ export class NotesFeature {
     return true;
   }
 
+  // What the editor holds may be stored: something is written, or the note is one already kept
+  // (cleared by the user, it is kept empty). A new note never left written in is not stored empty.
+  mayStoreEditor() {
+    const note = this.currentNote;
+    if (!note) return false;
+    if (!this.isCurrentNoteEmpty()) return true;
+    return this.notes.includes(note) && note.id !== this.freshNoteId;
+  }
+
   isStoredNoteEmpty(note) {
     const body = this.parseInertHtml(note.content || '');
     return (
@@ -246,8 +255,8 @@ export class NotesFeature {
 
   saveNote(silent = false) {
     if (!this.currentNote) return;
-    // An automatic save never creates an empty "Untitled" note
-    if (silent && this.isCurrentNoteEmpty()) return;
+    // An automatic save never creates an empty "Untitled" note (a kept note cleared is saved)
+    if (silent && !this.mayStoreEditor()) return;
 
     // Sync checkbox states before saving
     this.syncCheckboxStates();
@@ -354,7 +363,7 @@ export class NotesFeature {
       return;
     }
     this.cancelAutoSave?.();
-    if (this.hasUnsavedChanges() && !this.isCurrentNoteEmpty()) this.saveNote(true);
+    if (this.hasUnsavedChanges() && this.mayStoreEditor()) this.saveNote(true);
     this.freshNoteId = null;
     this.showViewer();
     this.displayNote(this.currentNote);

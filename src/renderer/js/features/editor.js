@@ -308,7 +308,7 @@ export class EditorFeature {
     // meanwhile is not written with what the editor still shows
     if (!this.notes.includes(note)) return;
     if (this.isNoteLockedForView?.(note) || this.isNoteHiddenByFolderLock?.(note)) return;
-    if (this.isCurrentNoteEmpty() || !this.editorHasUnsavedEdits()) return;
+    if (!this.mayStoreEditor() || !this.editorHasUnsavedEdits()) return;
     this.saveNote(true);
   }
 
@@ -316,7 +316,7 @@ export class EditorFeature {
   // waiting for the automatic save
   async saveBeforeQuit() {
     this.cancelAutoSave?.();
-    if (this.currentNote && this.isEditorOpen() && !this.isCurrentNoteEmpty()) {
+    if (this.currentNote && this.isEditorOpen() && this.mayStoreEditor()) {
       if (this.hasUnsavedChanges()) this.saveNote(true);
     }
     await this.saveNotes();

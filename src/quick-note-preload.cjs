@@ -9,5 +9,8 @@ contextBridge.exposeInMainWorld('quickNote', {
   save: (note) => ipcRenderer.invoke('quick-note:save', note),
   expand: (note) => ipcRenderer.invoke('quick-note:expand', note),
   close: () => ipcRenderer.send('quick-note:close'),
+  // The app's settings changed while the window is open (language, theme, accent, formatting)
+  onSettings: (callback) =>
+    ipcRenderer.on('quick-note:settings', (event, settings) => callback(settings)),
   platform: process.platform,
 });

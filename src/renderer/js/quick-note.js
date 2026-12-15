@@ -1,6 +1,7 @@
 // The quick note window: a title and plain text, saved with Ctrl+Enter (the main window adds the
 // note) or opened in the app to go on writing there; Escape closes it. The language, theme,
-// accent and "format while typing" come from the app settings in the address.
+// accent and "format while typing" come from the app settings in the address, and follow them when
+// they change while the window is open.
 //
 // Formatting while typing, in plain text: "- " (or "* ") at the start of a line becomes "• " and
 // "[] " becomes "☐ "; Enter on such a line (or a numbered one, "1. ") starts the next item, and
@@ -9,20 +10,42 @@
 import { i18n } from './i18n.js';
 
 const params = new URLSearchParams(location.search);
-document.documentElement.dataset.theme = params.get('theme') === 'dark' ? 'dark' : 'light';
-const accent = params.get('accent');
-if (/^#[0-9a-f]{6}$/i.test(accent || '')) {
-  document.documentElement.style.setProperty('--accent-color', accent);
-  document.documentElement.style.setProperty('--primary-color', accent);
-}
-
 const api = window.quickNote;
 const title = document.getElementById('qnTitle');
 const text = document.getElementById('qnText');
 const save = document.getElementById('qnSave');
 const hint = document.getElementById('qnHint');
 
-const autoFormat = params.get('autoFormat') !== '0';
+let autoFormat = true;
+let language = 'tr';
+const showLanguage = () => {
+  i18n.setLanguage(language);
+  const mod = api?.platform === 'darwin' ? '⌘' : 'Ctrl';
+  hint.textContent = i18n.t('quickNote.hint', { mod });
+};
+let languageReady = false;
+i18n.ready.then(() => {
+  languageReady = true;
+  showLanguage();
+});
+
+// { lang, theme, accent, autoFormat }, as the address gives them and as they change later
+function applySettings(settings) {
+  const root = document.documentElement;
+  root.dataset.theme = settings.theme === 'dark' ? 'dark' : 'light';
+  const accent = /^#[0-9a-f]{6}$/i.test(settings.accent || '') ? settings.accent : '';
+  ['--accent-color', '--primary-color'].forEach((name) =>
+    accent ? root.style.setProperty(name, accent) : root.style.removeProperty(name)
+  );
+  autoFormat = settings.autoFormat !== '0';
+  const lang = settings.lang === 'en' ? 'en' : 'tr';
+  if (lang !== language) {
+    language = lang;
+    if (languageReady) showLanguage();
+  }
+}
+applySettings(Object.fromEntries(params));
+api?.onSettings?.(applySettings);
 const MARKS = { '- ': '• ', '* ': '• ', '[] ': '☐ ', '[ ] ': '☐ ' };
 const ITEM = /^(• |☐ |☑ |(\d+)\. )/;
 
@@ -117,10 +140,5 @@ save.addEventListener('click', () => send('save'));
 document.getElementById('qnExpand').addEventListener('click', () => send('expand'));
 document.getElementById('qnClose').addEventListener('click', () => api?.close());
 
-i18n.ready.then(() => {
-  i18n.setLanguage(params.get('lang') === 'en' ? 'en' : 'tr');
-  const mod = api?.platform === 'darwin' ? '⌘' : 'Ctrl';
-  hint.textContent = i18n.t('quickNote.hint', { mod });
-});
 // The title first; Tab (or Enter) goes on to the text
 title.focus();

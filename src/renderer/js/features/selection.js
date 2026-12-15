@@ -329,6 +329,8 @@ export class SelectionFeature {
   startRenameFolder(folder, row) {
     const nameEl = row.querySelector('.nav-text');
     if (!nameEl || row.querySelector('.note-rename-input')) return;
+    // A hidden name is not shown to be changed: the folder is opened first
+    if (this.isFolderNameHidden(folder) && this.blockedByFolderLock(folder.id)) return;
 
     const input = document.createElement('input');
     input.type = 'text';
