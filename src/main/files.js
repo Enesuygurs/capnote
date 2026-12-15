@@ -12,7 +12,7 @@ import os from 'os';
 import path from 'path';
 import { execFile } from 'child_process';
 import { app, dialog, ipcMain, shell } from 'electron';
-import { getMainWindow, showMainWindow } from './window.js';
+import { getMainWindow, showMainWindow, isPageReady, markPageReady } from './window.js';
 import { readText, writeText, detectTextFormat } from './text-encoding.js';
 import { EXTENSIONS, extensionOf, isSupportedFile } from './file-types.js';
 
@@ -22,7 +22,6 @@ const LABELS = { tr: 'Capnote ile düzenle', en: 'Edit with Capnote' };
 // Files larger than this are not opened as notes
 const MAX_BYTES = 10 * 1024 * 1024;
 
-let pageReady = false;
 const pending = [];
 // The files the page may read and write: the ones opened, and the file notes it already has
 const known = new Set();
@@ -72,11 +71,13 @@ function openFiles(paths, { show = true } = {}) {
       file = { ok: false, error: String(err.message || err), path: filePath };
     }
     const win = getMainWindow();
-    if (pageReady && win) {
+    if (isPageReady() && win) {
       if (show) showMainWindow();
       win.webContents.send('file:open', file);
     } else {
       pending.push(file);
+      // Released in the tray: the window opens again and takes the file when it is ready
+      if (!win) showMainWindow();
     }
   });
 }
@@ -155,9 +156,10 @@ function registerFileIpc({ settings = () => ({}), notes = () => [] } = {}) {
     (notes() || []).forEach((note) => note && note.filePath && known.add(keyOf(note.filePath)));
   } catch {}
 
-  ipcMain.handle('files:take-pending', () => {
-    pageReady = true;
-    return pending.splice(0);
+  ipcMain.handle('files:take-pending', (event) => {
+    const files = pending.splice(0);
+    markPageReady(event.sender);
+    return files;
   });
 
   ipcMain.handle('files:read', (event, filePath) => {
