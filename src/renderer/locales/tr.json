@@ -558,6 +558,13 @@
     "clearFilter": "Etiket filtresini kaldır"
   },
   "dashboard": {
+    "todayQuestion": "bugün sizi neler bekliyor?",
+    "todayStreak": "{count} günlük yazma seriniz devam ediyor",
+    "todayNoStreak": "Bugün yazarak yeni bir seri başlatın",
+    "todayTasks": "açık görev",
+    "todayRoutines": "rutin bugün",
+    "todayReminders": "hatırlatma",
+    "todayNewNote": "Yeni not",
     "thisWeek": "Bu hafta",
     "daysWritten": "Son 7 günün {count} gününde yazıldı",
     "title": "Genel bakış",

@@ -239,6 +239,22 @@ export class RoutinesFeature {
     return !!state.current && !state.done;
   }
 
+  // A turn of the routine today is still not done (done ones and those before the routine was
+  // made do not count; a paused routine has none)
+  routineLeftToday(r, now = new Date()) {
+    if (r.paused) return false;
+    const start = dayStart(now);
+    const created = new Date(r.createdAt);
+    let turn = this.routineTurnBefore(r, new Date(addDays(start, 1).getTime() - 1));
+    for (let i = 0; turn && turn >= start && i < 1000; i++) {
+      if (turn >= created && !this.routineDoneIn(r, turn, this.routineTurnAfter(r, turn))) {
+        return true;
+      }
+      turn = this.routinePrevTurn(r, turn);
+    }
+    return false;
+  }
+
   // ============ Text ============
   // "Every day · 08:00", "Mon, Wed, Fri · 07:30", "Every 3 days · 20:00", "Every 8 hours"
   routineRhythmText(r) {

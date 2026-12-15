@@ -58,20 +58,39 @@ export class TagsFeature {
       this.tagNotesSection.classList.add('hidden');
       return;
     }
-    tags.forEach((tag) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'tag-chip';
-      chip.classList.toggle('active', tag.key === this.currentTag);
-      chip.innerHTML =
-        '<i class="fas fa-hashtag"></i><span class="tag-chip-name"></span><span class="tag-chip-count"></span>';
-      chip.querySelector('.tag-chip-name').textContent = tag.name;
-      chip.querySelector('.tag-chip-count').textContent = tag.count;
-      // A second click on the chosen tag clears the filter
-      chip.addEventListener('click', () =>
+    // Each tag a card: its "#" in a color given in turn down the list (so cards side by side
+    // differ), how many notes have it and the names of its last edited notes. A click chooses the
+    // tag; a second click on the chosen one clears it.
+    const shown = this.notes.filter(
+      (note) => !this.isNoteHiddenByFolderLock(note) && !this.isNoteTitleHidden(note)
+    );
+    const tones = ['amber', 'blue', 'green', 'rose', 'violet', 'teal'];
+    tags.forEach((tag, i) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `tag-card tone-${tones[i % tones.length]}`;
+      card.classList.toggle('active', tag.key === this.currentTag);
+      card.innerHTML =
+        '<span class="tag-card-head"><span class="tag-card-mark">#</span><span class="tag-card-name"></span><span class="tag-card-count"></span></span><span class="tag-card-notes"></span>';
+      card.querySelector('.tag-card-name').textContent = tag.name;
+      card.querySelector('.tag-card-count').textContent = i18n.t('tags.notesCount', {
+        count: tag.count,
+      });
+      const names = card.querySelector('.tag-card-notes');
+      shown
+        .filter((note) => this.noteHasTag(note, tag.key))
+        .sort((x, y) => new Date(y.updatedAt || y.createdAt) - new Date(x.updatedAt || x.createdAt))
+        .slice(0, 3)
+        .forEach((note) => {
+          const line = document.createElement('span');
+          line.className = 'tag-card-note';
+          line.textContent = this.displayTitle(note);
+          names.appendChild(line);
+        });
+      card.addEventListener('click', () =>
         this.setTagFilter(tag.key === this.currentTag ? null : tag.name)
       );
-      cloud.appendChild(chip);
+      cloud.appendChild(card);
     });
 
     // The notes of the chosen tag

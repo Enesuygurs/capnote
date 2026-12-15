@@ -636,12 +636,16 @@ export class ViewerFeature {
       place.replaceChildren();
       const folder = note.folderId ? this.folderById?.(note.folderId) : null;
       const name = folder ? this.folderDisplayName?.(folder) || folder.name : '';
+      // The folder's color tints its tag and the top of the note
+      const viewer = document.getElementById('noteViewer');
+      viewer?.classList.toggle('has-folder-tone', !!name);
       if (name) {
         const dot = document.createElement('i');
         dot.className = 'viewer-folder-dot';
         dot.style.background = this.safeColor(folder.color);
         place.append(dot, name);
-      }
+        viewer?.style.setProperty('--folder-tone', this.safeColor(folder.color));
+      } else viewer?.style.removeProperty('--folder-tone');
     }
     const edited = document.getElementById('viewerEdited');
     if (!edited) return;

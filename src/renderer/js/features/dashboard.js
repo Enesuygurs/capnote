@@ -95,6 +95,7 @@ export class DashboardFeature {
       day: 'numeric',
     });
     this.renderStatTiles();
+    this.renderTodayCard();
     // The calendar draws the chosen day's notes and the mood and weather cards with it
     this.renderCalendar();
     this.renderWordsChart();
@@ -156,6 +157,60 @@ export class DashboardFeature {
       tile.querySelector('.stat-tile-label').textContent = i18n.t(`dashboard.${key}`);
       this.statTiles.appendChild(tile);
     });
+  }
+
+  // The top card: a greeting with the day and the streak; the open tasks, the routines with a turn
+  // left today and the reminders still to come today, each in its page's color; a new note
+  renderTodayCard() {
+    const card = document.getElementById('todayCard');
+    if (!card) return;
+    const now = this.dashboardNow();
+    const hour = now.getHours();
+    const part =
+      hour >= 5 && hour < 12
+        ? 'morning'
+        : hour >= 12 && hour < 18
+          ? 'afternoon'
+          : hour >= 18 && hour < 22
+            ? 'evening'
+            : 'night';
+    const { current } = this.writingStreaks(this.writingDays());
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const reminders = (this.reminders || []).filter((r) => {
+      const at = new Date(r.datetime);
+      return !r.dismissed && at > now && at < end;
+    }).length;
+    const routines = (this.routines || []).filter((r) => this.routineLeftToday(r, now)).length;
+    card.innerHTML = `<div class="today-text"><h3 class="today-title"></h3><p class="today-sub"></p><div class="today-chips"></div></div><button type="button" class="btn-primary today-new"><i class="fas fa-pen-to-square"></i><span></span></button>`;
+    card.querySelector('.today-title').textContent =
+      `${i18n.t(`profile.greeting.${part}`)} ${i18n.t('dashboard.todayQuestion')}`;
+    const day = now.toLocaleDateString(this.getLocale(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+    card.querySelector('.today-sub').textContent = `${day} · ${
+      current
+        ? i18n.t('dashboard.todayStreak', { count: current })
+        : i18n.t('dashboard.todayNoStreak')
+    }`;
+    const chips = card.querySelector('.today-chips');
+    [
+      ['todos', this.openTaskCount(), 'fa-list-check', 'todayTasks'],
+      ['routines', routines, 'fa-repeat', 'todayRoutines'],
+      ['reminders', reminders, 'fa-bell', 'todayReminders'],
+    ].forEach(([kind, count, icon, label]) => {
+      const chip = document.createElement('span');
+      chip.className = 'today-chip';
+      chip.dataset.kind = kind;
+      chip.innerHTML = `<i class="fas ${icon}"></i><b></b><span></span>`;
+      chip.querySelector('b').textContent = count.toLocaleString(this.getLocale());
+      chip.querySelector('span').textContent = i18n.t(`dashboard.${label}`);
+      chips.appendChild(chip);
+    });
+    const add = card.querySelector('.today-new');
+    add.querySelector('span').textContent = i18n.t('dashboard.todayNewNote');
+    add.addEventListener('click', () => this.createNewNote());
   }
 
   // The last seven days, today last: a square for each, filled with a tick on a day with writing,
