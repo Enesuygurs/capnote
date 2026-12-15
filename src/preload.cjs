@@ -101,6 +101,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   importData: (payload) => ipcRenderer.invoke('data:import', payload),
   // Native OS notifications via main process
   showNativeNotification: (opts) => ipcRenderer.invoke('show-native-notification', opts),
+  // When the next reminder or routine turn is due, so the window closed in the tray wakes for it
+  setNextWake: (at) => ipcRenderer.send('app:next-wake', at),
   // Listen for native notification clicks forwarded from main
   onNativeNotificationClick: (callback) =>
     ipcRenderer.on('native-notif-click', (event, notificationId) => callback(notificationId)),

@@ -931,6 +931,8 @@ export class RoutinesFeature {
       .map((r) => this.routineTurnAfter(r, now)?.getTime())
       .filter((t) => Number.isFinite(t))
       .sort((a, b) => a - b)[0];
+    this.routineNextAt = next ?? null;
+    this.reportNextWake?.();
     if (next === undefined) return;
     const delay = Math.min(Math.max(next - Date.now(), 0) + 50, 2 ** 31 - 1);
     this.routineTimer = setTimeout(() => this.checkDueRoutines(), delay);

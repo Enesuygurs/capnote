@@ -9,7 +9,13 @@ import fs from 'fs';
 import path from 'path';
 import { app, Tray, Menu, nativeImage, nativeTheme, ipcMain } from 'electron';
 import { ICONS_DIR } from './paths.js';
-import { getMainWindow, showMainWindow, markQuitting } from './window.js';
+import {
+  getMainWindow,
+  showMainWindow,
+  withMainWindow,
+  onMainWindowCreated,
+  markQuitting,
+} from './window.js';
 import { openQuickNote, isQuickNoteShortcutOn, onQuickNoteShortcutChange } from './quick-note.js';
 
 let tray = null;
@@ -91,11 +97,8 @@ function rowIcon(name) {
 
 // Show the window and tell the renderer which screen to open
 function openInApp(channel, ...args) {
-  const win = getMainWindow();
-  if (!win) return;
-  // Restored too when it was minimized ("Hide" minimizes it)
-  showMainWindow();
-  win.webContents.send(channel, ...args);
+  // Restored too when it was minimized ("Hide" minimizes it); opened again when it was released
+  withMainWindow((win) => win.webContents.send(channel, ...args), { show: true });
 }
 
 function hideMainWindow() {
@@ -185,6 +188,11 @@ function createTray({ settings } = {}) {
     tray.setToolTip('Capnote');
     updateTrayMenu();
     followWindow(getMainWindow());
+    // A window opened again after it was released in the tray, and its closing
+    onMainWindowCreated((win) => {
+      followWindow(win);
+      win.on('closed', updateTrayMenu);
+    });
     onQuickNoteShortcutChange(updateTrayMenu);
     tray.on('click', () => {
       if (process.platform === 'darwin') {
@@ -193,7 +201,10 @@ function createTray({ settings } = {}) {
         return;
       }
       const win = getMainWindow();
-      if (!win) return;
+      if (!win) {
+        showMainWindow();
+        return;
+      }
       // Other platforms: toggle visibility on left-click for convenience
       // A minimized window counts as visible; it is restored, not hidden
       if (win.isVisible() && !win.isMinimized()) win.hide();

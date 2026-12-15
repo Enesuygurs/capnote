@@ -5,7 +5,7 @@
 
 import path from 'path';
 import { BrowserWindow, globalShortcut, ipcMain, nativeTheme, screen } from 'electron';
-import { showMainWindow, getMainWindow, lockDownNavigation, prefersDarkTheme } from './window.js';
+import { withMainWindow, lockDownNavigation, prefersDarkTheme } from './window.js';
 import { RENDERER_DIR, QUICK_NOTE_PRELOAD_FILE } from './paths.js';
 
 const ACCELERATOR = 'CommandOrControl+Alt+N';
@@ -139,9 +139,9 @@ function registerQuickNoteIpc({ settings } = {}) {
   ipcMain.handle('quick-note:open-window', () => openQuickNote());
   ipcMain.handle('quick-note:save', (event, note) => {
     if (!fromQuickWindow(event)) return { ok: false };
-    const main = getMainWindow();
-    if (!main) return { ok: false, error: 'no-window' };
-    main.webContents.send('quick-note:add', cleanNote(note));
+    // The main window adds it, opened hidden first when it was released in the tray
+    const clean = cleanNote(note);
+    withMainWindow((main) => main.webContents.send('quick-note:add', clean));
     closeQuickNote();
     return { ok: true };
   });
@@ -149,10 +149,8 @@ function registerQuickNoteIpc({ settings } = {}) {
   // Continue in the app: the main window opens it as a new note in the editor
   ipcMain.handle('quick-note:expand', (event, note) => {
     if (!fromQuickWindow(event)) return { ok: false };
-    const main = getMainWindow();
-    if (!main) return { ok: false, error: 'no-window' };
-    showMainWindow();
-    main.webContents.send('quick-note:open', cleanNote(note));
+    const clean = cleanNote(note);
+    withMainWindow((main) => main.webContents.send('quick-note:open', clean), { show: true });
     closeQuickNote();
     return { ok: true };
   });

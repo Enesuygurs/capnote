@@ -17,6 +17,8 @@ import {
   isCloseToTrayEnabled,
   supportsCloseToTray,
   registerWindowIpc,
+  isWindowReleased,
+  setWindowOptionsProvider,
 } from './window.js';
 import { createTray, registerTrayIpc } from './tray.js';
 import { registerNotificationIpc } from './notifications.js';
@@ -142,6 +144,10 @@ function registerStorageIpc() {
 function registerCloseToTrayIpc() {
   ipcMain.handle('get-close-to-tray', () => {
     setCloseToTray(readCloseToTrayPreference());
+    setWindowOptionsProvider(() => ({
+      darkMode: readDarkModePreference(),
+      accent: readAccentPreference(),
+    }));
     return { enabled: isCloseToTrayEnabled() };
   });
 
@@ -190,6 +196,10 @@ app.whenReady().then(() => {
   removeUnusedBrowserDatabase();
   handleUploadProtocol();
   setCloseToTray(readCloseToTrayPreference());
+  setWindowOptionsProvider(() => ({
+    darkMode: readDarkModePreference(),
+    accent: readAccentPreference(),
+  }));
   // Started with Windows: only the tray icon, the window opens from there
   createMainWindow({
     darkMode: readDarkModePreference(),
@@ -217,6 +227,8 @@ app.whenReady().then(() => {
 
 // Quit when all windows are closed, except on macOS
 app.on('window-all-closed', () => {
+  // The window closed in the tray to free memory: the app keeps running there
+  if (isWindowReleased()) return;
   if (process.platform !== 'darwin') {
     app.quit();
   }

@@ -1,7 +1,7 @@
 // Native operating-system notifications for reminders
 
 import { ipcMain, Notification } from 'electron';
-import { showMainWindow, getMainWindow } from './window.js';
+import { withMainWindow } from './window.js';
 
 function registerNotificationIpc() {
   ipcMain.handle('show-native-notification', (event, opts) => {
@@ -18,9 +18,10 @@ function registerNotificationIpc() {
       });
       // Clicking the notification opens the app and marks the entry as read
       notification.on('click', () => {
-        showMainWindow();
-        const win = getMainWindow();
-        if (win) win.webContents.send('native-notif-click', notificationId);
+        // The window may have been released in the tray since: it opens again first
+        withMainWindow((win) => win.webContents.send('native-notif-click', notificationId), {
+          show: true,
+        });
       });
       notification.show();
       return true;

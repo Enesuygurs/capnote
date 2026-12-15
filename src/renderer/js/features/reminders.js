@@ -364,10 +364,18 @@ export class RemindersFeature {
       .map((r) => new Date(r.datetime).getTime())
       .filter((t) => !isNaN(t))
       .sort((a, b) => a - b)[0];
+    this.reminderNextAt = next ?? null;
+    this.reportNextWake();
     if (next === undefined) return;
     // setTimeout holds at most ~24.8 days; the minute check covers anything later
     const delay = Math.min(Math.max(next - Date.now(), 0) + 50, 2 ** 31 - 1);
     this.reminderTimer = setTimeout(() => this.checkDueReminders(), delay);
+  }
+
+  // The main process wakes the window closed in the tray at the first of these
+  reportNextWake() {
+    const times = [this.reminderNextAt, this.routineNextAt].filter(Number.isFinite);
+    window.electronAPI?.setNextWake?.(times.length ? Math.min(...times) : null);
   }
 
   checkDueReminders() {
