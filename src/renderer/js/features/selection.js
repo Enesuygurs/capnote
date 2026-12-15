@@ -36,6 +36,8 @@ export class SelectionFeature {
 
   // Show the selection on the rows that are in the page now
   markSelection() {
+    // While something is picked, the open note looks like any other row unless it is picked too
+    document.body.classList.toggle('has-list-selection', this.hasSelection);
     document.querySelectorAll('.note-item[data-note-id]').forEach((row) => {
       row.classList.toggle('is-selected', this.selectedNoteIds.has(row.dataset.noteId));
     });

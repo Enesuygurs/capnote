@@ -112,6 +112,7 @@ export class CapnoteApp {
     await this.loadReminders();
     await this.loadNotifications();
     await this.loadTodos();
+    this.loadLooseTasks();
     await this.loadRoutines();
     this.loadTrash();
     this.loadUserTemplates();

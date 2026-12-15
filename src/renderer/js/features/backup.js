@@ -17,6 +17,7 @@ export class BackupFeature {
       notifications: this.notifications || [],
       todos: this.todoSections || [],
       routines: this.routines || [],
+      tasks: this.looseTasks || [],
       templates: this.userTemplates || [],
       settings: {},
     };
@@ -131,7 +132,9 @@ export class BackupFeature {
       const foldersCount = Array.isArray(data.folders) ? data.folders.length : 0;
       const remindersCount = Array.isArray(data.reminders) ? data.reminders.length : 0;
       const notifsCount = Array.isArray(data.notifications) ? data.notifications.length : 0;
-      const todosCount = Array.isArray(data.todos) ? data.todos.length : 0;
+      const todosCount =
+        (Array.isArray(data.todos) ? data.todos.length : 0) +
+        (Array.isArray(data.tasks) ? data.tasks.length : 0);
       const routinesCount = Array.isArray(data.routines) ? data.routines.length : 0;
 
       // Ask user which types to import and whether to merge or replace
@@ -158,7 +161,10 @@ export class BackupFeature {
         if (importOptions.folders) this.folders = [];
         if (importOptions.reminders) this.reminders = [];
         if (importOptions.notifications) this.notifications = [];
-        if (importOptions.todos) this.todoSections = [];
+        if (importOptions.todos) {
+          this.todoSections = [];
+          this.looseTasks = [];
+        }
         if (importOptions.routines) this.routines = [];
       }
 
@@ -321,6 +327,24 @@ export class BackupFeature {
         });
       }
 
+      // Tasks without a note are merged by their text (one already here is kept)
+      if (Array.isArray(data.tasks) && importOptions.todos) {
+        const texts = new Set((this.looseTasks || []).map((t) => t.text));
+        this.looseTasks = this.looseTasks || [];
+        data.tasks.forEach((task) => {
+          const text = typeof task?.text === 'string' ? task.text.trim() : '';
+          if (!text || texts.has(text)) return;
+          this.looseTasks.push({
+            id: this.newId(),
+            text,
+            done: !!task.done,
+            createdAt: task.createdAt || new Date().toISOString(),
+          });
+          texts.add(text);
+        });
+        await this.saveLooseTasks();
+      }
+
       // Routines are merged by name (one already here is kept); imported ones get fresh ids
       if (Array.isArray(data.routines) && importOptions.routines) {
         const names = new Set(this.routines.map((r) => r.name));
@@ -377,6 +401,7 @@ export class BackupFeature {
       await this.saveReminders();
       await this.saveNotifications();
       await this.saveTodos();
+      await this.saveLooseTasks();
 
       // Reload UI/state
       this.loadSettings();

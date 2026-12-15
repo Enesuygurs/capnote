@@ -7,6 +7,9 @@
 
 import { i18n } from '../i18n.js';
 
+// The fold key of the group of tasks that belong to no note
+const LOOSE_GROUP = '__loose__';
+
 export class TodosFeature {
   // The notes whose tasks show here
   taskNotes() {
@@ -58,8 +61,16 @@ export class TodosFeature {
           new Date(a.note.updatedAt || a.note.createdAt)
       );
     box.innerHTML = '';
-    if (!groups.length) {
-      box.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-list-check"></i><p></p><small></small></div>`;
+    // Tasks being written stay above everything while the page is drawn again
+    if (this._taskDraft) box.appendChild(this._taskDraft);
+    const loose = (this.looseTasks || []).filter((t) => this.showDoneTasks || !t.done);
+    if (loose.length) box.appendChild(this.looseTaskGroup(loose));
+    if (!groups.length && !loose.length) {
+      if (this._taskDraft) return;
+      box.insertAdjacentHTML(
+        'beforeend',
+        `<div class="empty-state empty-state-large"><i class="fas fa-list-check"></i><p></p><small></small></div>`
+      );
       box.querySelector('p').textContent = i18n.t('todos.noTodos');
       box.querySelector('small').textContent = i18n.t('todos.noTodosHint');
       return;
@@ -122,6 +133,195 @@ export class TodosFeature {
     });
   }
 
+  // The tasks without a note: one group like a note's, its name not a link, each task removable
+  looseTaskGroup(tasks) {
+    const section = document.createElement('section');
+    section.className = 'list-card task-group is-loose';
+    const folded = this.foldedTaskGroups().has(LOOSE_GROUP);
+    section.classList.toggle('is-folded', folded);
+    section.innerHTML = `<div class="task-group-title"><i class="fas fa-list-check"></i><span class="task-group-name"></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+    const head = section.querySelector('.task-group-title');
+    const toggle = section.querySelector('.task-group-toggle');
+    const label = () => {
+      const text = i18n.t(
+        section.classList.contains('is-folded') ? 'todos.expand' : 'todos.collapse'
+      );
+      head.title = text;
+      toggle.setAttribute('aria-label', text);
+      toggle.setAttribute('aria-expanded', String(!section.classList.contains('is-folded')));
+    };
+    label();
+    section.querySelector('.task-group-name').textContent = i18n.t('todos.looseTitle');
+    head.addEventListener('click', () => {
+      this.setTaskGroupFolded(LOOSE_GROUP, section.classList.toggle('is-folded'));
+      label();
+    });
+    section.querySelector('small').textContent = i18n.t('todos.openCount', {
+      count: (this.looseTasks || []).filter((t) => !t.done).length,
+    });
+    const list = section.querySelector('.task-group-list');
+    tasks.forEach((task) => {
+      const row = document.createElement('label');
+      row.className = 'task-row';
+      row.classList.toggle('is-done', task.done);
+      row.innerHTML =
+        '<input type="checkbox"><span></span><button type="button" class="task-row-remove"><i class="fas fa-xmark"></i></button>';
+      const check = row.querySelector('input');
+      check.checked = task.done;
+      row.querySelector('span').textContent = task.text;
+      const remove = row.querySelector('.task-row-remove');
+      remove.title = i18n.t('todos.removeTask');
+      remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.looseTasks = this.looseTasks.filter((t) => t.id !== task.id);
+        await this.saveLooseTasks();
+        this.updateTodosCount();
+        this.renderTodosSections();
+      });
+      check.addEventListener('change', async () => {
+        row.classList.toggle('is-done', check.checked);
+        task.done = check.checked;
+        await this.saveLooseTasks();
+        this.updateTodosCount();
+        setTimeout(
+          () => this.renderTodosSections(),
+          check.checked && !this.showDoneTasks ? 450 : 0
+        );
+      });
+      list.appendChild(row);
+    });
+    return section;
+  }
+
+  // "Yeni görev": a group like a note's at the top, its title and tasks typed in place. With a
+  // title it becomes a note holding the tasks; without one the tasks belong to no note.
+  openTaskDraft() {
+    if (this._taskDraft) {
+      this._taskDraft.querySelector('.task-draft-row input')?.focus();
+      return;
+    }
+    const card = document.createElement('section');
+    card.className = 'list-card task-group task-draft';
+    card.innerHTML = `<div class="task-group-title"><i class="fas fa-file-lines"></i><input type="text" class="task-draft-title" maxlength="200"></div><div class="task-group-list"></div><div class="task-draft-actions"><button type="button" class="btn-secondary btn-small task-draft-cancel"></button><button type="button" class="btn-primary btn-small task-draft-save"></button></div>`;
+    const title = card.querySelector('.task-draft-title');
+    title.placeholder = i18n.t('todos.draftTitle');
+    const list = card.querySelector('.task-group-list');
+    const cancel = card.querySelector('.task-draft-cancel');
+    const save = card.querySelector('.task-draft-save');
+    cancel.textContent = i18n.t('buttons.cancel');
+    save.textContent = i18n.t('todos.addTasks');
+
+    const addRow = (after) => {
+      const row = document.createElement('div');
+      row.className = 'task-row task-draft-row';
+      row.innerHTML =
+        '<input type="checkbox" disabled tabindex="-1"><input type="text" maxlength="500">';
+      const field = row.querySelector('input[type="text"]');
+      field.placeholder = i18n.t('todos.draftTask');
+      field.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          if (e.ctrlKey || e.metaKey) return this.saveTaskDraft();
+          addRow(row).focus();
+        } else if (e.key === 'Backspace' && !field.value && list.children.length > 1) {
+          e.preventDefault();
+          const prev = row.previousElementSibling || row.nextElementSibling;
+          row.remove();
+          const target = prev.querySelector('input[type="text"]');
+          target.focus();
+          target.setSelectionRange(target.value.length, target.value.length);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          const next = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling;
+          if (next) {
+            e.preventDefault();
+            next.querySelector('input[type="text"]').focus();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            title.focus();
+          }
+        }
+      });
+      if (after) after.after(row);
+      else list.appendChild(row);
+      return field;
+    };
+    addRow();
+
+    title.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' && !e.isComposing) || e.key === 'ArrowDown') {
+        e.preventDefault();
+        list.querySelector('input[type="text"]').focus();
+      }
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeTaskDraft();
+      }
+    });
+    cancel.addEventListener('click', () => this.closeTaskDraft());
+    save.addEventListener('click', () => this.saveTaskDraft());
+
+    this._taskDraft = card;
+    this.renderTodosSections();
+    list.querySelector('input[type="text"]').focus();
+  }
+
+  closeTaskDraft() {
+    if (!this._taskDraft) return;
+    this._taskDraft.remove();
+    this._taskDraft = null;
+    this.renderTodosSections();
+  }
+
+  async saveTaskDraft() {
+    const card = this._taskDraft;
+    if (!card) return;
+    const title = card.querySelector('.task-draft-title').value.trim();
+    const texts = [...card.querySelectorAll('.task-draft-row input[type="text"]')]
+      .map((field) => field.value.trim())
+      .filter(Boolean);
+    if (!texts.length) {
+      card.querySelector('.task-draft-row input[type="text"]')?.focus();
+      return;
+    }
+    const now = new Date().toISOString();
+    if (title) {
+      // A title makes a note of its own holding the tasks
+      const items = texts.map((text) => this.checklistItemHtml(this.escapeHtml(text))).join('');
+      this.notes.unshift({
+        id: this.newId(),
+        title,
+        content: `<div class="checklist">${items}</div><p><br></p>`,
+        createdAt: now,
+        updatedAt: now,
+        isFavorite: false,
+        mood: null,
+        weather: null,
+        tags: [],
+        isLocked: false,
+        folderId: null,
+        history: [{ type: 'created', ts: now }],
+      });
+      await this.saveNotes();
+      this.updateNotesList();
+      this.updateStats();
+    } else {
+      this.looseTasks = this.looseTasks || [];
+      texts.forEach((text) =>
+        this.looseTasks.push({ id: this.newId(), text, done: false, createdAt: now })
+      );
+      await this.saveLooseTasks();
+    }
+    this._taskDraft.remove();
+    this._taskDraft = null;
+    this.updateTodosCount();
+    this.renderTodosSections();
+  }
+
   // The notes whose groups are folded on the tasks page (kept on this computer)
   foldedTaskGroups() {
     if (!this._foldedTaskGroups) {
@@ -141,7 +341,7 @@ export class TodosFeature {
     if (folded) set.add(noteId);
     else set.delete(noteId);
     // Notes that are gone are forgotten
-    const ids = [...set].filter((id) => this.notes.some((n) => n.id === id));
+    const ids = [...set].filter((id) => id === LOOSE_GROUP || this.notes.some((n) => n.id === id));
     localStorage.setItem('capnote-folded-task-groups', JSON.stringify(ids));
   }
 
@@ -174,12 +374,12 @@ export class TodosFeature {
     setTimeout(() => this.renderTodosSections(), done && !this.showDoneTasks ? 450 : 0);
   }
 
-  // The header icon's count: the tasks still open
+  // The header icon's count: the tasks still open (in notes and without a note)
   updateTodosCount() {
     if (!this.todosCount) return;
     const open = this.taskNotes().reduce(
       (sum, note) => sum + this.tasksOfNote(note).filter((t) => !t.done && t.text).length,
-      0
+      (this.looseTasks || []).filter((t) => !t.done).length
     );
     this.setCount(this.todosCount, open);
   }
@@ -224,6 +424,7 @@ export class TodosFeature {
   }
 
   setupTasksPage() {
+    document.getElementById('newTaskBtn')?.addEventListener('click', () => this.openTaskDraft());
     this.showDoneTasksBtn?.addEventListener('click', () => {
       this.showDoneTasks = !this.showDoneTasks;
       this.renderTodosSections();
