@@ -341,7 +341,7 @@
     "noTodosHint": "Bir notta görev listesi oluşturduğunuzda burada görünür.",
     "showDone": "Tamamlananları göster",
     "hideDone": "Tamamlananları gizle",
-    "openCount": "{count} açık",
+    "progress": "{total} görevden {done} tanesi tamamlandı",
     "migratedTitle": "Yapılacaklar",
     "collapse": "Daralt",
     "expand": "Genişlet",

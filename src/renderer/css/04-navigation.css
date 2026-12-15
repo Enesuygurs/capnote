@@ -592,7 +592,8 @@ button.profile-avatar:hover {
 /* A count and its page's title icon share one vivid color: to-dos yellow, routines blue,
    reminders red (brighter than the app's muted tones, so a count catches the eye) */
 #todosCount,
-#todosScreen .page-icon {
+#todosScreen .page-icon,
+#todosScreen .task-group-bar {
   --tone: #eab308;
 }
 

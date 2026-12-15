@@ -108,9 +108,7 @@ export class TodosFeature {
         this.setTaskGroupFolded(note.id, now);
         label();
       });
-      section.querySelector('.task-group-title small').textContent = i18n.t('todos.openCount', {
-        count: open,
-      });
+      this.setTaskGroupProgress(section, all.length - open, all.length);
       const list = section.querySelector('.task-group-list');
       tasks.forEach((task) => {
         const row = document.createElement('label');
@@ -131,6 +129,16 @@ export class TodosFeature {
       });
       box.appendChild(section);
     });
+  }
+
+  // A group's progress at the right of its bar: a thin bar filled by the share done, and "1/3"
+  setTaskGroupProgress(section, done, total) {
+    const small = section.querySelector('.task-group-title small');
+    small.className = 'task-group-progress';
+    small.innerHTML = '<span class="task-group-bar"><span></span></span><span></span>';
+    small.firstChild.firstChild.style.width = `${total ? (done / total) * 100 : 0}%`;
+    small.lastChild.textContent = `${done}/${total}`;
+    small.title = i18n.t('todos.progress', { done, total });
   }
 
   // The tasks without a note: one group like a note's, its name not a link, each task removable
@@ -156,9 +164,8 @@ export class TodosFeature {
       this.setTaskGroupFolded(LOOSE_GROUP, section.classList.toggle('is-folded'));
       label();
     });
-    section.querySelector('small').textContent = i18n.t('todos.openCount', {
-      count: (this.looseTasks || []).filter((t) => !t.done).length,
-    });
+    const all = this.looseTasks || [];
+    this.setTaskGroupProgress(section, all.filter((t) => t.done).length, all.length);
     const list = section.querySelector('.task-group-list');
     tasks.forEach((task) => {
       const row = document.createElement('label');
