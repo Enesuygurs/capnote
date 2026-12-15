@@ -1100,7 +1100,8 @@ export class NoteListFeature {
     this.filterTabs.forEach((item) => {
       item.addEventListener('click', (e) => {
         const clickedFilter = e.currentTarget.dataset.filter;
-        this.unmarkList();
+        // Only "Tümü" lets go of the selection and the open note's mark
+        if (clickedFilter === 'all') this.unmarkList();
 
         // Toggle functionality: if clicking the same filter, deactivate it
         if (this.currentFilter === clickedFilter) {
