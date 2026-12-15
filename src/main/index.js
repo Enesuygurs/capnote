@@ -23,7 +23,7 @@ import { registerNotificationIpc } from './notifications.js';
 import { registerAutostartIpc, startedAtLogin, refreshLoginItem } from './autostart.js';
 import { registerExportIpc } from './export-pdf.js';
 import { startUpdater, registerUpdateIpc, isInstallingUpdate } from './updater.js';
-import { setQuickNoteShortcut, registerQuickNoteIpc } from './quick-note.js';
+import { setQuickNoteShortcut, registerQuickNoteIpc, refreshQuickNote } from './quick-note.js';
 import { registerDataTransferIpc } from './data-transfer.js';
 import { registerNoteFilesIpc } from './note-files.js';
 import { registerLockedImagesIpc } from './locked-images.js';
@@ -126,6 +126,8 @@ function registerStorageIpc() {
   ipcMain.handle('storage:save', (event, key, value) => {
     if (value === undefined) throw new Error('Refusing to store undefined');
     getDataStore().write(key, value);
+    // An open quick note window follows the settings (language, theme…)
+    if (key === 'settings') refreshQuickNote();
     return true;
   });
 

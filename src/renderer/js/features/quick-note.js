@@ -19,8 +19,8 @@ export class QuickNoteFeature {
       if (this.settings?.autoFormat === false) return null;
       let m = line.match(/^[•*-] (.*)$/);
       if (m) return { kind: 'ul', text: m[1] };
-      m = line.match(/^\d+\. (.*)$/);
-      if (m) return { kind: 'ol', text: m[1] };
+      m = line.match(/^(\d+)\. (.*)$/);
+      if (m) return { kind: 'ol', text: m[2], number: Number(m[1]) };
       m = line.match(/^(?:☐|\[ ?\]) (.*)$/);
       if (m) return { kind: 'task', text: m[1] };
       m = line.match(/^(?:☑|\[x\]) (.*)$/i);
@@ -39,8 +39,10 @@ export class QuickNoteFeature {
       if (group.kind === 'task') {
         html.push(`<div class="checklist">${group.items.join('')}</div>`);
       } else {
+        // A numbered list keeps the number it starts with
+        const start = group.start > 1 ? ` start="${group.start}"` : '';
         html.push(
-          `<${group.kind}>${group.items.map((i) => `<li>${i}</li>`).join('')}</${group.kind}>`
+          `<${group.kind}${start}>${group.items.map((i) => `<li>${i}</li>`).join('')}</${group.kind}>`
         );
       }
       group = null;
@@ -50,7 +52,7 @@ export class QuickNoteFeature {
       if (block && /^(ul|ol|task)$/.test(block.kind)) {
         if (group?.kind !== block.kind) {
           flush();
-          group = { kind: block.kind, items: [] };
+          group = { kind: block.kind, items: [], start: block.number };
         }
         let item =
           block.kind === 'task' ? this.checklistItemHtml(inline(block.text)) : inline(block.text);
@@ -61,7 +63,8 @@ export class QuickNoteFeature {
       }
       flush();
       if (block) html.push(`<${block.kind}>${inline(block.text)}</${block.kind}>`);
-      else html.push(line ? `<p>${this.escapeHtml(line)}</p>` : '<p><br></p>');
+      // A line of only spaces is an empty line
+      else html.push(line.trim() ? `<p>${this.escapeHtml(line)}</p>` : '<p><br></p>');
     });
     flush();
     return html.join('');

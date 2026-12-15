@@ -259,6 +259,36 @@ export class NoteLinksFeature {
     this.trackContentChanges();
   }
 
+  // The notes a "[[Title]]" can go to, by their title in folded case, the one edited last first:
+  // notes that show their title (not archived, not in a closed locked folder, not a locked note
+  // whose title is hidden, not untitled)
+  linkTitleIndex() {
+    const index = new Map();
+    const editedAt = (n) => String(n.updatedAt || n.createdAt || '');
+    this.notes
+      .filter(
+        (n) =>
+          !!(n.title || '').trim() &&
+          !n.isArchived &&
+          !this.isNoteHiddenByFolderLock(n) &&
+          !this.isNoteTitleHidden(n)
+      )
+      // A stable sort: notes edited at the same time keep their order in the list
+      .sort((x, y) => editedAt(y).localeCompare(editedAt(x)))
+      .forEach((n) => {
+        const key = this.normalizeForSearch(n.title);
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(n);
+      });
+    return index;
+  }
+
+  // The note a "[[Title]]" written in `from` goes to (never `from` itself), or null
+  noteByLinkTitle(title, from = null, index = this.linkTitleIndex()) {
+    const found = index.get(this.normalizeForSearch(title)) || [];
+    return found.find((n) => n !== from && (!from || n.id !== from.id)) || null;
+  }
+
   // "[[Title]]" typed in full becomes a link when a note has that title
   linkTypedNoteTitle() {
     const range = this.caretRange();
@@ -267,8 +297,7 @@ export class NoteLinksFeature {
     const before = node.data.slice(0, range.startOffset);
     const match = before.match(/\[\[([^[\]\n]+)\]\]$/);
     if (!match) return;
-    const wanted = this.normalizeForSearch(match[1]);
-    const note = this.notes.find((n) => this.normalizeForSearch(this.displayTitle(n)) === wanted);
+    const note = this.noteByLinkTitle(match[1], this.currentNote);
     if (!note) return;
     this.noteLinkQuery = {
       node,

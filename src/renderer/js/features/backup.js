@@ -274,6 +274,11 @@ export class BackupFeature {
             createdAt: note.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           };
+          // A file note comes in as a note of its own with the text it had: a backup can name any
+          // file, and a note linked to it would let the app read, write and delete that file
+          delete newNote.filePath;
+          delete newNote.fileKind;
+          delete newNote.fileMtime;
           // A note locked with its folder's password follows that folder to its new id. Without
           // that folder here (not imported, or another folder's lock) it keeps the same lock as a
           // note of its own: the folder's password still opens it.

@@ -29,7 +29,7 @@ export class NoteGraphFeature {
   noteGraph({ unlinked = false } = {}) {
     const notes = this.notes.filter((n) => !n.isArchived && !this.isNoteHiddenByFolderLock(n));
     const ids = new Set(notes.map((n) => n.id));
-    const byTitle = new Map(notes.map((n) => [(n.title || '').trim().toLowerCase(), n.id]));
+    const byTitle = this.linkTitleIndex();
     const pairs = new Map();
     notes.forEach((note) => {
       if (this.isNoteLockedForView(note)) return;
@@ -38,8 +38,8 @@ export class NoteGraphFeature {
       // Markdown notes link with [[Title]]
       if (note.isMarkdown) {
         [...content.matchAll(/\[\[([^\]\n]+)\]\]/g)].forEach((m) => {
-          const id = byTitle.get(m[1].trim().toLowerCase());
-          if (id) targets.push(id);
+          const target = this.noteByLinkTitle(m[1], note, byTitle);
+          if (target) targets.push(target.id);
         });
       }
       targets.forEach((target) => {

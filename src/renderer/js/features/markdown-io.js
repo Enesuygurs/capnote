@@ -433,9 +433,9 @@ export class MarkdownIoFeature {
 
   // "[[Title]]" in imported notes links to the note with that title, if there is one
   linkWikiTitles(html) {
+    const index = this.linkTitleIndex();
     return html.replace(/\[\[([^[\]\n<>]+)\]\]/g, (whole, title) => {
-      const wanted = this.normalizeForSearch(title);
-      const note = this.notes.find((n) => this.normalizeForSearch(this.displayTitle(n)) === wanted);
+      const note = this.noteByLinkTitle(title, null, index);
       if (!note) return whole;
       return `<a class="note-link" data-note-id="${note.id}" href="#">${this.escapeHtml(this.displayTitle(note))}</a>`;
     });

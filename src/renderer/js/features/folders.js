@@ -83,8 +83,10 @@ export class FoldersFeature {
     delete folder.order;
     await this.saveFolders();
     this.updateFoldersList();
-    const where = target ? this.folders.find((f) => f.id === target)?.name : i18n.t('nav.notes');
-    this.showNotification(i18n.t('folders.moved', { name: folder.name, folder: where }), 'success');
+    // A closed locked folder whose name is hidden is not named
+    const where = target ? this.folderDisplayName(this.folderById(target)) : i18n.t('nav.notes');
+    const name = this.folderDisplayName(folder);
+    this.showNotification(i18n.t('folders.moved', { name, folder: where }), 'success');
   }
 
   showFolderModal(parentId = null) {
@@ -110,6 +112,8 @@ export class FoldersFeature {
     if (!this.selectedFolderId) return;
     const folder = this.folders.find((f) => f.id === this.selectedFolderId);
     if (!folder) return;
+    // A hidden name is not shown to be changed: the folder is opened first
+    if (this.isFolderNameHidden(folder) && this.blockedByFolderLock(folder.id)) return;
     // Pre-fill folder modal and set renaming flag
     this.folderNameInput.value = folder.name;
     this._renamingFolderId = folder.id;

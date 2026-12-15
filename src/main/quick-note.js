@@ -4,7 +4,7 @@
 // turned off in the settings.
 
 import path from 'path';
-import { BrowserWindow, globalShortcut, ipcMain, screen } from 'electron';
+import { BrowserWindow, globalShortcut, ipcMain, nativeTheme, screen } from 'electron';
 import { showMainWindow, getMainWindow, lockDownNavigation, prefersDarkTheme } from './window.js';
 import { RENDERER_DIR, QUICK_NOTE_PRELOAD_FILE } from './paths.js';
 
@@ -30,14 +30,38 @@ function cornerBounds() {
   };
 }
 
+// What the window takes from the app settings: language, theme, accent and "format while typing"
+function windowSettings() {
+  const settings = readSettings() || {};
+  return {
+    lang: settings.language === 'en' ? 'en' : 'tr',
+    theme: prefersDarkTheme(settings) ? 'dark' : 'light',
+    accent: /^#[0-9a-f]{6}$/i.test(settings.accentColor || '') ? settings.accentColor : '',
+    autoFormat: settings.autoFormat === false ? '0' : '1',
+  };
+}
+
+// The --surface colors, so nothing flashes before the page paints
+const backgroundFor = (theme) => (theme === 'dark' ? '#1b1b1b' : '#ffffff');
+
+// The settings changed (or the system's theme, when it is followed): an open window follows them
+function refreshQuickNote() {
+  const win = quickWindow;
+  if (!win || win.isDestroyed()) return;
+  const current = windowSettings();
+  win.setBackgroundColor(backgroundFor(current.theme));
+  win.webContents.send('quick-note:settings', current);
+}
+
 function openQuickNote() {
   if (quickWindow) {
+    // Shown again: with the settings as they are now
+    refreshQuickNote();
     quickWindow.show();
     quickWindow.focus();
     return;
   }
-  const settings = readSettings() || {};
-  const dark = prefersDarkTheme(settings);
+  const query = windowSettings();
   quickWindow = new BrowserWindow({
     ...cornerBounds(),
     frame: false,
@@ -52,8 +76,7 @@ function openQuickNote() {
     skipTaskbar: true,
     show: false,
     title: 'Capnote',
-    // The --surface colors, so nothing flashes before the page paints
-    backgroundColor: dark ? '#1b1b1b' : '#ffffff',
+    backgroundColor: backgroundFor(query.theme),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -63,14 +86,7 @@ function openQuickNote() {
   // Above other always-on-top windows too, as a sticky note
   quickWindow.setAlwaysOnTop(true, 'floating');
   lockDownNavigation(quickWindow);
-  quickWindow.loadFile(path.join(RENDERER_DIR, 'quick-note.html'), {
-    query: {
-      lang: settings.language === 'en' ? 'en' : 'tr',
-      theme: dark ? 'dark' : 'light',
-      accent: /^#[0-9a-f]{6}$/i.test(settings.accentColor || '') ? settings.accentColor : '',
-      autoFormat: settings.autoFormat === false ? '0' : '1',
-    },
-  });
+  quickWindow.loadFile(path.join(RENDERER_DIR, 'quick-note.html'), { query });
   const win = quickWindow;
   win.once('ready-to-show', () => {
     win.show();
@@ -109,6 +125,8 @@ function setQuickNoteShortcut(enabled) {
 
 function registerQuickNoteIpc({ settings } = {}) {
   if (settings) readSettings = settings;
+  // The system's theme changed: a window that follows it changes with it
+  nativeTheme.on('updated', refreshQuickNote);
   ipcMain.handle('quick-note-shortcut:set', (event, enabled) => setQuickNoteShortcut(!!enabled));
   ipcMain.handle('quick-note-shortcut:get', () => ({
     enabled: globalShortcut.isRegistered(ACCELERATOR),
@@ -148,6 +166,7 @@ export {
   setQuickNoteShortcut,
   registerQuickNoteIpc,
   openQuickNote,
+  refreshQuickNote,
   isQuickNoteShortcutOn,
   onQuickNoteShortcutChange,
 };
