@@ -589,16 +589,16 @@ button.profile-avatar:hover {
   display: none;
 }
 
-/* A count and its page's title icon share one vivid color: to-dos purple, routines green,
+/* A count and its page's title icon share one vivid color: to-dos yellow, routines blue,
    reminders red (brighter than the app's muted tones, so a count catches the eye) */
 #todosCount,
 #todosScreen .page-icon {
-  --tone: #a855f7;
+  --tone: #eab308;
 }
 
 #routinesCount,
 #routinesScreen .page-icon {
-  --tone: #22c55e;
+  --tone: #3b82f6;
 }
 
 #activeNotificationsCount,
