@@ -224,7 +224,7 @@
 }
 
 /* The same box as a task in a note (03-previews.css), level with the text's first line by the
-   same rule: its middle on the middle of the small letters. An
+   same rule: its middle halfway between the capitals' middle and the small letters' middle. An
    odd size: a 16px box can only sit half a pixel above or below that middle on the screen. */
 .task-group-list .task-row input[type='checkbox'] {
   font: inherit;
@@ -232,7 +232,7 @@
   width: 15px;
   height: 15px;
   border-radius: 4px;
-  margin-top: calc(0.5lh + 0.0908em - 7.5px);
+  margin-top: calc(0.5lh + 0.0455em - 7.5px);
 }
 
 .task-row span {
