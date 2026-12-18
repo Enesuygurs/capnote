@@ -138,6 +138,31 @@ export class EditorInsertFeature {
           if (!n.contains(e.target)) n.classList.remove('selected');
         });
       });
+      // A selected image goes with Delete or Backspace; the caret stays where it was
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const picked = this.richEditor?.querySelector('.img-wrap.selected');
+          if (!picked || !this.richEditor.offsetParent) return;
+          const field = document.activeElement;
+          if (field && field !== this.richEditor && field.closest('input, textarea, select'))
+            return;
+          e.preventDefault();
+          e.stopPropagation();
+          const caret = document.createRange();
+          caret.setStartBefore(picked);
+          caret.collapse(true);
+          picked.remove();
+          this.richEditor.focus();
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(caret);
+          this.trackContentChanges();
+        },
+        true
+      );
     }
   }
 

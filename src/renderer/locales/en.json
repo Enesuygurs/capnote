@@ -356,6 +356,7 @@
     "openNote": "Open the note",
     "newTask": "New task",
     "looseTitle": "Tasks without a note",
+    "addLooseTask": "Add a task",
     "removeTask": "Remove the task",
     "draftTitle": "Title (optional; with a title a note is created)",
     "draftTask": "Task",

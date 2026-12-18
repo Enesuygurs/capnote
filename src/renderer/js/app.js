@@ -548,7 +548,10 @@ export class CapnoteApp {
       const start = value.lastIndexOf('\n', pos - 1) + 1;
       let end = value.indexOf('\n', pos);
       if (end < 0) end = value.length;
-      if (start !== end) area.setSelectionRange(start, end);
+      if (start === end) return;
+      area.setSelectionRange(start, end);
+      // The copy takes the line; the caret goes back where it was, so no selection shows
+      this.afterLineCopy(() => area.setSelectionRange(pos, pos));
       return;
     }
     const sel = window.getSelection();
@@ -564,8 +567,29 @@ export class CapnoteApp {
     const sub = [...block.children].find((c) => c.matches('ul, ol'));
     if (sub) range.setEndBefore(sub);
     if (!range.toString().trim()) return;
+    const caret = sel.getRangeAt(0).cloneRange();
     sel.removeAllRanges();
     sel.addRange(range);
+    this.afterLineCopy(() => {
+      sel.removeAllRanges();
+      sel.addRange(caret);
+    });
+  }
+
+  // Runs restore once the copy has read the selection: at the end of the copy event when the
+  // note's own copy filled the clipboard, else right after the browser's copy (before a paint)
+  afterLineCopy(restore) {
+    let done = false;
+    const run = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener('copy', onCopy);
+      restore();
+    };
+    const onCopy = (e) => e.defaultPrevented && run();
+    window.addEventListener('copy', onCopy);
+    // No copy came (the key was taken elsewhere)
+    setTimeout(run, 0);
   }
 
   // Window controls, main buttons and events sent by the main process

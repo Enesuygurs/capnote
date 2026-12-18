@@ -93,8 +93,10 @@ export class TodosFeature {
     // Tasks being written stay above everything while the page is drawn again
     if (this._taskDraft) box.appendChild(this._taskDraft);
     const loose = (this.looseTasks || []).filter((t) => this.showDoneTasks || !t.done);
-    if (loose.length) box.appendChild(this.looseTaskGroup(loose));
-    if (!groups.length && !loose.length) {
+    // The group stays while it has tasks, all done too: more are added to it at its foot
+    const hasLoose = (this.looseTasks || []).length > 0;
+    if (hasLoose) box.appendChild(this.looseTaskGroup(loose));
+    if (!groups.length && !hasLoose) {
       if (this._taskDraft) return;
       box.appendChild(this.tasksEmptyState());
       return;
@@ -223,7 +225,36 @@ export class TodosFeature {
       });
       list.appendChild(row);
     });
+    list.appendChild(this.looseTaskAddRow());
     return section;
+  }
+
+  // The last row of the tasks without a note: a task typed there and Enter adds it to them
+  looseTaskAddRow() {
+    const row = document.createElement('div');
+    row.className = 'task-row task-draft-row task-add-row';
+    row.innerHTML = '<i class="fas fa-plus"></i><input type="text" maxlength="500">';
+    const field = row.querySelector('input');
+    field.placeholder = i18n.t('todos.addLooseTask');
+    field.addEventListener('keydown', async (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      const text = field.value.trim();
+      if (!text) return;
+      this.looseTasks = this.looseTasks || [];
+      this.looseTasks.push({
+        id: this.newId(),
+        text,
+        done: false,
+        createdAt: new Date().toISOString(),
+      });
+      await this.saveLooseTasks();
+      this.updateTodosCount();
+      this.renderTodosSections();
+      // Ready for the next one
+      this.todosSectionsContainer?.querySelector('.task-add-row input')?.focus();
+    });
+    return row;
   }
 
   // "Yeni görev": a group like a note's at the top, its title and tasks typed in place. With a
