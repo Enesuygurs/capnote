@@ -1455,6 +1455,22 @@
   pointer-events: none;
 }
 
+.task-add-row {
+  align-items: center;
+}
+
+.task-add-row:hover {
+  background: transparent;
+}
+
+/* In the checkbox's place, as wide as one */
+.task-add-row i {
+  width: 16px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
 .task-draft-actions {
   display: flex;
   justify-content: flex-end;

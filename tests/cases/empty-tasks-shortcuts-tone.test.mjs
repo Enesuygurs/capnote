@@ -1,5 +1,6 @@
 // The tasks page with nothing to show: its picture, title and two buttons in the middle of the
-// page (and "all done" when the only tasks are done); the settings' shortcuts tab; the open
+// page (and "all done" when the only tasks are done; done tasks without a note keep their
+// group to add more to); the settings' shortcuts tab; the open
 // note's folder color following a color change at once
 
 export async function run() {
@@ -19,11 +20,27 @@ export async function run() {
     centered: Math.abs(top - body.top - (body.bottom - bottom)) <= 2,
   };
 
-  // Only done tasks: the page says they are all done
-  a.looseTasks = [{ id: 't1', text: 'Bitti', done: true, createdAt: new Date().toISOString() }];
+  // Only a note's done tasks: the page says they are all done
+  const now = new Date().toISOString();
+  const doneNote = {
+    id: 'done-note',
+    title: 'Bitti',
+    content: '<div class="checklist">' + a.checklistItemHtml('Bitti') + '</div>',
+    createdAt: now,
+    updatedAt: now,
+    tags: [],
+  };
+  a.notes.push(doneNote);
+  a.setTaskDone?.(doneNote, a.tasksOfNote(doneNote)[0], true);
   a.renderTodosSections();
   result.allDone = empty()?.querySelector('h3').textContent;
+
+  // Done tasks without a note keep their group, with a row to add more to it
+  a.looseTasks = [{ id: 't1', text: 'Bitti', done: true, createdAt: now }];
+  a.renderTodosSections();
+  result.looseKept = !!document.querySelector('.task-group.is-loose .task-add-row input');
   a.looseTasks = [];
+  a.notes = a.notes.filter((n) => n !== doneNote);
   a.renderTodosSections();
 
   // The shortcuts tab
@@ -68,6 +85,7 @@ export const expected = {
   buttons: ['İlk görevi ekle', 'Bir nota görev ekle'],
   centered: true,
   allDone: 'Tüm görevler tamamlandı',
+  looseKept: true,
   shortcuts: {
     shown: true,
     groups: ['Genel', 'Açık not', 'Editör', 'Her yerde'],

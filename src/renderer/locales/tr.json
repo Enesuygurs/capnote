@@ -356,6 +356,7 @@
     "openNote": "Notu aç",
     "newTask": "Yeni görev",
     "looseTitle": "Notsuz görevler",
+    "addLooseTask": "Görev ekle",
     "removeTask": "Görevi kaldır",
     "draftTitle": "Başlık (isteğe bağlı; girilirse not oluşturulur)",
     "draftTask": "Görev",
