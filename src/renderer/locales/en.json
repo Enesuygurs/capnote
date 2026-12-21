@@ -606,7 +606,21 @@
     "no_weather": "No note has the weather yet",
     "wordsTotal": "{count} words in 12 months",
     "dayNo_mood": "No mood chosen for this day",
-    "dayNo_weather": "No weather chosen for this day"
+    "dayNo_weather": "No weather chosen for this day",
+    "flowTitle": "The day so far",
+    "flow_write": "Writing",
+    "flow_routine": "Routine",
+    "flow_reminder": "Reminder",
+    "flowNow": "Now",
+    "flowEmpty": "Nothing written yet today",
+    "flowWords": "+{count} words",
+    "flowDone": "Done",
+    "flowWaiting": "Waiting",
+    "flowInMinutes": "in {count} min",
+    "flowInHours": "in {count} h",
+    "flowFootWords": "{count} words written",
+    "flowFootRoutines": "Routines {done}/{count}",
+    "flowFootReminders": "{count} reminders"
   },
   "noteTemplates": {
     "choose": "New note from a template",
@@ -944,5 +958,21 @@
     "nextUp": "Next: {name}, {when}",
     "resume": "Resume",
     "open": "Go to routines"
+  },
+  "calendarPage": {
+    "title": "Calendar",
+    "summary": "{notes} notes · {days} days written · {reminders} reminders",
+    "legend_note": "Note",
+    "legend_reminder": "Reminder",
+    "legend_routine": "Routine",
+    "more": "+{count} more",
+    "factNotes": "notes",
+    "factWords": "words",
+    "factRoutines": "routines",
+    "notes": "Notes",
+    "reminders": "Reminders",
+    "routines": "Routines done",
+    "edited": "Edited",
+    "emptyDay": "Nothing on this day"
   }
 }

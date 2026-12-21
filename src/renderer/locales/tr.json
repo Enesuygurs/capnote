@@ -606,7 +606,21 @@
     "no_weather": "Henüz hava durumu seçilmiş not yok",
     "wordsTotal": "{count} kelime, son 12 ay",
     "dayNo_mood": "Bu gün için ruh hali seçilmemiş",
-    "dayNo_weather": "Bu gün için hava durumu seçilmemiş"
+    "dayNo_weather": "Bu gün için hava durumu seçilmemiş",
+    "flowTitle": "Günün akışı",
+    "flow_write": "Yazı",
+    "flow_routine": "Rutin",
+    "flow_reminder": "Hatırlatma",
+    "flowNow": "Şimdi",
+    "flowEmpty": "Bugün henüz bir şey yazılmadı",
+    "flowWords": "+{count} kelime",
+    "flowDone": "Tamamlandı",
+    "flowWaiting": "Bekliyor",
+    "flowInMinutes": "{count} dk sonra",
+    "flowInHours": "{count} sa sonra",
+    "flowFootWords": "{count} kelime yazıldı",
+    "flowFootRoutines": "Rutinler {done}/{count}",
+    "flowFootReminders": "{count} hatırlatma"
   },
   "noteTemplates": {
     "choose": "Şablondan yeni not",
@@ -944,5 +958,21 @@
     "nextUp": "Sıradaki: {name}, {when}",
     "resume": "Sürdür",
     "open": "Rutinlere git"
+  },
+  "calendarPage": {
+    "title": "Takvim",
+    "summary": "{notes} not · {days} yazılan gün · {reminders} hatırlatma",
+    "legend_note": "Not",
+    "legend_reminder": "Hatırlatma",
+    "legend_routine": "Rutin",
+    "more": "+{count} daha",
+    "factNotes": "not",
+    "factWords": "kelime",
+    "factRoutines": "rutin",
+    "notes": "Notlar",
+    "reminders": "Hatırlatmalar",
+    "routines": "Tamamlanan rutinler",
+    "edited": "Düzenlendi",
+    "emptyDay": "Bu günde kayıt bulunmuyor"
   }
 }

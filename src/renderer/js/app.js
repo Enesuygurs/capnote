@@ -21,6 +21,7 @@ import { ProfileFeature } from './features/profile.js';
 import { RailFeature } from './features/rail.js';
 import { DeletedNotesFeature } from './features/deleted-notes.js';
 import { GalleryFeature } from './features/gallery.js';
+import { CalendarPageFeature } from './features/calendar-page.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { RoutinesFeature } from './features/routines.js';
@@ -138,6 +139,7 @@ export class CapnoteApp {
     this.setupRail();
     this.setupDeletedNotes();
     this.setupGallery();
+    this.setupCalendarPage();
     // The older to-do page's tasks move into a note (the tasks page reads the notes)
     await this.migrateTodoSections();
     window.electronAPI?.setLanguage?.(i18n.getLanguage());
@@ -847,6 +849,7 @@ applyFeatures(CapnoteApp, [
   RailFeature,
   DeletedNotesFeature,
   GalleryFeature,
+  CalendarPageFeature,
   NotificationsFeature,
   TodosFeature,
   RoutinesFeature,
