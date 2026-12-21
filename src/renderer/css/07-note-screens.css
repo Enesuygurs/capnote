@@ -385,8 +385,8 @@
 .dashboard .page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* Today's card, the figures, the last year's map, then the cards */
-  grid-template-rows: auto auto auto minmax(656px, 1fr);
+  /* Today's card, the figures, the list of today, the last year's map, then the cards */
+  grid-template-rows: auto auto auto auto minmax(656px, 1fr);
 }
 
 /* Today: a greeting with the day and the streak, what waits today in its pages' colors, a new
@@ -465,10 +465,10 @@
 
 .dashboard-grid {
   display: grid;
-  /* Both rows split in the middle, so the cards line up; the calendar grows with the window in
-     both directions, so its days stay near square */
+  /* Both rows split in the middle, so the cards line up; the calendar and the chart take the room
+     the window gives (the calendar's days stay near square), mood and weather only their own */
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(400px, 1.4fr) minmax(240px, 1fr);
+  grid-template-rows: minmax(400px, 1fr) auto;
   gap: var(--space-4);
   min-height: 0;
 }
@@ -522,7 +522,8 @@
     height: 300px;
   }
 
-  .dashboard-grid .calendar-card {
+  .dashboard-grid .calendar-card,
+  .dashboard-side .card {
     height: auto;
   }
 }
