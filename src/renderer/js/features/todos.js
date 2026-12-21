@@ -134,6 +134,16 @@ export class TodosFeature {
         this.setTaskGroupFolded(note.id, now);
         label();
       });
+      // A note in a folder: its icon and count in the folder's color, the folder's name beside it
+      const folder = note.folderId ? this.folderById?.(note.folderId) : null;
+      if (folder) {
+        section.classList.add('has-folder');
+        section.style.setProperty('--group-tone', this.safeColor(folder.color));
+        const place = document.createElement('span');
+        place.className = 'task-group-folder';
+        place.textContent = this.folderDisplayName?.(folder) || folder.name;
+        name.after(place);
+      }
       this.setTaskGroupProgress(section, all.length - open, all.length);
       const list = section.querySelector('.task-group-list');
       tasks.forEach((task) => {
@@ -157,13 +167,12 @@ export class TodosFeature {
     });
   }
 
-  // A group's progress at the right of its bar: a thin bar filled by the share done, and "1/3"
+  // A group's progress at the right of its bar: "1/3" in a pill
   setTaskGroupProgress(section, done, total) {
     const small = section.querySelector('.task-group-title small');
     small.className = 'task-group-progress';
-    small.innerHTML = '<span class="task-group-bar"><span></span></span><span></span>';
-    small.firstChild.firstChild.style.width = `${total ? (done / total) * 100 : 0}%`;
-    small.lastChild.textContent = `${done}/${total}`;
+    small.innerHTML = '<span class="task-group-count"></span>';
+    small.firstChild.textContent = `${done}/${total}`;
     small.title = i18n.t('todos.progress', { done, total });
   }
 
