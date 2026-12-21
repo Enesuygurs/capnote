@@ -1627,3 +1627,271 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   padding-left: var(--doc-pad);
   padding-right: 12px;
 }
+
+/* ============ Today's list, on the overview ============
+   Under the figures: the open tasks at the left (each with its note at the right, a dot in the
+   note's folder color), a line, then the routines of the day (their last seven days as small
+   squares in the routine's color) and the reminders still to come today */
+.agenda-card {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.agenda-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.agenda-date {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.agenda-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.agenda-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.agenda-side {
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--divider);
+}
+
+/* A part's name in small capitals and its count in a pill of the accent */
+.agenda-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.agenda-label:not(:first-child) {
+  margin-top: var(--space-4);
+}
+
+.agenda-label b {
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  color: var(--accent-color);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.agenda-empty {
+  margin: 4px 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* A task: the box as on the tasks page, its text on one line, its note at the right */
+.agenda-task {
+  align-items: center;
+  margin: 0 calc(var(--space-2) * -1);
+}
+
+.agenda-task input[type='checkbox'] {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border-radius: 4px;
+}
+
+.agenda-task > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda-source {
+  flex: none;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.agenda-source.has-folder::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--source-tone);
+  vertical-align: 1px;
+}
+
+.agenda-more {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 0;
+  color: var(--accent-color);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.agenda-more:hover {
+  text-decoration: underline;
+}
+
+/* A routine: a round check in its color, its name, its last seven days */
+.agenda-routine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 6px 0;
+}
+
+.agenda-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 60%, var(--divider));
+  color: transparent;
+  font-size: 9px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.agenda-check:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+
+.agenda-routine.is-done .agenda-check {
+  border-color: var(--tone);
+  background: var(--tone);
+  color: #fff;
+}
+
+.agenda-routine-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.agenda-routine.is-done .agenda-routine-name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.agenda-trail {
+  flex: none;
+  display: flex;
+  gap: 3px;
+}
+
+.agenda-trail i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-muted) 16%, transparent);
+}
+
+.agenda-trail i.is-done {
+  background: var(--tone);
+}
+
+.agenda-trail i.is-missed {
+  background: color-mix(in srgb, var(--tone) 24%, transparent);
+}
+
+.agenda-trail i.is-open {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+
+.agenda-trail i.is-none {
+  opacity: 0.5;
+}
+
+/* A reminder: on a soft tint of the reminders' red, its note's title and its time; it opens the
+   note */
+.agenda-reminder {
+  --tone: #f43f5e;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.agenda-reminder:hover {
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+
+.agenda-reminder + .agenda-reminder {
+  margin-top: 6px;
+}
+
+.agenda-reminder-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  color: var(--tone);
+  font-size: 12px;
+}
+
+.agenda-reminder-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.agenda-reminder-time {
+  flex: none;
+  color: var(--tone);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A narrow page: the routines and reminders under the tasks */
+@container (max-width: 700px) {
+  .agenda-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .agenda-side {
+    padding: var(--space-4) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+}

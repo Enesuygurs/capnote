@@ -6,6 +6,8 @@ import { i18n } from '../i18n.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTHS_CHARTED = 12;
+// The open tasks shown on the overview's list of today (the rest: "N more tasks")
+const AGENDA_TASKS = 5;
 
 export class DashboardFeature {
   // "Now" for the overview; tests set dashboardToday to see a fixed day
@@ -98,6 +100,7 @@ export class DashboardFeature {
     });
     this.renderStatTiles();
     this.renderTodayCard();
+    this.renderAgendaCard();
     // The calendar draws the chosen day's notes and the mood and weather cards with it
     this.renderCalendar();
     this.renderWordsChart();
@@ -213,6 +216,166 @@ export class DashboardFeature {
     const add = card.querySelector('.today-new');
     add.querySelector('span').textContent = i18n.t('dashboard.todayNewNote');
     add.addEventListener('click', () => this.createNewNote());
+  }
+
+  // Today's list, under the figures: at the left the open tasks (the first five, each with its
+  // note, in its folder's color; ticked here, ticked in the note), at the right the routines of
+  // the day (ticked here, their last seven days beside them) and the reminders still to come today
+  renderAgendaCard() {
+    const card = document.getElementById('agendaCard');
+    if (!card) return;
+    const locale = this.getLocale();
+    const now = this.dashboardNow();
+    const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const today = dayStart(now).getTime();
+    const isToday = (d) => !!d && dayStart(d).getTime() === today;
+    card.innerHTML = `<div class="agenda-head"><h3 class="year-title"></h3><span class="agenda-date"></span></div><div class="agenda-body"><div class="agenda-col agenda-tasks"></div><div class="agenda-col agenda-side"></div></div>`;
+    card.querySelector('.year-title').textContent = i18n.t('dashboard.agendaTitle');
+    card.querySelector('.agenda-date').textContent = now.toLocaleDateString(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+    const label = (key, count) => {
+      const head = document.createElement('div');
+      head.className = 'agenda-label';
+      head.innerHTML = '<span></span><b></b>';
+      head.firstChild.textContent = i18n.t(key);
+      head.lastChild.textContent = count;
+      return head;
+    };
+    const redraw = (delay = 0) =>
+      setTimeout(() => {
+        this.renderAgendaCard();
+        this.renderTodayCard();
+      }, delay);
+
+    // The open tasks: the notes' (the latest edited note first), then those without a note
+    const open = [];
+    this.taskNotes()
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+      .forEach((note) =>
+        this.tasksOfNote(note)
+          .filter((t) => !t.done && t.text)
+          .forEach((task) => open.push({ note, task }))
+      );
+    (this.looseTasks || []).filter((t) => !t.done).forEach((task) => open.push({ task }));
+    const tasks = card.querySelector('.agenda-tasks');
+    tasks.appendChild(label('dashboard.agendaTasks', open.length));
+    if (!open.length) {
+      const none = document.createElement('p');
+      none.className = 'agenda-empty';
+      none.textContent = i18n.t('dashboard.agendaNoTasks');
+      tasks.appendChild(none);
+    }
+    open.slice(0, AGENDA_TASKS).forEach(({ note, task }) => {
+      const row = document.createElement('label');
+      row.className = 'task-row agenda-task';
+      if (task.priority) row.dataset.priority = task.priority;
+      row.innerHTML = '<input type="checkbox"><span></span><small class="agenda-source"></small>';
+      row.querySelector('span').textContent = task.text;
+      const source = row.querySelector('.agenda-source');
+      const folder = note?.folderId ? this.folderById?.(note.folderId) : null;
+      if (folder) source.style.setProperty('--source-tone', this.safeColor(folder.color));
+      source.classList.toggle('has-folder', !!folder);
+      source.textContent = note ? this.displayTitle(note) : i18n.t('dashboard.agendaLoose');
+      const box = row.querySelector('input');
+      box.addEventListener('change', async () => {
+        row.classList.toggle('is-done', box.checked);
+        if (note) await this.setTaskDone(note, task, box.checked);
+        else {
+          task.done = box.checked;
+          await this.saveLooseTasks();
+          this.updateTodosCount();
+          this.renderTodosSections?.();
+        }
+        redraw(450);
+      });
+      tasks.appendChild(row);
+    });
+    if (open.length > AGENDA_TASKS) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'agenda-more';
+      more.textContent = i18n.t('dashboard.agendaMoreTasks', {
+        count: open.length - AGENDA_TASKS,
+      });
+      more.addEventListener('click', () => document.getElementById('todosNav')?.click());
+      tasks.appendChild(more);
+    }
+
+    // The routines of the day: one waiting, or one whose turn is today
+    const side = card.querySelector('.agenda-side');
+    const plan = (this.routines || [])
+      .filter((r) => !r.paused)
+      .map((r) => ({ r, state: this.routineState(r, now) }))
+      .filter(
+        ({ state }) =>
+          (state.current && !state.done) || isToday(state.current) || isToday(state.next)
+      );
+    // The pill counts the ticked ones among those shown
+    const doneToday = plan.filter(({ state }) => state.done).length;
+    side.appendChild(label('dashboard.agendaRoutines', `${doneToday}/${plan.length}`));
+    if (!plan.length) {
+      const none = document.createElement('p');
+      none.className = 'agenda-empty';
+      none.textContent = i18n.t('dashboard.agendaNoRoutines');
+      side.appendChild(none);
+    }
+    plan.forEach(({ r, state }) => {
+      const row = document.createElement('div');
+      row.className = `agenda-routine tone-${r.tone}`;
+      row.classList.toggle('is-done', state.done);
+      row.innerHTML =
+        '<button type="button" class="agenda-check"><i class="fas fa-check"></i></button><span class="agenda-routine-name"></span><span class="agenda-trail" aria-hidden="true"></span>';
+      row.querySelector('.agenda-routine-name').textContent = r.name;
+      const check = row.querySelector('.agenda-check');
+      check.disabled = !state.current;
+      const text = i18n.t(state.done ? 'routines.undo' : 'routines.markDone');
+      check.title = text;
+      check.setAttribute('aria-label', text);
+      check.setAttribute('aria-pressed', String(state.done));
+      check.addEventListener('click', async () => {
+        await this.toggleRoutineDone(r.id);
+        redraw();
+      });
+      const trail = row.querySelector('.agenda-trail');
+      state.trail.forEach((s) => {
+        const day = document.createElement('i');
+        day.className = `is-${s}`;
+        trail.appendChild(day);
+      });
+      side.appendChild(row);
+    });
+
+    // The reminders still to come today, the soonest first
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const reminders = (this.reminders || [])
+      .filter((r) => {
+        const at = new Date(r.datetime);
+        return !r.dismissed && at > now && at < end;
+      })
+      .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+    if (!reminders.length) return;
+    side.appendChild(label('dashboard.agendaReminders', reminders.length));
+    reminders.forEach((r) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'agenda-reminder';
+      row.innerHTML =
+        '<span class="agenda-reminder-icon"><i class="fas fa-bell"></i></span><span class="agenda-reminder-title"></span><b class="agenda-reminder-time"></b>';
+      row.querySelector('.agenda-reminder-title').textContent = this.titleForNote(
+        r.noteId,
+        r.noteTitle
+      );
+      row.querySelector('.agenda-reminder-time').textContent = new Date(
+        r.datetime
+      ).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+      const note = this.notes.find((n) => n.id === r.noteId);
+      if (note) row.addEventListener('click', () => this.selectNote(note));
+      else row.disabled = true;
+      side.appendChild(row);
+    });
   }
 
   // The last year, a square per day with the weeks as columns (Monday on top), today last: the
