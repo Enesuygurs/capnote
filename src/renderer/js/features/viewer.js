@@ -628,6 +628,43 @@ export class ViewerFeature {
     box.title = i18n.t('props.reminder');
   }
 
+  // The bar over the note: its folders, each a tag in its color (a note in no folder: "Notes"),
+  // then its title
+  renderViewerCrumb(note) {
+    const crumb = document.getElementById('viewerCrumb');
+    if (!crumb) return;
+    crumb.replaceChildren();
+    const folders = note.folderId ? [...(this.folderChain?.(note.folderId) || [])].reverse() : [];
+    const parts = folders.filter((f) => f.name);
+    const chevron = () => {
+      const sep = document.createElement('i');
+      sep.className = 'fas fa-chevron-right viewer-crumb-sep';
+      return sep;
+    };
+    if (parts.length) {
+      parts.forEach((f) => {
+        const tag = document.createElement('span');
+        tag.className = 'viewer-crumb-folder';
+        tag.style.setProperty('--crumb-tone', this.safeColor(f.color));
+        const dot = document.createElement('i');
+        dot.className = 'viewer-crumb-dot';
+        tag.append(dot, this.folderDisplayName?.(f) || f.name);
+        crumb.append(tag, chevron());
+      });
+    } else {
+      const tag = document.createElement('span');
+      tag.className = 'viewer-crumb-folder is-plain';
+      tag.textContent = i18n.t('nav.notes');
+      crumb.append(tag, chevron());
+    }
+    const title = document.createElement('span');
+    title.className = 'viewer-crumb-title';
+    const locked = this.isNoteLockedForView?.(note);
+    title.textContent =
+      (locked ? this.displayTitle(note) : note.title) || i18n.t('messages.untitledNote');
+    crumb.append(title);
+  }
+
   // Above the title: the note's folder (a small square in its color and its name) and when it was
   // last edited ("Edited 2 hours ago")
   renderViewerPlace(note, updatedDate) {
@@ -647,6 +684,7 @@ export class ViewerFeature {
         viewer?.style.setProperty('--folder-tone', this.safeColor(folder.color));
       } else viewer?.style.removeProperty('--folder-tone');
     }
+    this.renderViewerCrumb(note);
     const edited = document.getElementById('viewerEdited');
     if (!edited) return;
     const seconds = (Date.now() - updatedDate.getTime()) / 1000;
