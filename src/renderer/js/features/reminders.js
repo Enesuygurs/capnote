@@ -418,8 +418,7 @@ export class RemindersFeature {
         ) {
           window.electronAPI
             .showNativeNotification({
-              title: this.notificationTitle({ kind, noteId: reminder.noteId, noteTitle }),
-              body: '',
+              ...this.reminderNoticeText(kind, noteTitle),
               // A second reminder at the same moment makes no sound of its own
               silent: silent || hasNotification,
               notificationId: nid,

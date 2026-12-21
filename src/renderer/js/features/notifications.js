@@ -27,10 +27,10 @@ export class NotificationsFeature {
     if (n.kind === 'test') return i18n.t('messages.testNotificationTitle');
     // A routine's turn is titled "Routines", its text is the routine's name (see routineNoticeText)
     if (n.kind === 'routineDue' || n.kind === 'routineMissed') return i18n.t('routines.title');
-    const title = this.titleForNote(n.noteId, n.noteTitle);
-    if (n.kind === 'reminderDue') return `${i18n.t('messages.reminderPrefix')} ${title}`;
-    if (n.kind === 'reminderMissed') return `${i18n.t('messages.reminderMissed')} ${title}`;
-    return title;
+    // A reminder is titled "Reminders", its text is the note's title (see reminderNoticeText)
+    if (n.kind === 'reminderDue' || n.kind === 'reminderMissed')
+      return i18n.t('notifications.remindersTitle');
+    return this.titleForNote(n.noteId, n.noteTitle);
   }
 
   // A routine's turn: the title "Routines", and below it the routine's name ("Missed routine: <name>"
@@ -40,12 +40,21 @@ export class NotificationsFeature {
     return { title: i18n.t('routines.title'), body };
   }
 
-  // A reminder needs no text below its title; a routine's turn shows its name there
+  // A reminder: the title "Reminders", and below it the note's title ("Missed reminder: <note>"
+  // when the app was not running at the time)
+  reminderNoticeText(kind, noteTitle) {
+    const body =
+      kind === 'reminderMissed' ? `${i18n.t('messages.reminderMissed')} ${noteTitle}` : noteTitle;
+    return { title: i18n.t('notifications.remindersTitle'), body };
+  }
+
+  // Below the title: the reminder's note, or the routine's name
   notificationMessage(n) {
     if (n.kind === 'test') return i18n.t('messages.testNotificationBody');
     if (n.kind === 'routineDue' || n.kind === 'routineMissed')
       return this.routineNoticeText(n.kind, n.noteTitle).body;
-    if (['reminderDue', 'reminderMissed'].includes(n.kind)) return '';
+    if (n.kind === 'reminderDue' || n.kind === 'reminderMissed')
+      return this.reminderNoticeText(n.kind, this.titleForNote(n.noteId, n.noteTitle)).body;
     return n.message || '';
   }
 
