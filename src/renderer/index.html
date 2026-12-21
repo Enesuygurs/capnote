@@ -656,36 +656,10 @@
 
         <!-- Note viewer -->
         <div id="noteViewer" class="note-viewer hidden">
-          <div class="page-header viewer-header">
-            <div class="page-heading">
-              <h2 id="viewerTitle" class="page-title"></h2>
-              <!-- The note's tags, under its title -->
-              <div id="viewerTags" class="viewer-tags"></div>
-              <div class="page-meta viewer-meta">
-                <!-- When the note was written and edited; if it has a mood, a weather or a
-                     reminder, they take turns with those every few seconds -->
-                <span id="viewerMetaSwap" class="viewer-meta-swap">
-                  <span class="viewer-meta-dates">
-                    <span id="viewerFolder" class="viewer-folder"></span>
-                    <span id="viewerDate"></span>
-                    <span id="viewerEdited" class="viewer-edited"></span>
-                  </span>
-                  <span class="viewer-meta-props hidden">
-                    <span id="viewerMood" class="viewer-prop"></span>
-                    <span id="viewerWeather" class="viewer-prop"></span>
-                    <span id="viewerReminder" class="viewer-prop viewer-reminder"></span>
-                  </span>
-                </span>
-                <button id="viewerFile" class="chip viewer-file hidden" type="button">
-                  <i class="fas fa-file"></i>
-                  <span></span>
-                </button>
-                <span id="viewerArchived" class="chip viewer-archived hidden">
-                  <i class="fas fa-box-archive"></i>
-                  <span data-i18n="archive.badge">Arşiv</span>
-                </span>
-              </div>
-            </div>
+          <!-- A bar across the top: where the note is (its folders, then its title) and its
+               actions -->
+          <div class="viewer-bar">
+            <nav id="viewerCrumb" class="viewer-crumb"></nav>
             <div class="page-actions viewer-actions">
               <button id="favoriteViewBtn" class="btn-icon" data-i18n-title="titles.favorite">
                 <i class="fas fa-heart"></i>
@@ -733,6 +707,37 @@
                     <span data-i18n="archive.archive">Arşivle</span>
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+          <div class="page-header viewer-header">
+            <div class="page-heading">
+              <h2 id="viewerTitle" class="page-title"></h2>
+              <!-- The note's tags, under its title -->
+              <div id="viewerTags" class="viewer-tags"></div>
+              <div class="page-meta viewer-meta">
+                <!-- When the note was written and edited; if it has a mood, a weather or a
+                     reminder, they take turns with those every few seconds -->
+                <span id="viewerMetaSwap" class="viewer-meta-swap">
+                  <span class="viewer-meta-dates">
+                    <span id="viewerFolder" class="viewer-folder"></span>
+                    <span id="viewerDate"></span>
+                    <span id="viewerEdited" class="viewer-edited"></span>
+                  </span>
+                  <span class="viewer-meta-props hidden">
+                    <span id="viewerMood" class="viewer-prop"></span>
+                    <span id="viewerWeather" class="viewer-prop"></span>
+                    <span id="viewerReminder" class="viewer-prop viewer-reminder"></span>
+                  </span>
+                </span>
+                <button id="viewerFile" class="chip viewer-file hidden" type="button">
+                  <i class="fas fa-file"></i>
+                  <span></span>
+                </button>
+                <span id="viewerArchived" class="chip viewer-archived hidden">
+                  <i class="fas fa-box-archive"></i>
+                  <span data-i18n="archive.badge">Arşiv</span>
+                </span>
               </div>
             </div>
           </div>

@@ -87,13 +87,14 @@ export class RailFeature {
 
   // ============ Where the note is, in the title bar ============
 
-  // The open note's folders and its title ("Work › Meeting notes"), at the left edge of the page;
-  // only for a note in a folder
+  // The note being edited: its folders and its title ("Work › Meeting notes"), at the left edge of
+  // the page; only for a note in a folder
   updateTitlebarCrumb() {
     const crumb = document.getElementById('titlebarCrumb');
     if (!crumb) return;
     const note = this.currentNote;
-    const onNote = ['viewer', 'editor'].includes(this.currentScreen) && note;
+    // The viewer shows the path in its own bar over the note
+    const onNote = this.currentScreen === 'editor' && note;
     crumb.replaceChildren();
     if (!onNote) return;
     const locked = this.isNoteLockedForView?.(note);

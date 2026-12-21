@@ -1335,8 +1335,8 @@
   position: relative;
   align-items: flex-start;
   min-height: 0;
-  /* The title clear of the buttons on its line (the buttons keep the column's room at the right) */
-  padding: 28px calc(var(--doc-pad) + 160px) 12px var(--doc-pad);
+  /* The buttons are in the bar above: the title has the column's full width */
+  padding: 24px var(--doc-pad) 12px;
   background: transparent;
   border-bottom: 0;
 }
@@ -1431,12 +1431,80 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   content: none;
 }
 
-/* The actions: quiet, in a row on the title's line (28px above the header, the 18px date line and
-   its 12px gap), the more menu last; as far from the right edge as the title is from the left */
+/* The bar over the note: where it is at the left (its folders as tags in their color, then its
+   title) and its actions at the right, a line under it */
+.note-viewer .viewer-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.viewer-crumb {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.viewer-crumb-folder {
+  --crumb-tone: var(--text-muted);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--crumb-tone) 14%, transparent);
+  color: color-mix(in srgb, var(--crumb-tone) 62%, var(--text-strong));
+  font-weight: 500;
+}
+
+.viewer-crumb-folder.is-plain {
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  color: var(--text-secondary);
+}
+
+.viewer-crumb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--crumb-tone);
+}
+
+.viewer-crumb-sep {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.viewer-crumb-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* The folder is in the bar: not again above the title */
+.note-viewer .viewer-folder {
+  display: none;
+}
+
+.note-viewer .viewer-meta-dates > #viewerDate::before {
+  content: none;
+}
+
+/* The actions: quiet, in a row at the bar's right, the more menu last */
 .note-viewer .viewer-actions {
-  position: absolute;
-  top: 58px;
-  right: var(--doc-pad);
+  flex: none;
   gap: 2px;
 }
 
