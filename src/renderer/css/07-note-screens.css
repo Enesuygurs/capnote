@@ -1896,3 +1896,301 @@ body.no-folder-glow .note-viewer.has-folder-tone {
     border-top: 1px solid var(--divider);
   }
 }
+
+/* ============ The day so far, beside today's list ============
+   The two cards side by side under the figures (one under the other on a narrow page) */
+.today-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  margin-bottom: var(--space-4);
+}
+
+.today-row > .card {
+  margin-bottom: 0;
+}
+
+/* Today's list at half the page: its parts one under the other */
+.agenda-card {
+  container-type: inline-size;
+}
+
+@container (max-width: 760px) {
+  .today-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.flow-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-5);
+}
+
+.flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* The kinds' colors: writing in the accent, routines green, reminders the reminders' red */
+.flow-card {
+  --flow-write: var(--accent-color);
+  --flow-routine: var(--tone-green);
+  --flow-reminder: #f43f5e;
+}
+
+.flow-legend,
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.flow-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flow-key::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--flow-write);
+}
+
+.flow-key.is-routine::before {
+  background: var(--flow-routine);
+}
+
+.flow-key.is-reminder::before {
+  background: var(--flow-reminder);
+}
+
+.flow-foot {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+/* The list: the time at the left, a line through the dots, the rows beside it */
+.flow-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-list::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 57px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--divider);
+}
+
+.flow-item,
+.flow-now,
+.flow-empty {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 28px minmax(0, 1fr);
+  align-items: center;
+  min-height: 40px;
+}
+
+.flow-now {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+
+.flow-time {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-dot {
+  justify-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--flow-write);
+  box-shadow: 0 0 0 3px var(--surface);
+  z-index: 1;
+}
+
+.flow-item.is-routine .flow-dot {
+  background: transparent;
+  border: 2px solid var(--tone, var(--flow-routine));
+}
+
+.flow-item.is-routine.is-done .flow-dot {
+  background: var(--tone, var(--flow-routine));
+}
+
+.flow-item.is-reminder .flow-dot {
+  background: var(--flow-reminder);
+}
+
+.flow-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+}
+
+/* Writing: on a soft tint of the accent, its note's folder and the hours under the title */
+.flow-item.is-write .flow-body {
+  margin: 3px 0;
+  background: color-mix(in srgb, var(--flow-write) 9%, transparent);
+}
+
+.flow-item.is-link {
+  cursor: pointer;
+}
+
+.flow-item.is-link:hover .flow-body {
+  background: color-mix(in srgb, var(--flow-write) 15%, transparent);
+}
+
+.flow-item.is-reminder.is-link:hover .flow-body {
+  background: color-mix(in srgb, var(--flow-reminder) 10%, transparent);
+}
+
+.flow-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.flow-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.flow-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.flow-item.is-routine .flow-title {
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+.flow-item.is-routine.is-done .flow-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.flow-tag {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.flow-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.flow-folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+
+.flow-folder::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--folder-tone);
+}
+
+.flow-side {
+  flex: none;
+  color: var(--accent-color);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.flow-item.is-reminder .flow-side {
+  color: var(--flow-reminder);
+}
+
+/* What is still to come: fainter, a reminder in a dashed frame of its color */
+.flow-item.is-future .flow-time,
+.flow-item.is-future .flow-title {
+  opacity: 0.75;
+}
+
+.flow-item.is-reminder.is-future .flow-body {
+  margin: 3px 0;
+  border: 1px dashed color-mix(in srgb, var(--flow-reminder) 55%, transparent);
+  background: color-mix(in srgb, var(--flow-reminder) 5%, transparent);
+}
+
+/* Now: its time in the accent, a line of the accent across the row */
+.flow-now {
+  min-height: 30px;
+}
+
+.flow-now .flow-time {
+  justify-self: start;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent-color);
+  color: #fff;
+  font-weight: 600;
+}
+
+.flow-now-line {
+  height: 2px;
+  margin-left: 12px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--accent-color), transparent);
+}
+
+.flow-now b {
+  padding-left: var(--space-2);
+  color: var(--accent-color);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.flow-empty {
+  display: block;
+  min-height: 0;
+  padding: 8px 0 8px 72px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}

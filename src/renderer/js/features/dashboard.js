@@ -101,6 +101,7 @@ export class DashboardFeature {
     this.renderStatTiles();
     this.renderTodayCard();
     this.renderAgendaCard();
+    this.renderDayFlow();
     // The calendar draws the chosen day's notes and the mood and weather cards with it
     this.renderCalendar();
     this.renderWordsChart();
@@ -247,6 +248,7 @@ export class DashboardFeature {
     const redraw = (delay = 0) =>
       setTimeout(() => {
         this.renderAgendaCard();
+        this.renderDayFlow();
         this.renderTodayCard();
       }, delay);
 
@@ -375,6 +377,194 @@ export class DashboardFeature {
       if (note) row.addEventListener('click', () => this.selectNote(note));
       else row.disabled = true;
       side.appendChild(row);
+    });
+  }
+
+  // The day as it went: the notes written (when, for how long, how many words), the routines done
+  // and the reminders, in the order of their time, a line marking now, then what is still to come
+  // today (the routines waiting, the reminders later). The time of each at the left, a dot in its
+  // kind's color on the line; a note opens from its row. Under it what the day came to.
+  renderDayFlow() {
+    const card = document.getElementById('dayFlowCard');
+    if (!card) return;
+    const locale = this.getLocale();
+    const now = this.dashboardNow();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+    const inDay = (t) => t >= start && t < end;
+    const time = (d) => d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    const items = [];
+
+    // Writing: a note created or edited today, from its first time today to its last
+    let wordsToday = 0;
+    this.notes.forEach((note) => {
+      if (note.isArchived || this.isNoteHiddenByFolderLock(note)) return;
+      const created = new Date(note.createdAt);
+      const edits = (note.history || [])
+        .filter((h) => h.type === 'updated' && h.ts && inDay(new Date(h.ts)))
+        .map((h) => ({ at: new Date(h.ts), version: h.version }));
+      const times = [...(inDay(created) ? [created] : []), ...edits.map((e) => e.at)].sort(
+        (a, b) => a - b
+      );
+      if (!times.length) return;
+      // The words added today: all of a note made today; for an older one, against its text from
+      // before today's first edit (when that version is still kept)
+      let words = null;
+      if (inDay(created)) words = note.wordCount || 0;
+      else if (edits[0]?.version && !this.isNoteLockedForView(note)) {
+        const before = edits[0].version.isMarkdown
+          ? (edits[0].version.content || '').split(/\s+/).filter(Boolean).length
+          : this.countWordsAndCharsFromHtml(edits[0].version.content || '').words;
+        words = (note.wordCount || 0) - before;
+      }
+      if (words > 0) wordsToday += words;
+      items.push({ kind: 'write', at: times[0], until: times[times.length - 1], note, words });
+    });
+
+    // Routines: each one done today; the ones still waiting today, at their turn
+    let routinesDone = 0;
+    let routinesPlanned = 0;
+    (this.routines || [])
+      .filter((r) => !r.paused)
+      .forEach((r) => {
+        const state = this.routineState(r, now);
+        const doneTimes = (r.done || []).map((iso) => new Date(iso)).filter(inDay);
+        doneTimes.forEach((at) => items.push({ kind: 'routine', at, routine: r, done: true }));
+        routinesDone += doneTimes.length ? 1 : 0;
+        const waiting = state.current && !state.done;
+        const later = state.next && inDay(state.next) && state.next > now;
+        if (doneTimes.length || waiting || later) routinesPlanned += 1;
+        // One still waiting: right after now, with no time of its own (its turn may have begun
+        // before today)
+        if (waiting && !doneTimes.length)
+          items.push({
+            kind: 'routine',
+            at: new Date(now.getTime() + 1),
+            routine: r,
+            waiting: true,
+          });
+        else if (later) items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
+      });
+
+    // Reminders of today, those gone by and those to come
+    (this.reminders || []).forEach((r) => {
+      const at = new Date(r.datetime);
+      if (inDay(at)) items.push({ kind: 'reminder', at, reminder: r });
+    });
+
+    items.sort((a, b) => a.at - b.at);
+
+    card.innerHTML = `<div class="flow-head"><h3 class="year-title"></h3><span class="flow-legend"></span></div><ol class="flow-list"></ol><div class="flow-foot"></div>`;
+    card.querySelector('.year-title').textContent = i18n.t('dashboard.flowTitle');
+    const legend = card.querySelector('.flow-legend');
+    ['write', 'routine', 'reminder'].forEach((kind) => {
+      const key = document.createElement('span');
+      key.className = `flow-key is-${kind}`;
+      key.textContent = i18n.t(`dashboard.flow_${kind}`);
+      legend.appendChild(key);
+    });
+    const list = card.querySelector('.flow-list');
+    const nowRow = document.createElement('li');
+    nowRow.className = 'flow-now';
+    nowRow.innerHTML = '<span class="flow-time"></span><span class="flow-now-line"></span><b></b>';
+    nowRow.querySelector('.flow-time').textContent = time(now);
+    nowRow.querySelector('b').textContent = i18n.t('dashboard.flowNow');
+
+    let placedNow = false;
+    const placeNow = () => {
+      if (placedNow) return;
+      list.appendChild(nowRow);
+      placedNow = true;
+    };
+    if (!items.some((item) => item.at <= now)) {
+      const none = document.createElement('li');
+      none.className = 'flow-empty';
+      none.textContent = i18n.t('dashboard.flowEmpty');
+      list.appendChild(none);
+    }
+    items.forEach((item) => {
+      const future = item.at > now;
+      if (future) placeNow();
+      const row = document.createElement('li');
+      row.className = `flow-item is-${item.kind}`;
+      row.classList.toggle('is-future', (future && !item.waiting) || !!item.upcoming);
+      row.innerHTML =
+        '<span class="flow-time"></span><span class="flow-dot"></span><div class="flow-body"><div class="flow-text"><div class="flow-line"><span class="flow-title"></span><span class="flow-tag"></span></div><div class="flow-meta"></div></div><span class="flow-side"></span></div>';
+      row.querySelector('.flow-time').textContent = item.waiting ? '' : time(item.at);
+      const title = row.querySelector('.flow-title');
+      const tag = row.querySelector('.flow-tag');
+      const meta = row.querySelector('.flow-meta');
+      const side = row.querySelector('.flow-side');
+      if (item.kind === 'write') {
+        title.textContent = this.displayTitle(item.note);
+        const folder = item.note.folderId ? this.folderById?.(item.note.folderId) : null;
+        if (folder) {
+          const place = document.createElement('span');
+          place.className = 'flow-folder';
+          place.style.setProperty('--folder-tone', this.safeColor(folder.color));
+          place.textContent = this.folderDisplayName?.(folder) || folder.name;
+          meta.appendChild(place);
+        }
+        const span =
+          item.until - item.at >= 60000 ? `${time(item.at)}–${time(item.until)}` : time(item.at);
+        meta.append(span);
+        if (item.words > 0)
+          side.textContent = i18n.t('dashboard.flowWords', {
+            count: item.words.toLocaleString(locale),
+          });
+        row.classList.add('is-link');
+        row.addEventListener('click', () => this.selectNote(item.note));
+      } else if (item.kind === 'routine') {
+        row.classList.add(`tone-${item.routine.tone}`);
+        row.classList.toggle('is-done', !!item.done);
+        title.textContent = item.routine.name;
+        tag.textContent = i18n.t('dashboard.flow_routine');
+        meta.textContent = item.done
+          ? i18n.t('dashboard.flowDone')
+          : item.upcoming
+            ? this.routineRhythmText(item.routine)
+            : i18n.t('dashboard.flowWaiting');
+      } else {
+        const r = item.reminder;
+        title.textContent = this.titleForNote(r.noteId, r.noteTitle);
+        tag.textContent = i18n.t('dashboard.flow_reminder');
+        if (future) {
+          const minutes = Math.round((item.at - now) / 60000);
+          side.textContent =
+            minutes < 60
+              ? i18n.t('dashboard.flowInMinutes', { count: minutes })
+              : i18n.t('dashboard.flowInHours', { count: Math.round(minutes / 60) });
+        }
+        const note = this.notes.find((n) => n.id === r.noteId);
+        if (note) {
+          row.classList.add('is-link');
+          row.addEventListener('click', () => this.selectNote(note));
+        }
+      }
+      if (!tag.textContent) tag.remove();
+      if (!meta.textContent && !meta.children.length) meta.remove();
+      list.appendChild(row);
+    });
+    placeNow();
+
+    const foot = card.querySelector('.flow-foot');
+    [
+      ['write', i18n.t('dashboard.flowFootWords', { count: wordsToday.toLocaleString(locale) })],
+      [
+        'routine',
+        i18n.t('dashboard.flowFootRoutines', { done: routinesDone, count: routinesPlanned }),
+      ],
+      [
+        'reminder',
+        i18n.t('dashboard.flowFootReminders', {
+          count: items.filter((i) => i.kind === 'reminder').length,
+        }),
+      ],
+    ].forEach(([kind, text]) => {
+      const part = document.createElement('span');
+      part.className = `flow-key is-${kind}`;
+      part.textContent = text;
+      foot.appendChild(part);
     });
   }
 

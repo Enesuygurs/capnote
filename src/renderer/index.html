@@ -129,6 +129,15 @@
           <i class="fas fa-bell"></i>
           <span class="nav-count rail-badge tone-red hidden" id="activeNotificationsCount">0</span>
         </button>
+        <!-- The calendar: each day's notes, reminders and routines -->
+        <button
+          class="rail-item"
+          id="railCalendarBtn"
+          data-screens="calendar"
+          data-i18n-title="calendarPage.title"
+        >
+          <i class="fas fa-calendar-days"></i>
+        </button>
         <button class="rail-item" id="railTagsBtn" data-screens="tags" data-i18n-title="nav.tags">
           <i class="fas fa-tags"></i>
         </button>
@@ -351,9 +360,12 @@
               <!-- Today: a greeting, the date and the streak; what is waiting today; a new note -->
               <section class="card today-card" id="todayCard"></section>
               <div class="stat-tiles" id="statTiles"></div>
-              <!-- Today's list: the open tasks, the routines of the day with their last days, the
-                   reminders still to come today -->
-              <section class="card agenda-card" id="agendaCard"></section>
+              <!-- The day as it went, up to now and what is still to come; beside it today's list: the
+                   open tasks, the routines of the day, the reminders still to come today -->
+              <div class="today-row">
+                <section class="card flow-card" id="dayFlowCard"></section>
+                <section class="card agenda-card" id="agendaCard"></section>
+              </div>
               <!-- The last year: a square for each day, deeper for more writing -->
               <section class="card year-card" id="yearCard"></section>
               <div class="dashboard-grid">
@@ -559,6 +571,40 @@
           </div>
           <div class="page-body">
             <div id="archiveList" class="card-list"></div>
+          </div>
+        </div>
+
+        <!-- Calendar: the month, each day with its notes (in their folder's color), reminders,
+             mood and the routines done; the chosen day in detail at the right -->
+        <div id="calendarScreen" class="screen calendar-screen hidden">
+          <div class="page-header">
+            <span class="page-icon tone-sky"><i class="fas fa-calendar-days"></i></span>
+            <div class="page-heading">
+              <h2 class="page-title" data-i18n="calendarPage.title">Takvim</h2>
+              <p class="page-subtitle" id="calPageSummary"></p>
+            </div>
+            <div class="page-actions cal-page-nav">
+              <button class="btn-icon" id="calPagePrev" data-i18n-title="dashboard.prevMonth">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button class="btn-tinted btn-small" id="calPageToday" data-i18n="dashboard.today">
+                Bugün
+              </button>
+              <button class="btn-icon" id="calPageNext" data-i18n-title="dashboard.nextMonth">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+          <div class="page-body cal-page-body">
+            <section class="cal-month">
+              <div class="cal-month-head">
+                <h3 class="cal-month-title" id="calPageTitle"></h3>
+                <span class="cal-legend" id="calPageLegend"></span>
+              </div>
+              <div class="cal-weekdays" id="calPageWeekdays"></div>
+              <div class="cal-grid" id="calPageGrid"></div>
+            </section>
+            <aside class="cal-day" id="calPageDay"></aside>
           </div>
         </div>
 

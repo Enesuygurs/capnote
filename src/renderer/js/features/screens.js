@@ -25,6 +25,7 @@ export class ScreensFeature {
       archive: this.archiveScreen,
       trash: document.getElementById('trashScreen'),
       gallery: document.getElementById('galleryScreen'),
+      calendar: document.getElementById('calendarScreen'),
       summary: this.summaryScreen,
       graph: this.graphScreen,
       todos: this.todosScreen,
