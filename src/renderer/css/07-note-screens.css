@@ -1050,19 +1050,30 @@
   display: none;
 }
 
+/* Under the title: the tags, each "#name" in the accent */
 .viewer-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 6px;
+  margin-top: 10px;
 }
 
-.viewer-tag {
+.chip.viewer-tag {
   cursor: pointer;
   transition: var(--transition-fast);
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  color: color-mix(in srgb, var(--accent-color) 70%, var(--text-strong));
+  font-weight: 500;
 }
 
-.viewer-tag:hover {
-  background: var(--field-hover);
+.chip.viewer-tag::before {
+  content: '#';
+  margin-right: 1px;
+  opacity: 0.55;
+}
+
+.chip.viewer-tag:hover {
+  background: color-mix(in srgb, var(--accent-color) 20%, transparent);
   color: var(--text-strong);
 }
 

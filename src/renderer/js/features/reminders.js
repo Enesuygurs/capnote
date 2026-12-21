@@ -104,6 +104,14 @@ export class RemindersFeature {
     document.getElementById('remindersEmpty')?.classList.toggle('hidden', upcoming || came);
   }
 
+  // At the left of an upcoming reminder: its day and month ("22 / Ara")
+  reminderDateBadge(datetime) {
+    const at = new Date(datetime);
+    if (isNaN(at)) return '';
+    const month = at.toLocaleDateString(this.getLocale(), { month: 'short' });
+    return `<div class="reminder-date-badge" aria-hidden="true"><b>${at.getDate()}</b><span>${this.escapeHtml(month)}</span></div>`;
+  }
+
   updateRemindersView() {
     if (!this.remindersList) return;
 
@@ -124,6 +132,7 @@ export class RemindersFeature {
       .map(
         (r) => `
         <div class="list-card reminder-card" data-reminder-id="${r.id}">
+          ${this.reminderDateBadge(r.datetime)}
           <div class="list-card-main">
             <div class="list-card-title reminder-note-title">${this.escapeHtml(this.titleForNote(r.noteId, r.noteTitle))}</div>
             <div class="list-card-meta reminder-datetime">
