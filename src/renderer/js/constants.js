@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS = {
   syncFolderAccent: false,
   // The icons at the left of the notes in the note list are hidden
   hideNoteIcons: false,
+  // A note's light at its top in its folder's color (on by default)
+  folderGlow: true,
   // A tighter note list: smaller rows, a folder tree with arrows and lines
   compactList: false,
   // A small picture of the whole note at the right of its text, to see and move through it

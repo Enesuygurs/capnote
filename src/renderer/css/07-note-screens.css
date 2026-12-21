@@ -336,6 +336,47 @@
   color: var(--text-secondary);
 }
 
+/* A narrow row of tiles (the window made narrow): the figures keep to the card. Three in a row,
+   then two; each tile stacks its icon, number and label, the label wraps instead of being cut */
+/* The page's width is what the tiles answer to (the row of tiles is inside it) */
+.dashboard .page-body {
+  container-type: inline-size;
+}
+
+@container (max-width: 700px) {
+  .stat-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat-tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: 6px;
+    align-items: start;
+  }
+
+  .stat-tile i {
+    grid-row: auto;
+  }
+
+  .stat-tile-value {
+    align-self: auto;
+  }
+
+  .stat-tile-label {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+}
+
+@container (max-width: 420px) {
+  .stat-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* The overview fills the page and does not scroll: the figures on top; then the calendar (its
    days near square) beside the words per month; then mood and weather side by side, half the
    width each, sharing the rest of the height. A card's size comes from the layout, never from its
@@ -377,7 +418,7 @@
 }
 
 .today-sub {
-  margin: 2px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
@@ -1344,6 +1385,11 @@
     color-mix(in srgb, var(--folder-tone) 10%, transparent) 0,
     transparent 200px
   );
+}
+
+/* The setting "folder color glow" off: no light at the top of the note (the folder's tag stays) */
+body.no-folder-glow .note-viewer.has-folder-tone {
+  background-image: none;
 }
 
 .has-folder-tone .viewer-folder:not(:empty) {

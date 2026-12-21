@@ -351,6 +351,18 @@ export const SETTINGS_DIALOG = /* HTML */ `
               </div>
               <div class="setting-item">
                 <div class="setting-info">
+                  <label data-i18n="settings.folderGlow">Klasör rengiyle ışıltı</label>
+                  <small data-i18n="settings.folderGlowDesc"
+                    >Notun üstünde klasör renginde hafif bir ışıltı gösterir</small
+                  >
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="folderGlowToggle" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
                   <label data-i18n="settings.compactList">Kompakt liste</label>
                   <small data-i18n="settings.compactListDesc"
                     >Notları ve klasörleri daha sık, ağaç görünümünde listeler</small

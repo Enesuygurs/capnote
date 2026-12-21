@@ -907,12 +907,12 @@ export class RoutinesFeature {
       // Later than a couple of minutes: the app was not running when it came
       const kind = now - turn > 2 * 60000 ? 'routineMissed' : 'routineDue';
       const nid = this.addNotification(null, r.name, kind, turn.toISOString());
-      const title = this.notificationTitle({ kind, noteTitle: r.name });
-      this.showNotification(title, 'info', { notificationId: nid });
+      const { title, body } = this.routineNoticeText(kind, r.name);
+      this.showNotification(`${title}: ${r.name}`, 'info', { notificationId: nid });
       if (silent === null) silent = this.playReminderAlert();
       if (this.settings.nativeNotifications && window.electronAPI?.showNativeNotification) {
         window.electronAPI
-          .showNativeNotification({ title, body: '', silent: true, notificationId: nid })
+          .showNativeNotification({ title, body, silent: true, notificationId: nid })
           .catch((err) => console.warn('showNativeNotification rejected:', err));
       }
     });

@@ -25,20 +25,27 @@ export class NotificationsFeature {
   // A reminder's notification is titled "Reminder: <note>" ("Missed reminder: <note>")
   notificationTitle(n) {
     if (n.kind === 'test') return i18n.t('messages.testNotificationTitle');
-    // A routine's turn: "Routine: <name>" ("Missed routine: <name>")
-    if (n.kind === 'routineDue') return `${i18n.t('routines.notifyPrefix')} ${n.noteTitle}`;
-    if (n.kind === 'routineMissed') return `${i18n.t('routines.missedPrefix')} ${n.noteTitle}`;
+    // A routine's turn is titled "Routines", its text is the routine's name (see routineNoticeText)
+    if (n.kind === 'routineDue' || n.kind === 'routineMissed') return i18n.t('routines.title');
     const title = this.titleForNote(n.noteId, n.noteTitle);
     if (n.kind === 'reminderDue') return `${i18n.t('messages.reminderPrefix')} ${title}`;
     if (n.kind === 'reminderMissed') return `${i18n.t('messages.reminderMissed')} ${title}`;
     return title;
   }
 
-  // A reminder needs no text below its title; older notifications keep the text they stored
+  // A routine's turn: the title "Routines", and below it the routine's name ("Missed routine: <name>"
+  // when the app was not running at the time)
+  routineNoticeText(kind, name) {
+    const body = kind === 'routineMissed' ? `${i18n.t('routines.missedPrefix')} ${name}` : name;
+    return { title: i18n.t('routines.title'), body };
+  }
+
+  // A reminder needs no text below its title; a routine's turn shows its name there
   notificationMessage(n) {
     if (n.kind === 'test') return i18n.t('messages.testNotificationBody');
-    if (['reminderDue', 'reminderMissed', 'routineDue', 'routineMissed'].includes(n.kind))
-      return '';
+    if (n.kind === 'routineDue' || n.kind === 'routineMissed')
+      return this.routineNoticeText(n.kind, n.noteTitle).body;
+    if (['reminderDue', 'reminderMissed'].includes(n.kind)) return '';
     return n.message || '';
   }
 
