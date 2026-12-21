@@ -92,6 +92,8 @@ export class SettingsFeature {
 
     if (this.hideNoteIconsToggle) this.hideNoteIconsToggle.checked = settings.hideNoteIcons;
     document.body.classList.toggle('hide-note-icons', !!settings.hideNoteIcons);
+    if (this.folderGlowToggle) this.folderGlowToggle.checked = settings.folderGlow !== false;
+    document.body.classList.toggle('no-folder-glow', settings.folderGlow === false);
     // Drawn without the graphics card (the setting as it was when the app started): no blur
     // behind dialogs, which is slow to draw without it
     if (this.startedWithoutGpu === undefined) {
@@ -578,6 +580,12 @@ export class SettingsFeature {
     this.hideNoteIconsToggle?.addEventListener('change', (e) => {
       this.setSetting('hideNoteIcons', e.currentTarget.checked);
       document.body.classList.toggle('hide-note-icons', e.currentTarget.checked);
+    });
+
+    // The light in the folder's color at the top of a note: shown, or not
+    this.folderGlowToggle?.addEventListener('change', (e) => {
+      this.setSetting('folderGlow', e.currentTarget.checked);
+      document.body.classList.toggle('no-folder-glow', !e.currentTarget.checked);
     });
 
     // The compact note list: smaller rows and a folder tree with arrows and lines

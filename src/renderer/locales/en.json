@@ -129,6 +129,8 @@
     "syncFolderAccentDesc": "Shows all folder icons in the accent color",
     "hideNoteIcons": "Hide note icons",
     "hideNoteIconsDesc": "Hides note icons except lock and pin",
+    "folderGlow": "Folder color glow",
+    "folderGlowDesc": "Shows a soft glow in the folder's color at the top of a note",
     "compactList": "Compact list",
     "compactListDesc": "Lists notes and folders in denser rows as a tree",
     "noteMinimap": "Note map",
