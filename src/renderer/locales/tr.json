@@ -32,6 +32,7 @@
     "removeLink": "Bağlantıyı kaldır"
   },
   "titles": {
+    "readView": "Okuma görünümü (Esc)",
     "home": "Ana Sayfa",
     "addFolder": "Klasör Oluştur",
     "sort": "Sırala",

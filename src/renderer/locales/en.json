@@ -32,6 +32,7 @@
     "removeLink": "Remove link"
   },
   "titles": {
+    "readView": "Reading view (Esc)",
     "home": "Home",
     "addFolder": "Create Folder",
     "sort": "Sort",

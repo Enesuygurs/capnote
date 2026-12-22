@@ -220,6 +220,10 @@ export const NOTE_EDITOR = /* HTML */ `
           >
             <i class="fas fa-file-code"></i>
           </button>
+          <!-- Back to reading the note (it is saved as it is written; Escape does the same) -->
+          <button class="format-btn" id="readViewBtn" data-i18n-title="titles.readView">
+            <i class="fas fa-book-open"></i>
+          </button>
         </div>
       </div>
     </div>
