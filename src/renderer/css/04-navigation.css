@@ -935,7 +935,10 @@ body:not(.compact-list) .sidebar-nav .note-item {
   color: var(--text-secondary);
 }
 
+/* A pixel down: level with the middle of the title's letters, not of its line */
 body:not(.compact-list) .sidebar-nav .note-item > .nav-icon {
+  position: relative;
+  top: 1px;
   font-size: 12.5px;
 }
 
