@@ -858,9 +858,8 @@
     "recentColors": "Son kullanılanlar"
   },
   "search": {
-    "inTitle": "Başlıkta",
-    "inText": "Metinde",
-    "inTags": "Etikette",
+    "found": "Bulunan notlar",
+    "places": "{count} yerde geçiyor",
     "none": "Sonuç bulunamadı",
     "noneHint": "“{term}” hiçbir notta geçmiyor.",
     "noneInView": "“{term}” bu filtredeki notlarda geçmiyor.",
@@ -1215,5 +1214,31 @@
     "reset": "Varsayılana dön",
     "noColor": "Renksiz",
     "customColor": "Başka bir renk"
+  },
+  "pencilBox": {
+    "newNote": "Yeni Not",
+    "editFolder": "Klasörü Düzenle",
+    "noteName": "Not Adı",
+    "color": "Renk",
+    "icon": "Simge",
+    "unused": "Başka klasörde kullanılmıyor",
+    "usedBy": "“{name}” klasörü de bu renkte",
+    "folderColor": "Klasörün rengi kullanılıyor",
+    "backToFolder": "Klasörün rengine dön",
+    "noColor": "Rengi kaldır",
+    "fitting": "Ada uygun simgeler başta",
+    "folderSaved": "“{name}” klasörü güncellendi",
+    "colors": {
+      "blue": "Mavi",
+      "sky": "Gök",
+      "teal": "Turkuaz",
+      "green": "Yeşil",
+      "yellow": "Sarı",
+      "orange": "Turuncu",
+      "red": "Kırmızı",
+      "pink": "Pembe",
+      "violet": "Mor",
+      "gray": "Gri"
+    }
   }
 }

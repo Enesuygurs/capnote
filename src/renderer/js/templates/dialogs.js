@@ -369,29 +369,38 @@ export const APP_DIALOGS = /* HTML */ `
     </div>
   </div>
 
-  <!-- New folder dialog -->
+  <!-- A new folder or note, or a folder's look (pencil-box.js); filled when it opens -->
   <div id="folderModal" class="modal hidden">
-    <div class="modal-content">
+    <div class="modal-content look-box">
       <div class="modal-header">
         <div class="modal-title">
-          <h3 data-i18n="modals.newFolder">Yeni Klasör</h3>
+          <h3></h3>
         </div>
         <button class="modal-close" id="closeFolderModal">
           <i class="fas fa-times"></i>
         </button>
       </div>
       <div class="modal-body">
-        <div class="form-group">
-          <label for="folderNameInput" data-i18n="modals.folderName">Klasör Adı</label>
-          <input
-            type="text"
-            id="folderNameInput"
-            class="form-input"
-            data-i18n-placeholder="placeholders.folderName"
-            placeholder="Klasör adını girin..."
-            maxlength="50"
-          />
+        <div class="look-name">
+          <span class="look-badge" aria-hidden="true"><i></i></span>
+          <input type="text" id="folderNameInput" maxlength="50" autocomplete="off" />
+          <span class="look-measure" aria-hidden="true"></span>
+          <svg class="look-line" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1 5C60 1 200 2 299 4" />
+            <path d="M16 9C90 6.500 180 7 236 8" />
+          </svg>
+          <span class="look-held" aria-hidden="true"></span>
         </div>
+        <div class="look-head">
+          <b data-i18n="pencilBox.color">Renk</b>
+          <span class="look-color-note"></span>
+        </div>
+        <div class="look-pencils" role="radiogroup"></div>
+        <div class="look-head">
+          <b data-i18n="pencilBox.icon">Simge</b>
+          <span class="look-icon-note"></span>
+        </div>
+        <div class="look-icons" role="radiogroup"></div>
       </div>
       <div class="modal-footer">
         <button id="cancelFolderBtn" class="btn btn-secondary" data-i18n="buttons.cancel">

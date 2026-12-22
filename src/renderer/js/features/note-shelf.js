@@ -311,7 +311,7 @@ export class NoteShelfFeature {
   }
 
   paintShelfIcon(icon, item) {
-    if (item.folder) icon.className = 'fas fa-folder';
+    if (item.folder) icon.className = this.folderIconClass(item.folder);
     else if (item.note.isLocked) icon.className = 'fas fa-lock';
     else this.paintNoteIcon(icon, item.note);
   }

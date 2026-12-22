@@ -93,37 +93,23 @@ export class FoldersFeature {
     this._renamingFolderId = null;
     // A new folder goes into this one (null: the top of the list)
     this._newFolderParentId = parentId;
-    // Ensure modal title/button show create mode
-    const titleEl = this.folderModal.querySelector('.modal-title h3');
-    const createBtn = document.getElementById('createFolderBtn');
-    if (titleEl)
-      titleEl.textContent = i18n.t(parentId ? 'folders.newSubfolder' : 'messages.newFolder');
-    if (createBtn) createBtn.textContent = i18n.t('buttons.create');
-    this.folderNameInput.value = '';
-    this.showModal(this.folderModal);
-    this.folderNameInput.focus();
+    this.openPencilBox('folder', { parentId });
   }
 
   hideFolderModal() {
     this.hideModal(this.folderModal);
+    if (this.lookDraft) this.leavePencilBox();
   }
 
+  // The window for the folder's name, color and icon
   renameSelectedFolder() {
     if (!this.selectedFolderId) return;
     const folder = this.folders.find((f) => f.id === this.selectedFolderId);
     if (!folder) return;
     // A hidden name is not shown to be changed: the folder is opened first
     if (this.isFolderNameHidden(folder) && this.blockedByFolderLock(folder.id)) return;
-    // Pre-fill folder modal and set renaming flag
-    this.folderNameInput.value = folder.name;
     this._renamingFolderId = folder.id;
-    // Update modal to show rename mode
-    const titleEl = this.folderModal.querySelector('.modal-title h3');
-    const createBtn = document.getElementById('createFolderBtn');
-    if (titleEl) titleEl.textContent = i18n.t('messages.renameFolder');
-    if (createBtn) createBtn.textContent = i18n.t('buttons.save');
-    this.showModal(this.folderModal);
-    this.folderNameInput.focus();
+    this.openPencilBox('editFolder', { folder });
   }
 
   async createFolder() {
@@ -153,16 +139,35 @@ export class FoldersFeature {
       return;
     }
 
+    // The color and icon chosen in the window (a folder made without it gets the next color)
+    const look = this.lookDraft;
+
     // If we're in rename mode, update the existing folder
     if (this._renamingFolderId) {
       const folder = this.folders.find((f) => f.id === this._renamingFolderId);
       if (folder) {
+        const renamed = folder.name !== name;
         folder.name = name;
+        if (look) {
+          folder.color = look.color;
+          if (look.icon) folder.icon = look.icon;
+          else delete folder.icon;
+        }
         await this.resealFolderName(folder);
         await this.saveFolders();
-        this.updateFoldersList();
         this.hideFolderModal();
-        this.showNotification(i18n.t('messages.folderRenamed', { name }), 'success');
+        this.updateFoldersList();
+        // The open note's folder tag and the folder's page follow
+        const note = this.currentNote;
+        if (note?.folderId === folder.id && this.isViewerOpen?.())
+          this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
+        this.refreshFolderPage();
+        this.showNotification(
+          renamed
+            ? i18n.t('messages.folderRenamed', { name })
+            : i18n.t('pencilBox.folderSaved', { name }),
+          'success'
+        );
       }
       this._renamingFolderId = null;
       return;
@@ -172,9 +177,10 @@ export class FoldersFeature {
       id: this.newId(),
       name: name,
       createdAt: new Date().toISOString(),
-      color: this.getNewFolderColor(),
+      color: look?.color || this.getNewFolderColor(),
       expanded: true,
     };
+    if (look?.icon) folder.icon = look.icon;
     if (parentId) {
       folder.parentId = parentId;
       // The folder it goes into opens, so the new one shows
@@ -185,8 +191,8 @@ export class FoldersFeature {
 
     this.folders.push(folder);
     await this.saveFolders();
-    this.updateFoldersList();
     this.hideFolderModal();
+    this.updateFoldersList();
     this.showNotification(i18n.t('messages.folderCreated', { name }), 'success');
     if (this.currentFilter === 'favorites') this.updateNotesList();
   }
@@ -413,7 +419,7 @@ export class FoldersFeature {
             ${
               lockedNow
                 ? '<i class="fas fa-lock nav-icon tone-lock" aria-hidden="true"></i>'
-                : `<i class="fas fa-folder nav-icon" style="color: ${this.safeColor(folder.color)}"></i>`
+                : `<i class="${this.folderIconClass(folder)} nav-icon" style="color: ${this.safeColor(folder.color)}"></i>`
             }
             <span class="nav-text">${this.escapeHtml(this.folderDisplayName(folder))}</span>
             ${folder.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}
@@ -1080,7 +1086,7 @@ export class FoldersFeature {
     // Folder control buttons
     this.addFolderBtn?.addEventListener('click', () => this.showFolderModal());
 
-    this.createFolderBtn?.addEventListener('click', () => this.createFolder());
+    this.createFolderBtn?.addEventListener('click', () => this.acceptPencilBox());
 
     this.cancelFolderBtn?.addEventListener('click', () => this.hideFolderModal());
 
@@ -1090,7 +1096,7 @@ export class FoldersFeature {
     this.renameFolderMenuItem?.addEventListener('click', () => this.renameSelectedFolder());
 
     this.newNoteInFolderMenuItem?.addEventListener('click', () => {
-      if (this.selectedFolderId) this.createNewNote({ folderId: this.selectedFolderId });
+      if (this.selectedFolderId) this.askNewNote({ folderId: this.selectedFolderId });
     });
 
     this.newSubfolderMenuItem?.addEventListener('click', () => {

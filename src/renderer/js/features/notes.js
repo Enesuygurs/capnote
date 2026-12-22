@@ -128,8 +128,9 @@ export class NotesFeature {
     this.revealNoteInList(note);
   }
 
-  // folderId: the folder the new note goes into (it opens, with the folders it is in)
-  createNewNote({ folderId = null } = {}) {
+  // folderId: the folder the new note goes into (it opens, with the folders it is in); title,
+  // icon and color as given in the window that asks for them (pencil-box.js)
+  createNewNote({ folderId = null, title = '', icon = null, color = null } = {}) {
     this.leaveCurrentNote();
     // A search would hide the new note from the list: it is cleared
     if (this.searchInput?.value) {
@@ -142,7 +143,7 @@ export class NotesFeature {
       this.currentNote && this.notes.includes(this.currentNote) ? this.currentNote : null;
     this.currentNote = {
       id: this.newId(),
-      title: '',
+      title,
       content: '',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -155,6 +156,8 @@ export class NotesFeature {
       isLocked: false,
       folderId: null,
     };
+    if (icon) this.currentNote.icon = icon;
+    if (color) this.currentNote.color = color;
     const folder = folderId && this.folders.find((f) => f.id === folderId);
     if (folder) {
       this.currentNote.folderId = folder.id;
@@ -187,7 +190,12 @@ export class NotesFeature {
     this.clearEditor();
     this.resetEditorHistory?.();
     this.updateCurrentDate();
-    this.noteTitle.focus();
+    this.noteTitle.value = title;
+    // A note with its title given goes on with its text
+    if (title) {
+      this.noteTitle.dispatchEvent(new Event('input', { bubbles: true }));
+      this.richEditor?.focus();
+    } else this.noteTitle.focus();
 
     // Reset save button state for new note
     this.editorNoteId = this.currentNote.id;

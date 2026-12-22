@@ -69,13 +69,14 @@ const hueGap = (x, y) => {
 };
 
 // The palette color for a new folder, given the colors the folders have now: the one whose hue is
-// farthest from theirs (the first in the palette's order on a tie; the least used once all are)
-export function nextFolderColor(usedColors = []) {
+// farthest from theirs (the first in the palette's order on a tie; the least used once all are).
+// palette: the colors to choose from, all of them unless given
+export function nextFolderColor(usedColors = [], palette = FOLDER_PALETTE) {
   const used = usedColors.map((c) => String(c || '').toUpperCase());
   const hues = used.map(hueOf).filter((h) => h !== null);
-  let best = FOLDER_PALETTE[0];
+  let best = palette[0];
   let bestScore = [-1, -Infinity];
-  FOLDER_PALETTE.forEach((color) => {
+  palette.forEach((color) => {
     const hue = hueOf(color);
     const gap = hues.length ? Math.min(...hues.map((h) => hueGap(h, hue))) : 180;
     const uses = used.filter((c) => c === color).length;

@@ -221,9 +221,12 @@ export class TagsFeature {
     else {
       add.querySelector('span').textContent = i18n.t('tags.newNote');
       add.addEventListener('click', () => {
-        this.createNewNote();
-        this.tags = [chosen.name];
-        this.updateTagsDisplay();
+        this.askNewNote({
+          onCreate: () => {
+            this.tags = [chosen.name];
+            this.updateTagsDisplay();
+          },
+        });
       });
     }
 

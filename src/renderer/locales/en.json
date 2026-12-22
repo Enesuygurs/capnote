@@ -858,9 +858,8 @@
     "recentColors": "Used last"
   },
   "search": {
-    "inTitle": "In the title",
-    "inText": "In the text",
-    "inTags": "In the tags",
+    "found": "Notes found",
+    "places": "Found in {count} places",
     "none": "Nothing found",
     "noneHint": "“{term}” is not in any note.",
     "noneInView": "“{term}” is not in the notes of this filter.",
@@ -1215,5 +1214,31 @@
     "reset": "Reset",
     "noColor": "No color",
     "customColor": "Another color"
+  },
+  "pencilBox": {
+    "newNote": "New Note",
+    "editFolder": "Edit Folder",
+    "noteName": "Note Name",
+    "color": "Color",
+    "icon": "Icon",
+    "unused": "No other folder uses it",
+    "usedBy": "The folder “{name}” has this color too",
+    "folderColor": "The folder’s color is used",
+    "backToFolder": "Use the folder’s color",
+    "noColor": "Remove the color",
+    "fitting": "Icons that fit the name come first",
+    "folderSaved": "The folder “{name}” is updated",
+    "colors": {
+      "blue": "Blue",
+      "sky": "Sky",
+      "teal": "Teal",
+      "green": "Green",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "red": "Red",
+      "pink": "Pink",
+      "violet": "Violet",
+      "gray": "Gray"
+    }
   }
 }

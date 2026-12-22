@@ -103,9 +103,12 @@ export class TodosFeature {
     box.querySelector('[data-act="note"] span').textContent = i18n.t('todos.emptyAddNote');
     box.querySelector('[data-act="task"]').addEventListener('click', () => this.openTaskDraft());
     box.querySelector('[data-act="note"]').addEventListener('click', () => {
-      this.createNewNote();
-      this.richEditor?.focus();
-      this.insertChecklist?.();
+      this.askNewNote({
+        onCreate: () => {
+          this.richEditor?.focus();
+          this.insertChecklist?.();
+        },
+      });
     });
     return box;
   }

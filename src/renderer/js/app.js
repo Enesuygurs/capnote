@@ -71,6 +71,7 @@ import { FindReplaceFeature } from './features/find-replace.js';
 import { NoteMinimapFeature } from './features/note-minimap.js';
 import { NoteSideFeature } from './features/note-side.js';
 import { NoteLookFeature } from './features/note-look.js';
+import { PencilBoxFeature } from './features/pencil-box.js';
 import { i18n } from './i18n.js';
 
 export class CapnoteApp {
@@ -139,6 +140,7 @@ export class CapnoteApp {
     this.setupNoteSide();
     this.setupTitleLine();
     this.setupNoteLook();
+    this.setupPencilBox();
     this.setupSettingsEventListeners();
     // The settings' drop-down lists in the app's own look
     this.enhanceSelects(this.settingsModal);
@@ -623,11 +625,11 @@ export class CapnoteApp {
 
     // Tray context menu entries
     window.electronAPI.onOpenNotifications(() => this.showNotificationsScreen());
-    window.electronAPI.onNewNote(() => this.createNewNote());
+    window.electronAPI.onNewNote(() => this.askNewNote());
     window.electronAPI.onOpenSettings(() => this.showSettingsModal());
 
     // New note navigation item
-    document.getElementById('newNoteNav')?.addEventListener('click', () => this.createNewNote());
+    document.getElementById('newNoteNav')?.addEventListener('click', () => this.askNewNote());
 
     // Listen for native notification clicks forwarded from the main process
     try {
@@ -899,5 +901,6 @@ applyFeatures(CapnoteApp, [
   NoteMinimapFeature,
   NoteSideFeature,
   NoteLookFeature,
+  PencilBoxFeature,
   NoteInkFeature,
 ]);

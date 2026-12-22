@@ -32,9 +32,10 @@ export async function run() {
   r.meeting = [...a.richEditor.querySelectorAll('h3')].map((h) => h.textContent);
   a.cancelEdit();
 
-  // Blank is a normal new note
+  // Blank is a normal new note: the window for its name first
   a.newNoteTemplatesBtn.click();
   a.templateMenu.querySelector('[data-template="blank"]').click();
+  a.createFolderBtn.click();
   r.blank = a.richEditor.innerHTML === '' && a.noteTitle.value === '';
   a.cancelEdit();
 

@@ -273,7 +273,7 @@ export class NoteRowsFeature {
       const title = document.createElement('div');
       title.className = 'search-results-group is-recent';
       title.textContent = i18n.t('search.recent');
-      parts.push(title, ...recent.map((note) => this.searchResultRow(note, '', { brief: true })));
+      parts.push(title, ...recent.map((note) => this.searchResultRow(note)));
     }
     return parts;
   }
