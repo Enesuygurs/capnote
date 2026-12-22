@@ -277,6 +277,8 @@ export class FoldersFeature {
     // Show visible count depending on current filter/search
     const visibleCount = this.getVisibleCountForFolder(folderId);
     countEl.textContent = visibleCount;
+    const folder = this.folders.find((f) => f.id === folderId);
+    if (folder) this.fillFolderMinis(countEl.parentElement.querySelector('.folder-minis'), folder);
     // If current filter or an active search hides empty folders, toggle visibility of the folder
     // container (the folder's own one, not one of the folders it is in)
     if (this.isViewFiltered()) {
@@ -394,6 +396,8 @@ export class FoldersFeature {
   createFolderElement(folder) {
     const container = document.createElement('div');
     container.className = 'folder-container';
+    // The folder's color: its name's underline, its line and the dots of its notes
+    container.style.setProperty('--folder-tone', this.safeColor(folder.color));
 
     const folderHeader = document.createElement('div');
     folderHeader.className = 'nav-item folder-item nav-expandable expanded';
@@ -414,9 +418,13 @@ export class FoldersFeature {
             <span class="nav-text">${this.escapeHtml(this.folderDisplayName(folder))}</span>
             ${folder.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}
             ${folder.isLocked ? `<i class="fas ${lockedNow ? 'fa-lock' : 'fa-lock-open'} folder-lock tone-lock" aria-hidden="true"></i>` : ''}
+            <span class="folder-minis"></span>
             <span class="folder-count">${noteCount}</span>
             <i class="fas fa-chevron-down nav-expand"></i>
         `;
+
+    // While it is closed its notes stand beside its name as small marks
+    this.fillFolderMinis(folderHeader.querySelector('.folder-minis'), folder);
 
     // Create notes container for this folder
     const notesContainer = document.createElement('div');
@@ -1028,6 +1036,8 @@ export class FoldersFeature {
       // Update all folder header icons for this folder id (force priority to override CSS rules)
       const headers = document.querySelectorAll(`.folder-item[data-folder-id="${folderId}"]`);
       headers.forEach((header) => {
+        // Its line, its name's underline and the dots of its notes follow it
+        header.closest('.folder-container')?.style.setProperty('--folder-tone', color);
         // A locked folder shows its lock in the lock color, not its own color
         const icons = header.querySelectorAll('.nav-icon:not(.fa-lock)');
         icons.forEach((icon) => {
@@ -1040,9 +1050,6 @@ export class FoldersFeature {
           }
         });
       });
-
-      // Intentionally do NOT change icons of notes inside the folder.
-      // Only folder header icons should change to reflect folder color.
     } catch (e) {
       // fallback: if DOM update fails, do full refresh
       this.updateFoldersList();

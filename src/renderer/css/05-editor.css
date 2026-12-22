@@ -5,11 +5,26 @@
   border-bottom: 0;
 }
 
-/* The previews and the side panel toggle sit with the editor's actions, a gap before Cancel */
+/* The bar across the top, as high as the reading view's and with the same line under it: the
+   formatting tools, and at the right the view controls */
+.editor-bar {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.editor-bar .editor-actions {
+  height: 47px;
+  margin-left: auto;
+}
+
 .editor-view-tools {
   display: flex;
-  gap: var(--space-1);
-  margin-right: var(--space-3);
+  gap: 2px;
 }
 
 .note-title-input {
@@ -34,8 +49,8 @@
 .note-editor[data-file-kind='md']
   :is(
     [data-format='underline'],
-    [data-align],
-    .color-picker,
+    #alignMenu,
+    .color-menu,
     #addNoteFileBtn,
     #insertDate,
     #insertTime
@@ -43,7 +58,7 @@
   display: none;
 }
 
-.note-editor[data-file-kind='md'] .format-group:has(.color-picker) {
+.note-editor[data-file-kind='md'] .format-group:has(.color-menu) {
   display: none;
 }
 
@@ -60,37 +75,41 @@
   display: none;
 }
 
-/* No lines: the toolbar's own soft tint (--note-header) sets it apart from the title and the text */
 .formatting-toolbar {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--gutter);
-  flex-shrink: 0;
+  gap: 4px 0;
+  padding: 7.5px 0;
 }
 
-/* A narrow window: the groups a little closer, so the toolbar keeps one line down to ~1100px */
-@media (max-width: 1159px) {
-  .formatting-toolbar {
-    column-gap: var(--space-2);
-  }
-}
-
+/* The groups, a thin line between them */
 .format-group {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
 }
 
-/* Text style, font and size: a little room between the three boxes (8px) */
-.format-custom-select + .format-custom-select {
-  margin-left: 6px;
+.format-group + .format-group {
+  margin-left: 9px;
+  padding-left: 9px;
+}
+
+.format-group + .format-group::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  height: 18px;
+  border-left: 1px solid var(--divider);
 }
 
 .format-btn {
-  width: var(--control-sm);
-  height: var(--control-sm);
+  width: 31px;
+  height: 32px;
   flex: 0 0 auto;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
@@ -102,8 +121,8 @@
 }
 
 .format-btn:hover {
-  background: var(--tint-hover);
-  color: var(--text-strong);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .format-btn.active,
@@ -122,9 +141,9 @@
 
 .toolbar-menu-trigger {
   width: auto;
-  min-width: var(--control-sm);
-  gap: 2px;
-  padding: 0 var(--space-1) 0 var(--space-2);
+  min-width: 31px;
+  gap: 5px;
+  padding: 0 6px;
 }
 
 .toolbar-caret {
@@ -133,8 +152,35 @@
 }
 
 .toolbar-menu.open .toolbar-menu-trigger {
-  background: var(--tint-hover);
-  color: var(--text-strong);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+/* The insert menu's button says its name */
+.toolbar-word {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The two color buttons: the letter or the pen over a bar in the color at the caret */
+.format-ink {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 14px;
+}
+
+.format-ink u {
+  display: block;
+  width: 15px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text-strong);
+}
+
+#bgColorMenu .format-ink u {
+  background: color-mix(in srgb, var(--accent-color) 60%, transparent);
 }
 
 .menu.toolbar-popover {
@@ -175,24 +221,79 @@
   text-align: center;
 }
 
-/* The text style, as narrow as its longest choice allows */
-.format-custom-select {
-  width: 116px;
+/* A narrow window: the tools take two lines, the groups apart without a line between them */
+@media (max-width: 1190px) {
+  .formatting-toolbar {
+    column-gap: 14px;
+  }
+
+  .format-group + .format-group {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .format-group + .format-group::before {
+    content: none;
+  }
 }
 
-/* The heading levels: "H1" to "H6" in small bold letters, a little narrower than the icons */
+/* The heading levels, "H1" to "H6", each a little smaller than the one before */
 .heading-btn {
-  width: 28px;
-  font-size: 12px;
+  font-size: calc(16.4px - 0.92px * var(--level, 1));
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+
+.heading-btn[data-heading='h1'] {
+  --level: 1;
+}
+
+.heading-btn[data-heading='h2'] {
+  --level: 2;
+}
+
+.heading-btn[data-heading='h3'] {
+  --level: 3;
+}
+
+.heading-btn[data-heading='h4'] {
+  --level: 4;
+}
+
+.heading-btn[data-heading='h5'] {
+  --level: 5;
+}
+
+.heading-btn[data-heading='h6'] {
+  --level: 6;
+}
+
+/* A color to choose: a letter in it, or on it for the highlighter */
+.menu .color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--swatch, var(--text-strong));
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.menu .is-highlight .color-swatch,
+.menu.is-highlight .color-swatch {
+  background: color-mix(in srgb, var(--swatch, var(--text-muted)) 26%, transparent);
+  font-size: 12px;
+}
+
+.menu .color-swatch:hover {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: var(--swatch, var(--text-strong));
 }
 
 /* Text and background color: a round swatch in a toolbar-sized button */
 .color-picker {
-  width: var(--control-sm);
-  height: var(--control-sm);
-  padding: var(--space-2);
+  width: 28px;
+  height: 28px;
+  padding: 6px;
   border-radius: var(--radius-md);
   background: transparent;
   cursor: pointer;
@@ -239,11 +340,6 @@
   font-size: var(--fs-base);
 }
 
-/* A file note has no toolbar: where it would be, a 1px strip in the toolbar's color */
-.note-editor.is-file-note .editor-header {
-  border-bottom: 1px solid var(--note-header);
-}
-
 .rich-editor {
   position: relative;
   min-height: 100%;
@@ -285,6 +381,10 @@
 .focus-mode .formatting-toolbar,
 .focus-mode .note-props {
   display: none !important;
+}
+
+.focus-mode .editor-bar {
+  border-bottom-color: transparent;
 }
 
 /* The sidebar toggle has nothing to show here */

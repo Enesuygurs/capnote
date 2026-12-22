@@ -1,7 +1,121 @@
 // Formatting toolbar: colors, styles and alignment
 
+import { i18n } from '../i18n.js';
+
+// The colors to choose from, for the text and (thinner) behind it
+const INKS = [
+  ['amber', '#d97706'],
+  ['blue', '#2563eb'],
+  ['green', '#16a34a'],
+  ['violet', '#7c3aed'],
+  ['rose', '#e11d48'],
+];
+const HIGHLIGHT_ALPHA = '42';
+// A color nobody picks: given to text to take its color away again
+const NO_COLOR = 'rgb(1, 2, 3)';
+
 export class EditorFormattingFeature {
+  // The swatches of the two color menus, before their picker; the first takes the color away
+  setupColorMenus() {
+    const fill = (id, command, plain) => {
+      const popover = document.querySelector(`#${id} .toolbar-popover`);
+      if (!popover) return;
+      const swatch = (name, value) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'format-btn color-swatch';
+        btn.dataset.i18nTitle = `toolbar.${name}`;
+        btn.title = i18n.t(btn.dataset.i18nTitle);
+        if (value) btn.style.setProperty('--swatch', value);
+        btn.classList.toggle('is-none', !value);
+        btn.innerHTML = value || command === 'color' ? 'A' : '<i class="fas fa-times"></i>';
+        btn.addEventListener('click', () => {
+          if (!value) this.clearColor(command);
+          else this.applyFormat(command, command === 'color' ? value : value + HIGHLIGHT_ALPHA);
+          this.updateFormatPanelFromSelection();
+        });
+        return btn;
+      };
+      popover.prepend(swatch(plain, null), ...INKS.map(([name, value]) => swatch(name, value)));
+      popover.classList.toggle('is-highlight', command !== 'color');
+    };
+    fill('textColorMenu', 'color', 'plainColor');
+    fill('bgColorMenu', 'backgroundColor', 'noHighlight');
+    // A color taken away with nothing selected: what is typed next goes without it
+    this.richEditor?.addEventListener('input', () => {
+      if (!this._colorCleared) return;
+      this._colorCleared = false;
+      this.dropMarkedColor();
+    });
+  }
+
+  // Takes the color of the selected text (or what is behind it) away, so it follows the theme
+  clearColor(command) {
+    this.restoreEditorSelection();
+    this.richEditor.focus();
+    this.ensureEditorLine();
+    document.execCommand('styleWithCSS', false, true);
+    document.execCommand(command === 'color' ? 'foreColor' : 'hiliteColor', false, NO_COLOR);
+    document.execCommand('styleWithCSS', false, false);
+    // Nothing selected: the caret keeps the mark until something is typed
+    this._colorCleared = !!window.getSelection()?.isCollapsed;
+    if (this._colorCleared) return;
+    this.dropMarkedColor();
+    this.trackContentChanges();
+    this.captureEditorSelection();
+  }
+
+  // The marked color leaves the text; an element left with nothing of its own goes too
+  dropMarkedColor() {
+    const selection = window.getSelection();
+    const range = selection.rangeCount ? selection.getRangeAt(0) : null;
+    const ends = range && [
+      range.startContainer,
+      range.startOffset,
+      range.endContainer,
+      range.endOffset,
+    ];
+    this.richEditor.querySelectorAll('font[color="#010203"]').forEach((el) => {
+      el.removeAttribute('color');
+      if (!el.attributes.length) el.replaceWith(...el.childNodes);
+    });
+    this.richEditor.querySelectorAll('[style]').forEach((el) => {
+      ['color', 'backgroundColor'].forEach((property) => {
+        if (el.style[property] === NO_COLOR) el.style[property] = '';
+      });
+      if (el.getAttribute('style')) return;
+      el.removeAttribute('style');
+      if (el.tagName === 'SPAN' && !el.attributes.length) el.replaceWith(...el.childNodes);
+    });
+    if (ends?.[0].isConnected && ends[2].isConnected) {
+      selection.setBaseAndExtent(
+        ends[0],
+        Math.min(ends[1], ends[0].length ?? ends[0].childNodes.length),
+        ends[2],
+        Math.min(ends[3], ends[2].length ?? ends[2].childNodes.length)
+      );
+    }
+  }
+
+  // The bars under the color buttons and the alignment button's icon: how the text at the caret is
+  showFormatState({ color = '', background = '' } = {}) {
+    document
+      .querySelector('#textColorMenu .format-ink u')
+      ?.style.setProperty('background', color || '');
+    document
+      .querySelector('#bgColorMenu .format-ink u')
+      ?.style.setProperty('background', background || '');
+    this.showAlignment();
+  }
+
+  showAlignment() {
+    const icon = document.querySelector('#alignMenu .align-icon');
+    const align = document.querySelector('.format-btn[data-align].active')?.dataset.align;
+    if (icon) icon.className = `fas fa-align-${align || 'left'} align-icon`;
+  }
+
   setupFormattingToolbar() {
+    this.setupColorMenus();
     // Text color with debounce for performance
     let colorDebounceTimer;
     this.textColor.addEventListener('input', (e) => {
@@ -294,6 +408,8 @@ export class EditorFormattingFeature {
     document.querySelectorAll('.heading-btn').forEach((btn) => btn.classList.remove('active'));
     if (this.textColor) this.textColor.value = '#363636';
     if (this.bgColor) this.bgColor.value = '#ffffff';
+    this._colorCleared = false;
+    this.showFormatState();
     this.closeAllDropdowns();
     this.closeToolbarMenus?.();
   }
@@ -342,11 +458,13 @@ export class EditorFormattingFeature {
         // Walk up ancestors to find a visible (non-transparent) background
         let bgNode = node;
         let bgColor = null;
+        let background = '';
         while (bgNode && bgNode !== this.richEditor && bgNode !== document.documentElement) {
           const candidate = window.getComputedStyle(bgNode).backgroundColor;
           const hex = this.rgbToHex(candidate);
           if (hex) {
             bgColor = hex;
+            background = candidate;
             break;
           }
           bgNode = bgNode.parentElement;
@@ -362,6 +480,13 @@ export class EditorFormattingFeature {
 
         if (this.textColor && textHex) this.textColor.value = textHex;
         if (this.bgColor && bgColor) this.bgColor.value = bgColor;
+        // The text's own color only: the theme's (of a heading, a quote) is not one
+        const colored = node.closest?.('[style*="color"], font[color]');
+        const own = colored && this.richEditor.contains(colored) && colored !== this.richEditor;
+        this.showFormatState({
+          color: own && (colored.style.color || colored.getAttribute('color')) ? computedColor : '',
+          background,
+        });
       } catch (e) {
         // ignore if any issue reading computed styles
       }

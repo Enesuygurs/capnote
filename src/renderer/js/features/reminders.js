@@ -167,6 +167,7 @@ export class RemindersFeature {
     this.remindersList.replaceChildren(...active.map((r) => this.reminderRow(r)));
     this.paintReminderRings();
     this.renderRemindersSea?.(active);
+    this.refreshNoteRows?.();
   }
 
   // A reminder: its time left on a ring, its note, when it comes. Open, it also shows how the note

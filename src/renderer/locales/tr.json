@@ -799,12 +799,29 @@
     "codeBlock": "Kod bloğu",
     "image": "Görsel",
     "date": "Tarih",
-    "time": "Saat"
+    "time": "Saat",
+    "align": "Hizalama",
+    "bullets": "Madde işaretli",
+    "numbered": "Numaralı",
+    "otherColor": "Başka bir renk",
+    "plainColor": "Varsayılan",
+    "noHighlight": "Vurguyu kaldır",
+    "amber": "Kehribar",
+    "blue": "Mavi",
+    "green": "Yeşil",
+    "violet": "Mor",
+    "rose": "Gül"
   },
   "search": {
-    "resultCount": "{count} sonuç",
     "inTitle": "Başlıkta",
-    "inText": "İçerikte"
+    "inText": "Metinde",
+    "inTags": "Etikette",
+    "none": "Sonuç bulunamadı",
+    "noneHint": "“{term}” hiçbir notta geçmiyor.",
+    "noneInView": "“{term}” bu filtredeki notlarda geçmiyor.",
+    "didYouMean": "Şunu mu aradınız:",
+    "create": "“{term}” notunu oluştur",
+    "recent": "Son düzenlenenler"
   },
   "palette": {
     "placeholder": "Not, sayfa veya komut arayın…",
@@ -852,7 +869,11 @@
     "empty": "Henüz not yok",
     "writeFirst": "İlk notunuzu yazın",
     "noMatch": "Eşleşen not yok",
-    "pinnedZone": "Sabitlenmişler"
+    "pinnedZone": "Sabitlenmişler",
+    "yesterday": "Dün",
+    "lastEdited": "Son düzenleme: {date}",
+    "reminderAt": "Hatırlatma: {date}",
+    "tasksDone": "Görevler: {done}/{all}"
   },
   "history": {
     "current": "Şu anki sürüm",

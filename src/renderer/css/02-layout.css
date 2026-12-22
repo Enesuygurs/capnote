@@ -129,8 +129,7 @@
 /* A note's header (its title, date and actions) and the editor's toolbar are a neutral gray a
    shade apart from the text under them, in both themes and with the sidebar shown or hidden */
 .viewer-header,
-.editor-header,
-.formatting-toolbar {
+.editor-header {
   background: var(--note-header);
 }
 

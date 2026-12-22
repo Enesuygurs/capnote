@@ -578,6 +578,7 @@ export class TodosFeature {
 
   // The header icon's count: the tasks still open (in notes and without a note)
   updateTodosCount() {
+    this.refreshNoteRows?.();
     if (!this.todosCount) return;
     this.setCount(this.todosCount, this.openTaskCount());
   }

@@ -799,12 +799,29 @@
     "codeBlock": "Code block",
     "image": "Image",
     "date": "Date",
-    "time": "Time"
+    "time": "Time",
+    "align": "Alignment",
+    "bullets": "Bulleted",
+    "numbered": "Numbered",
+    "otherColor": "Another color",
+    "plainColor": "Default",
+    "noHighlight": "Remove the highlight",
+    "amber": "Amber",
+    "blue": "Blue",
+    "green": "Green",
+    "violet": "Violet",
+    "rose": "Rose"
   },
   "search": {
-    "resultCount": "{count} results",
     "inTitle": "In the title",
-    "inText": "In the text"
+    "inText": "In the text",
+    "inTags": "In the tags",
+    "none": "Nothing found",
+    "noneHint": "“{term}” is not in any note.",
+    "noneInView": "“{term}” is not in the notes of this filter.",
+    "didYouMean": "Did you mean:",
+    "create": "Create the note “{term}”",
+    "recent": "Last edited"
   },
   "palette": {
     "placeholder": "Search notes, pages or commands…",
@@ -852,7 +869,11 @@
     "empty": "No notes yet",
     "writeFirst": "Write your first note",
     "noMatch": "No matching notes",
-    "pinnedZone": "Pinned"
+    "pinnedZone": "Pinned",
+    "yesterday": "Yesterday",
+    "lastEdited": "Last edited: {date}",
+    "reminderAt": "Reminder: {date}",
+    "tasksDone": "Tasks: {done}/{all}"
   },
   "history": {
     "current": "Current version",

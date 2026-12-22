@@ -441,7 +441,7 @@
 .reminder-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 .reminder-actions [hidden],
@@ -454,7 +454,7 @@
   align-items: center;
   gap: 2px;
   height: var(--control-sm);
-  padding: 0 3px 0 11px;
+  padding: 0 3px 0 9px;
   border-radius: var(--radius-md);
   background: var(--field);
   color: var(--text-secondary);
@@ -463,12 +463,12 @@
 }
 
 .reminder-snooze span {
-  margin-right: var(--space-1);
+  margin-right: 1px;
 }
 
 .reminder-snooze button {
   height: calc(100% - 6px);
-  padding: 0 7px;
+  padding: 0 5px;
   border: 0;
   border-radius: 6px;
   background: none;

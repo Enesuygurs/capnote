@@ -1206,19 +1206,9 @@ body.no-folder-glow .note-viewer.has-glow {
   position: relative;
   align-items: flex-start;
   min-height: 0;
-  padding: 28px max(var(--doc-pad), 96px) 12px var(--doc-pad);
+  padding: 24px var(--doc-pad) 12px;
   background: transparent;
   border-bottom: 0;
-}
-
-.note-editor .editor-header .page-actions {
-  position: absolute;
-  top: 60px;
-  right: 12px;
-}
-
-.note-editor .editor-view-tools {
-  gap: 2px;
 }
 
 .note-editor .note-content {
@@ -1350,12 +1340,6 @@ body.no-folder-glow .note-viewer.has-glow {
   box-shadow:
     0 0 0 1.5px var(--card-solid, var(--surface)),
     0 0 0 3px var(--text-strong);
-}
-
-/* The toolbar's tools start at the column's left edge, as the title and the text do */
-.note-editor .formatting-toolbar {
-  padding-left: var(--doc-pad);
-  padding-right: 12px;
 }
 
 /* ============ Today's list, on the overview ============

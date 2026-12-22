@@ -269,14 +269,12 @@ export class FindReplaceFeature {
   placeFindBar() {
     const f = this.find;
     if (!this.isFindOpen() || !f.target) return;
-    // Always the same place, reading or editing: under the note's header and the room of the
-    // editor's toolbar, at the right of the note (it does not move when the note opens for editing)
+    // Always the same place, reading or editing: under the note's header, at the right of the note
+    // (it does not move when the note opens for editing)
     const screen = f.target.el.closest('.note-editor, .note-viewer') || f.target.el;
     const header = screen.querySelector('.page-header');
-    const toolbar = document.querySelector('#noteEditor .formatting-toolbar');
     const box = screen.getBoundingClientRect();
-    const top =
-      (header ? header.getBoundingClientRect().bottom : box.top) + (toolbar?.offsetHeight || 48);
+    const top = header ? header.getBoundingClientRect().bottom : box.top;
     f.bar.style.top = `${Math.round(top + 8)}px`;
     f.bar.style.right = `${Math.round(window.innerWidth - box.right + 24)}px`;
   }

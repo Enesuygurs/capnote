@@ -954,14 +954,6 @@ body:not(.compact-list) .sidebar-nav .note-item.active:hover {
   font-weight: 500;
 }
 
-body:not(.compact-list) .sidebar-nav .note-item.active > .nav-icon {
-  color: color-mix(in srgb, var(--accent-color) 80%, #000);
-}
-
-[data-theme='dark'] .sidebar-nav .note-item.active > .nav-icon {
-  color: var(--accent-color);
-}
-
 /* While notes or folders are picked with Ctrl/Cmd+click, the open note (if not picked itself)
    looks like any other row, so only the picked rows are marked. The same after a click on the
    list's empty space or its filters: the note stays open, its row unmarked. */
@@ -1006,7 +998,9 @@ body:not(.compact-list) .sidebar-nav .folder-item.expanded > .nav-icon.fa-folder
 }
 
 body:not(.compact-list) .sidebar-nav .folder-item .folder-count {
-  min-width: 0;
+  min-width: 14px;
+  margin-left: 0;
+  text-align: right;
   height: auto;
   padding: 0;
   background: none;
@@ -1031,6 +1025,208 @@ body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
   bottom: 2px;
   width: 1px;
   background: var(--divider);
+}
+
+/* ============ What the rows tell ============
+   The dot is in the folder's color (or the note's own) and fades with the age of the note's last
+   edit; at the right the nearest reminder as a ring that empties in its last day, or the tasks,
+   and the heart; under the pointer the date takes their place. */
+.folder-container {
+  --folder-tone: var(--text-muted);
+}
+
+.sidebar .note-item,
+.folder-mini {
+  --row-tone: var(--folder-tone, var(--text-muted));
+}
+
+body:not(.compact-list) .sidebar-nav .note-item > .nav-icon:not([class*='tone-']),
+body:not(.compact-list) .sidebar-nav .note-item > .nav-icon.note-dot {
+  color: var(--row-tone);
+}
+
+body:not(.compact-list) .sidebar-nav .note-item > .nav-icon.note-dot::before {
+  transform: scale(0.56);
+}
+
+.sidebar-nav .note-item[data-age='1'] > .note-dot,
+.folder-mini[data-age='1'] > .note-dot {
+  opacity: 0.62;
+}
+
+.sidebar-nav .note-item[data-age='2'] > .note-dot,
+.folder-mini[data-age='2'] > .note-dot {
+  opacity: 0.34;
+}
+
+[data-theme='dark'] .sidebar-nav .note-item[data-age='2'] > .note-dot,
+[data-theme='dark'] .folder-mini[data-age='2'] > .note-dot {
+  opacity: 0.45;
+}
+
+/* This week's notes in the strong text color */
+body:not(.compact-list) .sidebar-nav .note-item[data-age='0'] {
+  color: var(--text-strong);
+}
+
+.note-item-side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-item-ring {
+  --ring-tone: var(--accent-color);
+  display: block;
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+}
+
+.note-item-ring.is-today {
+  --ring-tone: var(--tone-rose);
+}
+
+.note-item-ring circle {
+  fill: none;
+  stroke: var(--ring-tone);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.note-item-ring circle:first-child {
+  opacity: 0.26;
+}
+
+.note-item-done {
+  color: var(--tone-green);
+}
+
+.note-item-date {
+  display: none;
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+body:not(.compact-list) .note-item:not(.is-renaming):hover > .note-item-side {
+  display: none;
+}
+
+body:not(.compact-list) .note-item:not(.is-renaming):hover > .note-item-date {
+  display: block;
+}
+
+/* The tight list keeps only the heart */
+.compact-list .note-item-side > :not(.note-item-favorite),
+.compact-list .folder-minis {
+  display: none;
+}
+
+/* Under the pointer a row takes a tint of its own color */
+body:not(.compact-list) .sidebar-nav .note-item:not(.active, .is-selected, .is-renaming):hover {
+  background: color-mix(in srgb, var(--row-tone) 10%, transparent);
+}
+
+/* The open note: gone over with a highlighter, its edges a little uneven */
+body:not(.compact-list, .has-list-selection, .open-note-unmarked)
+  .sidebar-nav
+  .note-item.active:not(.is-selected, .is-renaming),
+body:not(.compact-list, .has-list-selection, .open-note-unmarked)
+  .sidebar-nav
+  .note-item.active:not(.is-selected, .is-renaming):hover {
+  background: color-mix(in srgb, var(--accent-color) 22%, transparent);
+  border-radius: 9px 6px 11px 7px / 6px 12px 7px 13px;
+}
+
+/* A folder: its name as wide as it is, underlined with a pen in the folder's color while open */
+body:not(.compact-list) .sidebar-nav .folder-item > .nav-text {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 24px;
+  margin-bottom: -5px;
+  padding-bottom: 5px;
+  font-weight: 600;
+}
+
+body:not(.compact-list) .sidebar-nav .folder-item.expanded > .nav-text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: var(--folder-tone);
+  opacity: 0.75;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 5' preserveAspectRatio='none'%3E%3Cpath d='M0 2.600C18 .9 42 .6 60 1.500 42 2.300 20 2.800 1 4.300-.2 4.300-.4 2.800 0 2.600z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+
+body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
+  width: 1.5px;
+  background: color-mix(in srgb, var(--folder-tone) 28%, transparent);
+}
+
+/* A closed folder's notes, a small mark for each; what does not fit drops to a hidden line */
+.folder-minis {
+  flex: 0 4 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 20px;
+  margin-left: auto;
+  overflow: hidden;
+}
+
+.folder-item:is(.expanded, .is-renaming) > .folder-minis > .folder-mini,
+.hide-note-icons .folder-mini {
+  display: none;
+}
+
+.folder-mini {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--row-tone);
+  font-size: 9px;
+}
+
+.folder-mini > .note-dot {
+  font-size: 13px;
+}
+
+.folder-mini > .note-dot::before {
+  transform: scale(0.54);
+}
+
+.folder-mini:hover {
+  background: color-mix(in srgb, var(--row-tone) 20%, transparent);
+}
+
+/* A reminder today: a ring around the mark */
+.folder-mini.has-reminder::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 4.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--tone-rose);
+}
+
+.folder-mini.has-reminder > i {
+  scale: 0.72;
 }
 
 /* Folders first, then the notes that are in no folder, a little apart */
