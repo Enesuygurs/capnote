@@ -64,7 +64,7 @@ export const NOTE_EDITOR = /* HTML */ `
               <span class="format-ink"><i class="fas fa-font"></i><u></u></span>
               <i class="fas fa-chevron-down toolbar-caret"></i>
             </button>
-            <div class="toolbar-popover menu toolbar-popover-row hidden">
+            <div class="toolbar-popover menu color-popover hidden">
               <input
                 type="color"
                 id="textColor"
@@ -85,7 +85,7 @@ export const NOTE_EDITOR = /* HTML */ `
               <span class="format-ink"><i class="fas fa-highlighter"></i><u></u></span>
               <i class="fas fa-chevron-down toolbar-caret"></i>
             </button>
-            <div class="toolbar-popover menu toolbar-popover-row hidden">
+            <div class="toolbar-popover menu color-popover hidden">
               <input
                 type="color"
                 id="bgColor"

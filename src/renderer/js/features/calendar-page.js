@@ -241,7 +241,20 @@ export class CalendarPageFeature {
       if (i % 7 === 0) {
         week = document.createElement('div');
         week.className = 'cal-week';
-        if (most && i <= todayAt) this.drawCalendarHills(week, i, { wordsAt, most, best, todayAt });
+        // The month's own days lie on a sheet; those of the months beside it stay outside it
+        const own = Array.from(
+          { length: 7 },
+          (_, d) => dayAt(i + d).getMonth() === month.getMonth()
+        );
+        const from = own.indexOf(true);
+        const length = own.filter(Boolean).length;
+        const sheet = document.createElement('span');
+        sheet.className = 'cal-sheet';
+        sheet.style.setProperty('--from', from);
+        sheet.style.setProperty('--days', length);
+        if (length) week.appendChild(sheet);
+        if (most && i <= todayAt)
+          this.drawCalendarHills(sheet, i, { wordsAt, most, best, todayAt });
         grid.appendChild(week);
       }
       const date = dayAt(i);
@@ -251,13 +264,22 @@ export class CalendarPageFeature {
       cell.type = 'button';
       cell.className = 'cal-cell';
       cell.dataset.day = key;
-      cell.classList.toggle('is-other', date.getMonth() !== month.getMonth());
+      const other = date.getMonth() !== month.getMonth();
+      cell.classList.toggle('is-other', other);
+      const next = dayAt(i + 1);
+      cell.classList.toggle('is-first', !other && (i % 7 === 0 || date.getDate() === 1));
+      cell.classList.toggle(
+        'is-last',
+        !other && (i % 7 === 6 || next.getMonth() !== month.getMonth())
+      );
       cell.classList.toggle('is-weekend', i % 7 >= 5);
       cell.classList.toggle('is-today', key === todayKey);
       cell.classList.toggle('is-selected', key === this.calPageDay);
       cell.innerHTML =
         '<span class="cal-cell-head"><span class="cal-cell-num"></span><span class="cal-cell-dots"></span><span class="cal-cell-mood"></span></span><span class="cal-cell-rows"></span>';
-      cell.querySelector('.cal-cell-num').textContent = date.getDate();
+      cell.querySelector('.cal-cell-num').textContent = other
+        ? date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+        : date.getDate();
       if (entry) {
         if (entry.words)
           cell.title = i18n.t('dashboard.weekDayWords', {
@@ -331,7 +353,7 @@ export class CalendarPageFeature {
 
   // The words of a week as hills along its foot: a far ridge, the sun when the month's best day is
   // in it, two nearer ridges; in the week of today they fade out after today
-  drawCalendarHills(week, from, { wordsAt, most, best, todayAt }) {
+  drawCalendarHills(sheet, from, { wordsAt, most, best, todayAt }) {
     const shares = Array.from({ length: 9 }, (_, i) => wordsAt(from + i - 1) / most);
     const box = document.createElement('span');
     box.className = 'cal-hills';
@@ -356,7 +378,7 @@ export class CalendarPageFeature {
       const end = ((todayAt - from + 1) / 7) * 100;
       box.style.maskImage = `linear-gradient(90deg, #000 ${end - 6}%, transparent ${end + 12}%)`;
     }
-    week.appendChild(box);
+    sheet.appendChild(box);
   }
 
   // The rows that do not fit in their day leave it for "+N more"

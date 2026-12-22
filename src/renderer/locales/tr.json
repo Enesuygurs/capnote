@@ -810,7 +810,15 @@
     "blue": "Mavi",
     "green": "Yeşil",
     "violet": "Mor",
-    "rose": "Gül"
+    "rose": "Gül",
+    "red": "Kırmızı",
+    "orange": "Turuncu",
+    "teal": "Turkuaz",
+    "sky": "Gök mavisi",
+    "purple": "Mürdüm",
+    "brown": "Kahverengi",
+    "gray": "Gri",
+    "recentColors": "Son kullanılanlar"
   },
   "search": {
     "inTitle": "Başlıkta",

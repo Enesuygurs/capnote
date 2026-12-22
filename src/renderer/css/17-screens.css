@@ -3717,7 +3717,7 @@ button.tag-chip:hover {
   color: color-mix(in srgb, var(--accent-color) 70%, var(--text-muted));
 }
 
-/* A week is a card, its days side by side in it with a thin line between them */
+/* A week: the month's own days on a sheet with a thin line between them, the others beside it */
 .cal-grid {
   flex: 1;
   min-height: 0;
@@ -3733,15 +3733,24 @@ button.tag-chip:hover {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
+}
+
+.cal-sheet {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--from) * 100% / 7);
+  width: calc(var(--days) * 100% / 7);
   border-radius: var(--radius-lg);
   background: var(--card);
+  box-shadow: 0 0 0 1px var(--divider);
   overflow: hidden;
 }
 
 /* The words written, as hills along the week's foot; the sun over the month's best day */
 .cal-hills {
   position: absolute;
-  inset: auto 0 0;
+  bottom: 0;
+  left: calc(var(--from) * -100% / var(--days));
+  width: calc(700% / var(--days));
   height: 44px;
 }
 
@@ -3794,32 +3803,38 @@ button.tag-chip:hover {
   transition: background var(--transition-fast);
 }
 
-.cal-cell + .cal-cell {
+.cal-cell:not(.is-other, .is-first) {
   border-left: 1px solid var(--divider);
 }
 
-/* The month's own days on a warm tint (a little stronger at the weekend), their numbers strong */
-.cal-cell:not(.is-other) {
-  background: color-mix(in srgb, var(--accent-color) 7%, transparent);
+.cal-cell.is-first {
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
 }
 
-.cal-cell.is-weekend:not(.is-other) {
-  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+.cal-cell.is-last {
+  border-top-right-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
 }
 
-/* The days of the months beside it: gray and hatched, what is in them faint */
+/* The days of the months beside it: on the page itself, small and pale */
 .cal-cell.is-other {
-  background:
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--text-muted) 26%, transparent) 0 1px,
-      transparent 1px 7px
-    ),
-    color-mix(in srgb, var(--surface) 55%, transparent);
+  border-radius: var(--radius-lg);
 }
 
 .cal-cell.is-other > * {
-  opacity: 0.5;
+  opacity: 0.45;
+}
+
+.cal-cell.is-other:not(.is-selected) .cal-cell-num {
+  padding: 0 2px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cal-cell.is-other:hover > *,
+.cal-cell.is-other.is-selected > * {
+  opacity: 0.8;
 }
 
 .cal-grid .cal-cell:hover {
@@ -3827,17 +3842,16 @@ button.tag-chip:hover {
 }
 
 /* The chosen day: light from above that fades before the hills, and its number filled */
-.cal-cell.is-selected,
-.cal-cell.is-selected.is-weekend {
+.cal-cell.is-selected {
   background: linear-gradient(
     color-mix(in srgb, var(--accent-color) 20%, transparent),
-    color-mix(in srgb, var(--accent-color) 7%, transparent) 75%
+    transparent 75%
   );
 }
 
 .cal-cell.is-selected .cal-cell-num {
   margin-right: 5px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--accent-color);
   color: var(--text-on-accent);
   font-weight: 700;
@@ -3860,6 +3874,12 @@ button.tag-chip:hover {
   font-size: var(--fs-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+.cal-cell.is-other.is-selected .cal-cell-num {
+  padding: 0 7px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .cal-cell:not(.is-other, .is-selected) .cal-cell-num {

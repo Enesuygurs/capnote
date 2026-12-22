@@ -810,7 +810,15 @@
     "blue": "Blue",
     "green": "Green",
     "violet": "Violet",
-    "rose": "Rose"
+    "rose": "Rose",
+    "red": "Red",
+    "orange": "Orange",
+    "teal": "Teal",
+    "sky": "Sky blue",
+    "purple": "Purple",
+    "brown": "Brown",
+    "gray": "Gray",
+    "recentColors": "Used last"
   },
   "search": {
     "inTitle": "In the title",

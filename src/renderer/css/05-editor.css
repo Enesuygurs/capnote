@@ -269,24 +269,117 @@
 }
 
 /* A color to choose: a letter in it, or on it for the highlighter */
-.menu .color-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  color: var(--swatch, var(--text-strong));
-  font-size: 14px;
-  font-weight: 700;
+/* A color menu: a heading, the colors six in a row, the ones picked last, then two rows of words */
+.menu.color-popover {
+  width: 244px;
+  gap: 0;
+  padding: var(--space-3);
 }
 
-.menu .is-highlight .color-swatch,
-.menu.is-highlight .color-swatch {
-  background: color-mix(in srgb, var(--swatch, var(--text-muted)) 26%, transparent);
+.color-heading {
+  display: block;
+  padding: 0 2px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.color-recent {
+  margin-top: var(--space-3);
+}
+
+.menu .color-swatch {
+  width: 100%;
+  min-width: 0;
+  height: 31px;
+  padding: 0;
+  border-radius: 9px;
+  background: var(--swatch);
+  color: #fff;
   font-size: 12px;
+  transition: transform var(--transition-fast);
 }
 
 .menu .color-swatch:hover {
-  box-shadow: inset 0 0 0 1.5px currentColor;
-  color: var(--swatch, var(--text-strong));
+  background: var(--swatch);
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.menu .color-swatch i {
+  opacity: 0;
+}
+
+.menu .color-swatch.is-current i {
+  opacity: 1;
+}
+
+/* Behind the text: a letter gone over with the color */
+.menu.is-highlight .color-swatch,
+.menu.is-highlight .color-swatch:hover {
+  background: color-mix(in srgb, var(--swatch) 26%, transparent);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.menu.is-highlight .color-recent .color-swatch,
+.menu.is-highlight .color-recent .color-swatch:hover {
+  background: var(--swatch);
+}
+
+.menu .color-swatch.is-current {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--swatch);
+}
+
+.color-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+}
+
+.menu .color-plain,
+.color-other {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  height: var(--control-md);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.color-other:hover {
+  background: var(--tint-hover);
+}
+
+.color-plain i,
+.color-other i {
+  width: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.color-other .color-picker {
+  margin-left: auto;
 }
 
 /* Text and background color: a round swatch in a toolbar-sized button */
