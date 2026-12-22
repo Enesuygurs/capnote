@@ -11,7 +11,10 @@ export async function run() {
   a.richEditor.innerHTML = '<p>yarım</p>';
   const editing = a.currentNote.id;
 
-  const added = a.addQuickNote({ title: '  Alışveriş ', text: 'Süt\r\nEkmek <b>\n\nYumurta\n\n' });
+  const added = a.addQuickNote({
+    title: '  Alışveriş ',
+    html: '<h2>Liste</h2><ul><li>Süt</li></ul><p onclick="x()">Yumurta<script>x()</script></p>',
+  });
   const stored = (await window.electronAPI.storage.load()).data.notes.find(
     (n) => n.id === added.id
   );
@@ -30,7 +33,7 @@ export async function run() {
     editorText: a.richEditor.innerHTML,
     toast: document.querySelector('.notification')?.textContent.trim() || '',
   };
-  const empty = a.addQuickNote({ title: ' ', text: '\n \n' });
+  const empty = a.addQuickNote({ title: ' ', html: '' });
 
   // With a folder and a reminder chosen in the window; a locked folder and a time that passed are
   // left out
@@ -39,11 +42,11 @@ export async function run() {
     { id: 'qf2', name: 'Kasa', color: '#3b82f6', parentId: null, isLocked: true }
   );
   const at = new Date(Date.now() + 86400000).toISOString();
-  const filed = a.addQuickNote({ title: 'Teklif', text: '', folderId: 'qf1', remindAt: at });
+  const filed = a.addQuickNote({ title: 'Teklif', html: '', folderId: 'qf1', remindAt: at });
   const reminder = a.reminders.find((r) => r.noteId === filed.id);
   const late = a.addQuickNote({
     title: 'Geç',
-    text: '',
+    html: '',
     folderId: 'qf2',
     remindAt: new Date(Date.now() - 60000).toISOString(),
   });
@@ -58,7 +61,7 @@ export async function run() {
   // Open in the app: a new note in the editor with the text, untitled when it has no title
   a.saveNote(true);
   const count = a.notes.length;
-  a.openQuickNoteInApp({ title: '', text: 'Devamı burada' });
+  a.openQuickNoteInApp({ title: '', html: '<p>Devamı burada</p>' });
   await wait(100);
   const opened = {
     editorVisible: !a.noteEditor?.classList.contains('hidden'),
@@ -66,31 +69,14 @@ export async function run() {
     title: a.noteTitle.value,
     text: a.richEditor.innerHTML,
   };
-  // Lines marked while typing become lists, tasks, headings and quotes; with the setting off they
-  // stay lines
-  const marked = [
-    '• milk',
-    '- bread',
-    '1. one',
-    '2. two',
-    '☐ call',
-    '☑ paid',
-    '# Plan',
-    '> said',
-    'plain',
-  ].join('\n');
-  const lists = a.quickNoteHtml(marked).replace(/ (id|for)="task_[^"]+"/g, '');
-  a.settings.autoFormat = false;
-  const plain = a.quickNoteHtml('- bread');
-  a.settings.autoFormat = true;
-  return { afterAdd, empty, chosen, opened, html: a.quickNoteHtml(''), lists, plain };
+  return { afterAdd, empty, chosen, opened };
 }
 
 export const expected = {
   afterAdd: {
     title: 'Alışveriş',
-    content: '<p>Süt</p><p>Ekmek &lt;b&gt;</p><p><br></p><p>Yumurta</p>',
-    words: 4,
+    content: '<h2>Liste</h2><ul><li>Süt</li></ul><p>Yumurta</p>',
+    words: 3,
     history: ['created'],
     stored: true,
     first: true,
@@ -109,11 +95,4 @@ export const expected = {
     lateReminder: false,
   },
   opened: { editorVisible: true, isNew: true, title: '', text: '<p>Devamı burada</p>' },
-  html: '',
-  lists:
-    '<ul><li>milk</li><li>bread</li></ul><ol><li>one</li><li>two</li></ol>' +
-    '<div class="checklist"><div class="checklist-item"><input type="checkbox"><label>call</label></div>' +
-    '<div class="checklist-item"><input type="checkbox" checked><label>paid</label></div></div>' +
-    '<h1>Plan</h1><blockquote>said</blockquote><p>plain</p>',
-  plain: '<p>- bread</p>',
 };

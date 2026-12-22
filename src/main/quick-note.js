@@ -12,9 +12,9 @@ const ACCELERATOR = 'CommandOrControl+Alt+N';
 const SIZE = { width: 424, height: 540 };
 // Distance from the corner of the screen's work area (above the taskbar)
 const MARGIN = 16;
-// The longest title and text a quick note takes
+// The longest title and text (as HTML) a quick note takes
 const MAX_TITLE = 500;
-const MAX_TEXT = 100000;
+const MAX_HTML = 1000000;
 
 let quickWindow = null;
 // The app settings (language, theme, accent) the window opens with
@@ -130,14 +130,14 @@ function closeQuickNote() {
   quickWindow?.close();
 }
 
-// What the window sends: a title and text as plain strings of a sane length, the folder's id and the
-// reminder's time
+// What the window sends: a title and the text's HTML of a sane length (the main window sanitizes it),
+// the folder's id and the reminder's time
 function cleanNote(note) {
   const title = typeof note?.title === 'string' ? note.title.slice(0, MAX_TITLE) : '';
-  const text = typeof note?.text === 'string' ? note.text.slice(0, MAX_TEXT) : '';
+  const html = typeof note?.html === 'string' ? note.html.slice(0, MAX_HTML) : '';
   const folderId = typeof note?.folderId === 'string' ? note.folderId.slice(0, 100) : null;
   const at = new Date(typeof note?.remindAt === 'string' ? note.remindAt : NaN);
-  return { title, text, folderId, remindAt: isNaN(at) ? null : at.toISOString() };
+  return { title, html, folderId, remindAt: isNaN(at) ? null : at.toISOString() };
 }
 
 // Whether the shortcut works now (the tray menu shows it beside "Quick note" only then), and who

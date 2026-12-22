@@ -33,6 +33,7 @@
    top, and the color itself lighter wherever something is written or drawn with it */
 [data-theme='dark'] .quick-note {
   --surface: #2c2c33;
+  --surface-raised: #3a3a42;
   --text-secondary: rgb(255 255 255 / 72%);
   --text-muted: rgb(255 255 255 / 48%);
   --ink: color-mix(in srgb, var(--tone) 66%, white);
@@ -92,8 +93,7 @@
   padding-bottom: 17px;
 }
 
-.qn-title,
-.qn-text {
+.qn-title {
   display: block;
   width: 100%;
   padding: 0;
@@ -143,20 +143,54 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* The note's own editor (its styles come from the app), scrolling in what is left of the window;
+   the room at the sides is for the pen's rings and marks */
 .qn-text {
   flex: 1;
   min-height: 56px;
-  margin-top: 6px;
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 17px;
-  line-height: 28px;
+  margin: 6px -28px 0;
+  padding: 0 28px;
+  overflow: hidden auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--tone) 40%, transparent) transparent;
 }
 
-.qn-title::placeholder,
-.qn-text::placeholder {
+.qn-text .rich-editor {
+  padding-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* The bar over selected words */
+.qn-tools {
+  position: fixed;
+  z-index: var(--z-popover);
+  flex-direction: row;
+  gap: 1px;
+  min-width: 0;
+}
+
+.qn-tools .toolbar-menu {
+  position: static;
+}
+
+/* Its colors open under the whole bar */
+.qn-tools .menu.toolbar-popover {
+  right: 0;
+  left: 0;
+  width: 244px;
+  margin: 0 auto;
+}
+
+.qn-tools.opens-up .menu.toolbar-popover {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.quick-note .slash-menu {
+  width: 232px;
+}
+
+.qn-title::placeholder {
   color: var(--text-muted);
   opacity: 1;
 }

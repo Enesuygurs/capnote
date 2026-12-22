@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Capnote</title>
     <link rel="stylesheet" href="fonts.css" />
@@ -14,7 +14,13 @@
       href="../../node_modules/@fortawesome/fontawesome-free/css/all.min.css"
     />
     <link rel="stylesheet" href="css/01-base.css" />
+    <link rel="stylesheet" href="css/03-previews.css" />
+    <link rel="stylesheet" href="css/05-editor.css" />
+    <link rel="stylesheet" href="css/07-note-screens.css" />
     <link rel="stylesheet" href="css/08-buttons.css" />
+    <link rel="stylesheet" href="css/11-utilities.css" />
+    <link rel="stylesheet" href="css/12-controls.css" />
+    <link rel="stylesheet" href="css/22-pen.css" />
     <link rel="stylesheet" href="css/quick-note.css" />
   </head>
   <body class="quick-note is-empty">
@@ -39,12 +45,9 @@
         <path d="M.6 5.6C22 2.6 58 2.2 99.4 4.6" />
       </svg>
     </div>
-    <textarea
-      class="qn-text"
-      id="qnText"
-      data-i18n-placeholder="quickNote.textPlaceholder"
-      placeholder="Aklınızdakini yazın…"
-    ></textarea>
+    <div class="qn-text" id="qnText">
+      <div id="noteContentEditable" class="rich-editor" contenteditable="true"></div>
+    </div>
     <!-- Where the note goes and when it is reminded of: a sentence with words to choose -->
     <div class="qn-sentence" id="qnSentence"></div>
     <footer class="qn-footer">
@@ -62,6 +65,86 @@
       <span class="qn-error" id="qnError" role="alert"></span>
       <button class="qn-send" id="qnSave" disabled><i class="fas fa-paper-plane"></i></button>
     </footer>
+
+    <!-- Over selected words: how they are written -->
+    <div class="qn-tools menu hidden" id="qnTools" role="toolbar">
+      <button type="button" class="format-btn" data-format="bold" data-i18n-title="titles.bold">
+        <i class="fas fa-bold"></i>
+      </button>
+      <button type="button" class="format-btn" data-format="italic" data-i18n-title="titles.italic">
+        <i class="fas fa-italic"></i>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-format="underline"
+        data-i18n-title="titles.underline"
+      >
+        <i class="fas fa-underline"></i>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-format="strikeThrough"
+        data-i18n-title="titles.strikethrough"
+      >
+        <i class="fas fa-strikethrough"></i>
+      </button>
+      <div class="toolbar-menu color-menu" id="textColorMenu">
+        <button
+          type="button"
+          class="format-btn toolbar-menu-trigger"
+          data-i18n-title="titles.textColor"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          <span class="format-ink"><i class="fas fa-font"></i><u></u></span>
+        </button>
+        <div class="toolbar-popover menu color-popover hidden">
+          <input type="color" id="textColor" class="color-picker" value="#363636" />
+        </div>
+      </div>
+      <div class="toolbar-menu color-menu" id="bgColorMenu">
+        <button
+          type="button"
+          class="format-btn toolbar-menu-trigger"
+          data-i18n-title="titles.bgColor"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          <span class="format-ink"><i class="fas fa-fill-drip"></i><u></u></span>
+        </button>
+        <div class="toolbar-popover menu color-popover hidden">
+          <input type="color" id="bgColor" class="color-picker" value="#ffffff" />
+        </div>
+      </div>
+      <button
+        type="button"
+        class="format-btn"
+        data-hand="hand-text"
+        data-i18n-title="toolbar.handText"
+      >
+        <i class="fas fa-signature"></i>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-hand="hand-mark"
+        data-i18n-title="toolbar.handMark"
+      >
+        <i class="fas fa-highlighter"></i>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-hand="hand-ring"
+        data-i18n-title="toolbar.handRing"
+      >
+        <i class="far fa-circle"></i>
+      </button>
+    </div>
+    <div id="slashMenu" class="context-menu menu slash-menu hidden" role="listbox"></div>
+    <script src="../../node_modules/dompurify/dist/purify.min.js"></script>
     <script type="module" src="js/quick-note.js"></script>
   </body>
 </html>
