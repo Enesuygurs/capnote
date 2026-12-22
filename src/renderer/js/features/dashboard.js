@@ -443,6 +443,8 @@ export class DashboardFeature {
         title.textContent = this.displayTitle(item.note);
         const folder = item.note.folderId ? this.folderById?.(item.note.folderId) : null;
         if (folder) {
+          // A note in a folder is in its folder's color: its card, its dot and its words added
+          row.style.setProperty('--flow-write', this.safeColor(folder.color));
           const place = document.createElement('span');
           place.className = 'flow-folder';
           place.style.setProperty('--folder-tone', this.safeColor(folder.color));

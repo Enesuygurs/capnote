@@ -1981,7 +1981,8 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   border-radius: var(--radius-md);
 }
 
-/* Writing: on a soft tint of the accent, its note's folder and the hours under the title */
+/* Writing: on a soft tint of its note's folder color (the accent for a note in no folder), the
+   folder and the hours under the title */
 .flow-item.is-write .flow-body {
   margin: 3px 0;
   background: color-mix(in srgb, var(--flow-write) 9%, transparent);
@@ -2068,6 +2069,10 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.flow-item.is-write .flow-side {
+  color: var(--flow-write);
 }
 
 .flow-item.is-reminder .flow-side {
