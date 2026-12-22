@@ -1093,7 +1093,7 @@
 .tag-grid-more {
   margin-top: auto;
   padding: var(--space-2);
-  border-top: 1px solid var(--divider);
+  border-radius: var(--radius-md);
   color: color-mix(in srgb, var(--tone) 85%, var(--text-strong));
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -1102,7 +1102,7 @@
 }
 
 .tag-grid-more:hover {
-  background: var(--tint-hover);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
 }
 
 .tag-detail {
@@ -1165,20 +1165,38 @@
 }
 
 .tag-note {
+  --row-tone: var(--note-tone, var(--text-muted));
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
   min-height: 56px;
   padding: 6px var(--space-2);
-  border-top: 1px solid var(--divider);
+  border-radius: var(--radius-md);
   text-align: left;
   cursor: pointer;
   transition: background var(--transition-fast);
 }
 
+/* The line over a row, between its rounded corners */
+.tag-note::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--space-2) auto;
+  height: 1px;
+  background: var(--divider);
+  transition: opacity var(--transition-fast);
+}
+
+/* Under the pointer a row takes a little of its note's color, without the lines around it */
 .tag-note:hover {
-  background: var(--tint-hover);
+  background: color-mix(in srgb, var(--row-tone) 9%, transparent);
+}
+
+.tag-note:hover::before,
+.tag-note:hover + .tag-note::before {
+  opacity: 0;
 }
 
 .tag-note-icon {
@@ -1188,9 +1206,14 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--note-tone, var(--text-muted)) 14%, transparent);
-  color: var(--note-tone, var(--text-muted));
+  background: color-mix(in srgb, var(--row-tone) 14%, transparent);
+  color: var(--row-tone);
   font-size: 13px;
+  transition: background var(--transition-fast);
+}
+
+.tag-note:hover .tag-note-icon {
+  background: color-mix(in srgb, var(--row-tone) 24%, transparent);
 }
 
 .tag-note-text {
