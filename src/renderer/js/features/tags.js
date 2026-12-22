@@ -130,10 +130,5 @@ export class TagsFeature {
       this.toggleScreenFromButton('tags', () => this.showTagsScreen())
     );
     this.clearTagFilterBtn?.addEventListener('click', () => this.setTagFilter(null));
-    // A tag on a note opens the tags page with that tag chosen
-    this.viewerTags?.addEventListener('click', (e) => {
-      const chip = e.target.closest('.viewer-tag');
-      if (chip) this.showTagsScreen(chip.textContent);
-    });
   }
 }

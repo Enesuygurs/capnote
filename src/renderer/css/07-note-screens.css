@@ -732,37 +732,6 @@
   display: none;
 }
 
-/* Under the title: the tags, each "#name" in the accent */
-.viewer-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.chip.viewer-tag {
-  cursor: pointer;
-  transition: var(--transition-fast);
-  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
-  color: color-mix(in srgb, var(--accent-color) 70%, var(--text-strong));
-  font-weight: 500;
-}
-
-.chip.viewer-tag::before {
-  content: '#';
-  margin-right: 1px;
-  opacity: 0.55;
-}
-
-.chip.viewer-tag:hover {
-  background: color-mix(in srgb, var(--accent-color) 20%, transparent);
-  color: var(--text-strong);
-}
-
-.viewer-tags:empty {
-  display: none;
-}
-
 .viewer-content {
   flex: 1;
   min-height: 0;
@@ -2564,6 +2533,42 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* The tags, each "#name" on a tint of the accent */
+.note-side-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip.note-side-tag {
+  display: block;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  color: color-mix(in srgb, var(--accent-color) 70%, var(--text-strong));
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 26px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.chip.note-side-tag::before {
+  content: '#';
+  margin-right: 2px;
+  opacity: 0.55;
+}
+
+.chip.note-side-tag:hover {
+  background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+  color: var(--text-strong);
 }
 
 /* A file: its type's icon on a tint of its color, its name and size */

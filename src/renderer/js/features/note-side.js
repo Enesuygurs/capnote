@@ -1,5 +1,5 @@
 // The open note's side panel: a column at the right of the note with what is in it (its headings,
-// a click goes there and the one being read is marked), its coming reminders, its attached files, the notes it links to and that link to it, its last
+// a click goes there and the one being read is marked), its tags, its coming reminders, its attached files, the notes it links to and that link to it, its last
 // versions, and a few facts (when it was written, its tasks done, its images). A button
 // beside the "more" button opens and closes it; the choice is kept in the settings.
 
@@ -59,6 +59,7 @@ export class NoteSideFeature {
     this.noteSide.append(
       ...[
         this.noteSideHeadings(),
+        this.noteSideTags(note),
         this.noteSideReminders(note),
         this.noteSideFiles(note),
         this.noteSideLinks(note),
@@ -99,6 +100,26 @@ export class NoteSideFeature {
       });
       item.heading = heading;
       list.appendChild(item);
+    });
+    section.appendChild(list);
+    return section;
+  }
+
+  // The note's tags; a click opens the tags page with that tag chosen
+  noteSideTags(note) {
+    const tags = note.tags || [];
+    if (!tags.length) return null;
+    const section = this.noteSideSection('tags');
+    const list = document.createElement('div');
+    list.className = 'note-side-tags';
+    tags.forEach((tag) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip note-side-tag';
+      chip.textContent = tag;
+      chip.title = tag;
+      chip.addEventListener('click', () => this.showTagsScreen(tag));
+      list.appendChild(chip);
     });
     section.appendChild(list);
     return section;

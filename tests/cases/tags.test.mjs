@@ -49,7 +49,7 @@ export async function run() {
 
   // A tag on the note opens the tags page with that tag chosen
   a.selectNote(two);
-  a.viewerTags.querySelector('.viewer-tag').click();
+  a.noteSide.querySelector('.note-side-tag').click();
   const fromViewer = a.tagsCloud.querySelector('.tag-card.active .tag-card-name')?.textContent;
 
   // Removing the filter brings every note back
