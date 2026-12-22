@@ -1100,10 +1100,9 @@ body:not(.compact-list) .sidebar-nav .note-item[data-age='0'] {
   opacity: 0.26;
 }
 
-/* All the tasks done: a full green circle */
+/* All the tasks done: the whole ring in green */
 .note-item-ring.is-done circle {
-  fill: var(--tone-green);
-  stroke: none;
+  stroke: var(--tone-green);
   opacity: 1;
 }
 
