@@ -11,7 +11,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const AGENDA_FOLDED_KEY = 'capnote-folded-agenda-groups';
 const LOOSE_GROUP = '__loose__';
 // The notes the week card lists as edited last, and its reminders still to come
-const WEEK_RECENT = 6;
+// (as many as the card has room for, up to this)
+const WEEK_RECENT = 25;
 const WEEK_UPCOMING = 4;
 
 export class DashboardFeature {
@@ -472,6 +473,72 @@ export class DashboardFeature {
         else row.disabled = true;
         box.appendChild(row);
       });
+    }
+
+    // The notes written or edited this week: by folder (a bar in the folders' colors and a line
+    // for each) and their tags
+    const touched = this.notes.filter(
+      (n) =>
+        !n.isArchived &&
+        !this.isNoteHiddenByFolderLock(n) &&
+        (inWeek(new Date(n.createdAt)) || inWeek(new Date(n.updatedAt || n.createdAt)))
+    );
+    if (touched.length) {
+      const perFolder = new Map();
+      touched.forEach((n) => {
+        const id = n.folderId || '';
+        perFolder.set(id, (perFolder.get(id) || 0) + 1);
+      });
+      const box = section('dashboard.weekFolders');
+      const bar = document.createElement('div');
+      bar.className = 'week-folder-bar';
+      const rows = document.createElement('div');
+      rows.className = 'week-folder-rows';
+      [...perFolder.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([id, count]) => {
+          const folder = id ? this.folderById?.(id) : null;
+          const tone = folder?.color ? this.safeColor(folder.color) : null;
+          const share = count / touched.length;
+          const part = document.createElement('i');
+          part.style.flexGrow = count;
+          if (tone) part.style.setProperty('--part', tone);
+          bar.appendChild(part);
+          const row = document.createElement('div');
+          row.className = 'week-folder-row';
+          if (tone) row.style.setProperty('--part', tone);
+          row.innerHTML = '<i></i><span></span><b></b><small></small>';
+          row.querySelector('span').textContent = folder
+            ? this.folderDisplayName?.(folder) || folder.name
+            : i18n.t('dashboard.weekNoFolder');
+          row.querySelector('b').textContent = i18n.t('dashboard.weekNoteCount', { count });
+          row.querySelector('small').textContent = `%${Math.round(share * 100)}`;
+          rows.appendChild(row);
+        });
+      box.append(bar, rows);
+
+      const tags = new Map();
+      touched.forEach((n) => (n.tags || []).forEach((t) => tags.set(t, (tags.get(t) || 0) + 1)));
+      if (tags.size) {
+        const tagBox = section('dashboard.weekTags');
+        const row = document.createElement('div');
+        row.className = 'week-tags';
+        [...tags.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .forEach(([tag, count]) => {
+            const chip = document.createElement('span');
+            chip.className = 'week-tag';
+            chip.textContent = `#${tag}`;
+            if (count > 1) {
+              const b = document.createElement('b');
+              b.textContent = count;
+              chip.appendChild(b);
+            }
+            row.appendChild(chip);
+          });
+        tagBox.appendChild(row);
+      }
     }
 
     card.querySelector('.week-recent-label span').textContent = i18n.t('dashboard.weekRecent');

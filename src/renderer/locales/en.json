@@ -631,7 +631,11 @@
     "weekAverage": "words a day",
     "weekBest": "best day",
     "weekMoods": "Moods this week",
-    "weekUpcoming": "Coming reminders"
+    "weekUpcoming": "Coming reminders",
+    "weekFolders": "Written this week",
+    "weekNoFolder": "No folder",
+    "weekNoteCount": "{count} notes",
+    "weekTags": "Tags this week"
   },
   "noteTemplates": {
     "choose": "New note from a template",
