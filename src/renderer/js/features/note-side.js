@@ -1,11 +1,16 @@
 // The open note's side panel: a column at the right of the note with what is in it (its headings,
-// a click goes there and the one being read is marked), its attached files, the notes it links to
-// and that link to it, and a few facts (when it was written, its tasks done, its images). A button
+// a click goes there and the one being read is marked), its open tasks (ticked from here), its
+// coming reminders, its attached files, the notes it links to and that link to it, its last
+// versions, and a few facts (when it was written, its tasks done, its images). A button
 // beside the "more" button opens and closes it; the choice is kept in the settings.
 
 import { i18n } from '../i18n.js';
 
 const HEADINGS = 'h1, h2, h3';
+// At most this many open tasks, reminders and earlier versions; the rest are counted
+const MAX_TASKS = 6;
+const MAX_REMINDERS = 3;
+const MAX_VERSIONS = 4;
 
 export class NoteSideFeature {
   setupNoteSide() {
@@ -23,7 +28,7 @@ export class NoteSideFeature {
     });
     // A task ticked in the note changes its count
     this.viewerText?.addEventListener('change', (e) => {
-      if (e.target.matches?.('input[type="checkbox"]')) setTimeout(() => this.renderNoteSideInfo());
+      if (e.target.matches?.('input[type="checkbox"]')) setTimeout(() => this.renderNoteSide());
     });
     this.applyNoteSide();
   }
@@ -44,17 +49,22 @@ export class NoteSideFeature {
 
   renderNoteSide(note = this.currentNote) {
     if (!this.noteSide || !this.isNoteSideOpen()) return;
+    const scroll = this.noteSide.scrollTop;
     this.noteSide.innerHTML = '';
     // A locked note shows nothing of itself until it is opened
     if (!note || this.isNoteLockedForView(note)) return;
     this.noteSide.append(
       ...[
         this.noteSideHeadings(),
+        this.noteSideTasks(note),
+        this.noteSideReminders(note),
         this.noteSideFiles(note),
         this.noteSideLinks(note),
+        this.noteSideVersions(note),
         this.noteSideInfoSection(note),
       ].filter(Boolean)
     );
+    this.noteSide.scrollTop = scroll;
     this.markNoteSideHeading();
   }
 
@@ -107,6 +117,131 @@ export class NoteSideFeature {
       current = items[items.length - 1];
     }
     items.forEach((item) => item.classList.toggle('active', item === current));
+  }
+
+  // A line of muted text under a list: "3 more", or a link to all of them
+  noteSideMore(text, onClick) {
+    const more = document.createElement(onClick ? 'button' : 'div');
+    more.className = 'note-side-more';
+    more.textContent = text;
+    if (onClick) {
+      more.type = 'button';
+      more.addEventListener('click', onClick);
+    }
+    return more;
+  }
+
+  // The tasks not done yet: a tick here ticks the task in the note (saved as a tick there is);
+  // a click on its text goes to it
+  noteSideTasks(note) {
+    if (note.isVersionPreview || note.isMarkdown) return null;
+    const open = [...this.viewerText.querySelectorAll('input[type="checkbox"]')].filter(
+      (box) => !box.checked && !box.disabled
+    );
+    if (!open.length) return null;
+    const section = this.noteSideSection('openTasks');
+    open.slice(0, MAX_TASKS).forEach((box) => {
+      const item = box.closest('.checklist-item, li') || box.parentElement;
+      const text = (item.querySelector(':scope > label')?.textContent || item.textContent).trim();
+      const row = document.createElement('div');
+      row.className = 'note-side-task';
+      const check = document.createElement('button');
+      check.type = 'button';
+      check.className = 'note-side-check';
+      check.title = i18n.t('noteSide.markDone');
+      check.addEventListener('click', () => box.click());
+      const label = document.createElement('button');
+      label.type = 'button';
+      label.className = 'note-side-task-text';
+      label.textContent = text || i18n.t('noteSide.emptyTask');
+      label.addEventListener('click', () => {
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      row.append(check, label);
+      section.appendChild(row);
+    });
+    if (open.length > MAX_TASKS) {
+      section.appendChild(
+        this.noteSideMore(i18n.t('noteSide.moreTasks', { count: open.length - MAX_TASKS }))
+      );
+    }
+    return section;
+  }
+
+  // "in 40 min", "in 5 h", "in 3 days"
+  noteSideTimeLeft(date) {
+    const minutes = Math.max(1, Math.round((date - new Date()) / 60000));
+    if (minutes < 60) return i18n.t('dashboard.flowInMinutes', { count: minutes });
+    if (minutes < 24 * 60)
+      return i18n.t('dashboard.flowInHours', { count: Math.round(minutes / 60) });
+    return i18n.t('noteSide.inDays', { count: Math.round(minutes / (24 * 60)) });
+  }
+
+  // The note's coming reminders: when, and how long until then; a click opens the reminders page
+  noteSideReminders(note) {
+    const reminders = note.isVersionPreview ? [] : this.upcomingNoteReminders(note);
+    if (!reminders.length) return null;
+    const section = this.noteSideSection('reminder');
+    const pad = (n) => String(n).padStart(2, '0');
+    reminders.slice(0, MAX_REMINDERS).forEach((reminder) => {
+      const date = new Date(reminder.datetime);
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'note-side-reminder';
+      row.innerHTML =
+        '<span class="note-side-bell"><i class="fas fa-bell"></i></span>' +
+        '<span class="note-side-reminder-text"><b></b><small></small></span>';
+      row.querySelector('b').textContent =
+        `${this.relativeDayLabel(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      row.querySelector('small').textContent = this.noteSideTimeLeft(date);
+      row.addEventListener('click', () => this.showNotificationsScreen());
+      section.appendChild(row);
+    });
+    if (reminders.length > MAX_REMINDERS) {
+      section.appendChild(
+        this.noteSideMore(
+          i18n.t('noteSide.moreReminders', { count: reminders.length - MAX_REMINDERS })
+        )
+      );
+    }
+    return section;
+  }
+
+  // The note's last versions (as in its history): when each was saved and its length; a click
+  // shows that version, the one shown is marked
+  noteSideVersions(shown) {
+    const note = this.versionPreview?.note || shown;
+    if (!note || this.isFileNote(note)) return null;
+    const updates = (note.history || []).filter((h) => h.type !== 'created');
+    const earlier = updates
+      .map((h, i) => ({ version: h.version, savedAt: i > 0 ? updates[i - 1].ts : note.createdAt }))
+      .filter(({ version }) => version)
+      .reverse();
+    if (!earlier.length) return null;
+    const section = this.noteSideSection('versions');
+    const list = document.createElement('div');
+    list.className = 'note-side-versions';
+    earlier.slice(0, MAX_VERSIONS).forEach(({ version, savedAt }) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'note-side-version';
+      row.classList.toggle('active', this.versionPreview?.version === version);
+      row.innerHTML = '<span class="note-side-version-dot"></span><span></span><small></small>';
+      row.querySelector('span:nth-child(2)').textContent = new Date(savedAt).toLocaleString(
+        this.getLocale(),
+        { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
+      );
+      row.querySelector('small').textContent = i18n.t('history.words', {
+        count: this.countWordsAndCharsFromHtml(version.content || '').words,
+      });
+      row.addEventListener('click', () => this.previewNoteVersion(note, version, savedAt));
+      list.appendChild(row);
+    });
+    section.appendChild(list);
+    section.appendChild(
+      this.noteSideMore(i18n.t('noteSide.allVersions'), () => this.openNoteHistory())
+    );
+    return section;
   }
 
   noteSideFiles(note) {

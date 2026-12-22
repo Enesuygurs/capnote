@@ -1122,6 +1122,9 @@
 /* 16px above and below it, so the note's text scrolling under it never touches it */
 .version-banner {
   display: flex;
+  /* In a narrow note (the side panel open) the buttons go under the text, not the text into a
+     thin column */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin: var(--space-4) var(--gutter);
@@ -1150,7 +1153,7 @@
 
 .version-banner-text {
   display: flex;
-  flex: 1;
+  flex: 1 1 200px;
   flex-direction: column;
   min-width: 0;
 }
@@ -2369,4 +2372,182 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 .note-side-fact b {
   color: var(--text-strong);
   font-weight: 650;
+}
+
+/* An open task: a round box to tick it, its text (a click goes to it) */
+.note-side-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.note-side-check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--text-muted) 70%, transparent);
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.note-side-check:hover {
+  border-color: var(--accent-color);
+  background: var(--accent-tint);
+}
+
+.note-side-task-text {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.note-side-task-text:hover {
+  color: var(--accent-text);
+}
+
+/* "3 more", "See full history" */
+.note-side-more {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+
+button.note-side-more {
+  cursor: pointer;
+}
+
+button.note-side-more:hover {
+  color: var(--accent-text);
+}
+
+/* A reminder: a bell on a soft red square, when, then how long until then */
+.note-side-reminder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.note-side-reminder:hover {
+  background: var(--tint-hover);
+}
+
+.note-side-bell {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #f43f5e 14%, transparent);
+  color: #f43f5e;
+  font-size: 12px;
+}
+
+.note-side-reminder-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.note-side-reminder-text b {
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.note-side-reminder-text small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* The last versions on a thin line, each a dot; the one shown in the accent */
+.note-side-versions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.note-side-versions::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 4px;
+  width: 1px;
+  background: var(--divider);
+}
+
+.note-side-version {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.note-side-version small {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.note-side-version-dot {
+  flex: none;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  box-shadow: 0 0 0 1px var(--divider);
+}
+
+.note-side-version:hover {
+  color: var(--accent-text);
+}
+
+.note-side-version.active {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.note-side-version.active .note-side-version-dot {
+  background: var(--accent-color);
+  box-shadow: none;
 }
