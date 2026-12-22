@@ -7,7 +7,7 @@ import { i18n } from '../i18n.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTHS_CHARTED = 12;
 // The open tasks shown on the overview's list of today (the rest: "N more tasks")
-const AGENDA_TASKS = 5;
+const AGENDA_TASKS = 8;
 
 export class DashboardFeature {
   // "Now" for the overview; tests set dashboardToday to see a fixed day
@@ -165,8 +165,8 @@ export class DashboardFeature {
   }
 
   // Today's list, under the figures: at the left the open tasks (the first five, each with its
-  // note, in its folder's color; ticked here, ticked in the note), at the right the routines of
-  // the day (ticked here, their last seven days beside them) and the reminders still to come today
+  // note under it, in its color; ticked here, ticked in the note), then the routines of the day
+  // (ticked here, their last seven days beside them) and the reminders still to come today
   renderAgendaCard() {
     const card = document.getElementById('agendaCard');
     if (!card) return;
@@ -175,13 +175,10 @@ export class DashboardFeature {
     const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const today = dayStart(now).getTime();
     const isToday = (d) => !!d && dayStart(d).getTime() === today;
-    card.innerHTML = `<div class="agenda-head"><h3 class="year-title"></h3><span class="agenda-date"></span></div><div class="agenda-body"><div class="agenda-col agenda-tasks"></div><div class="agenda-col agenda-side"></div></div>`;
+    // One column: the name and how many things today, a ring of how many are done; then the
+    // open tasks, the routines and the reminders, one under the other
+    card.innerHTML = `<div class="agenda-head"><h3 class="year-title"></h3><span class="agenda-count"></span><span class="agenda-progress"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><circle class="agenda-ring" cx="10" cy="10" r="8"></circle></svg><b></b></span></div><div class="agenda-body"><div class="agenda-col agenda-tasks"></div><div class="agenda-col agenda-side"></div></div>`;
     card.querySelector('.year-title').textContent = i18n.t('dashboard.agendaTitle');
-    card.querySelector('.agenda-date').textContent = now.toLocaleDateString(locale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
     const label = (key, count) => {
       const head = document.createElement('div');
       head.className = 'agenda-label';
@@ -218,8 +215,9 @@ export class DashboardFeature {
       const row = document.createElement('label');
       row.className = 'task-row agenda-task';
       if (task.priority) row.dataset.priority = task.priority;
-      row.innerHTML = '<input type="checkbox"><span></span><small class="agenda-source"></small>';
-      row.querySelector('span').textContent = task.text;
+      row.innerHTML =
+        '<input type="checkbox"><span class="agenda-task-text"><span></span><small class="agenda-source"></small></span>';
+      row.querySelector('.agenda-task-text > span').textContent = task.text;
       const source = row.querySelector('.agenda-source');
       // The note's own color, else its folder's
       const tone = note ? this.noteTone(note) : null;
@@ -303,6 +301,14 @@ export class DashboardFeature {
         return !r.dismissed && at > now && at < end;
       })
       .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+    // The things of today and how many of them are done (the routines ticked)
+    const total = open.length + plan.length + reminders.length;
+    card.querySelector('.agenda-count').textContent = i18n.t('dashboard.agendaItems', {
+      count: total,
+    });
+    const progress = card.querySelector('.agenda-progress');
+    progress.querySelector('b').textContent = `${doneToday} / ${total}`;
+    progress.style.setProperty('--done', total ? doneToday / total : 0);
     if (!reminders.length) return;
     side.appendChild(label('dashboard.agendaReminders', reminders.length));
     reminders.forEach((r) => {
@@ -310,11 +316,16 @@ export class DashboardFeature {
       row.type = 'button';
       row.className = 'agenda-reminder';
       row.innerHTML =
-        '<span class="agenda-reminder-icon"><i class="fas fa-bell"></i></span><span class="agenda-reminder-title"></span><b class="agenda-reminder-time"></b>';
+        '<span class="agenda-reminder-icon"><i class="fas fa-bell"></i></span><span class="agenda-reminder-text"><span class="agenda-reminder-title"></span><small></small></span><b class="agenda-reminder-time"></b>';
       row.querySelector('.agenda-reminder-title').textContent = this.titleForNote(
         r.noteId,
         r.noteTitle
       );
+      const minutes = Math.max(1, Math.round((new Date(r.datetime) - now) / 60000));
+      row.querySelector('.agenda-reminder-text small').textContent =
+        minutes < 60
+          ? i18n.t('dashboard.flowInMinutes', { count: minutes })
+          : i18n.t('dashboard.flowInHours', { count: Math.round(minutes / 60) });
       row.querySelector('.agenda-reminder-time').textContent = new Date(
         r.datetime
       ).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
