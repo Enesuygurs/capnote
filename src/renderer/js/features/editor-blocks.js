@@ -431,6 +431,50 @@ export class EditorBlocksFeature {
     return true;
   }
 
+  // Enter in a quote goes to a new line of the same quote (where who said it can be written); on
+  // an empty last line it leaves the quote, with a line below it
+  handleQuoteKeys(e, range) {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const quote = this.topBlockOf(range.startContainer);
+    if (quote?.tagName !== 'BLOCKQUOTE') return false;
+    const part = (fromStart) => {
+      const r = document.createRange();
+      r.selectNodeContents(quote);
+      if (fromStart) r.setEnd(range.startContainer, range.startOffset);
+      else r.setStart(range.endContainer, range.endOffset);
+      return r.cloneContents();
+    };
+    const filled = (node) =>
+      !!node.textContent.replace(new RegExp(ZW, 'g'), '').trim() || !!node.querySelector?.('img');
+    const blocks = quote.querySelector('p, div, ul, ol, pre, table');
+    const before = part(true);
+    const tail = [...before.childNodes].filter((n) => n.nodeName === 'BR' || filled(n)).pop();
+    const onEmptyLine = blocks
+      ? quote.lastElementChild?.contains(range.startContainer) && !filled(quote.lastElementChild)
+      : !tail || tail.nodeName === 'BR';
+
+    if (range.collapsed && onEmptyLine && !filled(part(false))) {
+      e.preventDefault();
+      const p = this.paragraphNextTo(quote);
+      if (!filled(before)) quote.remove();
+      else if (blocks) quote.lastElementChild.remove();
+      else {
+        while (quote.lastChild && (quote.lastChild.nodeName === 'BR' || !filled(quote.lastChild))) {
+          quote.lastChild.remove();
+        }
+      }
+      this.placeCaret(p, 0);
+      this.trackContentChanges();
+      return true;
+    }
+    // Paragraphs inside a quote are split by the browser
+    if (blocks) return false;
+    e.preventDefault();
+    document.execCommand('insertLineBreak');
+    this.trackContentChanges();
+    return true;
+  }
+
   // ============ Cutting a line ============
   // Ctrl+X with nothing selected cuts the line the caret is on, as code editors do: it goes to the
   // clipboard (with its formatting) and out of the note, and the caret moves to the next line. A
@@ -1114,6 +1158,7 @@ export class EditorBlocksFeature {
             this.handleCodeKeys(e, range) ||
             this.handleChecklistKeys(e, range) ||
             this.handleListKeys(e, range) ||
+            this.handleQuoteKeys(e, range) ||
             this.handleTableKeys(e, range) ||
             this.handleIndentKeys(e, range);
           if (handled) {
