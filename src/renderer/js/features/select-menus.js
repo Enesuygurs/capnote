@@ -57,9 +57,9 @@ export class SelectMenusFeature {
     menu.addEventListener('mousedown', (e) => e.preventDefault());
     menu.addEventListener('keydown', (e) => this.handleSelectMenuKeys(e));
     document.addEventListener('mousedown', (e) => {
-      if (!menu.contains(e.target) && e.target !== this.openSelect?.selectTrigger) {
-        this.closeSelectMenu();
-      }
+      // (not from the open one's own button, its label too: its click closes the menu)
+      const trigger = this.openSelect?.selectTrigger;
+      if (!menu.contains(e.target) && !trigger?.contains(e.target)) this.closeSelectMenu();
     });
     window.addEventListener('blur', () => this.closeSelectMenu());
     document.addEventListener(
