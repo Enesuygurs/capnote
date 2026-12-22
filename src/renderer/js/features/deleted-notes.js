@@ -186,7 +186,7 @@ export class DeletedNotesFeature {
     list.replaceChildren();
     document.getElementById('emptyTrashBtn')?.toggleAttribute('disabled', !this.trash?.length);
     if (!this.trash?.length) {
-      list.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-trash-can"></i><p></p></div>`;
+      list.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-trash"></i><p></p></div>`;
       list.querySelector('p').textContent = i18n.t('trash.empty');
       return;
     }

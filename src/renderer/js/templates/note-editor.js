@@ -191,6 +191,18 @@ export const NOTE_EDITOR = /* HTML */ `
               <i class="fas fa-pen-nib"></i>
               <span data-i18n="toolbar.handNote">Kenar notu</span>
             </button>
+            <button class="format-btn" id="handTextBtn" data-i18n-title="toolbar.handText">
+              <i class="fas fa-signature"></i>
+              <span data-i18n="toolbar.handText">El yazısı</span>
+            </button>
+            <button class="format-btn" id="handMarkBtn" data-i18n-title="toolbar.handMark">
+              <i class="fas fa-highlighter"></i>
+              <span data-i18n="toolbar.handMark">Fosforlu kalem</span>
+            </button>
+            <button class="format-btn" id="handNumberBtn" data-i18n-title="toolbar.handNumber">
+              <i class="fas fa-1"></i>
+              <span data-i18n="toolbar.handNumber">Numaralı başlık</span>
+            </button>
             <button class="format-btn" id="insertDividerBtn" data-i18n-title="toolbar.divider">
               <i class="fas fa-minus"></i>
               <span data-i18n="toolbar.divider">Ayırıcı çizgi</span>

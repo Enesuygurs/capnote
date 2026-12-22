@@ -46,6 +46,13 @@ export class SlashMenuFeature {
         'hand handwriting margin remark el yazisi',
         () => this.toggleHandNote(),
       ],
+      [
+        'handNumber',
+        'fa-1',
+        'toolbar.handNumber',
+        'numbered heading number',
+        () => this.toggleHeadingNumber(),
+      ],
       ['divider', 'fa-minus', 'toolbar.divider', 'divider line hr', () => this.insertDivider()],
       ['table', 'fa-table', 'toolbar.table', 'table grid', () => this.showModal(this.tableModal)],
       ['code', 'fa-laptop-code', 'toolbar.codeBlock', 'code pre', () => this.insertCodeBlock()],

@@ -301,7 +301,7 @@ export class ViewerFeature {
       const compare = document.createElement('button');
       compare.type = 'button';
       compare.className = 'btn-icon btn-icon-sm history-compare';
-      compare.innerHTML = '<i class="fas fa-code-compare"></i>';
+      compare.innerHTML = '<i class="fas fa-rotate"></i>';
       compare.title = i18n.t('history.compare');
       compare.setAttribute('aria-label', i18n.t('history.compare'));
       compare.addEventListener('click', () =>

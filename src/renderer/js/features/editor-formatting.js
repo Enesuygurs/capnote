@@ -145,7 +145,7 @@ export class EditorFormattingFeature {
 
   // Give the selected text a style, a piece of text at a time inside its own line, so lines, list
   // items and tasks keep their shape (wrapping the whole selection in one element breaks them)
-  styleSelectedText(property, value) {
+  styleSelectedText(property, value, className = '') {
     const selection = window.getSelection();
     if (!selection || !selection.rangeCount) return false;
     const range = selection.getRangeAt(0);
@@ -175,6 +175,7 @@ export class EditorFormattingFeature {
       // Text that is all of a span with this style already: the span takes the new value
       const parent = piece.parentElement;
       if (
+        !className &&
         parent?.tagName === 'SPAN' &&
         parent.style[property] &&
         parent.childNodes.length === 1 &&
@@ -185,7 +186,8 @@ export class EditorFormattingFeature {
         return;
       }
       const span = document.createElement('span');
-      span.style[property] = value;
+      if (className) span.className = className;
+      else span.style[property] = value;
       piece.replaceWith(span);
       span.appendChild(piece);
       spans.push(span);

@@ -93,7 +93,7 @@ export class NotificationsFeature {
           ${
             n.kind === 'routineDue' || n.kind === 'routineMissed'
               ? `<button class="btn-secondary btn-small view-notification-routines-btn" data-notification-id="${n.id}">
-            <i class="fas fa-repeat"></i> ${i18n.t('routines.open')}
+            <i class="fas fa-rotate"></i> ${i18n.t('routines.open')}
           </button>`
               : ''
           }
