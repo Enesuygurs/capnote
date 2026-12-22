@@ -737,6 +737,8 @@ export class BackupFeature {
         .addEventListener('click', () => this.restoreAutoBackup(backup.id, title));
       list.appendChild(row);
     });
+    // A search on the settings page looks in the new rows too
+    this.filterSettings?.({ keepPlace: true });
   }
 
   // After confirming: the backup goes back in place and the app starts again on it

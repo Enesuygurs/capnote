@@ -179,13 +179,13 @@ Actions use the accent: a form's add or set button is `.btn-primary`. On a list 
 
 **Menus**: every popup list is a `.menu` (`--surface-raised`, `--radius-lg`, 4px padding, `--shadow-popover`) with 32px items (`.menu-item`) 2px apart. Item icons take their action's tone. A destructive item is `.menu-item-danger`, last, after a `.menu-divider`; the chosen item uses `--accent-text`. Items that do not apply are hidden with the `hidden` attribute, which always wins over display rules. The note and folder context menus (right-click, kept inside the window) are compact: 28px items with 12px text. Sort, the toolbar selects and the emoji panel all use it. Every menu and panel closes on a click outside it.
 
-**Dialogs** (`09-modals.css`): `.modal-header` (title + `.modal-close`), `.modal-body`, `.modal-footer` with the buttons on the right, primary last. 24px around, 20px between the parts. Widths: `.modal-sm` 400, default 480, settings 760. Titles have no icons. A confirmation is a normal dialog with the message in the body.
+**Dialogs** (`09-modals.css`): `.modal-header` (title + `.modal-close`), `.modal-body`, `.modal-footer` with the buttons on the right, primary last. 24px around, 20px between the parts. Widths: `.modal-sm` 400, default 480. Titles have no icons. A confirmation is a normal dialog with the message in the body.
 
 **Cards** (`17-screens.css`): `.card` for grouped content (a to-do section), `.list-card` for an item with actions (a reminder, a notification): text on the left, buttons on the right, wrapping below on narrow windows. 16px padding, 12px apart.
 
 **Section labels** (`.section-label`, `.panel-label`): 11px uppercase, `--text-muted`, 8px above their content. Used for the sidebar's notes header, the editor's properties panel and the settings groups.
 
-**Settings**: a tab is a title and groups; a group is a section label and a `.settings-group` card of `.setting-item` rows (label and description on the left, control on the right).
+**Settings** (`13-settings.css`, `settings-page.js`): a full page beside the rail, not a dialog. One long page holds every group; the contents list on the left scrolls to a group and follows the scroll, its current name underlined with the pen. A group is a title with the pen's line and sections with a handwritten label; a section is `.setting-item` rows without cards (label and description on the left, control on the right), dropdowns first, then switches. The search at the top leaves only the matching rows, marks the words found with the highlighter, gives the count in handwriting (the contents list too, per group) and names a choice found inside a dropdown. Ctrl+F goes to the search; Escape closes an open list, then clears the search, then closes the page.
 
 **Empty states** (`.empty-state`, `-large`): a centered muted icon, an optional title and a line of text.
 

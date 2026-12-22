@@ -1,152 +1,354 @@
-/* Settings dialog: tabs on a tinted column, the open tab as a title and groups of setting rows */
+/* The settings page: one long page read like a note, beside the rail. Its groups are headings with a
+   pen line, their sections labels by hand, the rows bare on the page; a choice is a word over a pen
+   line. The contents list at the left follows the scroll. */
 
-.modal-content.settings-modal {
-  width: 760px;
-  height: min(560px, 100%);
-  flex-direction: row;
+.settings-page {
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 7' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M.6 4C24 1.500 58 1.200 99.400 3.600'/%3E%3C/svg%3E");
+  --pen-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 7' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M.6 4.600C18 1.600 40 4.800 62 2.800S90 1.800 99.400 3'/%3E%3C/svg%3E");
+  --ink: color-mix(in srgb, var(--accent-color) 66%, #1c1008);
+  /* The descriptions: quiet, but easy to read */
+  --quiet: color-mix(in srgb, var(--text-secondary) 60%, var(--text-muted));
+  --settings-toc: 168px;
+  --settings-gap: 56px;
+  --settings-column: 640px;
+  inset: var(--titlebar-height) 0 0 var(--rail-width);
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: var(--note-paper);
+  border-top: 1px solid var(--chrome-line);
+  border-left: 1px solid var(--chrome-line);
+  border-top-left-radius: 12px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: none;
 }
 
-/* ============ Tabs ============ */
-.settings-nav {
-  width: 208px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-3);
-  background: var(--card);
-  overflow-y: auto;
+[data-theme='dark'] .settings-page {
+  --ink: color-mix(in srgb, var(--accent-color) 85%, white);
+}
+
+/* A light of the accent from the top */
+.settings-page::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 260px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--accent-color) 11%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.modal-content.settings-modal {
+  width: 100%;
+  height: 100%;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+}
+
+/* While it is open its button on the rail is the page on screen, and no note's path shows */
+body.settings-open .rail-item.active:not(#settingsNav) {
+  background: none;
+  color: var(--rail-icon);
+}
+
+body.settings-open .rail-item.active:not(#settingsNav)::before,
+body.settings-open .titlebar-crumb {
+  display: none;
+}
+
+/* ============ Title and search ============ */
+.settings-grid {
+  display: grid;
+  grid-template-columns: var(--settings-toc) var(--settings-column);
+  column-gap: var(--settings-gap);
+  width: max-content;
+  margin: 0 auto;
+}
+
+.settings-head {
+  position: relative;
+  /* In line with the page under it, whose scrollbar takes 8px */
+  left: -4px;
+  flex: none;
+  height: 104px;
+  padding-top: 36px;
 }
 
 .settings-nav-title {
-  padding: 0 var(--space-2);
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  line-height: 32px;
   color: var(--text-strong);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+}
+
+.settings-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-strong) 20%, transparent);
+  cursor: text;
+}
+
+.settings-search > i {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.settings-search input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+.settings-search input::placeholder {
+  color: var(--text-muted);
+}
+
+/* The line under it is gone over with the pen while searching */
+.settings-search::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 7px;
+  background: var(--accent-color);
+  mask: var(--pen-wave) center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.35s ease-out;
+  pointer-events: none;
+}
+
+.settings-search:is(:focus-within, .is-full)::after {
+  clip-path: inset(0);
+}
+
+.settings-search-count {
+  color: var(--ink);
+  font: 700 21px / 24px var(--font-hand);
+  white-space: nowrap;
+}
+
+.settings-search-clear {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.settings-search-clear[hidden] {
+  display: none;
+}
+
+.settings-search-clear:hover {
+  background: var(--tint-hover);
+}
+
+.settings-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+}
+
+.settings-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden scroll;
+  mask-image: linear-gradient(transparent, #000 22px);
+}
+
+/* ============ Contents ============ */
+.settings-nav {
+  position: sticky;
+  top: 28px;
+  align-self: start;
+  margin-left: -10px;
 }
 
 .settings-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--stack-gap);
+  position: relative;
 }
 
 .settings-tab {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  height: var(--control-md);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--quiet);
   text-align: left;
   cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-/* Each tab's icon sits on a small tile in the tab's tone */
-.settings-tab i {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  background: var(--tone, var(--text-muted));
-  color: #ffffff;
-  font-size: var(--fs-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  transition: color var(--transition-fast);
 }
 
 .settings-tab:hover {
-  background: var(--tint-hover);
   color: var(--text-strong);
 }
 
-/* The open tab: its text in the strongest text color (white on the dark theme), on a plain grey */
-.settings-tab.active,
-.settings-tab.active:hover {
-  background: var(--tint-selected);
+.settings-tab.active {
   color: var(--text-strong);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-/* ============ Content ============ */
-.settings-content {
-  flex: 1;
-  min-width: 0;
-  overflow-y: auto;
-  position: relative;
+/* A group with nothing found in it */
+.settings-tab:disabled {
+  color: var(--text-muted);
+  opacity: 0.5;
+  cursor: default;
 }
 
-/* The tabs and the open tab still scroll (wheel, keys, touchpad), with no scrollbar showing */
-.settings-nav,
-.settings-content {
-  scrollbar-width: none;
+/* How many of the group's settings were found */
+.settings-tab em {
+  margin-left: auto;
+  color: var(--ink);
+  font: 700 19px / 20px var(--font-hand);
 }
 
-.settings-nav::-webkit-scrollbar,
-.settings-content::-webkit-scrollbar {
-  display: none;
-}
-
-.settings-close {
+.settings-tabs-pen {
   position: absolute;
-  top: var(--space-6);
-  right: var(--space-6);
-  z-index: 1;
+  top: 28px;
+  left: 10px;
+  width: 0;
+  height: 5px;
+  background: var(--accent-color);
+  mask: var(--pen-wave) center / 100% 100% no-repeat;
+  transition:
+    transform 0.28s cubic-bezier(0.3, 0.8, 0.3, 1),
+    width 0.28s;
+  pointer-events: none;
 }
 
-.settings-tab-content {
+/* ============ Groups ============ */
+.settings-content {
+  min-width: 0;
+  padding: 28px 0 150px;
+}
+
+.settings-tab-content[hidden],
+.settings-section[hidden],
+.setting-item[hidden],
+.settings-none[hidden] {
   display: none;
-  padding: var(--space-6);
 }
 
-.settings-tab-content.active {
-  display: block;
+.settings-tab-content:not([hidden]) ~ .settings-tab-content {
+  margin-top: 64px;
 }
 
 .settings-title {
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  line-height: 32px;
+  position: relative;
+  width: fit-content;
+  margin: 0 0 16px;
   color: var(--text-strong);
-  margin-bottom: var(--space-5);
-  padding-right: var(--space-10);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.027em;
 }
 
-.settings-section + .settings-section {
-  margin-top: var(--space-6);
+.settings-title::after {
+  content: '';
+  position: absolute;
+  top: 34px;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: var(--accent-color);
+  mask: var(--pen-line) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.settings-title.is-drawn::after {
+  animation: settings-pen 0.55s ease-out;
+}
+
+@keyframes settings-pen {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.settings-section:not([hidden]) ~ .settings-section {
+  margin-top: 28px;
 }
 
 .settings-section .section-label {
   display: block;
-  margin: 0 0 var(--space-2) var(--space-4);
+  margin: 0 0 4px;
+  color: var(--ink);
+  font: 700 23px / 28px var(--font-hand);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* A line about a section, under its label */
 .settings-section-desc {
-  margin: 0 var(--space-4) var(--space-3);
-  font-size: var(--fs-sm);
-  line-height: 18px;
-  color: var(--text-secondary);
+  margin: 0 0 4px;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 20px;
 }
 
-/* A group: rows in one card, separated by space only */
-.settings-group {
-  background: var(--card);
-  border-radius: var(--radius-lg);
-  padding: var(--space-1) var(--space-4);
+/* What the search found, gone over with a highlighter */
+.settings-content mark {
+  margin: 0 -2px;
+  padding: 1px 2px;
+  border-radius: 5px 3px 6px 2px / 3px 6px 2px 5px;
+  background: linear-gradient(
+    177deg,
+    transparent 6%,
+    color-mix(in srgb, var(--accent-color) 42%, transparent) 9%,
+    color-mix(in srgb, var(--accent-color) 34%, transparent) 92%,
+    transparent 95%
+  );
+  color: inherit;
+  box-decoration-break: clone;
 }
 
+.settings-none p {
+  margin: 12px 0 14px;
+  color: var(--text-strong);
+  font-size: 17px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+/* ============ Rows ============ */
 .setting-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
-  min-height: 56px;
-  padding: var(--space-3) 0;
+  gap: 24px;
+  min-height: 60px;
 }
 
 /* A setting that changes nothing now (another one covers it): faded, its switch off limits */
@@ -164,66 +366,238 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 
 .setting-info label {
+  color: var(--text-strong);
   font-weight: 500;
-  color: var(--text-primary);
+  line-height: 20px;
+}
+
+/* A click on a switch's words turns it too */
+.setting-item:has(> .toggle-switch) > .setting-info,
+.setting-item:has(> .toggle-switch) > .setting-info label {
+  cursor: pointer;
 }
 
 .setting-info small {
-  font-size: var(--fs-sm);
-  line-height: 16px;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.setting-info .setting-option-found {
   color: var(--text-secondary);
 }
 
-/* The theme: three choices under the words, each a small picture of the window in that theme
-   (the system's half dark, half light) and its name; the chosen one ringed in the accent. The
-   pictures keep their own colors, whatever the theme in use. */
+.auto-backup-empty {
+  color: var(--text-muted);
+}
+
+/* A choice: the word on the page over a pen line */
+.settings-page .select-trigger {
+  position: relative;
+  min-width: 0;
+  max-width: 260px;
+  margin-right: -4px;
+  padding: 0 24px 0 4px;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  background-position: right 4px center;
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+.settings-page .select-trigger::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  left: 4px;
+  height: 5px;
+  background: var(--accent-color);
+  mask: var(--pen-wave) center / 100% 100% no-repeat;
+  opacity: 0.6;
+  transition: opacity var(--transition-fast);
+  pointer-events: none;
+}
+
+.settings-page .select-trigger:is(:hover, .open)::after {
+  opacity: 1;
+}
+
+/* Red actions */
+.settings-page .btn-danger {
+  border: 0;
+  background: var(--danger-tint);
+  color: var(--error-color);
+}
+
+.settings-page .btn-danger:hover {
+  background: var(--danger-tint-strong);
+  color: var(--error-color);
+}
+
+/* The profile: the photo, the name over a pen line, the photo's buttons */
+.setting-item.profile-setting {
+  gap: 16px;
+  min-height: 76px;
+}
+
+.profile-setting .profile-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 20px;
+}
+
+.profile-name-field {
+  position: relative;
+  flex: none;
+  width: 240px;
+  margin-right: auto;
+}
+
+.profile-name-field label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.setting-item .profile-name-field .profile-name-input {
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-strong);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.profile-name-field::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 6px;
+  background: var(--accent-color);
+  mask: var(--pen-line) center / 100% 100% no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.profile-name-field:focus-within::after {
+  opacity: 1;
+}
+
+.profile-photo-actions .btn i {
+  margin-right: 6px;
+}
+
+/* ============ Color and theme ============
+   The chosen color circled with a pen of its own color */
+.theme-swatches {
+  display: flex;
+  gap: 10px;
+  margin-right: -6px;
+}
+
+.swatch-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch-btn::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch);
+  transition: transform var(--transition-fast);
+}
+
+.swatch-btn:hover::before {
+  transform: scale(1.1);
+}
+
+.swatch-btn.active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--swatch);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 1.800C10 .2 1.600 7 1.700 17.200 1.800 26.500 9 32.600 17.600 32.400 26.600 32.200 32.600 25 32.300 16.400 32 8 25.500 2 15.500 2.600'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  animation: settings-pen 0.3s ease-out;
+}
+
+:is(.swatch-btn, .theme-choice, .settings-tab):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+#accentYellow {
+  --swatch: #f59e0b;
+}
+#accentCherry {
+  --swatch: #e11d48;
+}
+#accentApple {
+  --swatch: #22c55e;
+}
+#accentPurple {
+  --swatch: #8b5cf6;
+}
+#accentBlue {
+  --swatch: #3b82f6;
+}
+
+/* The theme: three small pictures of the window (the system's half light, half dark), the chosen one
+   ringed and its name underlined. The pictures keep their own colors, whatever the theme in use. */
 .setting-item.theme-setting {
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-3);
+  gap: 0;
+  padding-top: 10px;
 }
 
 .theme-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: 20px;
+  padding: 18px 0 12px;
 }
 
 .theme-choice {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-lg);
-  background: var(--field);
+  border-radius: 10px;
   text-align: left;
   cursor: pointer;
-  transition: var(--transition-fast);
 }
 
-.theme-choice:hover {
-  background: var(--field-hover);
+.theme-choice:hover > .theme-preview {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-strong) 28%, transparent);
 }
 
-.theme-choice:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.theme-choice.active {
-  background: color-mix(in srgb, var(--accent-color) 8%, var(--field));
-  box-shadow: inset 0 0 0 2px var(--accent-color);
+.theme-choice.active > .theme-preview {
+  box-shadow: 0 0 0 2px var(--accent-color);
 }
 
 .theme-preview {
-  height: 74px;
+  height: 104px;
   display: flex;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--divider);
+  transition: box-shadow var(--transition-fast);
   --p-bg: #fdfcfa;
   --p-rail: #ece9e4;
   --p-side: #f4f2ee;
@@ -258,16 +632,16 @@
 }
 
 .theme-preview-rail {
-  width: 14px;
+  width: 16px;
   background: var(--p-rail);
 }
 
 .theme-preview-side {
-  width: 42px;
+  width: 54px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 8px 5px;
+  gap: 7px;
+  padding: 14px 9px;
   background: var(--p-side);
 }
 
@@ -275,8 +649,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 9px;
+  gap: 7px;
+  padding: 16px 14px;
 }
 
 .theme-preview i {
@@ -292,8 +666,10 @@
 }
 
 .theme-preview i.is-title {
-  width: 70%;
-  height: 7px;
+  position: relative;
+  width: 55%;
+  height: 6px;
+  margin-bottom: 6px;
 }
 
 .theme-preview i.is-long {
@@ -304,272 +680,76 @@
   width: 60%;
 }
 
+.theme-preview i.is-title::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent-color);
+}
+
 .theme-choice-name {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 2px;
-  color: var(--text-strong);
-  font-size: var(--fs-md);
-  font-weight: 600;
-}
-
-.theme-radio {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--text-muted);
-}
-
-.theme-choice.active .theme-radio {
-  box-shadow: inset 0 0 0 4px var(--accent-color);
-}
-
-/* Accent color swatches */
-.theme-swatches {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-1);
-}
-
-.swatch-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: box-shadow var(--transition-fast);
-}
-
-.swatch-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.swatch-btn.active {
-  box-shadow: var(--swatch-ring);
-}
-
-#accentYellow {
-  background: #f59e0b;
-}
-#accentCherry {
-  background: #e11d48;
-}
-#accentApple {
-  background: #22c55e;
-}
-#accentPurple {
-  background: #8b5cf6;
-}
-#accentBlue {
-  background: #3b82f6;
-}
-
-/* ============ Dark theme ============
-   A deep window: the tab column the darkest (as the app's sidebar), the open tab a shade lighter,
-   each group a distinct card with a thin edge. The tab icons sit on deep tiles of their tone with
-   white icons (the light pastel tones of the dark theme are for text, not for tiles). */
-[data-theme='dark'] .modal-content.settings-modal {
-  background: var(--panel-bg);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    var(--shadow-modal);
-}
-
-[data-theme='dark'] .settings-tab.active,
-[data-theme='dark'] .settings-tab.active:hover {
-  background: var(--surface-raised);
-}
-
-[data-theme='dark'] .settings-group {
-  background: var(--surface);
-  box-shadow: none;
-}
-
-[data-theme='dark'] .settings-modal .select-small,
-[data-theme='dark'] .settings-modal select {
-  background-color: var(--field-hover);
-}
-
-[data-theme='dark'] .settings-modal .select-small:hover,
-[data-theme='dark'] .settings-modal select:hover {
-  background-color: color-mix(in srgb, var(--text-strong) 13%, transparent);
-}
-
-/* ============ The dialog in the app's look ============
-   The tabs on the chrome's warm gray, the open one a white tile with its icon in the accent; the
-   open tab's name in a bar with the close button; groups as white cards with a hairline edge and
-   lines between their rows, each row its name and its control (its explanation is its tooltip). */
-.modal-content.settings-modal {
-  width: 900px;
-  height: min(616px, 100%);
-}
-
-.settings-nav {
-  width: 220px;
-  gap: 0;
-  padding: 18px 12px;
-  background: var(--chrome);
-  border-right: 1px solid var(--divider);
-}
-
-.settings-nav-title {
-  padding: 4px 10px 16px;
-  font-size: 15px;
-  font-weight: 700;
+  position: relative;
+  display: inline-block;
+  margin: 8px 0 6px 2px;
+  color: var(--text-secondary);
+  font-weight: 500;
   line-height: 20px;
 }
 
-.settings-tabs {
-  gap: 2px;
-}
-
-.settings-tab {
-  gap: 11px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-weight: 500;
-}
-
-.settings-tab i {
-  width: 16px;
-  height: auto;
-  border-radius: 0;
-  background: none;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.settings-tab.active,
-.settings-tab.active:hover {
-  background: var(--surface);
+.theme-choice.active .theme-choice-name {
   color: var(--text-strong);
-  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+  font-weight: 600;
 }
 
-.settings-tab.active i {
-  color: var(--accent-color);
-}
-
-.settings-content {
-  background: var(--panel-bg);
-}
-
-.settings-tab-content {
-  padding: 0 0 18px;
-}
-
-.settings-title {
-  display: flex;
-  align-items: center;
-  height: 58px;
-  margin: 0 0 18px;
-  padding: 0 64px 0 24px;
-  border-bottom: 1px solid var(--divider);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.settings-close {
-  top: 14px;
-  right: 18px;
-}
-
-.settings-tab-content > .settings-section,
-.settings-tab-content > :not(.settings-title, .settings-section) {
-  margin-left: 24px;
-  margin-right: 24px;
-}
-
-.settings-section + .settings-section {
-  margin-top: 18px;
-}
-
-.settings-section .section-label {
-  margin: 0 2px 8px;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-}
-
-.settings-section-desc {
-  margin: 0 2px 8px;
-}
-
-.settings-group {
-  padding: 0;
-  background: var(--surface);
-  border: 1px solid var(--divider);
-  border-radius: 12px;
-}
-
-.setting-item {
-  gap: 20px;
-  min-height: 50px;
-  padding: 9px 16px;
-}
-
-.setting-item + .setting-item {
-  border-top: 1px solid var(--divider);
-}
-
-.setting-info small {
-  display: block;
-  margin-top: 1px;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-/* The profile: the photo, the name under its label, the photo's buttons */
-.profile-setting {
-  gap: 16px;
-  padding: 16px;
-}
-
-.profile-name-field {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.profile-name-field label {
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-}
-
-.setting-item .profile-name-field .profile-name-input {
-  flex: none;
+.theme-choice.active .theme-choice-name::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 0;
   width: 100%;
+  height: 5px;
+  background: var(--accent-color);
+  mask: var(--pen-wave) center / 100% 100% no-repeat;
+  animation: settings-pen 0.3s ease-out;
 }
 
-.profile-photo-actions {
-  align-self: flex-end;
+/* ============ Shortcuts ============
+   Two columns: what each does on the left, its keys on the right as key caps */
+.settings-tab-content[data-content='shortcuts'] {
+  columns: 2;
+  column-gap: 48px;
 }
 
-.profile-photo-actions .btn {
-  background: var(--surface);
-  border: 1px solid var(--divider);
+.settings-tab-content[data-content='shortcuts'] > .settings-title {
+  /* Over both columns, no wider than its words */
+  column-span: all;
 }
 
-.profile-photo-actions .btn i {
-  margin-right: 6px;
+.settings-tab-content[data-content='shortcuts'].is-single {
+  columns: 1;
 }
 
-/* ============ Shortcuts tab ============
-   A row per shortcut: what it does on the left, its keys on the right as key caps */
+.settings-tab-content[data-content='shortcuts'].is-single > .settings-section {
+  max-width: 310px;
+}
+
+.settings-tab-content[data-content='shortcuts'] > .settings-section {
+  margin: 0 0 22px;
+  padding-top: 4px;
+  break-inside: avoid;
+}
+
 .setting-item.shortcut-item {
-  min-height: 42px;
-  padding-block: 7px;
+  gap: 8px;
+  min-height: 34px;
 }
 
 .shortcut-name {
-  color: var(--text-primary);
-  font-weight: 500;
+  color: var(--text-strong);
 }
 
 .shortcut-keys {
@@ -579,12 +759,52 @@
 }
 
 .shortcut-keys kbd {
-  min-width: 24px;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: var(--field);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  min-width: 22px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text-strong) 6%, var(--note-paper));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text-strong) 18%, transparent);
   color: var(--text-secondary);
-  font: 600 11px var(--font-sans);
+  font: 500 11px / 20px var(--font-sans);
   text-align: center;
+}
+
+/* ============ Small windows ============ */
+@media (max-width: 1100px) {
+  .settings-page {
+    --settings-toc: 140px;
+    --settings-gap: 44px;
+    --settings-column: min(640px, calc(100vw - var(--rail-width) - 280px));
+  }
+
+  .theme-choices {
+    gap: 16px;
+  }
+
+  .settings-tab-content[data-content='shortcuts'] {
+    column-gap: 36px;
+  }
+}
+
+@media (max-height: 700px) {
+  .settings-head {
+    height: 88px;
+    padding-top: 24px;
+  }
+
+  .settings-content {
+    padding-top: 24px;
+  }
+
+  .settings-nav {
+    top: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-page :is(*, *::before, *::after) {
+    animation: none !important;
+    transition: none !important;
+  }
 }

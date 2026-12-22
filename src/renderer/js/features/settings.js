@@ -66,6 +66,7 @@ export class SettingsFeature {
     this.refreshSelectTriggers?.();
     this.renderAutoBackups();
     this.updateIconSettingsState();
+    this.openSettingsPage();
   }
 
   loadSettings() {
@@ -197,29 +198,7 @@ export class SettingsFeature {
   }
 
   setupSettingsEventListeners() {
-    // Settings tab switching
-    const settingsTabs = document.querySelectorAll('.settings-tab');
-    const settingsTabContents = document.querySelectorAll('.settings-tab-content');
-
-    settingsTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const targetTab = tab.dataset.tab;
-
-        // Remove active class from all tabs and contents
-        settingsTabs.forEach((t) => t.classList.remove('active'));
-        settingsTabContents.forEach((c) => c.classList.remove('active'));
-
-        // Add active class to clicked tab and corresponding content
-        tab.classList.add('active');
-        const targetContent = document.querySelector(
-          `.settings-tab-content[data-content="${targetTab}"]`
-        );
-        if (targetContent) {
-          targetContent.classList.add('active');
-        }
-      });
-    });
-
+    this.setupSettingsPage();
     // On note delete behavior change
     // The quick note shortcut; another app may already use the keys, then it stays off
     this.quickNoteShortcutToggle?.addEventListener('change', async (e) => {
@@ -632,7 +611,8 @@ export class SettingsFeature {
 
     // "Edit with Capnote" in the right-click menu: Windows only, and only the installed app can add it
     const fileMenuItem = document.getElementById('fileContextMenuItem');
-    if (fileMenuItem && window.electronAPI?.platform !== 'win32') fileMenuItem.hidden = true;
+    if (fileMenuItem && window.electronAPI?.platform !== 'win32')
+      fileMenuItem.style.display = 'none';
     this.fileContextMenuToggle?.addEventListener('change', async (e) => {
       const enabled = e.target.checked;
       this.setSetting('fileContextMenu', enabled);

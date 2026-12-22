@@ -3871,15 +3871,15 @@ button.tag-chip:hover {
   padding: 0 2px;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 500;
-  line-height: 15px;
+  line-height: 18px;
   overflow-wrap: anywhere;
 }
 
 .cal-chip mark {
-  padding: 0 3px;
-  border-radius: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--chip-tone) 20%, var(--surface));
   color: color-mix(in srgb, var(--chip-tone) 65%, var(--text-strong));
   box-decoration-break: clone;
@@ -3891,7 +3891,7 @@ button.tag-chip:hover {
 
 .cal-chip.is-reminder i {
   margin-right: 3px;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .cal-chip.is-reminder b {
@@ -3907,9 +3907,9 @@ button.tag-chip:hover {
   flex: none;
   padding-left: 5px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 14px;
+  line-height: 16px;
 }
 
 .cal-cell-dots {

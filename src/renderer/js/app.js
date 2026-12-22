@@ -4,6 +4,7 @@ import { applyFeatures } from './mixin.js';
 import { HtmlFeature } from './features/html.js';
 import { StorageFeature } from './features/storage.js';
 import { SettingsFeature } from './features/settings.js';
+import { SettingsPageFeature } from './features/settings-page.js';
 import { LockFeature } from './features/lock.js';
 import { LockPageFeature } from './features/lock-page.js';
 import { NotesFeature } from './features/notes.js';
@@ -829,6 +830,7 @@ applyFeatures(CapnoteApp, [
   HtmlFeature,
   StorageFeature,
   SettingsFeature,
+  SettingsPageFeature,
   LockFeature,
   LockPageFeature,
   NotesFeature,

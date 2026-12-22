@@ -107,6 +107,8 @@ export class ViewerFeature {
 
     // A locked note shows only its lock page: none of the note's actions until it is opened
     this.noteViewer?.classList.toggle('is-locked', this.isNoteLockedForView(note));
+    // (locked or opened while on screen: the note map goes or comes back with its text)
+    this.refreshMinimap?.();
 
     // Check if note is locked and not temporarily unlocked
     if (this.isNoteLockedForView(note)) {
