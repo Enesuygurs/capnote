@@ -242,8 +242,9 @@ ol[style*='text-align: right'] li {
 /* The bar's note icon, as large as the text, a little lighter */
 .formatted-content a.note-link::before,
 .rich-editor a.note-link::before {
-  /* The linked note's own icon and color when it has them */
-  content: var(--note-link-glyph, '\f15c');
+  /* The linked note's own icon and color when it has them, else a small dot */
+  content: var(--note-link-glyph, '\f111');
+  transform: scale(var(--note-link-scale, 0.5));
   color: var(--note-link-color, inherit);
   font-family: 'Font Awesome 7 Free';
   font-weight: 900;

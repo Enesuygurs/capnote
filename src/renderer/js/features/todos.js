@@ -110,7 +110,7 @@ export class TodosFeature {
       // the bar (its chevron at the right too) folds the group to the bar. Folded groups are kept.
       const folded = this.foldedTaskGroups().has(note.id);
       section.classList.toggle('is-folded', folded);
-      section.innerHTML = `<div class="task-group-title"><i class="fas fa-file-lines"></i><button type="button" class="task-group-name"></button><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+      section.innerHTML = `<div class="task-group-title"><i></i><button type="button" class="task-group-name"></button><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
       const head = section.querySelector('.task-group-title');
       // The note's own icon (its color is the group's tone, below)
       head.querySelector(':scope > i').className = this.noteIconClass(note);
@@ -278,7 +278,7 @@ export class TodosFeature {
     }
     const card = document.createElement('section');
     card.className = 'list-card task-group task-draft';
-    card.innerHTML = `<div class="task-group-title"><i class="fas fa-file-lines"></i><input type="text" class="task-draft-title" maxlength="200"></div><div class="task-group-list"></div><div class="task-draft-actions"><button type="button" class="btn-secondary btn-small task-draft-cancel"></button><button type="button" class="btn-primary btn-small task-draft-save"></button></div>`;
+    card.innerHTML = `<div class="task-group-title"><i class="${this.noteIconClass(null)}"></i><input type="text" class="task-draft-title" maxlength="200"></div><div class="task-group-list"></div><div class="task-draft-actions"><button type="button" class="btn-secondary btn-small task-draft-cancel"></button><button type="button" class="btn-primary btn-small task-draft-save"></button></div>`;
     const title = card.querySelector('.task-draft-title');
     title.placeholder = i18n.t('todos.draftTitle');
     const list = card.querySelector('.task-group-list');

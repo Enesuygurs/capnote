@@ -346,8 +346,13 @@ export class NoteLinksFeature {
       if (note) link.textContent = this.displayTitle(note);
       // The linked note's own icon and color on the link
       const glyph = note?.icon ? this.noteIconGlyph(note.icon) : null;
-      if (glyph) link.style.setProperty('--note-link-glyph', glyph);
-      else link.style.removeProperty('--note-link-glyph');
+      if (glyph) {
+        link.style.setProperty('--note-link-glyph', glyph);
+        link.style.setProperty('--note-link-scale', '1');
+      } else {
+        link.style.removeProperty('--note-link-glyph');
+        link.style.removeProperty('--note-link-scale');
+      }
       const color = this.noteColor(note);
       if (color) link.style.setProperty('--note-link-color', color);
       else link.style.removeProperty('--note-link-color');

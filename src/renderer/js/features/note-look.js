@@ -7,7 +7,7 @@
 import { i18n } from '../i18n.js';
 
 export const NOTE_ICONS = [
-  'fa-file-lines',
+  'fa-circle',
   'fa-book',
   'fa-bookmark',
   'fa-lightbulb',
@@ -59,12 +59,14 @@ export const NOTE_COLORS = [
   '#78716c',
 ];
 
-const DEFAULT_ICON = 'fa-file-lines';
+// A note without its own icon is a small dot (.note-dot shrinks the circle)
+const DEFAULT_ICON = 'fa-circle';
+const iconClass = (name) => `fas ${name}${name === DEFAULT_ICON ? ' note-dot' : ''}`;
 
 export class NoteLookFeature {
-  // The note's icon as a class list ("fas fa-book"), or the fallback when it has none of its own
-  noteIconClass(note, fallback = `fas ${DEFAULT_ICON}`) {
-    return note?.icon && NOTE_ICONS.includes(note.icon) ? `fas ${note.icon}` : fallback;
+  // The note's icon as a class list ("fas fa-book"), or the dot when it has none of its own
+  noteIconClass(note) {
+    return iconClass(NOTE_ICONS.includes(note?.icon) ? note.icon : DEFAULT_ICON);
   }
 
   // The note's own color (a safe value), or null
@@ -80,11 +82,11 @@ export class NoteLookFeature {
     return folder?.color ? this.safeColor(folder.color) : null;
   }
 
-  // An <i> showing the note's icon in its color (the fallback icon and the text color without)
-  paintNoteIcon(icon, note, fallback) {
+  // An <i> showing the note's icon in its color (the dot and the text color without)
+  paintNoteIcon(icon, note) {
     if (!icon) return icon;
-    const extra = [...icon.classList].filter((c) => !/^fa[srb]?$|^fa-/.test(c));
-    icon.className = [this.noteIconClass(note, fallback), ...extra].join(' ');
+    const extra = [...icon.classList].filter((c) => !/^fa[srb]?$|^fa-|^note-dot$/.test(c));
+    icon.className = [this.noteIconClass(note), ...extra].join(' ');
     const color = this.noteColor(note);
     if (color) icon.style.color = color;
     else icon.style.removeProperty('color');
@@ -163,7 +165,7 @@ export class NoteLookFeature {
       btn.type = 'button';
       btn.className = 'note-look-icon';
       btn.dataset.icon = name;
-      btn.innerHTML = `<i class="fas ${name}"></i>`;
+      btn.innerHTML = `<i class="${iconClass(name)}"></i>`;
       btn.addEventListener('click', () => this.setNoteLookDraft({ icon: name }));
       icons.appendChild(btn);
     });
@@ -206,7 +208,7 @@ export class NoteLookFeature {
     const safe = color ? this.safeColor(color) : null;
     const badge = modal.querySelector('.note-look-badge');
     badge.style.setProperty('--look', safe || 'var(--text-secondary)');
-    badge.querySelector('i').className = `fas ${icon || DEFAULT_ICON}`;
+    badge.querySelector('i').className = iconClass(icon || DEFAULT_ICON);
     const known = NOTE_COLORS.includes(color);
     modal.querySelectorAll('.note-look-swatch[data-color]').forEach((btn) => {
       btn.classList.toggle('active', (btn.dataset.color || null) === (color || null));
