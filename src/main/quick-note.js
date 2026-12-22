@@ -68,8 +68,8 @@ function foldersToChoose() {
   return list;
 }
 
-// The --surface colors, so nothing flashes before the page paints
-const backgroundFor = (theme) => (theme === 'dark' ? '#1b1b1b' : '#ffffff');
+// The sheet's own colors, so nothing flashes before the page paints
+const backgroundFor = (theme) => (theme === 'dark' ? '#2c2c33' : '#ffffff');
 
 // The settings changed (or the system's theme, when it is followed): an open window follows them
 function refreshQuickNote() {

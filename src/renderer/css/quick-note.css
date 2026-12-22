@@ -14,6 +14,7 @@
 }
 
 .quick-note {
+  --ink: var(--tone);
   --tint-top: 13%;
   --tint-low: 4%;
   display: flex;
@@ -28,9 +29,23 @@
   transition: --tone 0.5s ease;
 }
 
+/* In the dark a lit sheet, not a black one: a lifted gray with the folder's color glowing from the
+   top, and the color itself lighter wherever something is written or drawn with it */
 [data-theme='dark'] .quick-note {
-  --tint-top: 17%;
-  --tint-low: 6%;
+  --surface: #2c2c33;
+  --text-secondary: rgb(255 255 255 / 72%);
+  --text-muted: rgb(255 255 255 / 48%);
+  --ink: color-mix(in srgb, var(--tone) 66%, white);
+  background:
+    radial-gradient(
+      130% 72% at 18% -8%,
+      color-mix(in srgb, var(--tone) 38%, transparent),
+      transparent 74%
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--tone) 12%, var(--surface)),
+      color-mix(in srgb, var(--tone) 6%, var(--surface))
+    );
 }
 
 .qn-bar {
@@ -188,16 +203,25 @@
 
 .qn-word {
   --word: var(--text-secondary);
+  --word-ink: var(--word);
   position: relative;
   max-width: 300px;
   padding: 0;
   border: none;
   outline: none;
   background: none;
-  color: var(--word);
+  color: var(--word-ink);
   font: inherit;
   vertical-align: top;
   cursor: pointer;
+}
+
+[data-theme='dark'] .qn-word {
+  --word-ink: color-mix(in srgb, var(--word) 66%, white);
+}
+
+[data-theme='dark'] .qn-word:is(:hover, :focus-visible, :focus-within)::before {
+  opacity: 0.3;
 }
 
 .qn-word::before {
@@ -212,7 +236,7 @@
 
 .qn-word input::selection {
   background: transparent;
-  color: var(--word);
+  color: var(--word-ink);
 }
 
 .qn-word:is(:hover, :focus-visible, :focus-within)::before {
@@ -254,7 +278,7 @@
 
 .qn-word path {
   fill: none;
-  stroke: var(--word);
+  stroke: var(--word-ink);
   stroke-width: 2.2;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -282,11 +306,11 @@
 }
 
 .qn-target path {
-  fill: color-mix(in srgb, var(--tone) 72%, var(--surface));
+  fill: color-mix(in srgb, var(--ink) 72%, var(--surface));
 }
 
 .qn-target .qn-target-front {
-  fill: color-mix(in srgb, var(--tone) 46%, var(--surface));
+  fill: color-mix(in srgb, var(--ink) 46%, var(--surface));
 }
 
 .qn-target .qn-target-lines {
@@ -311,7 +335,7 @@
 }
 
 #qnRoutePath {
-  stroke: var(--tone);
+  stroke: var(--ink);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-dasharray: 6 7;
@@ -327,11 +351,11 @@
 }
 
 #qnPlane path {
-  fill: var(--tone);
+  fill: var(--ink);
 }
 
 #qnPlane path + path {
-  fill: color-mix(in srgb, var(--tone) 70%, black);
+  fill: color-mix(in srgb, var(--ink) 70%, black);
 }
 
 .is-sending #qnPlane {
