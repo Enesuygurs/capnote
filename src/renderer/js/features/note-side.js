@@ -106,24 +106,37 @@ export class NoteSideFeature {
     return section;
   }
 
-  // The note's mood and weather, each a pill in its color
+  // The note's mood and weather in a sentence, each word in its color
   noteSideProps(note) {
-    const props = [
-      ['mood', this.findMoodButton(note.mood)],
-      ['weather', this.findWeatherButton(note.weather)],
-    ].filter(([, button]) => button);
-    if (!props.length) return null;
-    const section = this.noteSideSection(props.length > 1 ? 'moodWeather' : props[0][0]);
-    const list = document.createElement('div');
-    list.className = 'note-side-props';
-    props.forEach(([, button]) => {
-      const pill = document.createElement('span');
-      pill.className = 'viewer-prop';
-      this.showMoodWeatherIcon(pill, button);
-      list.appendChild(pill);
-    });
-    section.appendChild(list);
+    const buttons = {
+      mood: this.findMoodButton(note.mood),
+      weather: this.findWeatherButton(note.weather),
+    };
+    const given = Object.keys(buttons).filter((kind) => buttons[kind]);
+    if (!given.length) return null;
+    const kind = given.length > 1 ? 'moodWeather' : given[0];
+    const section = this.noteSideSection(kind);
+    const sentence = document.createElement('p');
+    sentence.className = 'note-side-day';
+    // "{mood}" and "{weather}" in the sentence give way to the icon and the word in its color
+    i18n
+      .t(`noteSide.day.${kind}`)
+      .split(/\{(mood|weather)\}/)
+      .forEach((part, i) => {
+        sentence.append(i % 2 ? this.noteSideDayWord(buttons[part]) : part);
+      });
+    section.appendChild(sentence);
     return section;
+  }
+
+  noteSideDayWord(button) {
+    const key = button.dataset.mood || button.dataset.weather;
+    const word = document.createElement('span');
+    word.className = 'note-side-day-word';
+    word.dataset.tone = key;
+    word.title = button.title;
+    word.append(button.querySelector('i').cloneNode(), i18n.t(`noteSide.dayWords.${key}`));
+    return word;
   }
 
   // The note's tags; a click opens the tags page with that tag chosen

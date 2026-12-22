@@ -1024,7 +1024,28 @@
     "hours": "{count} h",
     "minutes": "{count} min",
     "versions": "Recent edits",
-    "allVersions": "See full history"
+    "allVersions": "See full history",
+    "day": {
+      "moodWeather": "{mood} day,\n{weather} weather.",
+      "mood": "{mood} day.",
+      "weather": "The weather was {weather}."
+    },
+    "dayWords": {
+      "happy": "Happy",
+      "sad": "Sad",
+      "angry": "Angry",
+      "tired": "Tired",
+      "inLove": "Love-filled",
+      "thoughtful": "Thoughtful",
+      "cool": "Cool",
+      "bored": "Boring",
+      "sunny": "sunny",
+      "partlyCloudy": "partly cloudy",
+      "cloudy": "cloudy",
+      "rainy": "rainy",
+      "stormy": "stormy",
+      "snowy": "snowy"
+    }
   },
   "noteLook": {
     "menu": "Icon and color",
