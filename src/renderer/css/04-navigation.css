@@ -647,71 +647,6 @@ button.profile-avatar:hover {
   line-height: 20px;
 }
 
-/* At the right of the name, still: the writing streak (its flame, its number, its word) over
-   the last seven days as beads */
-.panel-stats {
-  --chain-empty: rgba(28, 25, 23, 0.07);
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  margin-right: 6px;
-  cursor: default;
-}
-
-.chain-head {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  height: 18px;
-  white-space: nowrap;
-}
-
-.chain-head i {
-  align-self: center;
-  color: var(--tone);
-  font-size: 12px;
-}
-
-.chain-head b {
-  color: var(--text-strong);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.chain-head span {
-  color: var(--text-muted);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-
-.chain-beads {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 12px;
-}
-
-.chain-beads span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--chain-empty);
-}
-
-.chain-beads span.is-on {
-  background: var(--tone);
-}
-
-.chain-beads span.is-today {
-  width: 9px;
-  height: 9px;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 18%, transparent);
-}
-
 /* ============ Search and filter ============
    The search is a soft grey pill with its shortcut as a small key, no lines anywhere; in use it
    turns white with a faint shadow, and a cross at its right empties it. The list filter is three large words,
@@ -1010,14 +945,6 @@ body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
 
 .sidebar-nav .folders-list:not(:empty) {
   margin-bottom: 4px;
-}
-
-.panel-stats[data-kind='streak'] {
-  --tone: #e5484d;
-}
-
-[data-theme='dark'] .panel-stats {
-  --chain-empty: rgba(255, 255, 255, 0.09);
 }
 
 /* The filter words: only their color changes under the pointer, never a background */

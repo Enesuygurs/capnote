@@ -611,8 +611,6 @@
     "helloTasks": "{count} open tasks",
     "helloRoutines": "{count} routines",
     "helloReminders": "{count} reminders",
-    "helloKeep": "Keep writing to keep your streak going.",
-    "helloStart": "Write today to start a new streak.",
     "helloAnd": " and ",
     "helloNothing": "Nothing is planned for today.",
     "openTasks": "Open the tasks page",
@@ -622,7 +620,18 @@
     "weekDown": "{count}% less than last week",
     "weekNoLast": "Nothing written last week",
     "weekDayWords": "{count} words",
-    "weekRecent": "Edited lately"
+    "weekRecent": "Edited lately",
+    "vizNotes": "Notes per week, last 8 weeks · this week {count}",
+    "vizActiveDays": "{count} days written this month",
+    "vizStreak": "The last 7 days",
+    "vizRecord": "You are at your record",
+    "vizToRecord": "{count} days to your record",
+    "vizWords": "Words over the last 30 days, three days a bar",
+    "weekMade": "new notes",
+    "weekAverage": "words a day",
+    "weekBest": "best day",
+    "weekMoods": "Moods this week",
+    "weekUpcoming": "Coming reminders"
   },
   "noteTemplates": {
     "choose": "New note from a template",

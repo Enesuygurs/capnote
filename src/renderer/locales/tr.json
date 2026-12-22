@@ -611,8 +611,6 @@
     "helloTasks": "{count} açık görev",
     "helloRoutines": "{count} rutin",
     "helloReminders": "{count} hatırlatıcı",
-    "helloKeep": "Serinizi sürdürmek için yazmaya devam edin.",
-    "helloStart": "Bugün yazarak yeni bir seri başlatabilirsiniz.",
     "helloAnd": " ve ",
     "helloNothing": "Bugün için planlanmış bir şey yok.",
     "openTasks": "Görevler sayfasını aç",
@@ -622,7 +620,18 @@
     "weekDown": "Geçen haftaya göre %{count} düşüş",
     "weekNoLast": "Geçen hafta yazı yok",
     "weekDayWords": "{count} kelime",
-    "weekRecent": "Son düzenlenenler"
+    "weekRecent": "Son düzenlenenler",
+    "vizNotes": "Son 8 hafta, haftalık not sayısı · bu hafta {count}",
+    "vizActiveDays": "Bu ay {count} gün yazıldı",
+    "vizStreak": "Son 7 gün",
+    "vizRecord": "Rekordasınız",
+    "vizToRecord": "Rekora {count} gün",
+    "vizWords": "Son 30 gün, üçer günlük kelime sayısı",
+    "weekMade": "yeni not",
+    "weekAverage": "günlük kelime",
+    "weekBest": "en verimli gün",
+    "weekMoods": "Haftanın ruh hali",
+    "weekUpcoming": "Yaklaşan hatırlatmalar"
   },
   "noteTemplates": {
     "choose": "Şablondan yeni not",

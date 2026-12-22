@@ -377,8 +377,8 @@
   }
 }
 
-/* The overview: at the left the greeting, the figures, the writing calendar and the day's flow;
-   at the right today's list, as tall as the left */
+/* The overview: at the left the greeting, the figures, the writing calendar, the day's flow and
+   today's list; at the right this week, as tall as the left */
 .dashboard .dash-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
@@ -397,8 +397,11 @@
   min-width: 0;
 }
 
-.dash-side .agenda-card {
+.dash-side .week-card {
   flex: 1;
+}
+
+.flow-row > .card {
   margin-bottom: 0;
 }
 
@@ -498,8 +501,116 @@
   max-width: 100%;
 }
 
+/* Each figure's small picture, in its color, under its label */
+.stat-cell {
+  --viz: var(--tone, var(--accent-color));
+  --viz-empty: color-mix(in srgb, var(--viz) 14%, transparent);
+}
+
+.stat-cell.tone-red {
+  --tone: #e5484d;
+}
+
+.stat-viz {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 18px;
+  margin-top: 6px;
+}
+
+/* Bars: the notes per week, the words per three days; the latest the strongest */
+.stat-viz.is-notes i,
+.stat-viz.is-wordsLast30Days i {
+  width: 5px;
+  min-height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--viz) 45%, transparent);
+}
+
+.stat-viz.is-notes i.is-last,
+.stat-viz.is-wordsLast30Days i.is-last {
+  background: var(--viz);
+}
+
+/* This month's days: a small square for each in two rows, the written ones filled */
+.stat-viz.is-activeDays {
+  display: grid;
+  grid-template-columns: repeat(16, 4px);
+  align-content: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.stat-viz.is-activeDays i {
+  width: 4px;
+  height: 4px;
+  border-radius: 1.5px;
+  background: var(--viz-empty);
+}
+
+.stat-viz.is-activeDays i.is-on {
+  background: var(--viz);
+}
+
+.stat-viz.is-activeDays i.is-future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--viz-empty);
+}
+
+/* The last seven days as beads, today larger and ringed */
+.stat-viz.is-streak {
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-viz.is-streak i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--viz-empty);
+}
+
+.stat-viz.is-streak i.is-on {
+  background: var(--viz);
+}
+
+.stat-viz.is-streak i.is-today {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz) 18%, transparent);
+}
+
+/* The running streak against the longest, a trophy at its end */
+.stat-viz.is-longestStreak {
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-viz-track {
+  position: relative;
+  width: 64px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--viz-empty);
+  overflow: hidden;
+}
+
+.stat-viz-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--viz);
+}
+
+.stat-viz.is-longestStreak b {
+  color: var(--viz);
+  font-size: 11px;
+}
+
 .stat-cell-flame {
-  color: var(--accent-color);
+  color: var(--viz);
   font-size: 16px;
 }
 
@@ -1433,6 +1544,15 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   margin-top: var(--space-3);
 }
 
+/* A smaller icon than on the tasks page, still centered over the tasks' boxes */
+.agenda-group .task-group-title > i:first-child {
+  width: 22px;
+  height: 22px;
+  margin-left: calc((15px - 22px) / 2);
+  border-radius: 6px;
+  font-size: 10px;
+}
+
 .agenda-group .task-group-list {
   padding-left: 0;
 }
@@ -1633,9 +1753,9 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 
 .flow-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
 }
 
 @container (max-width: 720px) {
@@ -1741,6 +1861,143 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   font-weight: 600;
 }
 
+/* Three figures of the week, side by side in soft tiles */
+.week-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: var(--space-5);
+}
+
+.week-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+}
+
+.week-fact i {
+  margin-bottom: 4px;
+  color: var(--accent-color);
+  font-size: 12px;
+}
+
+.week-fact b {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-fact span {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-section {
+  margin-bottom: var(--space-5);
+}
+
+/* Its parts' names: the room above them is the part's own */
+.week-card .agenda-label {
+  margin-top: 0;
+}
+
+/* The week's moods: a chip in each mood's color */
+.week-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.week-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: color-mix(in srgb, var(--tone) 70%, var(--text-strong));
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.week-mood i {
+  color: var(--tone);
+}
+
+.week-mood b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A reminder to come: its day in a small calendar leaf, the note, the time */
+.week-upcoming {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: calc(100% + var(--space-2) * 2);
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.week-upcoming:hover {
+  background: var(--tint-hover);
+}
+
+.week-upcoming-day {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #f43f5e 10%, transparent);
+  color: #e11d48;
+  line-height: 1;
+}
+
+.week-upcoming-day b {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.week-upcoming-day small {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.week-upcoming-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-upcoming time {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 .week-recent {
   display: flex;
   flex-direction: column;
@@ -1843,7 +2100,8 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 }
 
 .flow-foot {
-  margin-top: var(--space-3);
+  /* At the card's foot, however tall the card beside it makes it */
+  margin-top: auto;
   padding-top: var(--space-3);
   border-top: 1px solid var(--divider);
 }
@@ -1851,7 +2109,7 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 /* The list: the time at the left, a line through the dots, the rows beside it */
 .flow-list {
   position: relative;
-  margin: 0;
+  margin: 0 0 var(--space-3);
   padding: 0;
   list-style: none;
 }
@@ -1924,6 +2182,12 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 .flow-item.is-write .flow-body {
   margin: 3px 0;
   background: color-mix(in srgb, var(--flow-write) 9%, transparent);
+}
+
+/* A routine done: on a soft tint of its own color */
+.flow-item.is-routine.is-done .flow-body {
+  margin: 3px 0;
+  background: color-mix(in srgb, var(--tone, var(--flow-routine)) 10%, transparent);
 }
 
 .flow-item.is-link {
