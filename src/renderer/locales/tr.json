@@ -540,8 +540,7 @@
   },
   "noteLinks": {
     "noMatch": "Eşleşen not yok",
-    "missing": "Bağlantılı not bulunamadı. Silinmiş olabilir.",
-    "backlinks": "Bağlı Notlar:"
+    "missing": "Bağlantılı not bulunamadı. Silinmiş olabilir."
   },
   "lockedNote": {
     "password": "Şifre",

@@ -392,7 +392,6 @@ export class CapnoteApp {
     this.tagNotesSection = document.getElementById('tagNotesSection');
     this.tagNotesLabel = document.getElementById('tagNotesLabel');
     this.tagNotesList = document.getElementById('tagNotesList');
-    this.viewerBacklinks = document.getElementById('viewerBacklinks');
     this.viewerFiles = document.getElementById('viewerFiles');
     this.editorFiles = document.getElementById('editorFiles');
     this.noteFileMenu = document.getElementById('noteFileMenu');

@@ -540,8 +540,7 @@
   },
   "noteLinks": {
     "noMatch": "No matching note",
-    "missing": "The linked note was not found. It may have been deleted.",
-    "backlinks": "Linked notes:"
+    "missing": "The linked note was not found. It may have been deleted."
   },
   "lockedNote": {
     "password": "Password",

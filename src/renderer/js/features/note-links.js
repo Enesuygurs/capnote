@@ -358,31 +358,13 @@ export class NoteLinksFeature {
     );
   }
 
-  renderBacklinks(note) {
-    const box = this.viewerBacklinks;
-    if (!box) return;
-    const sources = note && !this.isNoteLockedForView(note) ? this.backlinksOf(note) : [];
-    box.classList.toggle('hidden', !sources.length);
-    const list = box.querySelector('.backlinks-list');
-    list.innerHTML = '';
-    sources.forEach((source) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip backlink';
-      chip.innerHTML = '<i class="fas fa-file-lines"></i><span></span>';
-      chip.querySelector('span').textContent = this.displayTitle(source);
-      chip.addEventListener('click', () => this.openLinkedNoteById(source.id));
-      list.appendChild(chip);
-    });
-  }
-
-  // A linked note by its id, if it still exists (a strip drawn earlier may hold a deleted one)
+  // A linked note by its id, if it still exists (a panel drawn earlier may hold a deleted one)
   openLinkedNoteById(id) {
     const note = this.notes.find((n) => n.id === id);
     if (note) this.selectNote(note);
     else {
       this.showNotification(i18n.t('noteLinks.missing'), 'warning');
-      this.renderBacklinks(this.currentNote);
+      this.renderNoteSide?.(this.currentNote);
     }
   }
 
