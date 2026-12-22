@@ -318,30 +318,28 @@ export class DashboardFeature {
     localStorage.setItem(AGENDA_FOLDED_KEY, JSON.stringify(ids));
   }
 
-  // The words added on a day: all of a note made that day; for an older one edited that day,
-  // against its text from before the day's first edit (when that version is still kept)
+  // The words added on a day, in all the notes
   wordsAddedOn(day) {
+    return this.notes
+      .filter((note) => !note.isArchived && !this.isNoteHiddenByFolderLock(note))
+      .reduce((sum, note) => sum + this.wordsAddedToNote(note, day), 0);
+  }
+
+  // The words added to a note on a day: all of a note made that day; for an older one edited that
+  // day, against its text from before the day's first edit (when that version is still kept)
+  wordsAddedToNote(note, day) {
     const from = new Date(day.getFullYear(), day.getMonth(), day.getDate());
     const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
     const inDay = (d) => d >= from && d < to;
-    let sum = 0;
-    this.notes.forEach((note) => {
-      if (note.isArchived || this.isNoteHiddenByFolderLock(note)) return;
-      if (inDay(new Date(note.createdAt))) {
-        sum += note.wordCount || 0;
-        return;
-      }
-      const first = (note.history || [])
-        .filter((h) => h.type === 'updated' && h.ts && inDay(new Date(h.ts)))
-        .sort((a, b) => new Date(a.ts) - new Date(b.ts))[0];
-      if (!first?.version || this.isNoteLockedForView(note)) return;
-      const before = first.version.isMarkdown
-        ? (first.version.content || '').split(/\s+/).filter(Boolean).length
-        : this.countWordsAndCharsFromHtml(first.version.content || '').words;
-      const gained = (note.wordCount || 0) - before;
-      if (gained > 0) sum += gained;
-    });
-    return sum;
+    if (inDay(new Date(note.createdAt))) return note.wordCount || 0;
+    const first = (note.history || [])
+      .filter((h) => h.type === 'updated' && h.ts && inDay(new Date(h.ts)))
+      .sort((a, b) => new Date(a.ts) - new Date(b.ts))[0];
+    if (!first?.version || this.isNoteLockedForView(note)) return 0;
+    const before = first.version.isMarkdown
+      ? (first.version.content || '').split(/\s+/).filter(Boolean).length
+      : this.countWordsAndCharsFromHtml(first.version.content || '').words;
+    return Math.max(0, (note.wordCount || 0) - before);
   }
 
   // At the overview's right: this week. Its words against last week's, the days as mountains (the

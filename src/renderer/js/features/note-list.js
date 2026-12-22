@@ -11,6 +11,8 @@ export class NoteListFeature {
       this.renderPendingAfterResize = true;
       return;
     }
+    // A folder's page on screen follows once the list is drawn
+    queueMicrotask(() => this.refreshFolderPage?.());
 
     this.notesList.innerHTML = '';
     const pinnedList = document.getElementById('pinnedList');

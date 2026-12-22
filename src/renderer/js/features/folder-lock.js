@@ -349,9 +349,11 @@ export class FolderLockFeature {
       this.relockFolderMenuItem.hidden = !(folder?.isLocked && this.unlockedFolders.has(folder.id));
     }
     // Nothing goes into a folder that is locked now
-    [this.newNoteInFolderMenuItem, this.newSubfolderMenuItem].forEach((item) => {
-      if (item) item.hidden = lockedNow;
-    });
+    [this.openFolderPageMenuItem, this.newNoteInFolderMenuItem, this.newSubfolderMenuItem].forEach(
+      (item) => {
+        if (item) item.hidden = lockedNow;
+      }
+    );
   }
 
   setupFolderLock() {

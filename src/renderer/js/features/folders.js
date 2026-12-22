@@ -447,6 +447,15 @@ export class FoldersFeature {
     }
 
     folderHeader.classList.toggle('is-selected', this.selectedFolderIds.has(folder.id));
+    folderHeader.classList.toggle('is-on-page', !!this.isFolderPageOf?.(folder.id));
+    const setExpanded = async (expanded) => {
+      folder.expanded = expanded;
+      folderHeader.classList.toggle('expanded', expanded);
+      if (chevron) chevron.style.transform = expanded ? 'rotate(0deg)' : 'rotate(-90deg)';
+      this.animateFolderNotes(notesContainer, expanded);
+      // persist the expanded state
+      await this.saveFolders();
+    };
     folderHeader.addEventListener('click', async (e) => {
       e.preventDefault();
       // Ctrl/Cmd+click picks the folder for a selection instead of opening it
@@ -459,6 +468,19 @@ export class FoldersFeature {
         this.showFolderLockPage(folder);
         return;
       }
+      // Its name opens its page (and the folder in the list); on that page already, it opens and
+      // closes the folder as the rest of the row does. The second click of a double click that
+      // opened the page does nothing: it renames
+      if (this.isOnTextOf(folderHeader.querySelector('.nav-text'), e)) {
+        if (e.detail > 1 && this.folderPageOpenedBy === folder.id) return;
+        this.folderPageOpenedBy = null;
+        if (!this.isFolderPageOf(folder.id)) {
+          this.folderPageOpenedBy = folder.id;
+          this.showFolderPage(folder);
+          if (!folderHeader.classList.contains('expanded')) await setExpanded(true);
+          return;
+        }
+      }
       // An opened locked folder locks again when it is closed (unless set to lock on quit)
       if (
         folder.isLocked &&
@@ -468,15 +490,10 @@ export class FoldersFeature {
         this.relockFolder(folder);
         return;
       }
-      folder.expanded = !folderHeader.classList.contains('expanded');
-      folderHeader.classList.toggle('expanded', folder.expanded);
-      if (chevron) chevron.style.transform = folder.expanded ? 'rotate(0deg)' : 'rotate(-90deg)';
-      this.animateFolderNotes(notesContainer, folder.expanded);
-      // persist the expanded state
-      await this.saveFolders();
+      await setExpanded(!folderHeader.classList.contains('expanded'));
     });
 
-    // Double-click renames the folder in place (its two clicks open and close it again)
+    // Double-click renames the folder in place (its two clicks open its page, or open and close it)
     folderHeader.addEventListener('dblclick', (e) => {
       if (e.ctrlKey || e.metaKey) return;
       if (!this.isOnTextOf(folderHeader.querySelector('.nav-text'), e)) return;
@@ -1027,6 +1044,7 @@ export class FoldersFeature {
     if (note && note.folderId === folderId && this.isViewerOpen?.()) {
       this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
     }
+    this.refreshFolderPage();
     this.showNotification(i18n.t('messages.folderColorUpdated'), 'success');
     this.colorModalFolderId = null;
   }

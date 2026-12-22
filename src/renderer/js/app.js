@@ -49,6 +49,7 @@ import { LockMetaFeature } from './features/lock-meta.js';
 import { ListConvertFeature } from './features/list-convert.js';
 import { TaskPriorityFeature } from './features/task-priority.js';
 import { AutoLinksFeature } from './features/auto-links.js';
+import { FolderPageFeature } from './features/folder-page.js';
 import { TagsFeature } from './features/tags.js';
 import { ArchiveFeature } from './features/archive.js';
 import { ToolbarMenusFeature } from './features/toolbar-menus.js';
@@ -338,6 +339,12 @@ export class CapnoteApp {
     this.summaryPrevBtn = document.getElementById('summaryPrevBtn');
     this.summaryNextBtn = document.getElementById('summaryNextBtn');
     this.summarySaveBtn = document.getElementById('summarySaveBtn');
+    this.summaryControls = document.getElementById('summaryControls');
+    this.summarySentencePrev = document.getElementById('summarySentencePrev');
+    this.summarySentenceNext = document.getElementById('summarySentenceNext');
+    this.summaryReadBtn = document.getElementById('summaryReadBtn');
+    this.summaryCount = document.getElementById('summaryCount');
+    this.summaryPrivateToggle = document.getElementById('summaryPrivateToggle');
     this.folderModal = document.getElementById('folderModal');
     this.folderNameInput = document.getElementById('folderNameInput');
     this.createFolderBtn = document.getElementById('createFolderBtn');
@@ -522,6 +529,7 @@ export class CapnoteApp {
     this.setupFormattingToolbar();
     this.setupToolbarMenus();
     this.setupYearSummary();
+    this.setupFolderPage();
     this.setupQuickNote();
     this.setupNoteGraph();
     this.setupMoodWeatherSelectors();
@@ -869,6 +877,7 @@ applyFeatures(CapnoteApp, [
   TaskPriorityFeature,
   AutoLinksFeature,
   FoldingFeature,
+  FolderPageFeature,
   TagsFeature,
   ArchiveFeature,
   ToolbarMenusFeature,
