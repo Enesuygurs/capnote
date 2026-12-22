@@ -3063,7 +3063,7 @@ button.cal-day-row:hover:not(:disabled) {
   .cal-day {
     grid-area: auto;
     height: auto;
-    min-height: 0;
+    min-height: auto;
     overflow: visible;
     margin-top: var(--space-4);
   }
