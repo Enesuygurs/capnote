@@ -158,12 +158,18 @@ export class DashboardFeature {
     const wordsLast30Days = this.notes
       .filter((n) => new Date(n.createdAt) >= since)
       .reduce((sum, n) => sum + (n.wordCount || 0), 0);
+    // Every task there is, in notes and without a note
+    const tasks = [
+      ...this.taskNotes().flatMap((note) => this.tasksOfNote(note)),
+      ...(this.looseTasks || []),
+    ];
+    const done = tasks.filter((task) => task.done).length;
     // Each figure has its own icon color
     const tiles = [
       ['notes', this.notes.length, 'fa-file-lines', 'blue'],
       ['activeDays', days.size, 'fa-calendar-check', 'green'],
       ['streak', current, 'fa-fire', 'red'],
-      ['longestStreak', longest, 'fa-trophy', 'violet'],
+      ['doneTasks', done, 'fa-circle-check', 'violet'],
       ['wordsLast30Days', wordsLast30Days, 'fa-pen-nib', 'rose'],
     ];
     this.renderYearStrip();
@@ -184,7 +190,7 @@ export class DashboardFeature {
       tile.querySelector('.stat-tile-label').textContent = i18n.t(`dashboard.${key}`);
       tile.dataset.tone = tone;
       tile.classList.add(`tone-${tone}`);
-      const viz = this.statViz(key, { days, current, longest, now, since });
+      const viz = this.statViz(key, { days, longest, now, since, tasks, done });
       if (viz) tile.appendChild(viz);
       this.statTiles.appendChild(tile);
     });
@@ -192,9 +198,9 @@ export class DashboardFeature {
 
   // A small picture under each figure, in the figure's color: the notes made in each of the last
   // eight weeks; this month's days, the written ones filled; the last seven days as beads (today
-  // ringed); the running streak against the longest; the words of the last 30 days, three days
+  // ringed); the share of the tasks that are done; the words of the last 30 days, three days
   // to a bar
-  statViz(key, { days, current, longest, now, since }) {
+  statViz(key, { days, longest, now, since, tasks, done }) {
     const locale = this.getLocale();
     const day = (offset) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
     const box = document.createElement('div');
@@ -239,20 +245,21 @@ export class DashboardFeature {
         bead.classList.toggle('is-today', i === 0);
         box.appendChild(bead);
       }
-      box.title = i18n.t('dashboard.vizStreak');
-    } else if (key === 'longestStreak') {
+      box.title = i18n.t('dashboard.vizStreak', { count: longest.toLocaleString(locale) });
+    } else if (key === 'doneTasks') {
       const track = document.createElement('span');
       track.className = 'stat-viz-track';
       const fill = document.createElement('i');
-      fill.style.width = `${longest ? Math.min(100, (current / longest) * 100) : 0}%`;
+      const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+      fill.style.width = `${percent}%`;
       track.appendChild(fill);
-      const trophy = document.createElement('b');
-      trophy.className = 'fas fa-trophy';
-      box.append(track, trophy);
-      box.title =
-        current >= longest && longest > 0
-          ? i18n.t('dashboard.vizRecord')
-          : i18n.t('dashboard.vizToRecord', { count: (longest - current).toLocaleString(locale) });
+      const share = document.createElement('b');
+      share.textContent = i18n.t('dashboard.vizPercent', { count: percent });
+      box.append(track, share);
+      box.title = i18n.t('dashboard.vizDoneTasks', {
+        total: tasks.length.toLocaleString(locale),
+        done: done.toLocaleString(locale),
+      });
     } else if (key === 'wordsLast30Days') {
       const buckets = Array(10).fill(0);
       this.notes.forEach((n) => {
@@ -597,6 +604,7 @@ export class DashboardFeature {
     };
     const redraw = (delay = 0) =>
       setTimeout(() => {
+        this.renderStatTiles();
         this.renderAgendaCard();
         this.renderDayFlow();
       }, delay);

@@ -596,8 +596,8 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz) 18%, transparent);
 }
 
-/* The running streak against the longest, a trophy at its end */
-.stat-viz.is-longestStreak {
+/* The share of the tasks that are done, its percentage at the end */
+.stat-viz.is-doneTasks {
   align-items: center;
   gap: 6px;
 }
@@ -618,9 +618,10 @@
   background: var(--viz);
 }
 
-.stat-viz.is-longestStreak b {
+.stat-viz.is-doneTasks b {
   color: var(--viz);
   font-size: 11px;
+  font-weight: 600;
 }
 
 .stat-cell-flame {

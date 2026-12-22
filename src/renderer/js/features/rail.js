@@ -12,23 +12,6 @@ export class RailFeature {
     });
   }
 
-  // Above the name a greeting for the time of day ("Good morning,")
-  renderPanelStats() {
-    const greeting = document.getElementById('panelGreeting');
-    if (greeting) {
-      const hour = this.dashboardNow?.().getHours() ?? new Date().getHours();
-      const part =
-        hour >= 5 && hour < 12
-          ? 'morning'
-          : hour >= 12 && hour < 18
-            ? 'afternoon'
-            : hour >= 18 && hour < 22
-              ? 'evening'
-              : 'night';
-      greeting.textContent = i18n.t(`profile.greeting.${part}`);
-    }
-  }
-
   // The window is on screen and the one being used
   windowInUse() {
     return !document.hidden && document.hasFocus();
@@ -117,9 +100,6 @@ export class RailFeature {
       else this.searchInput?.focus();
     });
 
-    this.renderPanelStats();
-    // The greeting follows the time of day
-    setInterval(() => this.renderPanelStats(), 5 * 60 * 1000);
     this.markRail(this.currentScreen || 'welcome');
     this.noteTitle?.addEventListener('input', () => this.updateTitlebarCrumb());
     const main = document.querySelector('.main-content');

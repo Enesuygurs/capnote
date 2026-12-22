@@ -636,12 +636,6 @@ button.profile-avatar:hover {
   text-overflow: ellipsis;
 }
 
-.panel-greeting {
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-  line-height: 16px;
-}
-
 .panel-title {
   font-size: 15px;
   line-height: 20px;

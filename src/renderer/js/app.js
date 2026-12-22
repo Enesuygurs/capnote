@@ -727,7 +727,6 @@ export class CapnoteApp {
 
   // The overview on the home page follows the notes
   updateStats() {
-    this.renderPanelStats?.();
     // The tasks page's count follows the notes
     this.updateTodosCount?.();
     if (this.welcomeScreen && !this.welcomeScreen.classList.contains('hidden'))
@@ -737,7 +736,6 @@ export class CapnoteApp {
   // Re-render everything that builds translated text in JS (static markup is handled by i18n.js)
   updateDynamicTranslations() {
     this.renderProfile?.();
-    this.renderPanelStats?.();
     this.updateTitlebarCrumb?.();
     this.updatePropChips?.();
     this.renderReminderWhen?.();
