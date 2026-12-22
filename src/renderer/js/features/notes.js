@@ -190,6 +190,7 @@ export class NotesFeature {
     this.noteTitle.focus();
 
     // Reset save button state for new note
+    this.editorNoteId = this.currentNote.id;
     this.originalNoteState = this.getCurrentNoteContent();
     this.lastSavedContent = this.getCurrentNoteContent();
     this.isAutoSaved = false;
@@ -255,6 +256,8 @@ export class NotesFeature {
 
   saveNote(silent = false) {
     if (!this.currentNote) return;
+    // The editor holds another note's text: it is never written over this one
+    if (this.currentNote.id !== this.editorNoteId) return;
     // An automatic save never creates an empty "Untitled" note (a kept note cleared is saved)
     if (silent && !this.mayStoreEditor()) return;
 

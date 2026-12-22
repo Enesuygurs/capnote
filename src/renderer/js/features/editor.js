@@ -121,6 +121,7 @@ export class EditorFeature {
     this.closePropsPopover?.();
 
     // Reset save button state - note is loaded as-is, no changes yet
+    this.editorNoteId = note.id;
     this.lastSavedContent = this.getCurrentNoteContent();
     this.isAutoSaved = true;
     this.updateSaveButtonState();
@@ -305,6 +306,8 @@ export class EditorFeature {
     if (this.discardingEdits || !this.currentNote || !this.isEditorOpen()) return;
     this.cancelAutoSave?.();
     const note = this.currentNote;
+    // Another note is opening: the one in the editor was saved before (leaveCurrentNote)
+    if (note.id !== this.editorNoteId) return;
     // A note removed meanwhile (a new note cancelled) is not added back; a note locked again
     // meanwhile is not written with what the editor still shows
     if (!this.notes.includes(note)) return;
