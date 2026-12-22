@@ -1144,12 +1144,12 @@
   padding-bottom: 8px;
 }
 
-/* A line under the title as if drawn with a pen, in the accent, a little longer than the text */
+/* A line under the title as if drawn with a pen, in the accent, as long as its last row of text */
 .note-viewer #viewerTitle::after {
   content: '';
   position: absolute;
   left: 0;
-  right: calc(8ch - 64px);
+  width: var(--title-line, 0);
   bottom: 0;
   height: 10px;
   background: var(--accent-color);
