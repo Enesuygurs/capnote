@@ -433,18 +433,23 @@
               <i class="fas fa-bell-slash"></i>
               <p data-i18n="messages.noActiveReminders">Aktif hatırlatma bulunmuyor</p>
             </div>
-            <section class="page-section hidden" id="upcomingSection">
-              <h3 class="section-label page-section-label" data-i18n="notifications.upcoming">
-                Yaklaşanlar
-              </h3>
-              <div id="remindersList" class="card-list"></div>
-            </section>
-            <section class="page-section hidden" id="notificationsSection">
-              <h3 class="section-label page-section-label" data-i18n="notifications.incoming">
-                Gelenler
-              </h3>
-              <div id="notificationsList" class="card-list"></div>
-            </section>
+            <section id="remindersSea" class="task-garden reminders-sea hidden"></section>
+            <div class="reminders-columns">
+              <section class="page-section hidden" id="upcomingSection">
+                <h3 class="section-label page-section-label">
+                  <span data-i18n="notifications.upcoming">Yaklaşanlar</span>
+                  <small id="upcomingCount"></small>
+                </h3>
+                <div id="remindersList" class="reminders-box"></div>
+              </section>
+              <section class="page-section hidden" id="notificationsSection">
+                <h3 class="section-label page-section-label">
+                  <span data-i18n="notifications.incoming">Gelenler</span>
+                  <small id="notificationsCount"></small>
+                </h3>
+                <div id="notificationsList" class="reminders-box"></div>
+              </section>
+            </div>
           </div>
         </div>
 
@@ -528,7 +533,7 @@
             </div>
           </div>
           <div class="page-body">
-            <div id="archiveList" class="card-list"></div>
+            <div id="archiveList" class="shelf-page"></div>
           </div>
         </div>
 
@@ -613,7 +618,7 @@
             </div>
           </div>
           <div class="page-body">
-            <div id="trashList" class="card-list"></div>
+            <div id="trashList" class="shelf-page"></div>
           </div>
         </div>
 

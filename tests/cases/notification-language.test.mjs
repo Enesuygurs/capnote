@@ -1,4 +1,4 @@
-// Notifications are worded in the current language; a reminder's is titled "Reminder: <note>"
+// Notifications are worded in the current language; a reminder's is titled with its note,
 // with no text below it; older stored texts stay as they were
 
 export async function run() {
@@ -46,16 +46,8 @@ export async function run() {
 }
 
 export const expected = {
-  tr: [
-    'Test bildirimi | Bu bir test bildirimidir.',
-    'Hatırlatma: Dentist | -',
-    'Legacy | Eski metin',
-  ],
-  en: [
-    'Test notification | This is a test notification.',
-    'Reminder: Dentist | -',
-    'Legacy | Eski metin',
-  ],
+  tr: ['Test bildirimi | Bu bir test bildirimidir.', 'Dentist | -', 'Legacy | Eski metin'],
+  en: ['Test notification | This is a test notification.', 'Dentist | -', 'Legacy | Eski metin'],
   stored: [
     ['test', null],
     ['reminderDue', null],

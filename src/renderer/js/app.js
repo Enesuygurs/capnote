@@ -24,6 +24,8 @@ import { DeletedNotesFeature } from './features/deleted-notes.js';
 import { GalleryFeature } from './features/gallery.js';
 import { CalendarPageFeature } from './features/calendar-page.js';
 import { TaskGardenFeature } from './features/task-garden.js';
+import { NoteShelfFeature } from './features/note-shelf.js';
+import { RemindersSeaFeature } from './features/reminders-sea.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { RoutinesFeature } from './features/routines.js';
@@ -838,6 +840,8 @@ applyFeatures(CapnoteApp, [
   GalleryFeature,
   CalendarPageFeature,
   TaskGardenFeature,
+  RemindersSeaFeature,
+  NoteShelfFeature,
   NotificationsFeature,
   TodosFeature,
   RoutinesFeature,
