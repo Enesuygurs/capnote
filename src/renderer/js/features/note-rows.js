@@ -75,24 +75,6 @@ export class NoteRowsFeature {
     return new Date(reminder.datetime).toDateString() === new Date().toDateString();
   }
 
-  // Everything a row tells, for its tooltip
-  noteRowTooltip(note) {
-    const lines = [this.displayTitle(note)];
-    if (note.filePath) lines.push(note.filePath);
-    lines.push(
-      i18n.t('noteList.lastEdited', { date: this.noteListDate(note.updatedAt || note.createdAt) })
-    );
-    const reminder = this.nextReminderOf(note);
-    if (reminder) {
-      const at = new Date(reminder.datetime);
-      const time = at.toLocaleTimeString(this.getLocale(), { hour: '2-digit', minute: '2-digit' });
-      lines.push(i18n.t('noteList.reminderAt', { date: `${this.relativeDayLabel(at)} ${time}` }));
-    }
-    const tasks = this.noteTaskCount(note);
-    if (tasks) lines.push(i18n.t('noteList.tasksDone', tasks));
-    return lines.join('\n');
-  }
-
   // How old the note's last edit is: 0 this week, 1 this month, 2 older
   noteAge(note) {
     const days = (Date.now() - new Date(note.updatedAt || note.createdAt)) / DAY_MS;
@@ -102,7 +84,6 @@ export class NoteRowsFeature {
   // The right side of a row: a bell for the nearest reminder, a ring filled as far as the tasks are
   // done (none when all are), then the heart
   dressNoteRow(row, note) {
-    row.title = this.noteRowTooltip(note);
     row.dataset.age = this.noteAge(note);
     const own = this.noteColor(note);
     if (own) row.style.setProperty('--row-tone', own);

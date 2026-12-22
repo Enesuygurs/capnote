@@ -90,8 +90,6 @@ export class SettingsFeature {
     // Ensure we apply or restore folder colors based on the stored preference.
     this.applyFolderAccentSync(settings.syncFolderAccent);
 
-    if (this.hideNoteIconsToggle) this.hideNoteIconsToggle.checked = settings.hideNoteIcons;
-    document.body.classList.toggle('hide-note-icons', !!settings.hideNoteIcons);
     if (this.folderGlowToggle) this.folderGlowToggle.checked = settings.folderGlow !== false;
     document.body.classList.toggle('no-folder-glow', settings.folderGlow === false);
     // Drawn without the graphics card (the setting as it was when the app started): no blur
@@ -180,21 +178,20 @@ export class SettingsFeature {
     }
   }
 
-  // The compact list shows no icons: the folder color and note icon settings change nothing
-  // there, so they rest (greyed out, saying why) while it is on
+  // The compact list shows no icons: the folder color setting changes nothing there, so it rests
+  // (greyed out, saying why) while it is on
   updateIconSettingsState() {
+    const toggle = this.syncFolderAccentToggle;
+    if (!toggle) return;
     const compact = !!this.settings?.compactList;
-    [this.syncFolderAccentToggle, this.hideNoteIconsToggle].forEach((toggle) => {
-      if (!toggle) return;
-      toggle.disabled = compact;
-      const item = toggle.closest('.setting-item');
-      item?.classList.toggle('is-inactive', compact);
-      const desc = item?.querySelector('.setting-info small');
-      if (!desc) return;
-      if (!desc.dataset.i18nOwn) desc.dataset.i18nOwn = desc.dataset.i18n;
-      desc.dataset.i18n = compact ? 'settings.noIconsInCompact' : desc.dataset.i18nOwn;
-      desc.textContent = i18n.t(desc.dataset.i18n);
-    });
+    toggle.disabled = compact;
+    const item = toggle.closest('.setting-item');
+    item?.classList.toggle('is-inactive', compact);
+    const desc = item?.querySelector('.setting-info small');
+    if (!desc) return;
+    if (!desc.dataset.i18nOwn) desc.dataset.i18nOwn = desc.dataset.i18n;
+    desc.dataset.i18n = compact ? 'settings.noIconsInCompact' : desc.dataset.i18nOwn;
+    desc.textContent = i18n.t(desc.dataset.i18n);
   }
 
   setupSettingsEventListeners() {
@@ -574,12 +571,6 @@ export class SettingsFeature {
       this.setSetting('syncFolderAccent', enabled);
       this.applyFolderAccentSync(enabled);
       this.updateFoldersList();
-    });
-
-    // The icons at the left of the notes in the note list: shown, or hidden
-    this.hideNoteIconsToggle?.addEventListener('change', (e) => {
-      this.setSetting('hideNoteIcons', e.currentTarget.checked);
-      document.body.classList.toggle('hide-note-icons', e.currentTarget.checked);
     });
 
     // The light in the folder's color at the top of a note: shown, or not

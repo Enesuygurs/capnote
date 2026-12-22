@@ -54,12 +54,6 @@
   transition: background var(--transition-fast);
 }
 
-/* "Hide note icons" in the settings: the notes in the list (and in folders) without their icons;
-   a lock (shut or open) and a pin still show, they tell the note's state */
-.hide-note-icons .note-item > .nav-icon:not(.fa-lock, .fa-lock-open) {
-  display: none;
-}
-
 .nav-item:hover,
 .note-item:hover {
   background: var(--tint-hover);

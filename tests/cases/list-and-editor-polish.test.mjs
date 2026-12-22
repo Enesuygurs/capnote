@@ -1,8 +1,7 @@
 // Pinned notes and folders stay in the order they were pinned (a folder pinned after notes comes
 // after them); an empty mood or weather card has its message in the middle of the card; an image
 // on the clipboard is pasted into the note; the toolbar has the text style only (no font or size
-// boxes), and an image, a file and the link side by side in that order; and the note icons in the
-// list can be hidden in the settings.
+// boxes), and an image, a file and the link side by side in that order.
 
 export async function run() {
   const a = window.app;
@@ -102,20 +101,6 @@ export async function run() {
     inOrder: boxes[0].right <= boxes[1].left && boxes[1].right <= boxes[2].left,
   };
   a.cancelEdit();
-
-  // Hiding the note icons
-  // An ordinary note's icon (a lock or a pin stays when icons are hidden)
-  const icon = () =>
-    getComputedStyle(
-      a.notesList.querySelector('.note-item .nav-icon:not(.fa-lock, .fa-lock-open, .fa-thumbtack)')
-    ).display;
-  r.iconsShown = icon() !== 'none';
-  a.hideNoteIconsToggle.checked = true;
-  a.hideNoteIconsToggle.dispatchEvent(new Event('change'));
-  r.iconsHidden = { display: icon(), setting: a.settings.hideNoteIcons };
-  a.hideNoteIconsToggle.checked = false;
-  a.hideNoteIconsToggle.dispatchEvent(new Event('change'));
-  r.iconsBack = icon() !== 'none';
   return r;
 }
 
@@ -133,7 +118,4 @@ export const expected = {
   paste: { image: true, src: true, textPasted: false, loads: true },
   fontBoxes: 0,
   insertTools: { inMenu: false, sameRow: true, inOrder: true },
-  iconsShown: true,
-  iconsHidden: { display: 'none', setting: true },
-  iconsBack: true,
 };

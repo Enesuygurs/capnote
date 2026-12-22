@@ -110,8 +110,8 @@ body.resizing .modal {
   /* Tones: each kind of thing keeps its own icon color (favorite, pin, lock, the tools, moods).
      An element picks one with a .tone-* class, which sets --tone */
   --tone-rose: #e11d48;
-  /* The favorite heart: a blood red */
-  --tone-heart: #e11d48;
+  /* The favorite heart: a vivid red, in both themes */
+  --tone-heart: #f5102e;
   --tone-red: #dc2626;
   --tone-amber: #d97706;
   /* Pins: the yellow of the default accent */
@@ -255,7 +255,7 @@ body.resizing .modal {
   --error-color: #ef4444;
 
   --tone-rose: #fb7185;
-  --tone-heart: #fb7185;
+  --tone-heart: #ff2b45;
   --tone-red: #f87171;
   --tone-amber: #fbbf24;
   --tone-gold: #f59e0b;
@@ -464,7 +464,7 @@ body {
   pointer-events: none;
 }
 
-.titlebar-crumb span,
+.titlebar-crumb button,
 .titlebar-crumb b {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -473,6 +473,24 @@ body {
 .titlebar-crumb b {
   color: var(--text-secondary);
   font-weight: 500;
+}
+
+.titlebar-crumb button {
+  margin: 0 -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-crumb button:hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
 }
 
 .titlebar-crumb i {

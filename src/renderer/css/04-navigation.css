@@ -1178,8 +1178,7 @@ body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
   overflow: hidden;
 }
 
-.folder-item:is(.expanded, .is-renaming) > .folder-minis > .folder-mini,
-.hide-note-icons .folder-mini {
+.folder-item:is(.expanded, .is-renaming) > .folder-minis > .folder-mini {
   display: none;
 }
 

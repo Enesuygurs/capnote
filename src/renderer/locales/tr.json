@@ -124,8 +124,6 @@
     "accentColorDesc": "Düğmelerde, seçimlerde ve vurgularda kullanılan rengi belirler.",
     "syncFolderAccent": "Vurgu rengini klasör rengiyle eşitle",
     "syncFolderAccentDesc": "Tüm klasör simgelerini seçili vurgu rengiyle gösterir.",
-    "hideNoteIcons": "Not simgelerini gizle",
-    "hideNoteIconsDesc": "Not simgelerini gizler; kilit ve sabitleme işaretleri görünür kalır.",
     "folderGlow": "Klasör veya not rengiyle ışıltı",
     "folderGlowDesc": "Notun üstünde kendi renginde, rengi yoksa klasörünün renginde hafif bir ışıltı gösterir",
     "compactList": "Kompakt liste",
@@ -923,10 +921,7 @@
     "writeFirst": "İlk notunuzu yazın",
     "noMatch": "Eşleşen not yok",
     "pinnedZone": "Sabitlenmişler",
-    "yesterday": "Dün",
-    "lastEdited": "Son düzenleme: {date}",
-    "reminderAt": "Hatırlatma: {date}",
-    "tasksDone": "Görevler: {done}/{all}"
+    "yesterday": "Dün"
   },
   "history": {
     "current": "Şu anki sürüm",

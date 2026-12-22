@@ -57,7 +57,7 @@ States that could be a border use something else:
 | Chosen segment / tab   | `--segment-active` (one neutral step darker than the track), semibold |
 | Pinned / locked note   | yellow thumbtack (the default accent) / neutral lock                  |
 | Selected (Ctrl+click)  | `--accent-tint-strong`                                                |
-| Favorite note          | a rose heart at the end of the row                                    |
+| Favorite note          | a red heart at the end of the row                                     |
 | Unread notification    | an 8px accent dot before the title                                    |
 | Selected color swatch  | `--swatch-ring`                                                       |
 
@@ -148,7 +148,7 @@ Text colors: `--text-strong` for titles and `--text-primary` for text, neutral d
 
 | Thing                                  | Tone                                                                                                                                                                                                                                                                                                   |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Favorite (sidebar heart, menu, viewer) | rose                                                                                                                                                                                                                                                                                                   |
+| Favorite (sidebar heart, menu, viewer) | red                                                                                                                                                                                                                                                                                                    |
 | Pin                                    | `--tone-gold`, the yellow of the default accent                                                                                                                                                                                                                                                        |
 | To-dos / notifications (page icon)     | blue / amber                                                                                                                                                                                                                                                                                           |
 | Settings tabs                          | a tile each: blue, rose, amber, slate, green, violet                                                                                                                                                                                                                                                   |
@@ -221,6 +221,8 @@ Under the figures, the writing calendar: a heat map with a square per day of the
 **Saving** (as in Apple Notes): a note saves itself 2 seconds after the last change, and at once when the editor is left and before the app quits or installs an update (the main process waits up to 1.5s for the page). There is no Save, Cancel or Done button, no saving status and no setting to turn it off. The editor's header holds only its view tools: reading view (back to the note as it is read; Escape does the same), the side panel and focus mode. A new note left empty goes when it is left. Outside the editor (`.note-viewer`) no text is selected: a double-click opens the editor with the caret there, a click on a task ticks it; text is selected and copied in the editor (a lock page's password field still selects).
 
 **Moving the window**: besides the titlebar, by the empty parts of the sidebar's top and bottom, the note list's header and every page header (`-webkit-app-region: drag`, with what is clicked in them `no-drag`). A note being read and the space under the note list move it too, but not as drag areas (those take every mouse event: scrolling, clicks, double-clicks, right-clicks, dropping notes): there a press and a move of 4px start a move the main process follows with the cursor (`window-drag.js`), and a press without moving is an ordinary click. Not from links, tasks, buttons, images, code, tables or note and folder rows, and never in the editor.
+
+**Viewer header path**: the folders the note is in, each a tag in its color that opens the folder's page ("Notes", to the overview, for a note in no folder), then the note's own title, not a button.
 
 **Viewer header actions**: favorite, edit and delete as icon buttons, then a "⋯" button whose menu holds the others with their names (duplicate, history, export, archive; a file note has none, and then no "⋯"). The menu opens under the button, aligned to its right edge; a click there gives no item the focus, Enter or Space does.
 

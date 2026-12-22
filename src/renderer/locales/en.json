@@ -124,8 +124,6 @@
     "accentColorDesc": "Sets the color used for buttons and highlights",
     "syncFolderAccent": "Sync accent color with folder color",
     "syncFolderAccentDesc": "Shows all folder icons in the accent color",
-    "hideNoteIcons": "Hide note icons",
-    "hideNoteIconsDesc": "Hides note icons except lock and pin",
     "folderGlow": "Folder or note color glow",
     "folderGlowDesc": "Shows a soft glow at the top of a note in its own color, or its folder's if it has none",
     "compactList": "Compact list",
@@ -923,10 +921,7 @@
     "writeFirst": "Write your first note",
     "noMatch": "No matching notes",
     "pinnedZone": "Pinned",
-    "yesterday": "Yesterday",
-    "lastEdited": "Last edited: {date}",
-    "reminderAt": "Reminder: {date}",
-    "tasksDone": "Tasks: {done}/{all}"
+    "yesterday": "Yesterday"
   },
   "history": {
     "current": "Current version",

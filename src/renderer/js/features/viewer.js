@@ -632,8 +632,8 @@ export class ViewerFeature {
     requestAnimationFrame(() => box.classList.add('open'));
   }
 
-  // The bar over the note: its folders, each a tag in its color (a note in no folder: "Notes"),
-  // then its title
+  // The bar over the note: its folders, each a tag in its color that opens the folder's page (a
+  // note in no folder: "Notes", to the overview), then its title
   renderViewerCrumb(note) {
     const crumb = document.getElementById('viewerCrumb');
     if (!crumb) return;
@@ -647,8 +647,10 @@ export class ViewerFeature {
     };
     if (parts.length) {
       parts.forEach((f) => {
-        const tag = document.createElement('span');
+        const tag = document.createElement('button');
+        tag.type = 'button';
         tag.className = 'viewer-crumb-folder';
+        tag.addEventListener('click', () => this.showFolderPage(f));
         tag.style.setProperty('--crumb-tone', this.safeColor(f.color));
         const dot = document.createElement('i');
         dot.className = 'viewer-crumb-dot';
@@ -656,8 +658,10 @@ export class ViewerFeature {
         crumb.append(tag, chevron());
       });
     } else {
-      const tag = document.createElement('span');
+      const tag = document.createElement('button');
+      tag.type = 'button';
       tag.className = 'viewer-crumb-folder is-plain';
+      tag.addEventListener('click', () => this.showWelcome());
       tag.textContent = i18n.t('nav.notes');
       crumb.append(tag, chevron());
     }

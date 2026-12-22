@@ -315,7 +315,6 @@ export class CapnoteApp {
     this.accentPurpleBtn = document.getElementById('accentPurple');
     this.accentBlueBtn = document.getElementById('accentBlue');
     this.syncFolderAccentToggle = document.getElementById('syncFolderAccentToggle');
-    this.hideNoteIconsToggle = document.getElementById('hideNoteIconsToggle');
     this.folderGlowToggle = document.getElementById('folderGlowToggle');
     this.noteMinimapToggle = document.getElementById('noteMinimapToggle');
     this.compactListToggle = document.getElementById('compactListToggle');
