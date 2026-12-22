@@ -121,7 +121,6 @@ export async function run() {
     // A note saved during the run says "edited just now" and today's date instead
     const edited = document.getElementById('viewerEdited');
     if (edited?.textContent) edited.textContent = 'Son düzenleme 9 ay önce';
-    if (a.lastModified) a.lastModified.textContent = '01.03.2026 12:30';
     document.querySelectorAll('.reminder-datetime-input').forEach((i) => (i.value = ''));
     a.renderReminderWhen();
     // Started from the test entry, the app reports Electron's version, which changes with updates

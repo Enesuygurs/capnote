@@ -208,15 +208,6 @@ export class ViewerFeature {
         this.readingTime.textContent = `~${minutes} ${i18n.t('stats.readingTime')}`;
       }
     }
-    // Show date + time for last modified (e.g. 12.10.2025 14:35)
-    const locale2 = this.getLocale();
-    this.lastModified.textContent = updatedDate.toLocaleString(locale2, {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
 
     this.updateFavoriteButtons();
     this.renderNoteSide?.(note);

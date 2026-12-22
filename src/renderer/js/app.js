@@ -270,7 +270,6 @@ export class CapnoteApp {
 
     this.viewerCharCount = document.getElementById('viewerCharCount');
     this.readingTime = document.getElementById('readingTime');
-    this.lastModified = document.getElementById('lastModified');
     this.noteHistoryModal = document.getElementById('noteHistoryModal');
     this.historyBody = document.getElementById('historyBody');
     this.versionBanner = document.getElementById('versionBanner');
