@@ -50,18 +50,18 @@
     </div>
     <!-- Where the note goes and when it is reminded of: a sentence with words to choose -->
     <div class="qn-sentence" id="qnSentence"></div>
+    <!-- The way from the folder in the sentence to the send button, over both -->
+    <svg class="qn-route" id="qnRoute" aria-hidden="true">
+      <mask id="qnRouteMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <path />
+      </mask>
+      <path id="qnRoutePath" mask="url(#qnRouteMask)" />
+      <g id="qnPlane">
+        <path d="M13 0L-10 9.5L-5 0L-10 -9.5Z" />
+        <path d="M13 0H-5L-10 9.5Z" />
+      </g>
+    </svg>
     <footer class="qn-footer">
-      <span class="qn-target" id="qnTarget" aria-hidden="true"></span>
-      <svg class="qn-route" id="qnRoute" viewBox="0 0 368 76" aria-hidden="true">
-        <mask id="qnRouteMask" maskUnits="userSpaceOnUse" x="0" y="0" width="368" height="76">
-          <path />
-        </mask>
-        <path id="qnRoutePath" mask="url(#qnRouteMask)" />
-        <g id="qnPlane">
-          <path d="M13 0L-10 9.500L-5 0L-10 -9.500Z" />
-          <path d="M13 0H-5L-10 9.500Z" />
-        </g>
-      </svg>
       <span class="qn-error" id="qnError" role="alert"></span>
       <button class="qn-send" id="qnSave" disabled><i class="fas fa-paper-plane"></i></button>
     </footer>

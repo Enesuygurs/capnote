@@ -122,7 +122,7 @@ const momentOf = (day, time) => {
   return at;
 };
 const dayName = (day) => {
-  if (day === null) return i18n.t(open === 'day' ? 'quickNote.never' : 'quickNote.noReminder');
+  if (day === null) return i18n.t('quickNote.never');
   if (day === midnight(0)) return i18n.t('quickNote.today');
   if (day === midnight(1)) return i18n.t('quickNote.tomorrow');
   const name = new Date(day).toLocaleDateString(locale(), { weekday: 'long' });
@@ -202,8 +202,17 @@ function sentenceWords() {
         else words.push({ key: `${key.replace('Sent', '')}${i}`, text: word });
       });
   say(`quickNote.${folderNow() ? 'toFolder' : 'toList'}${sent ? 'Sent' : ''}`);
+  // The reminder has a sentence of its own once it is asked for
+  if (chosen.day === null && open !== 'day') {
+    const last = words[words.length - 1];
+    const end = last.kind ? 'end' : 'text';
+    last[end] = last[end].replace(/,$/, '.');
+    if (!sent) words.push({ key: 'add', add: true });
+    return words;
+  }
   words.push({ rowEnd: true });
-  say(chosen.day === null ? 'quickNote.withoutReminder' : 'quickNote.withReminder');
+  if (chosen.day === null) slots.day('');
+  else say('quickNote.withReminder');
   return words;
 }
 
@@ -214,6 +223,7 @@ function drawSentence(focus) {
     .querySelectorAll('[data-key]')
     .forEach((el) => before.set(el.dataset.key, el.getBoundingClientRect()));
   sentence.classList.toggle('is-open', !!open);
+  document.body.classList.toggle('is-choosing', !!open);
   sentence.replaceChildren(
     ...sentenceWords().map((word, i) => {
       const el = document.createElement('span');
@@ -222,6 +232,20 @@ function drawSentence(focus) {
         return el;
       }
       el.dataset.key = word.key;
+      if (word.add) {
+        const add = document.createElement('button');
+        add.className = 'qn-add';
+        add.title = i18n.t('quickNote.addReminder');
+        add.setAttribute('aria-label', add.title);
+        add.innerHTML = '<i class="fas fa-plus"></i>';
+        add.addEventListener('click', () => {
+          open = 'day';
+          drawSentence('day');
+        });
+        if (open) el.className = 'qn-plain';
+        el.append(add);
+        return el;
+      }
       if (!word.kind) {
         el.className = 'qn-plain';
         el.textContent = word.text;
@@ -258,13 +282,17 @@ function drawSentence(focus) {
   sentence.classList.remove('is-long');
   sentence.classList.toggle('is-long', sentence.scrollHeight > sentence.clientHeight + 4);
   document.body.style.setProperty('--tone', toneOf(folderNow()));
+  drawRoute();
   if (before.size && !calm.matches) moveWords(before);
   if (focus) {
     const field = sentence.querySelector('input');
     if (field) {
       field.focus();
       field.select();
-    } else sentence.querySelector(`[data-kind="${focus}"].is-now`)?.focus();
+    } else
+      (
+        sentence.querySelector(`[data-kind="${focus}"].is-now`) || sentence.querySelector('.qn-add')
+      )?.focus();
   }
 }
 
@@ -303,7 +331,7 @@ function choose(kind, value) {
   }
   open = null;
   drawSentence(kind);
-  if (folder !== chosen.folder) drawTarget();
+  if (folder !== chosen.folder) traceRoute();
 }
 
 // Any other time is typed over the chosen one: "14:30", "1430" or "14"
@@ -350,29 +378,70 @@ sentence.addEventListener('keydown', (e) => {
   (next.querySelector('input') || next).focus();
 });
 
-// ============ The folder and the way to it ============
-const target = document.getElementById('qnTarget');
+// ============ The way from the folder to the button ============
 const route = document.getElementById('qnRoutePath');
 const routeMask = document.querySelector('#qnRouteMask path');
 const plane = document.getElementById('qnPlane');
-const ROUTE =
-  'M302 50C284 57 250 52 224 50C204 48 204 22 220 22C238 22 236 49 212 51C164 54 118 50 88 28C64 10 27 0 25 24';
-[route, routeMask].forEach((path) => path.setAttribute('d', ROUTE));
+const folderWord = () => sentence.querySelector('[data-kind="folder"].is-now');
 
-function drawTarget() {
-  target.innerHTML = folderNow()
-    ? '<svg viewBox="0 0 50 39"><path d="M5 0h12c2 0 3 .7 4 2l2.200 3H45a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z"/><path class="qn-target-front" d="M5 12h40a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5Z"/></svg>'
-    : '<svg viewBox="0 0 50 39"><path d="M12 0h26a5 5 0 0 1 5 5v29a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z"/><path class="qn-target-lines" d="M15 11.500h20M15 19.500h20M15 27.500h12"/></svg>';
-  if (calm.matches) return;
-  const length = route.getTotalLength() + 4;
-  routeMask.style.strokeDasharray = length;
-  routeMask.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], {
-    duration: 450,
-    easing: 'cubic-bezier(0.4, 0, 0.3, 1)',
-  });
+// Where an element is at rest, also while it glides
+function placeOf(el) {
+  let [left, top] = [0, 0];
+  for (let at = el; at; at = at.offsetParent) {
+    left += at.offsetLeft;
+    top += at.offsetTop;
+  }
+  const [width, height] = [el.offsetWidth, el.offsetHeight];
+  return { left, top, width, height, bottom: top + height };
 }
 
-// The plane leaves the button and flies along the dashes into the folder
+// From the send button, through a loop, up to the folder's name (the way the plane flies). With
+// words under the name it goes round them at the window's left edge.
+function drawRoute() {
+  const word = folderWord();
+  if (!word || open) return;
+  const name = placeOf(word);
+  const button = placeOf(save);
+  const under = [...sentence.querySelectorAll('[data-key]')].some(
+    (el) => placeOf(el).top > name.top + 20
+  );
+  const [x, y] = [button.left - 11, button.top + button.height / 2];
+  const end = Math.min(name.left + name.width / 2, x - 150);
+  const top = name.bottom + 2;
+  const loop = under ? 215 : (end + x) / 2 + 24;
+  // Up the edge to the name's left side, or in the gap under the words before it
+  const middle = name.top + name.height / 2;
+  const aside =
+    name.left < 60
+      ? `C11 ${middle + 16} 11 ${middle} ${name.left - 8} ${middle}`
+      : `C11 ${top + 8} 24 ${top + 5} ${name.left - 26} ${top + 5}` +
+        `C${name.left - 8} ${top + 5} ${name.left + 6} ${top + 6} ${name.left + 14} ${top}`;
+  const path =
+    `M${x} ${y}C${x - 14} ${y + 6} ${loop + 32} ${y + 3} ${loop + 8} ${y}` +
+    `c-20 -2 -20 -28 -4 -28c18 0 16 27 -8 29` +
+    (under
+      ? `C${loop - 80} ${y + 8} 11 ${y + 14} 11 ${(top + y) / 2}` + aside
+      : `C${loop - 46} ${y + 5} ${end - 6} ${y - 4} ${end} ${top}`);
+  [route, routeMask].forEach((el) => el.setAttribute('d', path));
+}
+
+// Drawn again from the name on: for a folder just chosen
+function traceRoute() {
+  if (calm.matches) return;
+  const length = route.getTotalLength() + 4;
+  routeMask.animate(
+    [
+      { strokeDasharray: length, strokeDashoffset: -length },
+      { strokeDasharray: length, strokeDashoffset: 0 },
+    ],
+    {
+      duration: 450,
+      easing: 'cubic-bezier(0.4, 0, 0.3, 1)',
+    }
+  );
+}
+
+// The plane leaves the button and flies along the dashes to the folder's name
 function fly() {
   if (calm.matches) return Promise.resolve();
   const length = route.getTotalLength();
@@ -394,10 +463,10 @@ function fly() {
         `translate(${p.x} ${p.y}) rotate(${angle}) scale(${scale} ${-scale})`
       );
       if (t < 1) return requestAnimationFrame(step);
-      target.animate(
+      folderWord()?.animate(
         [
           { transform: 'none' },
-          { transform: 'translateY(3px) scaleY(0.9)' },
+          { transform: 'translateY(3px) scale(0.95)' },
           { transform: 'none' },
         ],
         { duration: 220, easing: 'ease-out' }
@@ -465,9 +534,11 @@ i18n.ready.then(() => {
   showLanguage();
   measureTitle();
 });
-drawTarget();
 update();
 document.fonts.ready.then(measureTitle);
+// The words take their places once the handwriting has loaded
+document.fonts.addEventListener('loadingdone', drawRoute);
+new ResizeObserver(drawRoute).observe(sentence);
 setInterval(() => {
   showDate();
   // The reminder's time came while writing: it moves to tomorrow, as the sentence then says
