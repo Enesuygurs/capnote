@@ -1430,6 +1430,7 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 /* A task: the box as on the tasks page, its text, its note under it */
 .agenda-task {
   align-items: flex-start;
+  cursor: pointer;
   margin: 0 calc(var(--space-2) * -1);
   padding-top: 5px;
   padding-bottom: 5px;

@@ -111,24 +111,33 @@ export class DashboardFeature {
   renderDashHelloSub(tasks, routines, reminders) {
     const sub = document.getElementById('dashHelloSub');
     if (!sub) return;
-    const parts = {
-      tasks: i18n.t('dashboard.helloTasks', { count: tasks }),
-      routines: i18n.t('dashboard.helloRoutines', { count: routines }),
-      reminders: i18n.t('dashboard.helloReminders', { count: reminders }),
-    };
-    const plan = i18n.t('dashboard.helloPlan', {
-      tasks: '\u0001tasks\u0001',
-      routines: '\u0001routines\u0001',
-      reminders: '\u0001reminders\u0001',
-    });
-    sub.replaceChildren();
-    plan.split('\u0001').forEach((piece, i) => {
-      if (i % 2) {
+    // Only what there is: a count of none is left out ("8 open tasks and 3 routines")
+    const parts = [
+      ['dashboard.helloTasks', tasks],
+      ['dashboard.helloRoutines', routines],
+      ['dashboard.helloReminders', reminders],
+    ]
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => {
         const b = document.createElement('b');
-        b.textContent = parts[piece];
-        sub.appendChild(b);
-      } else if (piece) sub.append(piece);
-    });
+        b.textContent = i18n.t(key, { count });
+        return b;
+      });
+    sub.replaceChildren();
+    if (parts.length) {
+      const list = [];
+      parts.forEach((b, i) => {
+        if (i > 0) list.push(i === parts.length - 1 ? i18n.t('dashboard.helloAnd') : ', ');
+        list.push(b);
+      });
+      i18n
+        .t('dashboard.helloPlan', { list: '\u0001' })
+        .split('\u0001')
+        .forEach((piece, i) => {
+          if (i > 0) sub.append(...list);
+          if (piece) sub.append(piece);
+        });
+    } else sub.append(i18n.t('dashboard.helloNothing'));
     const { current } = this.writingStreaks();
     sub.append(' ', i18n.t(current ? 'dashboard.helloKeep' : 'dashboard.helloStart'));
   }
@@ -219,8 +228,11 @@ export class DashboardFeature {
       tasks.appendChild(none);
     }
     open.slice(0, AGENDA_TASKS).forEach(({ note, task }) => {
-      const row = document.createElement('label');
+      // The box ticks the task; the rest of the row opens its note (a task without a note: the
+      // tasks page)
+      const row = document.createElement('div');
       row.className = 'task-row agenda-task';
+      row.title = i18n.t(note ? 'todos.openNote' : 'dashboard.openTasks');
       if (task.priority) row.dataset.priority = task.priority;
       row.innerHTML =
         '<input type="checkbox"><span class="agenda-task-text"><span></span><small class="agenda-source"></small></span>';
@@ -232,6 +244,11 @@ export class DashboardFeature {
       source.classList.toggle('has-folder', !!tone);
       source.textContent = note ? this.displayTitle(note) : i18n.t('dashboard.agendaLoose');
       const box = row.querySelector('input');
+      box.addEventListener('click', (e) => e.stopPropagation());
+      row.addEventListener('click', () => {
+        if (note) this.selectNote(note);
+        else this.showTodosScreen();
+      });
       box.addEventListener('change', async () => {
         row.classList.toggle('is-done', box.checked);
         if (note) await this.setTaskDone(note, task, box.checked);

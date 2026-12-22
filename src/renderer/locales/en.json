@@ -608,12 +608,15 @@
     "writingCalendar": "Writing calendar",
     "lastTwelveMonths": "Last 12 months",
     "agendaItems": "{count} items",
-    "helloPlan": "Today you have {tasks}, {routines} and {reminders}.",
+    "helloPlan": "Today you have {list}.",
     "helloTasks": "{count} open tasks",
     "helloRoutines": "{count} routines",
     "helloReminders": "{count} reminders",
     "helloKeep": "Keep writing to keep your streak going.",
-    "helloStart": "Write today to start a new streak."
+    "helloStart": "Write today to start a new streak.",
+    "helloAnd": " and ",
+    "helloNothing": "Nothing is planned for today.",
+    "openTasks": "Open the tasks page"
   },
   "noteTemplates": {
     "choose": "New note from a template",
