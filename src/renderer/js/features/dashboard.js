@@ -777,6 +777,54 @@ export class DashboardFeature {
     });
   }
 
+  // Today's routines and reminders with their times, those done or gone by and those to come
+  dayPlan(now = this.dashboardNow()) {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+    const inDay = (t) => t >= start && t < end;
+    const items = [];
+
+    // Routines: each one done today; the ones still waiting today, at their turn
+    let routinesDone = 0;
+    let routinesPlanned = 0;
+    (this.routines || [])
+      .filter((r) => !r.paused)
+      .forEach((r) => {
+        const state = this.routineState(r, now);
+        const doneTimes = (r.done || []).map((iso) => new Date(iso)).filter(inDay);
+        doneTimes.forEach((at) => items.push({ kind: 'routine', at, routine: r, done: true }));
+        routinesDone += doneTimes.length ? 1 : 0;
+        const waiting = state.current && !state.done;
+        const later = state.next && inDay(state.next) && state.next > now;
+        if (doneTimes.length || waiting || later) routinesPlanned += 1;
+        // One still waiting: at its turn's time when the turn began today; one whose turn began
+        // before today, at its next turn when that is later today; otherwise right after now,
+        // with no time of its own
+        if (waiting && !doneTimes.length) {
+          if (inDay(state.current))
+            items.push({ kind: 'routine', at: state.current, routine: r, waiting: true });
+          else if (later)
+            items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
+          else
+            items.push({
+              kind: 'routine',
+              at: new Date(now.getTime() + 1),
+              routine: r,
+              waiting: true,
+              noTime: true,
+            });
+        } else if (later)
+          items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
+      });
+
+    // Reminders of today, those gone by and those to come
+    (this.reminders || []).forEach((r) => {
+      const at = new Date(r.datetime);
+      if (inDay(at)) items.push({ kind: 'reminder', at, reminder: r });
+    });
+    return { items, routinesDone, routinesPlanned };
+  }
+
   // The day as it went: the notes written (when, for how long, how many words), the routines done
   // and the reminders, in the order of their time, a line marking now, then what is still to come
   // today (the routines waiting, the reminders later). The time of each at the left, a dot in its
@@ -818,45 +866,8 @@ export class DashboardFeature {
       items.push({ kind: 'write', at: times[0], until: times[times.length - 1], note, words });
     });
 
-    // Routines: each one done today; the ones still waiting today, at their turn
-    let routinesDone = 0;
-    let routinesPlanned = 0;
-    (this.routines || [])
-      .filter((r) => !r.paused)
-      .forEach((r) => {
-        const state = this.routineState(r, now);
-        const doneTimes = (r.done || []).map((iso) => new Date(iso)).filter(inDay);
-        doneTimes.forEach((at) => items.push({ kind: 'routine', at, routine: r, done: true }));
-        routinesDone += doneTimes.length ? 1 : 0;
-        const waiting = state.current && !state.done;
-        const later = state.next && inDay(state.next) && state.next > now;
-        if (doneTimes.length || waiting || later) routinesPlanned += 1;
-        // One still waiting: at its turn's time when the turn began today; one whose turn began
-        // before today, at its next turn when that is later today; otherwise right after now,
-        // with no time of its own
-        if (waiting && !doneTimes.length) {
-          if (inDay(state.current))
-            items.push({ kind: 'routine', at: state.current, routine: r, waiting: true });
-          else if (later)
-            items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
-          else
-            items.push({
-              kind: 'routine',
-              at: new Date(now.getTime() + 1),
-              routine: r,
-              waiting: true,
-              noTime: true,
-            });
-        } else if (later)
-          items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
-      });
-
-    // Reminders of today, those gone by and those to come
-    (this.reminders || []).forEach((r) => {
-      const at = new Date(r.datetime);
-      if (inDay(at)) items.push({ kind: 'reminder', at, reminder: r });
-    });
-
+    const { routinesDone, routinesPlanned, items: planned } = this.dayPlan(now);
+    items.push(...planned);
     items.sort((a, b) => a.at - b.at);
 
     card.innerHTML = `<div class="flow-head"><h3 class="year-title"></h3><span class="flow-legend"></span></div><ol class="flow-list"></ol><div class="flow-foot"></div>`;

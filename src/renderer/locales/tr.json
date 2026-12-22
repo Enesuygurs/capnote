@@ -978,6 +978,10 @@
     "resume": "Sürdür",
     "open": "Rutinlere git"
   },
+  "panelDay": {
+    "open": "Takvimi aç",
+    "next": "Sıradaki: {name}, {time}"
+  },
   "calendarPage": {
     "title": "Takvim",
     "summary": "{notes} not · {days} yazılan gün · {reminders} hatırlatma",

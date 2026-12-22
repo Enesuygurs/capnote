@@ -660,6 +660,7 @@ export class RoutinesFeature {
 
   // The rail's badge: the turns waiting
   updateRoutinesCount() {
+    this.renderPanelDay?.();
     const badge = document.getElementById('routinesCount');
     if (!badge) return;
     const now = new Date();

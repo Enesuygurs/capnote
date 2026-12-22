@@ -978,6 +978,10 @@
     "resume": "Resume",
     "open": "Go to routines"
   },
+  "panelDay": {
+    "open": "Open the calendar",
+    "next": "Next: {name}, {time}"
+  },
   "calendarPage": {
     "title": "Calendar",
     "summary": "{notes} notes · {days} days written · {reminders} reminders",

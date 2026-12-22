@@ -100,6 +100,7 @@ export class RailFeature {
       else this.searchInput?.focus();
     });
 
+    this.setupPanelDay();
     this.markRail(this.currentScreen || 'welcome');
     this.noteTitle?.addEventListener('input', () => this.updateTitlebarCrumb());
     const main = document.querySelector('.main-content');

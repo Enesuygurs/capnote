@@ -612,33 +612,142 @@ button.profile-avatar:hover {
 }
 
 /* ============ Notes panel ============
-   The user's name and how many notes and folders, then the main action, search and filter */
-.panel-header {
+   Today at the top: the date in large figures, beside it the weekday and month over the day as a
+   line of hours; then the main action, search and filter */
+.panel-day {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 0 0 var(--space-1) var(--space-1);
-  -webkit-app-region: drag;
+  gap: 12px;
+  height: 48px;
+  margin: -8px -6px 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-strong);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s;
 }
 
-.panel-who {
+.panel-day:hover {
+  background: var(--field);
+}
+
+.panel-day-num {
+  min-width: 56px;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.055em;
+}
+
+.panel-day-info {
   flex: 1;
   min-width: 0;
 }
 
-.panel-title {
-  color: var(--text-strong);
-  font-size: var(--fs-base);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+.panel-day-head,
+.panel-day-peek {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  height: 18px;
+  line-height: 18px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.panel-title {
-  font-size: 15px;
-  line-height: 20px;
+.panel-day-peek,
+.panel-day.is-peeking .panel-day-head {
+  display: none;
+}
+
+.panel-day.is-peeking .panel-day-peek {
+  display: flex;
+}
+
+.panel-day-weekday {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.panel-day-month,
+.panel-day-peek span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+.panel-day-month,
+.panel-day-peek.is-done span {
+  color: var(--text-muted);
+}
+
+.panel-day-peek span {
+  font-weight: 500;
+}
+
+.panel-day-peek.is-done span {
+  text-decoration: line-through;
+}
+
+.panel-day-next,
+.panel-day-peek b {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-day .is-reminder {
+  --day-tone: var(--tone-rose);
+}
+
+.panel-day .is-routine {
+  --day-tone: var(--tone-green);
+}
+
+.panel-day-next,
+.panel-day-peek b {
+  color: var(--day-tone);
+}
+
+.panel-day-hours {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 18px;
+  padding-bottom: 2px;
+}
+
+.panel-day-hours i {
+  width: 2px;
+  height: 5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-strong) 16%, transparent);
+}
+
+.panel-day-hours i.is-past {
+  background: var(--text-secondary);
+}
+
+.panel-day-hours i:is(.is-reminder, .is-routine) {
+  height: 10px;
+  background: var(--day-tone);
+}
+
+.panel-day-hours i.is-done {
+  opacity: 0.5;
+}
+
+.panel-day-hours i.is-now {
+  height: 14px;
+  background: var(--accent-color);
+  opacity: 1;
 }
 
 /* ============ Search and filter ============
