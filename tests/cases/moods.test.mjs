@@ -43,7 +43,7 @@ export async function run() {
   const stored = a.notes.map((n) => [n.title, n.mood, n.weather]);
   a.selectNote(byId('a'));
   // In the side panel, the mood then the weather
-  const [mood, weather] = document.querySelectorAll('#noteSide .viewer-prop');
+  const [mood, weather] = document.querySelectorAll('#noteSide .note-side-day-word');
   const viewer = {
     mood: mood.innerHTML,
     moodTitle: mood.title,
@@ -82,10 +82,10 @@ export const expected = {
     ['Unknown', null, 'sunny'],
   ],
   viewer: {
-    // The icon with its name beside it
-    mood: '<i class="fas fa-face-grin-hearts" aria-hidden="true"></i><span>Aşık</span>',
+    // The icon with its word in the sentence beside it
+    mood: '<i class="fas fa-face-grin-hearts" aria-hidden="true"></i>Aşk dolu',
     moodTitle: 'Aşık',
-    weather: '<i class="fas fa-sun" aria-hidden="true"></i><span>Güneşli</span>',
+    weather: '<i class="fas fa-sun" aria-hidden="true"></i>güneşli',
   },
   searches: {
     love: ['Legacy'],

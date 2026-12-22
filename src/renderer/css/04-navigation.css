@@ -703,9 +703,18 @@ button.profile-avatar:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* A planned item in its own color (the routine's, or the reminder's note's), softened */
+.panel-day [data-tone-of] {
+  --day-tone: color-mix(in oklab, var(--day-own) 72%, #fff);
+}
+
+[data-theme='dark'] .panel-day [data-tone-of] {
+  --day-tone: color-mix(in oklab, var(--day-own) 86%, var(--text-strong));
+}
+
 .panel-day-next,
 .panel-day-peek b {
-  color: var(--text-secondary);
+  color: color-mix(in oklab, var(--day-own, var(--text-secondary)) 80%, var(--text-strong));
 }
 
 .panel-day-hours {
@@ -717,24 +726,19 @@ button.profile-avatar:hover {
 }
 
 .panel-day-hours i {
-  width: 2px;
+  width: 3px;
   height: 5px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--text-strong) 16%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-strong) 14%, transparent);
 }
 
 .panel-day-hours i.is-past {
-  background: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-strong) 42%, transparent);
 }
 
-/* What is planned: the accent, softer than the hour it is now */
-.panel-day-hours i:is(.is-reminder, .is-routine) {
-  height: 10px;
-  background: color-mix(in srgb, var(--accent-color) 62%, var(--panel-bg));
-}
-
-[data-theme='dark'] .panel-day-hours i:is(.is-reminder, .is-routine):not(.is-now) {
-  background: color-mix(in srgb, var(--accent-color) 72%, var(--panel-bg));
+.panel-day-hours i[data-tone-of] {
+  height: 11px;
+  background: var(--day-tone);
 }
 
 .panel-day-hours i.is-done {

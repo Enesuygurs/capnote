@@ -1024,7 +1024,28 @@
     "hours": "{count} sa",
     "minutes": "{count} dk",
     "versions": "Son düzenlemeler",
-    "allVersions": "Tüm geçmişi gör"
+    "allVersions": "Tüm geçmişi gör",
+    "day": {
+      "moodWeather": "{mood} bir gün,\nhava {weather}.",
+      "mood": "{mood} bir gün.",
+      "weather": "Hava {weather}."
+    },
+    "dayWords": {
+      "happy": "Mutlu",
+      "sad": "Üzgün",
+      "angry": "Kızgın",
+      "tired": "Yorgun",
+      "inLove": "Aşk dolu",
+      "thoughtful": "Düşünceli",
+      "cool": "Havalı",
+      "bored": "Sıkıcı",
+      "sunny": "güneşli",
+      "partlyCloudy": "parçalı bulutlu",
+      "cloudy": "bulutlu",
+      "rainy": "yağmurlu",
+      "stormy": "fırtınalı",
+      "snowy": "karlı"
+    }
   },
   "noteLook": {
     "menu": "Simge ve renk",

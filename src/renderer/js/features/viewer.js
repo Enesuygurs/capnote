@@ -220,17 +220,6 @@ export class ViewerFeature {
     this.renderNoteSide?.(note);
   }
 
-  // Shows a copy of an editor button's icon and its name; empty when nothing is selected
-  showMoodWeatherIcon(target, button) {
-    const icon = button?.querySelector('i');
-    const label = document.createElement('span');
-    if (icon) label.textContent = i18n.t(button.dataset.i18nTitle);
-    target.replaceChildren(...(icon ? [icon.cloneNode(), label] : []));
-    target.title = icon ? button.title : '';
-    // Carries the key so the icon gets the same color as in the editor
-    target.dataset.tone = icon ? button.dataset.mood || button.dataset.weather : '';
-  }
-
   historyDate(ts) {
     return new Date(ts).toLocaleString(this.getLocale(), {
       day: 'numeric',

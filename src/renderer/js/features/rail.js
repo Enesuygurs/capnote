@@ -1,5 +1,5 @@
 // The icon rail at the window's left edge: the user's photo, the app's pages (overview, notes,
-// to-dos, reminders, tags, archive, the note graph), a quick note and the settings. The page on
+// to-dos, reminders, archive, the note graph, tags), a quick note and the settings. The page on
 // screen is marked. Next to it the notes panel: the user's name with how many notes and folders. The title bar shows where the open note is.
 
 import { i18n } from '../i18n.js';
