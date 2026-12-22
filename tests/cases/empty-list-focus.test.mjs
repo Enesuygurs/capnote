@@ -1,6 +1,6 @@
 // A new note clears the search (or it would not show in the list); an empty list says there are
-// no notes yet (with a way to write the first) or that none match; focus mode hides everything but
-// the note and Escape leaves it
+// no notes yet (with a way to write the first) or that none match; Escape leaves
+// the editor for the note's reading view
 export async function run() {
   const a = window.app;
   const r = {};
@@ -25,14 +25,10 @@ export async function run() {
   r.searchCleared = a.searchInput.value;
   r.newListed = !!a.notesList.querySelector(`.note-item[data-note-id="${a.currentNote.id}"]`);
 
-  // Focus mode
-  a.focusModeBtn.click();
-  r.focusOn = document.body.classList.contains('focus-mode');
+  // Escape while writing
+  a.noteTitle.value = 'Second';
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  r.escLeaves = [document.body.classList.contains('focus-mode'), a.isEditorOpen()];
-  a.focusModeBtn.click();
-  a.cancelEdit();
-  r.leftWithEditor = document.body.classList.contains('focus-mode');
+  r.escReads = [a.isEditorOpen(), a.isViewerOpen()];
   return r;
 }
 
@@ -41,7 +37,5 @@ export const expected = {
   noMatch: 'Eşleşen not yok',
   searchCleared: '',
   newListed: true,
-  focusOn: true,
-  escLeaves: [false, true],
-  leftWithEditor: false,
+  escReads: [false, true],
 };

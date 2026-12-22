@@ -195,7 +195,6 @@ export class CapnoteApp {
 
     // Butonlar
     this.homeBtn = document.getElementById('homeBtn');
-    this.readViewBtn = document.getElementById('readViewBtn');
     this.editNoteBtn = document.getElementById('editNoteBtn');
     this.deleteNoteBtn = document.getElementById('deleteNoteBtn');
     this.favoriteViewBtn = document.getElementById('favoriteViewBtn');
@@ -330,7 +329,6 @@ export class CapnoteApp {
     // Folder elements
     this.addFolderBtn = document.getElementById('addFolderBtn');
     this.listContextMenu = document.getElementById('listContextMenu');
-    this.focusModeBtn = document.getElementById('focusModeBtn');
     this.summaryScreen = document.getElementById('summaryScreen');
     this.summaryCard = document.getElementById('summaryCard');
     this.summaryTitle = document.getElementById('summaryTitle');

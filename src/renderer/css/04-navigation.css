@@ -861,11 +861,6 @@ button.profile-avatar:hover {
   background: var(--accent-color);
 }
 
-/* Focus mode: only the note */
-.focus-mode .rail {
-  display: none !important;
-}
-
 /* ============ The list, in the panel's look ============
    Section headings in small capitals with a small count; 30px rows; a folder's arrow at its left,
    then its folder (open while it is open) in its color and a plain count at the right; what is

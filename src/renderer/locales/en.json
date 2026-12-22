@@ -72,10 +72,7 @@
     "blue": "Blue",
     "strikethrough": "Strikethrough",
     "link": "Add link (Ctrl+K)",
-    "focusMode": "Focus mode",
-    "focusModeExit": "Leave focus mode (Esc)",
-    "toggleFold": "Collapse / expand",
-    "readView": "Reading view"
+    "toggleFold": "Collapse / expand"
   },
   "placeholders": {
     "noteTitle": "Note title...",
@@ -787,7 +784,6 @@
     "newFolder": "Create folder"
   },
   "toolbar": {
-    "lists": "Lists",
     "insert": "Insert",
     "quote": "Quote",
     "handNote": "Margin note",
@@ -801,8 +797,6 @@
     "date": "Date",
     "time": "Time",
     "align": "Alignment",
-    "bullets": "Bulleted",
-    "numbered": "Numbered",
     "otherColor": "Another color",
     "plainColor": "Default",
     "noHighlight": "Remove the highlight",

@@ -362,10 +362,6 @@ export class UiFeature {
           this.clearSelection();
           return;
         }
-        if (this.isFocusMode?.()) {
-          this.setFocusMode(false);
-          return;
-        }
         // A version preview goes back to the note as it is now
         if (this.versionPreview) {
           this.endVersionPreview();

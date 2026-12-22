@@ -128,32 +128,12 @@ export const NOTE_EDITOR = /* HTML */ `
               </button>
             </div>
           </div>
-          <div class="toolbar-menu" id="listMenu">
-            <button
-              type="button"
-              class="format-btn toolbar-menu-trigger"
-              data-i18n-title="toolbar.lists"
-              aria-haspopup="true"
-              aria-expanded="false"
-            >
-              <i class="fas fa-list-ul"></i>
-              <i class="fas fa-chevron-down toolbar-caret"></i>
-            </button>
-            <div class="toolbar-popover menu toolbar-popover-list hidden">
-              <button class="format-btn" id="insertList" data-i18n-title="titles.bulletList">
-                <i class="fas fa-list-ul"></i>
-                <span data-i18n="toolbar.bullets">Madde işaretli</span>
-              </button>
-              <button
-                class="format-btn"
-                id="insertNumberedList"
-                data-i18n-title="titles.numberedList"
-              >
-                <i class="fas fa-list-ol"></i>
-                <span data-i18n="toolbar.numbered">Numaralı</span>
-              </button>
-            </div>
-          </div>
+          <button class="format-btn" id="insertList" data-i18n-title="titles.bulletList">
+            <i class="fas fa-list-ul"></i>
+          </button>
+          <button class="format-btn" id="insertNumberedList" data-i18n-title="titles.numberedList">
+            <i class="fas fa-list-ol"></i>
+          </button>
           <button class="format-btn" id="insertChecklist" data-i18n-title="titles.taskList">
             <i class="fas fa-square-check"></i>
           </button>
@@ -233,19 +213,12 @@ export const NOTE_EDITOR = /* HTML */ `
       </div>
       <div class="page-actions editor-actions">
         <div class="editor-view-tools">
-          <!-- Back to reading the note (it is saved as it is written; Escape does the same) -->
-          <button class="format-btn" id="readViewBtn" data-i18n-title="titles.readView">
-            <i class="fas fa-book-open"></i>
-          </button>
           <button
             class="format-btn"
             id="toggleMarkdownBtn"
             data-i18n-title="titles.markdownPreview"
           >
             <i class="fas fa-file-code"></i>
-          </button>
-          <button class="format-btn" id="focusModeBtn" data-i18n-title="titles.focusMode">
-            <i class="fas fa-expand"></i>
           </button>
         </div>
       </div>

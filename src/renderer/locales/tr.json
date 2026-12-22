@@ -72,10 +72,7 @@
     "blue": "Mavi",
     "strikethrough": "Üstü çizili",
     "link": "Bağlantı ekle (Ctrl+K)",
-    "focusMode": "Odak modu",
-    "focusModeExit": "Odak modundan çık (Esc)",
-    "toggleFold": "Daralt / genişlet",
-    "readView": "Okuma görünümü"
+    "toggleFold": "Daralt / genişlet"
   },
   "placeholders": {
     "noteTitle": "Not başlığı...",
@@ -787,7 +784,6 @@
     "newFolder": "Klasör oluştur"
   },
   "toolbar": {
-    "lists": "Listeler",
     "insert": "Ekle",
     "quote": "Alıntı",
     "handNote": "Kenar notu",
@@ -801,8 +797,6 @@
     "date": "Tarih",
     "time": "Saat",
     "align": "Hizalama",
-    "bullets": "Madde işaretli",
-    "numbered": "Numaralı",
     "otherColor": "Başka bir renk",
     "plainColor": "Varsayılan",
     "noHighlight": "Vurguyu kaldır",

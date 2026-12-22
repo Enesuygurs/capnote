@@ -145,8 +145,6 @@ export class EditorFeature {
     if (this.noteEditor)
       this.noteEditor.dataset.fileKind = note.filePath ? note.fileKind || '' : '';
     this.applyEditorSidebar(note);
-    // Its focus mode button is hidden, so it does not stay in focus mode either
-    if (note.filePath && this.isFocusMode?.()) this.setFocusMode(false);
     // The preview starts closed
     this.hideMarkdownPreview();
     // Show appropriate editor (markdownEditor for markdown notes)

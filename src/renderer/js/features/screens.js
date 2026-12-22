@@ -1,7 +1,5 @@
 // Switching between the main screens
 
-import { i18n } from '../i18n.js';
-
 export class ScreensFeature {
   // Show exactly one of the main screens and highlight its sidebar entry (if it has one)
   showScreen(name) {
@@ -33,7 +31,6 @@ export class ScreensFeature {
       folderLock: this.folderLockScreen,
     };
     Object.entries(screens).forEach(([key, el]) => el?.classList.toggle('hidden', key !== name));
-    if (name !== 'editor' && this.isFocusMode()) this.setFocusMode(false);
     if (name !== 'viewer') this.clearVersionPreview?.();
     this.currentScreen = name;
     // The open note's row is marked only while the note is on screen
@@ -88,23 +85,6 @@ export class ScreensFeature {
     } else {
       this.showWelcome();
     }
-  }
-
-  // Focus mode: only the note's title and text, in a column in the middle; the sidebar, the
-  // toolbar and the side panel are hidden. Escape or the button leaves it, and so does leaving
-  // the editor.
-  isFocusMode() {
-    return document.body.classList.contains('focus-mode');
-  }
-
-  setFocusMode(on) {
-    document.body.classList.toggle('focus-mode', on);
-    if (!this.focusModeBtn) return;
-    this.focusModeBtn.classList.toggle('active', on);
-    this.focusModeBtn.querySelector('i').className = `fas ${on ? 'fa-compress' : 'fa-expand'}`;
-    const label = i18n.t(on ? 'titles.focusModeExit' : 'titles.focusMode');
-    this.focusModeBtn.title = label;
-    this.focusModeBtn.setAttribute('aria-label', label);
   }
 
   showEditor() {
