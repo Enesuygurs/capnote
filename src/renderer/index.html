@@ -344,28 +344,30 @@
         <!-- Home: the overview -->
         <div id="welcomeScreen" class="welcome-screen">
           <div id="dashboard" class="screen dashboard">
-            <div class="page-header">
-              <span class="page-icon tone-amber"><i class="fas fa-chart-simple"></i></span>
-              <div class="page-heading">
-                <h2 class="page-title" data-i18n="dashboard.title">Genel bakış</h2>
-                <p class="page-subtitle" id="dashboardDate"></p>
-              </div>
-              <div class="page-actions">
-                <button class="btn-tinted btn-small" id="summaryOpenBtn">
-                  <i class="fas fa-star"></i> <span data-i18n="summary.open">Yıllık özet</span>
-                </button>
-              </div>
-            </div>
-            <div class="page-body">
-              <div class="stat-tiles" id="statTiles"></div>
-              <!-- The day as it went, up to now and what is still to come; beside it today's list: the
-                   open tasks, the routines of the day, the reminders still to come today -->
-              <div class="today-row">
+            <!-- At the left the greeting, the figures in a row, the writing calendar and the day's
+                 flow; at the right, the whole height, today's list -->
+            <div class="page-body dash-layout">
+              <div class="dash-main">
+                <header class="dash-hello">
+                  <div class="dash-hello-top">
+                    <span class="dash-date" id="dashboardDate"></span>
+                    <button class="btn-tinted btn-small" id="summaryOpenBtn">
+                      <i class="fas fa-star"></i> <span data-i18n="summary.open">Yıllık özet</span>
+                    </button>
+                  </div>
+                  <h2 class="dash-hello-title" id="dashHelloTitle"></h2>
+                  <p class="dash-hello-sub" id="dashHelloSub"></p>
+                </header>
+                <div class="stat-row" id="statTiles"></div>
+                <!-- The last year: a square for each day, deeper for more writing -->
+                <section class="year-card" id="yearCard"></section>
+                <!-- The day as it went, up to now and what is still to come -->
                 <section class="card flow-card" id="dayFlowCard"></section>
-                <section class="card agenda-card" id="agendaCard"></section>
               </div>
-              <!-- The last year: a square for each day, deeper for more writing -->
-              <section class="card year-card" id="yearCard"></section>
+              <!-- Today's list: the open tasks, the routines of the day, the reminders still to come -->
+              <aside class="dash-side">
+                <section class="card agenda-card" id="agendaCard"></section>
+              </aside>
             </div>
           </div>
         </div>

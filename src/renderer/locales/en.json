@@ -607,7 +607,13 @@
     "flowFootReminders": "{count} reminders",
     "writingCalendar": "Writing calendar",
     "lastTwelveMonths": "Last 12 months",
-    "agendaItems": "{count} items"
+    "agendaItems": "{count} items",
+    "helloPlan": "Today you have {tasks}, {routines} and {reminders}.",
+    "helloTasks": "{count} open tasks",
+    "helloRoutines": "{count} routines",
+    "helloReminders": "{count} reminders",
+    "helloKeep": "Keep writing to keep your streak going.",
+    "helloStart": "Write today to start a new streak."
   },
   "noteTemplates": {
     "choose": "New note from a template",

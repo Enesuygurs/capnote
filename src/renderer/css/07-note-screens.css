@@ -377,12 +377,157 @@
   }
 }
 
-/* The overview: the figures on top, then the day's flow beside today's list, then the writing
-   calendar of the last twelve months */
-.dashboard .page-body {
+/* The overview: at the left the greeting, the figures, the writing calendar and the day's flow;
+   at the right today's list, as tall as the left */
+.dashboard .dash-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: var(--space-6);
+  align-items: stretch;
+  padding-top: var(--space-6);
+}
+
+.dash-main {
+  min-width: 0;
+}
+
+.dash-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dash-side .agenda-card {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* The date with a dot of the accent, the greeting large with a dot of the accent after the name,
+   then what today holds */
+.dash-hello {
+  margin-bottom: var(--space-5);
+}
+
+.dash-hello-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 28px;
+}
+
+.dash-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.dash-date::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-color);
+}
+
+.dash-hello-title {
+  margin: 6px 0 0;
+  color: var(--text-strong);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.dash-hello-dot {
+  color: var(--accent-color);
+}
+
+.dash-hello-sub {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+.dash-hello-sub b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* The figures in a row between two lines, a thin line between each; no cards */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-bottom: var(--space-6);
+  border-top: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+}
+
+.stat-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--space-4) var(--space-4);
+}
+
+.stat-cell:first-child {
+  padding-left: 0;
+}
+
+.stat-cell + .stat-cell {
+  border-left: 1px solid var(--divider);
+}
+
+.stat-cell .stat-tile-value {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-cell-flame {
+  color: var(--accent-color);
+  font-size: 16px;
+}
+
+/* The writing calendar on the page itself, no card around it */
+.dashboard .year-card {
+  margin-bottom: var(--space-6);
+  /* Room at the right for the ring around today */
+  padding: 0 4px 0 0;
+  background: none;
+}
+
+/* A narrow window: today's list under the rest; a narrow page: the figures three to a row */
+@media (max-width: 1150px) {
+  .dashboard .dash-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 520px) {
+  .stat-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat-cell:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stat-cell:nth-child(n + 4) {
+    border-top: 1px solid var(--divider);
+  }
 }
 
 /* A narrow window (a small screen): the figures' labels may wrap */
@@ -393,10 +538,6 @@
 
   .stat-tile-label {
     white-space: normal;
-  }
-
-  .dashboard .page-body {
-    display: block;
   }
 }
 
