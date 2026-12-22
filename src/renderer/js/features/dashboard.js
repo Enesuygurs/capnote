@@ -6,7 +6,11 @@ import { i18n } from '../i18n.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The open tasks shown on the overview's list of today (the rest: "N more tasks")
-const AGENDA_TASKS = 8;
+// The folded groups of today's list (by note id), kept between runs
+const AGENDA_FOLDED_KEY = 'capnote-folded-agenda-groups';
+const LOOSE_GROUP = '__loose__';
+// The notes the week card lists as edited last
+const WEEK_RECENT = 5;
 
 export class DashboardFeature {
   // "Now" for the overview; tests set dashboardToday to see a fixed day
@@ -84,6 +88,7 @@ export class DashboardFeature {
     this.renderStatTiles();
     this.renderAgendaCard();
     this.renderDayFlow();
+    this.renderWeekCard();
   }
 
   // The greeting for the time of day with the name, a dot of the accent after it
@@ -180,6 +185,140 @@ export class DashboardFeature {
     });
   }
 
+  agendaFolded() {
+    if (!this._agendaFolded) {
+      let ids;
+      try {
+        ids = JSON.parse(localStorage.getItem(AGENDA_FOLDED_KEY) || '[]');
+      } catch {
+        ids = [];
+      }
+      this._agendaFolded = new Set(Array.isArray(ids) ? ids : []);
+    }
+    return this._agendaFolded;
+  }
+
+  setAgendaFolded(id, folded) {
+    const set = this.agendaFolded();
+    if (folded) set.add(id);
+    else set.delete(id);
+    // Notes that are gone are forgotten
+    const ids = [...set].filter((k) => k === LOOSE_GROUP || this.notes.some((n) => n.id === k));
+    localStorage.setItem(AGENDA_FOLDED_KEY, JSON.stringify(ids));
+  }
+
+  // The words added on a day: all of a note made that day; for an older one edited that day,
+  // against its text from before the day's first edit (when that version is still kept)
+  wordsAddedOn(day) {
+    const from = new Date(day.getFullYear(), day.getMonth(), day.getDate());
+    const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+    const inDay = (d) => d >= from && d < to;
+    let sum = 0;
+    this.notes.forEach((note) => {
+      if (note.isArchived || this.isNoteHiddenByFolderLock(note)) return;
+      if (inDay(new Date(note.createdAt))) {
+        sum += note.wordCount || 0;
+        return;
+      }
+      const first = (note.history || [])
+        .filter((h) => h.type === 'updated' && h.ts && inDay(new Date(h.ts)))
+        .sort((a, b) => new Date(a.ts) - new Date(b.ts))[0];
+      if (!first?.version || this.isNoteLockedForView(note)) return;
+      const before = first.version.isMarkdown
+        ? (first.version.content || '').split(/\s+/).filter(Boolean).length
+        : this.countWordsAndCharsFromHtml(first.version.content || '').words;
+      const gained = (note.wordCount || 0) - before;
+      if (gained > 0) sum += gained;
+    });
+    return sum;
+  }
+
+  // Beside the day's flow: this week. Its words against last week's, a bar for each day (today
+  // in the accent, the days to come faint), then the notes edited last, each opening its note
+  renderWeekCard() {
+    const card = document.getElementById('weekCard');
+    if (!card) return;
+    const locale = this.getLocale();
+    const now = this.dashboardNow();
+    const monday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - ((now.getDay() + 6) % 7)
+    );
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const future = date > now;
+      return { date, future, words: future ? 0 : this.wordsAddedOn(date) };
+    });
+    const total = days.reduce((sum, d) => sum + d.words, 0);
+    // Last week up to the same weekday, so a Tuesday is weighed against a Tuesday
+    const passed = days.filter((d) => !d.future).length;
+    let last = 0;
+    for (let i = 0; i < passed; i++) {
+      last += this.wordsAddedOn(
+        new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 7 + i)
+      );
+    }
+    card.innerHTML =
+      '<div class="week-head"><h3 class="year-title"></h3><span class="week-total"><b></b><span></span></span></div><p class="week-change"></p><div class="week-bars"></div><div class="agenda-label week-recent-label"><span></span></div><div class="week-recent"></div>';
+    card.querySelector('.year-title').textContent = i18n.t('dashboard.weekTitle');
+    card.querySelector('.week-total b').textContent = total.toLocaleString(locale);
+    card.querySelector('.week-total span').textContent = i18n.t('dashboard.weekWords');
+    const change = card.querySelector('.week-change');
+    if (last > 0) {
+      const pct = Math.round(((total - last) / last) * 100);
+      change.textContent = i18n.t(pct >= 0 ? 'dashboard.weekUp' : 'dashboard.weekDown', {
+        count: Math.abs(pct),
+      });
+      change.classList.add(pct >= 0 ? 'is-up' : 'is-down');
+    } else change.textContent = i18n.t('dashboard.weekNoLast');
+    const max = Math.max(1, ...days.map((d) => d.words));
+    const bars = card.querySelector('.week-bars');
+    const todayKey = this.dayKey(now);
+    days.forEach((d) => {
+      const col = document.createElement('div');
+      col.className = 'week-bar';
+      col.classList.toggle('is-today', this.dayKey(d.date) === todayKey);
+      col.classList.toggle('is-future', d.future);
+      col.innerHTML = '<span class="week-bar-track"><i></i></span><small></small>';
+      col.querySelector('i').style.height = `${d.words ? Math.max(6, (d.words / max) * 100) : 0}%`;
+      col.querySelector('small').textContent = d.date.toLocaleDateString(locale, {
+        weekday: 'short',
+      });
+      col.title = `${d.date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })} · ${i18n.t('dashboard.weekDayWords', { count: d.words.toLocaleString(locale) })}`;
+      bars.appendChild(col);
+    });
+    card.querySelector('.week-recent-label span').textContent = i18n.t('dashboard.weekRecent');
+    const recent = this.notes
+      .filter((n) => !n.isArchived && !this.isNoteHiddenByFolderLock(n))
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+      .slice(0, WEEK_RECENT);
+    const list = card.querySelector('.week-recent');
+    const ago = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    recent.forEach((note) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'week-note';
+      row.innerHTML = '<i></i><span></span><time></time>';
+      row.querySelector('i').className = this.noteIconClass(note);
+      const tone = this.noteTone(note);
+      if (tone) row.style.setProperty('--note-tone', tone);
+      row.querySelector('span').textContent = this.displayTitle(note);
+      const seconds = (now - new Date(note.updatedAt || note.createdAt)) / 1000;
+      const unit = [
+        ['week', 604800],
+        ['day', 86400],
+        ['hour', 3600],
+        ['minute', 60],
+      ].find(([, size]) => seconds >= size);
+      row.querySelector('time').textContent = unit
+        ? ago.format(-Math.floor(seconds / unit[1]), unit[0])
+        : i18n.t('viewer.justNow');
+      row.addEventListener('click', () => this.selectNote(note));
+      list.appendChild(row);
+    });
+  }
+
   // Today's list, under the figures: at the left the open tasks (the first five, each with its
   // note under it, in its color; ticked here, ticked in the note), then the routines of the day
   // (ticked here, their last seven days beside them) and the reminders still to come today
@@ -227,51 +366,67 @@ export class DashboardFeature {
       none.textContent = i18n.t('dashboard.agendaNoTasks');
       tasks.appendChild(none);
     }
-    open.slice(0, AGENDA_TASKS).forEach(({ note, task }) => {
-      // The box ticks the task; the rest of the row opens its note (a task without a note: the
-      // tasks page)
-      const row = document.createElement('div');
-      row.className = 'task-row agenda-task';
-      row.title = i18n.t(note ? 'todos.openNote' : 'dashboard.openTasks');
-      if (task.priority) row.dataset.priority = task.priority;
-      row.innerHTML =
-        '<input type="checkbox"><span class="agenda-task-text"><span></span><small class="agenda-source"></small></span>';
-      row.querySelector('.agenda-task-text > span').textContent = task.text;
-      const source = row.querySelector('.agenda-source');
-      // The note's own color, else its folder's
-      const tone = note ? this.noteTone(note) : null;
-      if (tone) source.style.setProperty('--source-tone', tone);
-      source.classList.toggle('has-folder', !!tone);
-      source.textContent = note ? this.displayTitle(note) : i18n.t('dashboard.agendaLoose');
-      const box = row.querySelector('input');
-      box.addEventListener('click', (e) => e.stopPropagation());
-      row.addEventListener('click', () => {
-        if (note) this.selectNote(note);
-        else this.showTodosScreen();
-      });
-      box.addEventListener('change', async () => {
-        row.classList.toggle('is-done', box.checked);
-        if (note) await this.setTaskDone(note, task, box.checked);
-        else {
-          task.done = box.checked;
-          await this.saveLooseTasks();
-          this.updateTodosCount();
-          this.renderTodosSections?.();
-        }
-        redraw(450);
-      });
-      tasks.appendChild(row);
+    // The tasks under their notes, as on the tasks page: a bar with the note (its icon in its
+    // color, its name opens it, how many are open) that folds the group; then its tasks
+    const groups = new Map();
+    open.forEach(({ note, task }) => {
+      const id = note ? note.id : LOOSE_GROUP;
+      if (!groups.has(id)) groups.set(id, { note, tasks: [] });
+      groups.get(id).tasks.push(task);
     });
-    if (open.length > AGENDA_TASKS) {
-      const more = document.createElement('button');
-      more.type = 'button';
-      more.className = 'agenda-more';
-      more.textContent = i18n.t('dashboard.agendaMoreTasks', {
-        count: open.length - AGENDA_TASKS,
+    const folded = this.agendaFolded();
+    groups.forEach(({ note, tasks: list }, id) => {
+      const group = document.createElement('section');
+      group.className = 'task-group agenda-group';
+      group.classList.toggle('is-folded', folded.has(id));
+      group.innerHTML =
+        '<div class="task-group-title"><i></i><button type="button" class="task-group-name"></button><small><span class="task-group-count"></span></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>';
+      const head = group.querySelector('.task-group-title');
+      head.querySelector(':scope > i').className = note
+        ? this.noteIconClass(note)
+        : 'fas fa-list-check';
+      const tone = note ? this.noteTone(note) : null;
+      if (tone) group.style.setProperty('--group-tone', tone);
+      const name = group.querySelector('.task-group-name');
+      name.textContent = note ? this.displayTitle(note) : i18n.t('dashboard.agendaLoose');
+      name.title = i18n.t(note ? 'todos.openNote' : 'dashboard.openTasks');
+      const openIt = () => (note ? this.selectNote(note) : this.showTodosScreen());
+      name.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openIt();
       });
-      more.addEventListener('click', () => document.getElementById('todosNav')?.click());
-      tasks.appendChild(more);
-    }
+      group.querySelector('.task-group-count').textContent = list.length;
+      head.addEventListener('click', () => {
+        const now = group.classList.toggle('is-folded');
+        this.setAgendaFolded(id, now);
+      });
+      const rows = group.querySelector('.task-group-list');
+      list.forEach((task) => {
+        // The box ticks the task; the rest of the row opens its note
+        const row = document.createElement('div');
+        row.className = 'task-row agenda-task';
+        row.title = name.title;
+        if (task.priority) row.dataset.priority = task.priority;
+        row.innerHTML = '<input type="checkbox"><span class="agenda-task-text"></span>';
+        row.querySelector('.agenda-task-text').textContent = task.text;
+        const box = row.querySelector('input');
+        box.addEventListener('click', (e) => e.stopPropagation());
+        row.addEventListener('click', openIt);
+        box.addEventListener('change', async () => {
+          row.classList.toggle('is-done', box.checked);
+          if (note) await this.setTaskDone(note, task, box.checked);
+          else {
+            task.done = box.checked;
+            await this.saveLooseTasks();
+            this.updateTodosCount();
+            this.renderTodosSections?.();
+          }
+          redraw(450);
+        });
+        rows.appendChild(row);
+      });
+      tasks.appendChild(group);
+    });
 
     // The routines of the day: one waiting, or one whose turn is today
     const side = card.querySelector('.agenda-side');

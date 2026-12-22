@@ -518,7 +518,7 @@
   }
 }
 
-@container (max-width: 520px) {
+@container (max-width: 400px) {
   .stat-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1427,20 +1427,22 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   font-size: var(--fs-sm);
 }
 
-/* A task: the box as on the tasks page, its text, its note under it */
+/* The tasks under their notes, as on the tasks page: a bar with the note (a click on its name
+   opens it, on the rest folds the group), its tasks under it */
+.agenda-group + .agenda-group {
+  margin-top: var(--space-3);
+}
+
+.agenda-group .task-group-list {
+  padding-left: 0;
+}
+
+/* A task: the box as on the tasks page and its text; a click on the text opens the note */
 .agenda-task {
   align-items: flex-start;
   cursor: pointer;
-  margin: 0 calc(var(--space-2) * -1);
   padding-top: 5px;
   padding-bottom: 5px;
-}
-
-.agenda-task-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
 }
 
 .agenda-task input[type='checkbox'] {
@@ -1451,42 +1453,11 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   border-radius: 4px;
 }
 
-.agenda-task-text > span {
+.agenda-task-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.agenda-source {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.agenda-source.has-folder::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--source-tone);
-  vertical-align: 1px;
-}
-
-.agenda-more {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 2px 0;
-  color: var(--accent-color);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-}
-
-.agenda-more:hover {
-  text-decoration: underline;
 }
 
 /* A routine: a round check in its color, its name, its last seven days */
@@ -1653,6 +1624,169 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   .today-row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* The day's flow and this week side by side; one under the other when the column is narrow */
+.dash-main {
+  container-type: inline-size;
+}
+
+.flow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@container (max-width: 720px) {
+  .flow-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* This week: its words and how they compare with last week, a bar for each day, then the notes
+   edited last */
+.week-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-5);
+}
+
+.week-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.week-total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.week-total b {
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-change {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.week-change.is-up {
+  color: var(--tone-green);
+}
+
+.week-change.is-down {
+  color: var(--text-secondary);
+}
+
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  height: 140px;
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.week-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+
+.week-bar-track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 28px;
+  border-radius: 6px;
+  background: var(--field);
+}
+
+.week-bar-track i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent-color) 45%, transparent);
+}
+
+.week-bar.is-today .week-bar-track i {
+  background: var(--accent-color);
+}
+
+.week-bar.is-future .week-bar-track {
+  background: transparent;
+  border: 1px dashed var(--divider);
+}
+
+.week-bar small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.week-bar.is-today small {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+.week-recent {
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(var(--space-2) * -1);
+}
+
+.week-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 7px var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.week-note:hover {
+  background: var(--tint-hover);
+}
+
+.week-note i {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--note-tone, var(--text-muted)) 14%, transparent);
+  color: var(--note-tone, var(--text-muted));
+  font-size: 11px;
+}
+
+.week-note span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-note time {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .flow-card {
