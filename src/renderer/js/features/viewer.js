@@ -94,7 +94,6 @@ export class ViewerFeature {
       this.viewerWeather,
       lockedNow ? null : this.findWeatherButton(note.weather)
     );
-    this.renderViewerReminder(lockedNow ? null : note);
     this.startViewerMetaTicker();
 
     // Tags
@@ -582,7 +581,7 @@ export class ViewerFeature {
     requestAnimationFrame(() => box.classList.add('open'));
   }
 
-  // Above the title, the dates and the note's mood, weather and reminder take turns, with the
+  // Above the title, the dates and the note's mood and weather take turns, with the
   // same fade and rise as the figures beside the name; with none of those, the dates stay
   startViewerMetaTicker() {
     clearInterval(this.viewerMetaTimer);
@@ -609,23 +608,6 @@ export class ViewerFeature {
         swap.classList.remove('is-swapping');
       }, 160);
     }, 3600);
-  }
-
-  // Above the title: the note's next reminder (a bell, "Tomorrow 09:00"); none when it has none
-  renderViewerReminder(note) {
-    const box = document.getElementById('viewerReminder');
-    if (!box) return;
-    box.replaceChildren();
-    const [next, ...more] = note && !note.isVersionPreview ? this.upcomingNoteReminders(note) : [];
-    if (!next) return;
-    const date = new Date(next.datetime);
-    const pad = (n) => String(n).padStart(2, '0');
-    const bell = document.createElement('i');
-    bell.className = 'fas fa-bell';
-    const when = document.createElement('span');
-    when.textContent = `${this.relativeDayLabel(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}${more.length ? ` +${more.length}` : ''}`;
-    box.append(bell, when);
-    box.title = i18n.t('props.reminder');
   }
 
   // The bar over the note: its folders, each a tag in its color (a note in no folder: "Notes"),
