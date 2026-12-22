@@ -73,15 +73,64 @@ export class DashboardFeature {
 
   renderDashboard() {
     const locale = this.getLocale();
-    this.dashboardDate.textContent = this.dashboardNow().toLocaleDateString(locale, {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
+    // The date over the greeting: "22 December 2026, Tuesday"
+    const now = this.dashboardNow();
+    this.dashboardDate.textContent = `${now.toLocaleDateString(locale, {
       day: 'numeric',
-    });
+      month: 'long',
+      year: 'numeric',
+    })}, ${now.toLocaleDateString(locale, { weekday: 'long' })}`;
+    this.renderDashHello();
     this.renderStatTiles();
     this.renderAgendaCard();
     this.renderDayFlow();
+  }
+
+  // The greeting for the time of day with the name, a dot of the accent after it
+  renderDashHello() {
+    const title = document.getElementById('dashHelloTitle');
+    if (!title) return;
+    const hour = this.dashboardNow().getHours();
+    const part =
+      hour >= 5 && hour < 12
+        ? 'morning'
+        : hour >= 12 && hour < 18
+          ? 'afternoon'
+          : hour >= 18 && hour < 22
+            ? 'evening'
+            : 'night';
+    const greeting = i18n.t(`profile.greeting.${part}`);
+    const name = this.profileName?.() || '';
+    const dot = document.createElement('span');
+    dot.className = 'dash-hello-dot';
+    dot.textContent = '.';
+    title.replaceChildren(name ? `${greeting} ${name}` : greeting.replace(/[,،]\s*$/, ''), dot);
+  }
+
+  // Under the greeting, what today holds (each count in bold) and a word on the streak
+  renderDashHelloSub(tasks, routines, reminders) {
+    const sub = document.getElementById('dashHelloSub');
+    if (!sub) return;
+    const parts = {
+      tasks: i18n.t('dashboard.helloTasks', { count: tasks }),
+      routines: i18n.t('dashboard.helloRoutines', { count: routines }),
+      reminders: i18n.t('dashboard.helloReminders', { count: reminders }),
+    };
+    const plan = i18n.t('dashboard.helloPlan', {
+      tasks: '\u0001tasks\u0001',
+      routines: '\u0001routines\u0001',
+      reminders: '\u0001reminders\u0001',
+    });
+    sub.replaceChildren();
+    plan.split('\u0001').forEach((piece, i) => {
+      if (i % 2) {
+        const b = document.createElement('b');
+        b.textContent = parts[piece];
+        sub.appendChild(b);
+      } else if (piece) sub.append(piece);
+    });
+    const { current } = this.writingStreaks();
+    sub.append(' ', i18n.t(current ? 'dashboard.helloKeep' : 'dashboard.helloStart'));
   }
 
   renderStatTiles() {
@@ -106,10 +155,17 @@ export class DashboardFeature {
     this.statTiles.innerHTML = '';
     tiles.forEach(([key, value, icon, tone]) => {
       const tile = document.createElement('div');
-      tile.className = 'stat-tile';
+      tile.className = 'stat-cell';
       tile.dataset.stat = key;
-      tile.innerHTML = `<i class="fas ${icon} tone-${tone}"></i><span class="stat-tile-value"></span><span class="stat-tile-label"></span>`;
+      tile.innerHTML = '<span class="stat-tile-value"></span><span class="stat-tile-label"></span>';
       tile.querySelector('.stat-tile-value').textContent = value.toLocaleString(this.getLocale());
+      // The running streak has its flame beside it, in the accent
+      if (key === 'streak' && value > 0) {
+        const flame = document.createElement('i');
+        flame.className = `fas ${icon} stat-cell-flame`;
+        flame.dataset.tone = tone;
+        tile.querySelector('.stat-tile-value').appendChild(flame);
+      }
       tile.querySelector('.stat-tile-label').textContent = i18n.t(`dashboard.${key}`);
       this.statTiles.appendChild(tile);
     });
@@ -254,6 +310,7 @@ export class DashboardFeature {
       .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
     // The things of today and how many of them are done (the routines ticked)
     const total = open.length + plan.length + reminders.length;
+    this.renderDashHelloSub(open.length, plan.length, reminders.length);
     card.querySelector('.agenda-count').textContent = i18n.t('dashboard.agendaItems', {
       count: total,
     });
