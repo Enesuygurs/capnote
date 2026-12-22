@@ -1,18 +1,36 @@
-// The calendar page: a month, each day with what happened on it. A day shows its mood, the notes
-// written on it (in their folder's color), its reminders (with their time) and a dot for each
-// routine done. A click chooses the day: at the right it is told in full (its mood and weather,
+// The calendar page: a month, a card a week, each day with what happened on it. A day shows its
+// mood, the notes written on it (gone over in their folder's color), its reminders (with their
+// time) and a dot for each routine done; along the foot of each week the words written rise as
+// hills, the sun over the month's best day. A click chooses the day: at the right it is told in full (its mood and weather,
 // the notes written and edited, the reminders, the routines done, the words written), and a note
 // opens from there. Notes a closed locked folder hides are left out.
 
 import { i18n } from '../i18n.js';
+import { fillHandLine } from './dashboard.js';
 
 // The day a note's mood was given (a note from before this was kept: the day it was written)
 export function moodDay(note) {
   return new Date(note.moodAt || note.createdAt);
 }
 
-// The rows a day shows before "+N more"
+// The rows a day shows at most before "+N more" (fewer when they do not fit)
 const DAY_ROWS = 3;
+// The hills of a week: a 700 x 44 view, a day 100 wide, the highest peak this far over their foot
+const HILL_RISE = 27;
+
+// One ridge over a week's days, from the day before it to the day after it, so a week's hills go
+// on in the next one's
+function hillRidge(shares, scale, shift, base) {
+  const at = (i) => [(i - 0.5 + shift) * 100, 44 - base - shares[i] * HILL_RISE * scale];
+  let [x, y] = at(0);
+  let path = `M${x} 44L${x} ${y}`;
+  for (let i = 1; i < shares.length; i++) {
+    const [nextX, nextY] = at(i);
+    path += `C${x + 42} ${y} ${nextX - 42} ${nextY} ${nextX} ${nextY}`;
+    [x, y] = [nextX, nextY];
+  }
+  return `${path}L${x} 44Z`;
+}
 // The routine dots a day shows at most
 const DAY_DOTS = 6;
 
@@ -63,9 +81,7 @@ export class CalendarPageFeature {
       const created = new Date(note.createdAt);
       const createdKey = this.dayKey(created);
       if (inRange(created)) {
-        const entry = day(createdKey);
-        entry.notes.push({ note, at: created });
-        entry.words += note.wordCount || 0;
+        day(createdKey).notes.push({ note, at: created });
       }
       // An edit on a later day: the note once per day, at its last edit of the day
       const lastEdit = new Map();
@@ -93,7 +109,9 @@ export class CalendarPageFeature {
         if (inRange(at)) day(this.dayKey(at)).routines.push({ routine: r, at });
       });
     });
-    days.forEach((entry) => {
+    days.forEach((entry, key) => {
+      if (entry.notes.length || entry.edited.length)
+        entry.words = this.wordsAddedOn(new Date(`${key}T12:00:00`));
       ['notes', 'edited', 'moods', 'reminders', 'routines'].forEach((k) =>
         entry[k].sort((a, b) => a.at - b.at)
       );
@@ -129,8 +147,11 @@ export class CalendarPageFeature {
     const first = new Date(month.getFullYear(), month.getMonth(), 1);
     const offset = (first.getDay() + 6) % 7;
     const start = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
-    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 42);
-    const days = this.calendarPageDays(start, end);
+    const dayAt = (i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    // The weeks the month has days in; a day more at each end for the hills
+    const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const weeks = Math.ceil((offset + length) / 7);
+    const days = this.calendarPageDays(dayAt(-1), dayAt(weeks * 7 + 1));
     // The chosen day: kept while it is in the month on screen, else today (in this month) or the 1st
     const inMonth = (key) => key && key.startsWith(this.dayKey(first).slice(0, 7));
     if (!inMonth(this.calPageDay)) {
@@ -187,7 +208,7 @@ export class CalendarPageFeature {
         });
       if (!perMood.size) legend.textContent = i18n.t('calendarPage.noMoods');
     } else {
-      ['note', 'reminder', 'routine'].forEach((kind) => {
+      ['note', 'reminder', 'routine', 'words'].forEach((kind) => {
         const key = document.createElement('span');
         key.className = `cal-key is-${kind}`;
         key.textContent = i18n.t(`calendarPage.legend_${kind}`);
@@ -206,8 +227,24 @@ export class CalendarPageFeature {
 
     grid.replaceChildren();
     const time = (d) => d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-    for (let i = 0; i < 42; i++) {
-      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    // The words of each day and the month's best day
+    const wordsAt = (i) => days.get(this.dayKey(dayAt(i)))?.words || 0;
+    let most = 0;
+    let best = -1;
+    for (let i = 0; i < weeks * 7; i++) {
+      most = Math.max(most, wordsAt(i));
+      if (inMonth(this.dayKey(dayAt(i))) && wordsAt(i) > (best < 0 ? 0 : wordsAt(best))) best = i;
+    }
+    const todayAt = Math.round((new Date(`${todayKey}T00:00:00`) - start) / 86400000);
+    let week;
+    for (let i = 0; i < weeks * 7; i++) {
+      if (i % 7 === 0) {
+        week = document.createElement('div');
+        week.className = 'cal-week';
+        if (most && i <= todayAt) this.drawCalendarHills(week, i, { wordsAt, most, best, todayAt });
+        grid.appendChild(week);
+      }
+      const date = dayAt(i);
       const key = this.dayKey(date);
       const entry = days.get(key);
       const cell = document.createElement('button');
@@ -219,9 +256,13 @@ export class CalendarPageFeature {
       cell.classList.toggle('is-today', key === todayKey);
       cell.classList.toggle('is-selected', key === this.calPageDay);
       cell.innerHTML =
-        '<span class="cal-cell-head"><span class="cal-cell-num"></span><span class="cal-cell-mood"></span></span><span class="cal-cell-rows"></span><span class="cal-cell-dots"></span>';
+        '<span class="cal-cell-head"><span class="cal-cell-num"></span><span class="cal-cell-dots"></span><span class="cal-cell-mood"></span></span><span class="cal-cell-rows"></span>';
       cell.querySelector('.cal-cell-num').textContent = date.getDate();
       if (entry) {
+        if (entry.words)
+          cell.title = i18n.t('dashboard.weekDayWords', {
+            count: entry.words.toLocaleString(locale),
+          });
         const mood = this.calendarPageTone(entry, 'mood');
         if (mood) {
           const box = cell.querySelector('.cal-cell-mood');
@@ -250,9 +291,10 @@ export class CalendarPageFeature {
             // The note's own color, else its folder's
             const tone = this.noteTone(row.note);
             if (tone) chip.style.setProperty('--chip-tone', tone);
-            chip.textContent = this.displayTitle(row.note);
+            chip.innerHTML = '<mark></mark>';
+            chip.firstChild.textContent = this.displayTitle(row.note);
           } else {
-            chip.innerHTML = '<i class="fas fa-bell"></i><b></b><span></span>';
+            chip.innerHTML = '<mark><i class="fas fa-bell"></i><b></b></mark> <span></span>';
             chip.querySelector('b').textContent = time(row.at);
             chip.querySelector('span').textContent = this.titleForNote(
               row.reminder.noteId,
@@ -262,12 +304,7 @@ export class CalendarPageFeature {
           }
           box.appendChild(chip);
         });
-        if (rows.length > DAY_ROWS) {
-          const more = document.createElement('span');
-          more.className = 'cal-more';
-          more.textContent = i18n.t('calendarPage.more', { count: rows.length - DAY_ROWS });
-          box.appendChild(more);
-        }
+        box.dataset.count = rows.length;
         const dots = cell.querySelector('.cal-cell-dots');
         entry.routines.slice(0, DAY_DOTS).forEach(({ routine }) => {
           const dot = document.createElement('i');
@@ -284,10 +321,79 @@ export class CalendarPageFeature {
         });
         this.renderCalendarPageDay(days.get(key), date);
       });
-      grid.appendChild(cell);
+      week.appendChild(cell);
     }
+    this.fitCalendarRows();
+    this.renderCalendarLine({ month, now, written, best: best < 0 ? null : dayAt(best) });
     const chosen = new Date(`${this.calPageDay}T12:00:00`);
     this.renderCalendarPageDay(days.get(this.calPageDay), chosen);
+  }
+
+  // The words of a week as hills along its foot: a far ridge, the sun when the month's best day is
+  // in it, two nearer ridges; in the week of today they fade out after today
+  drawCalendarHills(week, from, { wordsAt, most, best, todayAt }) {
+    const shares = Array.from({ length: 9 }, (_, i) => wordsAt(from + i - 1) / most);
+    const box = document.createElement('span');
+    box.className = 'cal-hills';
+    box.setAttribute('aria-hidden', 'true');
+    const svg = (paths) =>
+      `<svg viewBox="0 0 700 44" preserveAspectRatio="none">${paths
+        .map(([name, ...ridge]) => `<path class="is-${name}" d="${hillRidge(shares, ...ridge)}"/>`)
+        .join('')}</svg>`;
+    box.innerHTML =
+      svg([['far', 0.86, 0.24, 4]]) +
+      svg([
+        ['mid', 0.94, 0, 3],
+        ['near', 0.48, -0.2, 2],
+      ]);
+    if (best >= from && best < from + 7) {
+      const sun = document.createElement('i');
+      sun.className = 'cal-sun';
+      sun.style.left = `${((best - from + 0.72) / 7) * 100}%`;
+      box.firstChild.after(sun);
+    }
+    if (todayAt < from + 6) {
+      const end = ((todayAt - from + 1) / 7) * 100;
+      box.style.maskImage = `linear-gradient(90deg, #000 ${end - 6}%, transparent ${end + 12}%)`;
+    }
+    week.appendChild(box);
+  }
+
+  // The rows that do not fit in their day leave it for "+N more"
+  fitCalendarRows() {
+    document.querySelectorAll('#calPageGrid .cal-cell-rows').forEach((box) => {
+      const total = Number(box.dataset.count) || 0;
+      if (!total || !box.clientHeight) return;
+      const chips = [...box.querySelectorAll('.cal-chip')];
+      const more = document.createElement('span');
+      more.className = 'cal-more';
+      const tell = () => {
+        more.textContent = i18n.t('calendarPage.more', { count: total - chips.length });
+        if (total > chips.length) box.appendChild(more);
+      };
+      tell();
+      while (chips.length > 1 && box.scrollHeight > box.clientHeight + 1) {
+        chips.pop().remove();
+        tell();
+      }
+    });
+  }
+
+  // Under the month, by hand: the days written on and the best day
+  renderCalendarLine({ month, now, written, best }) {
+    const line = document.getElementById('calPageLine');
+    if (!line) return;
+    line.replaceChildren();
+    const locale = this.getLocale();
+    const isNow = month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth();
+    line.classList.toggle('hidden', month > now);
+    const past = isNow ? '' : 'Past';
+    fillHandLine(line, i18n.t(`calendarPage.${best ? 'line' : 'lineEmpty'}${past}`), {
+      month: month.toLocaleDateString(locale, { month: 'long' }),
+      days: i18n.t('calendarPage.lineDays', { count: written }),
+      best: best?.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+    });
+    if (best) line.insertAdjacentHTML('beforeend', ' <i class="fas fa-sun"></i>');
   }
 
   // The chosen day in full, in the panel at the right

@@ -23,6 +23,7 @@ import { PanelDayFeature } from './features/panel-day.js';
 import { DeletedNotesFeature } from './features/deleted-notes.js';
 import { GalleryFeature } from './features/gallery.js';
 import { CalendarPageFeature } from './features/calendar-page.js';
+import { TaskGardenFeature } from './features/task-garden.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { RoutinesFeature } from './features/routines.js';
@@ -836,6 +837,7 @@ applyFeatures(CapnoteApp, [
   DeletedNotesFeature,
   GalleryFeature,
   CalendarPageFeature,
+  TaskGardenFeature,
   NotificationsFeature,
   TodosFeature,
   RoutinesFeature,

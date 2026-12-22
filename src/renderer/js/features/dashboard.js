@@ -32,6 +32,18 @@ function weekRidge(shares, rise, base, shift) {
   return `${path}L${x} 150Z`;
 }
 
+// A handwritten sentence with its figures: "{best}" in the text becomes a <b class="is-best">
+export function fillHandLine(line, text, figures) {
+  text.split(/\{(\w+)\}/).forEach((part, i) => {
+    if (i % 2) {
+      const figure = document.createElement('b');
+      figure.className = `is-${part}`;
+      figure.textContent = figures[part];
+      line.append(figure);
+    } else line.append(part);
+  });
+}
+
 export class DashboardFeature {
   // "Now" for the overview; tests set dashboardToday to see a fixed day
   dashboardNow() {
@@ -419,17 +431,7 @@ export class DashboardFeature {
     const line = card.querySelector('.week-line');
     // Without new notes, or without a word, the sentence leaves them out
     const sentence = !best.words ? 'weekLineEmpty' : made ? 'weekLine' : 'weekLineNoNew';
-    i18n
-      .t(`dashboard.${sentence}`)
-      .split(/\{(average|made|best)\}/)
-      .forEach((part, i) => {
-        if (i % 2) {
-          const figure = document.createElement('b');
-          figure.className = `is-${part}`;
-          figure.textContent = figures[part];
-          line.append(figure);
-        } else line.append(part);
-      });
+    fillHandLine(line, i18n.t(`dashboard.${sentence}`), figures);
     if (best.words) line.insertAdjacentHTML('beforeend', ' <i class="fas fa-sun"></i>');
 
     const extra = card.querySelector('.week-extra');
