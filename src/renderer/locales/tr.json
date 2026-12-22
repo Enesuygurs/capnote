@@ -582,7 +582,7 @@
     "clearFilter": "Etiket filtresini kaldır",
     "all": "Tüm etiketler",
     "tagsCount": "{count} etiket",
-    "lineHint": "Her çizgi bir not",
+    "lineHint": "Çok kullanılanlar daha büyük yazılır",
     "none": "etiketsiz",
     "noneTitle": "Etiketsiz notlar",
     "newNote": "Bu etiketle not",
@@ -594,7 +594,7 @@
     "lineMostWith": "Bu etiketi en çok {when} ayında, en sık {tag} etiketiyle birlikte kullandınız.",
     "lineLast": "Bu etiketi en son {when} ayında kullandınız.",
     "lineLastWith": "Bu etiketi en son {when} ayında, en sık {tag} etiketiyle birlikte kullandınız.",
-    "lineNone": "Bu notlara etiket eklediğinizde\nipteki yerlerini alırlar."
+    "lineNone": "Bu notlara etiket ekleyerek\nonları daha kolay bulabilirsiniz."
   },
   "dashboard": {
     "agendaTitle": "Bugün",
