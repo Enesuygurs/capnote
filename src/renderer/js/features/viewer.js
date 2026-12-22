@@ -11,13 +11,13 @@ export class ViewerFeature {
     if (this.viewerTitle) new ResizeObserver(() => this.fitTitleLine()).observe(this.viewerTitle);
   }
 
-  fitTitleLine() {
+  fitTitleLine(title = this.viewerTitle) {
     const range = document.createRange();
-    range.selectNodeContents(this.viewerTitle);
+    range.selectNodeContents(title);
     const last = [...range.getClientRects()].pop();
     if (!last) return;
-    const width = last.right - this.viewerTitle.getBoundingClientRect().left;
-    this.viewerTitle.style.setProperty('--title-line', `${Math.round(width)}px`);
+    const width = last.right - title.getBoundingClientRect().left;
+    title.style.setProperty('--title-line', `${Math.round(width)}px`);
   }
 
   // The nodes of the line that says who said a quote (its last line, "— Name, role"), or null
@@ -582,7 +582,7 @@ export class ViewerFeature {
     if (!note || note.isVersionPreview || this.versionPreview || this.isNoteLockedForView(note)) {
       return;
     }
-    if (e.target.closest('a, input, button, textarea, .locked-note-message')) return;
+    if (e.target.closest('a, input, button, textarea, .locked-note-form')) return;
     const range = document.caretRangeFromPoint?.(e.clientX, e.clientY);
     const offset =
       range && this.viewerText.contains(range.startContainer)

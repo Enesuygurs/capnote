@@ -1,4 +1,4 @@
-// Locked notes: encryption, unlocking and the password dialog
+// Locked notes: encryption, unlocking and the password dialog (their page is in lock-page.js)
 
 import { i18n } from '../i18n.js';
 import { encrypt, decrypt, needsUpgrade } from '../note-crypto.js';
@@ -102,78 +102,6 @@ export class LockFeature {
     this.setActiveNoteInList(note.id);
     this.revealNoteInList(note);
     return false;
-  }
-
-  // The page of a locked note or folder: its lock, what it is, the password field and the button
-  lockedNotePageHtml(titleKey = 'messages.noteIsLocked') {
-    const t = (key) => this.escapeHtml(i18n.t(key));
-    return `
-      <div class="empty-state locked-note-message">
-        <span class="locked-note-icon"><i class="fas fa-lock"></i></span>
-        <h3>${t(titleKey)}</h3>
-        <form class="locked-note-form" autocomplete="off">
-          <div class="locked-note-field">
-            <i class="fas fa-key"></i>
-            <input type="password" class="locked-note-input" placeholder="${t('lockedNote.password')}"
-              aria-label="${t('lockedNote.password')}" spellcheck="false" />
-            <button type="button" class="locked-note-eye" title="${t('lockedNote.show')}">
-              <i class="fas fa-eye"></i>
-            </button>
-          </div>
-          <button type="submit" class="btn-primary locked-note-submit">
-            <i class="fas fa-lock-open"></i><span>${t('lockedNote.unlock')}</span>
-          </button>
-          <p class="locked-note-error" hidden>${t('messages.wrongPassword')}</p>
-        </form>
-      </div>
-    `;
-  }
-
-  wireLockedNotePage(note) {
-    this.wireLockPage(this.viewerText, (password) => this.unlockWithPassword(note, password));
-  }
-
-  // The form of a lock page; unlock(password) answers whether it opened
-  wireLockPage(root, unlock) {
-    const form = root.querySelector('.locked-note-form');
-    if (!form) return;
-    const input = form.querySelector('.locked-note-input');
-    const error = form.querySelector('.locked-note-error');
-    const field = form.querySelector('.locked-note-field');
-    const eye = form.querySelector('.locked-note-eye');
-    eye.addEventListener('click', () => {
-      const shown = input.type === 'text';
-      input.type = shown ? 'password' : 'text';
-      eye.querySelector('i').className = shown ? 'fas fa-eye' : 'fas fa-eye-slash';
-      eye.title = i18n.t(shown ? 'lockedNote.show' : 'lockedNote.hide');
-      input.focus();
-    });
-    input.addEventListener('input', () => {
-      error.hidden = true;
-      field.classList.remove('is-wrong');
-    });
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const password = input.value;
-      if (!password) {
-        input.focus();
-        return;
-      }
-      form.classList.add('is-busy');
-      const opened = await unlock(password);
-      form.classList.remove('is-busy');
-      if (opened || !form.isConnected) return;
-      // Wrong: said under the field, which shakes; the password is selected to type again
-      error.hidden = false;
-      field.classList.remove('is-wrong');
-      void field.offsetWidth;
-      field.classList.add('is-wrong');
-      input.select();
-    });
-    // The field takes the keyboard when the page shows (not while a dialog is open)
-    requestAnimationFrame(() => {
-      if (input.isConnected && !document.querySelector('.modal:not(.hidden)')) input.focus();
-    });
   }
 
   // Open a locked note for this session with its password. True when the password is right.
@@ -284,12 +212,17 @@ export class LockFeature {
       note.isLocked = false;
       delete note.encrypted;
       delete note.sealedMeta;
+      delete note.lockHint;
       this.unlockedNotes.delete(String(note.id));
       this.showNotification(i18n.t('messages.noteUnlocked'), 'success');
     } else {
-      // Lock note - ask for password
-      const password = await this.showPasswordModal(i18n.t('messages.setPasswordForNote'));
-      if (!password) return;
+      // Lock note - ask for a password (and the hint shown on its page)
+      const chosen = await this.askNewPassword({
+        name: this.displayTitle(note),
+        tone: this.noteTone(note),
+      });
+      if (!chosen) return;
+      const { password, hint } = chosen;
 
       // Persist pending editor changes of this note before its content is encrypted
       if (this.currentNote === note && this.isEditorOpen()) {
@@ -304,6 +237,7 @@ export class LockFeature {
       this.closeNoteImages(note);
       note.content = '';
       note.isLocked = true;
+      if (hint) note.lockHint = hint;
       // Its earlier versions are plain text: they go
       note.history = (note.history || []).map(({ version, ...entry }) => entry);
       this.unlockedNotes.delete(String(note.id));

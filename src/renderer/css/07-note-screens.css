@@ -1139,7 +1139,7 @@
 }
 
 /* A line under the title as if drawn with a pen, in the accent, as long as its last row of text */
-.note-viewer #viewerTitle::after {
+:is(.note-viewer #viewerTitle, .folder-lock-head h2)::after {
   content: '';
   position: absolute;
   left: 0;
@@ -1161,7 +1161,7 @@
   color: var(--text-secondary);
 }
 
-.note-viewer.has-glow {
+:is(.note-viewer.has-glow, .folder-lock-screen) {
   background-image: linear-gradient(
     180deg,
     color-mix(in srgb, var(--glow-tone) 10%, transparent) 0,
@@ -1170,7 +1170,7 @@
 }
 
 /* The setting "folder color glow" off: no light at the top of the note (the folder's tag stays) */
-body.no-folder-glow .note-viewer.has-glow {
+body.no-folder-glow :is(.note-viewer.has-glow, .folder-lock-screen) {
   background-image: none;
 }
 
@@ -1204,7 +1204,7 @@ body.no-folder-glow .note-viewer.has-glow {
 
 /* The bar over the note: where it is at the left (its folders as tags in their color, then its
    title) and its actions at the right, a line under it */
-.note-viewer .viewer-bar {
+:is(.note-viewer, .folder-lock-screen) .viewer-bar {
   flex: none;
   display: flex;
   align-items: center;

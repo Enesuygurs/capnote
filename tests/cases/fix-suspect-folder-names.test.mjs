@@ -39,6 +39,7 @@ export async function run() {
   });
   await a.saveNotes();
   a.showPasswordModal = async () => 'pw';
+  a.askNewPassword = async () => ({ password: 'pw', hint: '' });
   await a.lockFolder(secret);
   a.settings.hideLockedTitles = true;
   a.updateFoldersList();

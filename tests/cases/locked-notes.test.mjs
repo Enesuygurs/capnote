@@ -4,6 +4,12 @@ export async function run() {
   const a = window.app;
   const answer = (pw) =>
     setTimeout(() => {
+      if (!a.lockModal.classList.contains('hidden')) {
+        a.lockPassword.value = pw ?? '';
+        a.lockPasswordAgain.value = pw ?? '';
+        a.confirmNewPassword();
+        return;
+      }
       a.passwordInput.value = pw ?? '';
       pw === null ? a.hidePasswordModal() : a.handlePasswordConfirm();
     }, 30);
@@ -17,9 +23,20 @@ export async function run() {
   a.richEditor.innerHTML = '<p>top secret</p>';
   a.saveNote(true);
   const n = a.currentNote;
-  answer('pw1');
-  await a.toggleLock(n.id);
+  // The window that sets the password: twice the same, and a hint without it
+  const locking = a.toggleLock(n.id);
+  a.lockPassword.value = 'pw1';
+  a.lockPasswordAgain.value = 'pw';
+  const differs = a.canLock();
+  a.lockPasswordAgain.value = 'pw1';
+  a.lockHint.value = 'it is PW1';
+  const givesItAway = a.canLock();
+  a.lockHint.value = 'first letters';
+  r.window = { differs, givesItAway, right: a.canLock() };
+  a.confirmNewPassword();
+  await locking;
   r.afterLock = {
+    hint: n.lockHint,
     leaksPlain: JSON.stringify((await window.electronAPI.storage.load()).data.notes).includes(
       'top secret'
     ),
@@ -35,6 +52,15 @@ export async function run() {
     a.passwordModal.classList.contains('hidden');
   await a.unlockWithPassword(n, 'nope');
   r.wrongPwRejected = a.isNoteLockedForView(n);
+  // On the page a wrong one is struck out and the hint shows
+  const form = a.viewerText.querySelector('.locked-note-form');
+  form.querySelector('.locked-note-input').value = 'nope';
+  form.requestSubmit();
+  for (let i = 0; i < 100 && !form.classList.contains('is-wrong'); i++) await wait(50);
+  r.wrongPage = {
+    struck: !!form.querySelector('.pw-strike'),
+    hint: form.querySelector('.pw-hint').textContent,
+  };
 
   await a.unlockWithPassword(n, 'pw1');
   r.unlockedView = a.viewerText.textContent.includes('top secret');
@@ -76,6 +102,7 @@ export async function run() {
   await a.toggleLock(n.id);
   r.permanentUnlock = {
     locked: n.isLocked,
+    hintGone: !('lockHint' in n),
     content: n.content,
     cipherGone: !('encrypted' in (await stored())),
     storedContent: (await stored()).content,
@@ -84,7 +111,9 @@ export async function run() {
 }
 
 export const expected = {
+  window: { differs: false, givesItAway: false, right: true },
   afterLock: {
+    hint: 'first letters',
     leaksPlain: false,
     hasPassword: false,
     hasCipher: true,
@@ -92,6 +121,7 @@ export const expected = {
   },
   pageAsks: true,
   wrongPwRejected: true,
+  wrongPage: { struck: true, hint: 'first letters' },
   unlockedView: true,
   afterEdit: {
     leaksPlain: false,
@@ -105,6 +135,7 @@ export const expected = {
   backupLeaks: false,
   permanentUnlock: {
     locked: false,
+    hintGone: true,
     content: '<p>edited secret</p>',
     cipherGone: true,
     storedContent: '<p>edited secret</p>',

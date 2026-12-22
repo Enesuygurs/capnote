@@ -467,9 +467,7 @@
     "noActiveReminders": "Aktif hatırlatma bulunmuyor",
     "confirmDelete": "notunu silmek istediğinizden emin misiniz?",
     "folderColorUpdated": "Klasör rengi güncellendi",
-    "setPasswordForNote": "Not için şifre belirleyin",
     "enterPasswordToOpen": "Notu açmak için şifre girin",
-    "noteIsLocked": "Kilitli Not",
     "newFolder": "Yeni Klasör",
     "maxPinnedNotes": "En fazla {count} öğe sabitlenebilir",
     "addToFavorites": "Favorilere ekle",
@@ -593,7 +591,6 @@
     "lock": "Kilitle",
     "remove": "Kilidi kaldır",
     "relock": "Şimdi kilitle",
-    "setPassword": "Klasör için şifre belirleyin",
     "passwordToRemove": "Kilidi Kaldır",
     "locked": "“{name}” klasörü kilitlendi",
     "removed": "“{name}” klasörünün kilidi kaldırıldı",
@@ -601,8 +598,6 @@
     "unlockSubfolderFirst": "Bu klasörün içinde kilitli bir klasör bulunuyor. Silmek için önce o klasörün kilidini açın.",
     "noteInLockedFolder": "Bu not kilitli bir klasörde. Önce klasörün kilidini açın.",
     "lockedWithFolder": "Bu not, bulunduğu klasörün kilidiyle korunuyor. Kilidi klasörün menüsünden yönetebilirsiniz.",
-    "isLocked": "Bu klasör kilitli",
-    "subtitle": "Kilitli klasör",
     "hiddenName": "Kilitli klasör",
     "namesOnNextOpen": "Şifrelenmiş adlar, ilgili klasör veya not bir sonraki açılışında görünür."
   },
@@ -620,11 +615,28 @@
     "missing": "Bağlantılı not bulunamadı. Silinmiş olabilir."
   },
   "lockedNote": {
-    "password": "Şifre",
     "unlock": "Kilidi aç",
-    "show": "Şifreyi göster",
-    "hide": "Şifreyi gizle",
     "hiddenTitle": "Kilitli not"
+  },
+  "lockPage": {
+    "folderKind": "Klasör",
+    "password": "Şifre",
+    "write": "Şifrenizi yazın",
+    "note": "Bu not kilitli.",
+    "folder": "Bu klasör kilitli.",
+    "wrong": "Şifre doğru değil.",
+    "showHint": "İpucunu göster",
+    "capsLock": "Caps Lock açık",
+    "lockNote": "Notu kilitle",
+    "lockFolder": "Klasörü kilitle",
+    "again": "Şifre tekrarı",
+    "writeAgain": "Tekrar yazın",
+    "same": "Şifreler aynı",
+    "different": "Şifreler farklı",
+    "hint": "İpucu",
+    "hintPlaceholder": "İpucu (isteğe bağlı)",
+    "hintHasPassword": "Şifreyi içeremez",
+    "warning": "Unutulan şifre kurtarılamaz, içerik bir daha açılamaz. İpucu, kilitliyken de görünür."
   },
   "noteFiles": {
     "label": "Ekler:",

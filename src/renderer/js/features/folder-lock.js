@@ -140,8 +140,13 @@ export class FolderLockFeature {
   // Lock a folder with a new password
   async lockFolder(folder) {
     if (!folder || folder.isLocked) return;
-    const password = await this.showPasswordModal(i18n.t('folderLock.setPassword'));
-    if (!password) return;
+    const chosen = await this.askNewPassword({
+      kind: 'folder',
+      name: this.folderDisplayName(folder),
+      tone: this.safeColor(folder.color),
+    });
+    if (!chosen) return;
+    const { password, hint } = chosen;
     // The open note's edits are kept before it is encrypted
     if (this.isEditorOpen() && this.currentNote?.folderId) this.saveNote(true);
     const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
@@ -168,6 +173,7 @@ export class FolderLockFeature {
     folder.lockCheck = await encrypt(LOCK_CHECK, password);
     await this.sealFolderName(folder, password);
     folder.isLocked = true;
+    if (hint) folder.lockHint = hint;
     sealed.forEach(({ note, encrypted }) => {
       note.attachments = this.extractUploadNames(note.content);
       note.encrypted = encrypted;
@@ -278,6 +284,7 @@ export class FolderLockFeature {
     folder.isLocked = false;
     delete folder.lockCheck;
     delete folder.sealedName;
+    delete folder.lockHint;
     // Its notes take the lock of a locked folder above it, or none (only those that opened)
     this.notes.forEach((note) => {
       if (note.lockedByFolder !== folder.id || !this.unlockedNotes.has(String(note.id))) return;
@@ -311,24 +318,32 @@ export class FolderLockFeature {
     }
   }
 
-  // A locked folder's page: its name and color at the top, its password in the middle
+  // A locked folder's page, as a note's: its name at the top under a light of its color, its
+  // password in the middle. Opened, the folder's own page shows.
   showFolderLockPage(folder) {
     if (!this.folderLockScreen) return;
     // The open note's edits are kept as when another note opens
     this.leaveCurrentNote?.();
     this.lockedFolderOnPage = folder.id;
-    this.folderLockTitle.textContent = this.folderDisplayName(folder);
-    // Its icon in the folder's color, on a soft tint of it
-    this.folderLockIcon.style.setProperty('--tone', this.safeColor(folder.color));
-    this.folderLockBody.innerHTML = this.lockedNotePageHtml('folderLock.isLocked');
+    const name = this.folderDisplayName(folder);
+    this.folderLockTitle.textContent = name;
+    this.folderLockScreen.querySelector('.viewer-crumb-folder span').textContent = name;
+    this.folderLockScreen.style.setProperty('--glow-tone', this.safeColor(folder.color));
+    this.folderLockBody.innerHTML = this.lockedNotePageHtml('folder');
     this.showScreen('folderLock');
-    this.wireLockPage(this.folderLockBody, async (password) => {
+    this.fitTitleLine(this.folderLockTitle);
+    const unlock = async (password) => {
       const opened = await this.unlockFolder(folder, password);
       if (opened && this.currentScreen === 'folderLock') {
         this.lockedFolderOnPage = null;
-        this.showWelcome();
+        this.showFolderPage(folder);
       }
       return opened;
+    };
+    this.wireLockPage(this.folderLockBody, unlock, {
+      hint: folder.lockHint,
+      marks: (count) => this.folderNoteMarks(folder, count),
+      page: this.folderScreen?.querySelector('.page-body'),
     });
   }
 

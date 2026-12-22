@@ -5,6 +5,7 @@ import { HtmlFeature } from './features/html.js';
 import { StorageFeature } from './features/storage.js';
 import { SettingsFeature } from './features/settings.js';
 import { LockFeature } from './features/lock.js';
+import { LockPageFeature } from './features/lock-page.js';
 import { NotesFeature } from './features/notes.js';
 import { ScreensFeature } from './features/screens.js';
 import { ViewerFeature } from './features/viewer.js';
@@ -369,7 +370,6 @@ export class CapnoteApp {
     this.archiveScreen = document.getElementById('archiveScreen');
     this.folderLockScreen = document.getElementById('folderLockScreen');
     this.folderLockTitle = document.getElementById('folderLockTitle');
-    this.folderLockIcon = document.getElementById('folderLockIcon');
     this.folderLockBody = document.getElementById('folderLockBody');
     this.graphScreen = document.getElementById('graphScreen');
     this.graphCanvas = document.getElementById('graphCanvas');
@@ -523,6 +523,7 @@ export class CapnoteApp {
     this.setupTaskPriority();
     this.setupAutoLinks();
     this.setupFolderLock();
+    this.setupLockWindow();
     this.setupIdleLock();
     this.setupTags();
     this.setupArchive();
@@ -835,6 +836,7 @@ applyFeatures(CapnoteApp, [
   StorageFeature,
   SettingsFeature,
   LockFeature,
+  LockPageFeature,
   NotesFeature,
   ScreensFeature,
   ViewerFeature,

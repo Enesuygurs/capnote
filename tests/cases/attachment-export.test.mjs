@@ -38,6 +38,12 @@ export async function seed() {
   a.saveNote(true);
   const locked = a.currentNote;
   setTimeout(() => {
+    if (!a.lockModal.classList.contains('hidden')) {
+      a.lockPassword.value = 'pw';
+      a.lockPasswordAgain.value = 'pw';
+      a.confirmNewPassword();
+      return;
+    }
     a.passwordInput.value = 'pw';
     a.handlePasswordConfirm();
   }, 30);

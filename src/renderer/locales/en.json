@@ -467,9 +467,7 @@
     "noActiveReminders": "No active reminders",
     "confirmDelete": "are you sure you want to delete the note?",
     "folderColorUpdated": "Folder color updated",
-    "setPasswordForNote": "Set password for note",
     "enterPasswordToOpen": "Enter password to open note",
-    "noteIsLocked": "Locked Note",
     "newFolder": "New Folder",
     "maxPinnedNotes": "At most {count} items can be pinned",
     "addToFavorites": "Add to favorites",
@@ -593,7 +591,6 @@
     "lock": "Lock",
     "remove": "Remove lock",
     "relock": "Lock now",
-    "setPassword": "Set a password for the folder",
     "passwordToRemove": "Remove Lock",
     "locked": "“{name}” is locked",
     "removed": "The lock on “{name}” was removed",
@@ -601,8 +598,6 @@
     "unlockSubfolderFirst": "This folder contains a locked folder. Unlock that folder first to delete it.",
     "noteInLockedFolder": "This note is in a locked folder. Unlock the folder first.",
     "lockedWithFolder": "This note is protected by its folder's lock. Manage the lock from the folder's menu.",
-    "isLocked": "This folder is locked",
-    "subtitle": "Locked folder",
     "hiddenName": "Locked folder",
     "namesOnNextOpen": "Encrypted names appear the next time their folder or note is opened."
   },
@@ -620,11 +615,28 @@
     "missing": "The linked note was not found. It may have been deleted."
   },
   "lockedNote": {
-    "password": "Password",
     "unlock": "Unlock",
-    "show": "Show password",
-    "hide": "Hide password",
     "hiddenTitle": "Locked note"
+  },
+  "lockPage": {
+    "folderKind": "Folder",
+    "password": "Password",
+    "write": "Type your password",
+    "note": "This note is locked.",
+    "folder": "This folder is locked.",
+    "wrong": "The password is not right.",
+    "showHint": "Show the hint",
+    "capsLock": "Caps Lock is on",
+    "lockNote": "Lock the note",
+    "lockFolder": "Lock the folder",
+    "again": "Password again",
+    "writeAgain": "Type it again",
+    "same": "The passwords match",
+    "different": "They do not match",
+    "hint": "Hint",
+    "hintPlaceholder": "Hint (optional)",
+    "hintHasPassword": "Must not contain it",
+    "warning": "A forgotten password cannot be recovered and the content cannot be opened again. The hint shows while it is locked."
   },
   "noteFiles": {
     "label": "Files:",

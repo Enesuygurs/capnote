@@ -47,6 +47,12 @@ export async function run() {
   // A locked note: deleting it asks for the password; a wrong one keeps it
   const answer = (value) => {
     setTimeout(() => {
+      if (!a.lockModal.classList.contains('hidden')) {
+        a.lockPassword.value = value;
+        a.lockPasswordAgain.value = value;
+        a.confirmNewPassword();
+        return;
+      }
       a.passwordInput.value = value;
       a.handlePasswordConfirm();
     }, 100);

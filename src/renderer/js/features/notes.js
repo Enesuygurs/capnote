@@ -500,6 +500,7 @@ export class NotesFeature {
     // encrypted again by that folder)
     delete duplicate.lockedByFolder;
     delete duplicate.sealedMeta;
+    delete duplicate.lockHint;
     delete duplicate.order;
     // A copy of a file note is a note of its own, not linked to the file
     delete duplicate.filePath;

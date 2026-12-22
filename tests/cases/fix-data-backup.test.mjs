@@ -32,6 +32,7 @@ export async function run() {
   await a.saveFolders();
   await a.saveNotes();
   a.showPasswordModal = async () => 'pw-folder';
+  a.askNewPassword = async () => ({ password: 'pw-folder', hint: '' });
   await a.lockFolder(folder);
   const lockedBackup = JSON.stringify(await a.buildBackupData());
   await a.clearAllContent({ keepSettings: true });
@@ -160,6 +161,7 @@ export async function run() {
   a.notes.unshift(diary);
   await a.saveNotes();
   a.showPasswordModal = async () => 'pw1';
+  a.askNewPassword = async () => ({ password: 'pw1', hint: '' });
   await a.toggleLock(diary.id);
   const diaryBackup = JSON.stringify(await a.buildBackupData());
   const count = a.notes.length;

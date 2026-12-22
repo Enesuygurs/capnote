@@ -369,6 +369,36 @@ export const APP_DIALOGS = /* HTML */ `
     </div>
   </div>
 
+  <!-- A new password for a note or folder, and its hint (lock-page.js, which adds the lines) -->
+  <div id="lockModal" class="modal hidden">
+    <div class="modal-content lock-box" role="dialog" aria-labelledby="lockModalTitle">
+      <button class="modal-close" id="closeLockModal"><i class="fas fa-times"></i></button>
+      <form autocomplete="off">
+        <p class="lock-name"><span id="lockModalName"></span></p>
+        <h3 id="lockModalTitle"></h3>
+        <div class="lock-row"><em></em></div>
+        <div class="lock-row"><em aria-live="polite"></em></div>
+        <div class="lock-row">
+          <input
+            type="text"
+            id="lockHint"
+            maxlength="60"
+            autocomplete="off"
+            spellcheck="false"
+            data-i18n-placeholder="lockPage.hintPlaceholder"
+          />
+          <em></em>
+        </div>
+        <div class="lock-foot">
+          <p data-i18n="lockPage.warning"></p>
+          <button type="submit" class="pw-go" id="confirmLockBtn" data-i18n-title="folderLock.lock">
+            <i class="fas fa-lock"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- A new folder or note, or a folder's look (pencil-box.js); filled when it opens -->
   <div id="folderModal" class="modal hidden">
     <div class="modal-content look-box">
