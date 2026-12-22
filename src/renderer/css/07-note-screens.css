@@ -1611,8 +1611,33 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   margin-left: auto;
 }
 
+/* Deeper steps than the yearly summary's: a light tint for a little writing, the accent for a
+   lot, a darker accent for the most; the squares a little rounder */
+.year-card .heatmap-day {
+  border-radius: 3px;
+}
+
+.year-card .heatmap-day[data-level='1'] {
+  background: color-mix(in srgb, var(--accent-color) 30%, var(--field));
+}
+
+.year-card .heatmap-day[data-level='2'] {
+  background: color-mix(in srgb, var(--accent-color) 60%, var(--field));
+}
+
+.year-card .heatmap-day[data-level='3'] {
+  background: var(--accent-color);
+}
+
+.year-card .heatmap-day[data-level='4'] {
+  background: color-mix(in srgb, var(--accent-color) 78%, #000);
+}
+
+/* Today: a ring around its square, apart from it */
 .year-map .heatmap-day.is-today {
-  box-shadow: 0 0 0 1.5px var(--text-strong);
+  box-shadow:
+    0 0 0 1.5px var(--card-solid, var(--surface)),
+    0 0 0 3px var(--text-strong);
 }
 
 /* The toolbar's tools start at the column's left edge, as the title and the text do */

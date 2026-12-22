@@ -151,7 +151,7 @@ export class DashboardFeature {
       ['longestStreak', longest, 'fa-trophy', 'violet'],
       ['wordsLast30Days', wordsLast30Days, 'fa-pen-nib', 'rose'],
     ];
-    this.renderYearStrip(current, longest);
+    this.renderYearStrip();
     this.statTiles.innerHTML = '';
     tiles.forEach(([key, value, icon, tone]) => {
       const tile = document.createElement('div');
@@ -526,9 +526,9 @@ export class DashboardFeature {
 
   // The last year, a square per day with the weeks as columns (Monday on top), today last: the
   // accent in four steps for how many notes were written that day (created or edited), a faint
-  // field for a day without writing. The header tells the active days and the streaks; month
+  // field for a day without writing. The header names it and its span (the last 12 months); month
   // names above, Mon / Wed / Fri on the left, a legend at the right; each square tells its day.
-  renderYearStrip(current, longest) {
+  renderYearStrip() {
     const card = document.getElementById('yearCard');
     if (!card) return;
     const locale = this.getLocale();
@@ -565,7 +565,7 @@ export class DashboardFeature {
     head.className = 'year-head';
     const title = document.createElement('h3');
     title.className = 'year-title';
-    title.textContent = i18n.t('dashboard.lastYear');
+    title.textContent = i18n.t('dashboard.writingCalendar');
     const facts = document.createElement('span');
     facts.className = 'year-facts';
     const legend = document.createElement('span');
@@ -588,7 +588,6 @@ export class DashboardFeature {
     });
     const grid = document.createElement('div');
     grid.className = 'heatmap-grid';
-    let active = 0;
     for (let i = 0; i < weeks * 7; i++) {
       const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       const cell = document.createElement('span');
@@ -599,7 +598,6 @@ export class DashboardFeature {
         const key = this.dayKey(date);
         const day = perDay.get(key);
         const count = day ? day.notes.size : 0;
-        if (count) active += 1;
         cell.dataset.level = day ? Math.min(4, day.times) : 0;
         cell.dataset.day = key;
         cell.classList.toggle('is-today', i === Math.round((today - start) / DAY_MS));
@@ -622,11 +620,7 @@ export class DashboardFeature {
       }
       grid.appendChild(cell);
     }
-    facts.textContent = i18n.t('dashboard.lastYearFacts', {
-      days: active.toLocaleString(locale),
-      current,
-      longest,
-    });
+    facts.textContent = i18n.t('dashboard.lastTwelveMonths');
     head.append(title, facts, legend);
     const body = document.createElement('div');
     body.className = 'heatmap-body';
