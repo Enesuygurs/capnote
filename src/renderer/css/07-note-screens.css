@@ -2356,7 +2356,10 @@ button.note-side-more:hover {
 .note-side-reminder-text {
   display: flex;
   flex-direction: column;
+  gap: 1px;
   min-width: 0;
+  /* When and how long until then close together, one under the other */
+  line-height: 1.2;
 }
 
 .note-side-reminder-text b {
