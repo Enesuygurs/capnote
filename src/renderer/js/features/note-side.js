@@ -1,6 +1,6 @@
 // The open note's side panel: a column at the right of the note with what is in it (its headings,
-// a click goes there and the one being read is marked), its tags, its coming reminders, its attached files, the notes it links to and that link to it, its last
-// versions, and a few facts (when it was written, its tasks done, its images). A button
+// a click goes there and the one being read is marked), its coming reminders, its attached files, the notes it links to and that link to it, its last
+// versions, its tags, and a few facts (when it was written, its tasks done, its images). A button
 // beside the "more" button opens and closes it; the choice is kept in the settings.
 
 import { i18n } from '../i18n.js';
@@ -59,11 +59,11 @@ export class NoteSideFeature {
     this.noteSide.append(
       ...[
         this.noteSideHeadings(),
-        this.noteSideTags(note),
         this.noteSideReminders(note),
         this.noteSideFiles(note),
         this.noteSideLinks(note),
         this.noteSideVersions(note),
+        this.noteSideTags(note),
         this.noteSideInfoSection(note),
       ].filter(Boolean)
     );

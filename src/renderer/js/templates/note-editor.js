@@ -187,6 +187,10 @@ export const NOTE_EDITOR = /* HTML */ `
               <i class="fas fa-quote-right"></i>
               <span data-i18n="toolbar.quote">Alıntı</span>
             </button>
+            <button class="format-btn" id="insertHandNoteBtn" data-i18n-title="toolbar.handNote">
+              <i class="fas fa-pen-nib"></i>
+              <span data-i18n="toolbar.handNote">Kenar notu</span>
+            </button>
             <button class="format-btn" id="insertDividerBtn" data-i18n-title="toolbar.divider">
               <i class="fas fa-minus"></i>
               <span data-i18n="toolbar.divider">Ayırıcı çizgi</span>

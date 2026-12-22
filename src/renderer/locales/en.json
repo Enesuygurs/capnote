@@ -721,6 +721,7 @@
     "lists": "Lists",
     "insert": "Insert",
     "quote": "Quote",
+    "handNote": "Margin note",
     "divider": "Divider",
     "table": "Table",
     "codeBlock": "Code block",

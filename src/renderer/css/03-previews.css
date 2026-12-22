@@ -401,6 +401,26 @@ ol[style*='text-align: right'] li {
   --quote-mark: none;
 }
 
+/* A remark written by hand beside the text: at the right under the line it is about, a little
+   tilted; its first line in blue, the ones below it smaller and grey */
+:is(.formatted-content, .rich-editor, .markdown-preview) p.hand-note {
+  width: fit-content;
+  min-width: 40px;
+  max-width: 60%;
+  margin: -2px 24px 10px auto;
+  color: var(--text-muted);
+  font-family: var(--font-hand);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.1;
+  transform: rotate(-4deg);
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) p.hand-note::first-line {
+  color: var(--tone-sky);
+  font-size: 23px;
+}
+
 /* Who said it, under the quote */
 .quote-author {
   display: block;

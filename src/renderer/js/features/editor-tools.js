@@ -67,6 +67,21 @@ export class EditorToolsFeature {
     this.convertLines('quote');
   }
 
+  // ============ Handwritten remark ============
+  // The line at the caret becomes a remark written by hand at the right of the text, or text again
+  // when it already is one
+  toggleHandNote() {
+    this.restoreEditorSelection();
+    this.richEditor.focus();
+    this.ensureEditorLine();
+    const was = this.styledLine()?.classList.contains('hand-note');
+    if (!was && !this.convertLines('p')) return;
+    const line = this.styledLine();
+    line?.classList.toggle('hand-note', !was);
+    if (line && !line.classList.length) line.removeAttribute('class');
+    this.trackContentChanges();
+  }
+
   // ============ Divider ============
   insertDivider() {
     const hr = this.insertBlockAtCaret('<hr>');
@@ -261,6 +276,9 @@ export class EditorToolsFeature {
   setupEditorTools() {
     this.insertLinkBtn?.addEventListener('click', () => this.showLinkModal());
     this.insertQuoteBtn?.addEventListener('click', () => this.toggleQuote());
+    document
+      .getElementById('insertHandNoteBtn')
+      ?.addEventListener('click', () => this.toggleHandNote());
     this.insertDividerBtn?.addEventListener('click', () => this.insertDivider());
     this.applyLinkBtn?.addEventListener('click', () => this.applyLink());
     this.removeLinkBtn?.addEventListener('click', () => this.removeLink());
