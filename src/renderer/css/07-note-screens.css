@@ -1046,7 +1046,6 @@
   gap: var(--space-3);
   margin: var(--space-4) var(--gutter);
   padding: 10px 10px 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--accent-color) 22%, transparent);
   border-radius: var(--radius-lg);
   background: linear-gradient(
     90deg,
