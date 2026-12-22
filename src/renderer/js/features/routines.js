@@ -1,8 +1,8 @@
 // Routines: what is done again and again (a walk every day, the plants every three days, a pill
 // every eight hours). Each one has its rhythm (every day, some days of the week, a day of the
 // month, every few days or every few hours) and a time. Its turn is open from that time until the
-// next one: its card ticks the turn off, counts the turns done in a row and shows the last two
-// weeks, the days done in a row joined into one strip.
+// next one: its card ticks the turn off, counts the turns done in a row and shows the last
+// week, the days done in a row joined into one strip.
 // When a turn comes, a notification says so (with the reminder sound) if the routine asks for one.
 
 import { i18n } from '../i18n.js';
@@ -34,9 +34,8 @@ export const ROUTINE_ICONS = [
 export const ROUTINE_TONES = ['teal', 'sky', 'blue', 'violet', 'rose', 'amber', 'green', 'slate'];
 // The last turns the overview shows
 const TRAIL = 7;
-// The days a card shows, today the last, and how many of them a narrow page keeps
-const CARD_DAYS = 14;
-const CARD_DAYS_NARROW = 7;
+// The days a card shows, today the last
+const CARD_DAYS = 7;
 // The turns the success rate looks at
 const RATE_TURNS = 30;
 
@@ -643,7 +642,7 @@ export class RoutinesFeature {
     let at = -1;
     if (state.current && !r.paused) {
       const back = Math.round((dayStart(now) - dayStart(state.current)) / DAY);
-      at = r.kind === 'hours' || back >= CARD_DAYS_NARROW ? lastDay : lastDay - back;
+      at = r.kind === 'hours' || back >= CARD_DAYS ? lastDay : lastDay - back;
     }
     const statuses = days.map(({ status }, i) =>
       i === at ? (state.done ? 'done' : 'open') : status

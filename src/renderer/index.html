@@ -460,13 +460,21 @@
             </div>
           </div>
           <div class="page-body">
-            <section class="page-section">
+            <section class="tag-rope">
+              <div class="tag-rope-head">
+                <h3 data-i18n="tags.all">Tüm etiketler</h3>
+                <span class="tag-hint tag-rope-count"></span>
+                <span class="tag-hint" data-i18n="tags.lineHint">Her çizgi bir not</span>
+              </div>
               <div id="tagsCloud" class="tag-cloud"></div>
             </section>
-            <section class="page-section hidden" id="tagNotesSection">
-              <h3 class="section-label page-section-label" id="tagNotesLabel"></h3>
-              <div id="tagNotesList" class="card-list"></div>
-            </section>
+            <div class="tag-detail hidden" id="tagNotesSection">
+              <section class="tag-notes">
+                <div class="tag-notes-head" id="tagNotesLabel"></div>
+                <div id="tagNotesList"></div>
+              </section>
+              <aside class="tag-side" id="tagSide"></aside>
+            </div>
           </div>
         </div>
 
@@ -562,6 +570,7 @@
               </div>
               <div class="cal-weekdays" id="calPageWeekdays"></div>
               <div class="cal-grid" id="calPageGrid"></div>
+              <p class="hand-line cal-line" id="calPageLine"></p>
             </section>
             <aside class="cal-day" id="calPageDay"></aside>
           </div>
@@ -628,7 +637,9 @@
             </div>
           </div>
           <div class="page-body">
-            <div id="todosSectionsContainer" class="card-list"></div>
+            <!-- The tasks as a garden: a flower each, in bloom when done -->
+            <section id="taskGarden" class="task-garden hidden"></section>
+            <div id="todosSectionsContainer" class="task-columns"></div>
           </div>
         </div>
 

@@ -362,7 +362,15 @@
     "removeTask": "Remove the task",
     "draftTitle": "Title (optional; with a title a note is created)",
     "draftTask": "Task",
-    "addTasks": "Add"
+    "addTasks": "Add",
+    "openCount": "open tasks",
+    "gardenLoose": "No note",
+    "gardenSome": "You finished {done} of {total} tasks,\n{flowers} bloomed in your garden.",
+    "gardenDone": "{count}",
+    "gardenFlowers": "{count} flowers",
+    "gardenNone": "Every task you finish\nopens a flower here.",
+    "gardenAll": "You finished all your tasks,\n{flowers} in your garden is in bloom.",
+    "gardenEvery": "every flower"
   },
   "tasks": {
     "priority1": "Priority 1 · Urgent",
@@ -571,7 +579,22 @@
     "subtitle": "Pick a tag to see its notes here and in the list",
     "empty": "No tags yet. Add tags to notes from the editor's side panel.",
     "notesCount": "{count} notes",
-    "clearFilter": "Remove the tag filter"
+    "clearFilter": "Remove the tag filter",
+    "all": "All tags",
+    "tagsCount": "{count} tags",
+    "lineHint": "Each line is a note",
+    "none": "untagged",
+    "noneTitle": "Notes without a tag",
+    "newNote": "Note with this tag",
+    "months": "Last 12 months",
+    "monthsHint": "Each dot is a note",
+    "together": "Used together",
+    "folders": "Folders",
+    "lineMost": "You used this tag most in {when}.",
+    "lineMostWith": "You used this tag most in {when}, and most often with {tag}.",
+    "lineLast": "You last used this tag in {when}.",
+    "lineLastWith": "You last used this tag in {when}, and most often with {tag}.",
+    "lineNone": "Add tags to these notes\nand they take their place on the rope."
   },
   "dashboard": {
     "agendaTitle": "Today",
@@ -1011,7 +1034,13 @@
     "emptyDay": "Nothing on this day",
     "viewEvents": "Events",
     "viewMood": "Mood",
-    "noMoods": "No moods this month"
+    "noMoods": "No moods this month",
+    "legend_words": "Words",
+    "lineDays": "{count} days",
+    "line": "You wrote on {days} this month. Your best day was {best}.",
+    "linePast": "You wrote on {days} in {month}. Your best day was {best}.",
+    "lineEmpty": "You have not written anything this month yet.",
+    "lineEmptyPast": "You did not write anything in {month}."
   },
   "noteSide": {
     "toggle": "Show or hide the side panel",

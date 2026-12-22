@@ -9,6 +9,17 @@ import { i18n } from '../i18n.js';
 
 // The fold key of the group of tasks that belong to no note
 const LOOSE_GROUP = '__loose__';
+// The page this wide lays the groups in two columns
+const TWO_COLUMNS = 640;
+// The colors of the groups without one of their own: the tasks without a note, and a note without
+// a color or a folder
+const LOOSE_TONE = 'var(--accent-color)';
+const PLAIN_TONE = 'var(--tone-violet)';
+// How full a group's reminder ring is: a day before it, whole
+const RING_MS = 24 * 60 * 60 * 1000;
+// The pen's line under a group's name, over 400 x 8
+const PEN =
+  'M2 4Q19 1.8 36 4T70 4T104 4.4T138 3.6T172 4T206 4.4T240 3.6T274 4T308 4.4T342 3.6T376 4L398 4';
 
 export class TodosFeature {
   // The notes whose tasks show here
@@ -24,15 +35,50 @@ export class TodosFeature {
     );
   }
 
-  // A note's tasks, in order: { index, text, done }
+  // A note's tasks, in order: { index, text, done, priority, label }
   tasksOfNote(note) {
     const body = this.parseInertHtml(note.content || '');
     return [...body.querySelectorAll('.checklist-item')].map((item, index) => ({
       index,
+      label: item.querySelector('label'),
       text: (item.querySelector('label')?.textContent || '').trim(),
       done: !!item.querySelector('input[type="checkbox"]')?.hasAttribute('checked'),
       priority: item.dataset.priority || '',
     }));
+  }
+
+  // A task's text in its row as it is in its note: what is gone over with the highlighter stays so,
+  // what is written by hand goes to the row's right
+  fillTaskText(row, task) {
+    const text = row.querySelector('span');
+    const hand = [...(task.label?.querySelectorAll('.hand-text') || [])];
+    const marks = [...(task.label?.querySelectorAll('.hand-mark') || [])];
+    if (!hand.length && !marks.length) {
+      text.textContent = task.text || '…';
+      return;
+    }
+    const label = task.label.cloneNode(true);
+    label.querySelectorAll('.hand-text').forEach((el) => el.remove());
+    const walk = (node, marked) => {
+      node.childNodes.forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const part = marked ? document.createElement('mark') : null;
+          if (part) {
+            part.className = 'hand-mark';
+            part.textContent = child.textContent;
+          }
+          text.append(part || child.textContent);
+        } else walk(child, marked || child.classList?.contains('hand-mark'));
+      });
+    };
+    walk(label, false);
+    if (!hand.length) return;
+    const note = document.createElement('em');
+    note.className = 'task-row-hand';
+    note.textContent = hand
+      .map((el) => el.textContent.replace(/^\s*[—–-]\s*/, '').trim())
+      .join(' ');
+    row.appendChild(note);
   }
 
   // No tasks: a small picture of a task list, what the page gathers, and two ways to start (a
@@ -90,12 +136,26 @@ export class TodosFeature {
           new Date(a.note.updatedAt || a.note.createdAt)
       );
     box.innerHTML = '';
+    this.renderTaskGarden(this.gardenGroups());
+    // Each group goes into the column with less in it (so far)
+    this._taskColumns = this.taskColumnCount();
+    const columns = Array.from({ length: this._taskColumns }, () => {
+      const column = document.createElement('div');
+      column.className = 'task-column';
+      return { column, rows: 0 };
+    });
+    const place = (section, rows) => {
+      const into = columns.reduce((a, b) => (b.rows < a.rows ? b : a));
+      into.column.appendChild(section);
+      into.rows += section.classList.contains('is-folded') ? 2 : rows + 3;
+      if (!into.column.isConnected) box.append(...columns.map((c) => c.column));
+    };
     // Tasks being written stay above everything while the page is drawn again
-    if (this._taskDraft) box.appendChild(this._taskDraft);
+    if (this._taskDraft) place(this._taskDraft, 2);
     const loose = (this.looseTasks || []).filter((t) => this.showDoneTasks || !t.done);
     // The group stays while it has tasks, all done too: more are added to it at its foot
     const hasLoose = (this.looseTasks || []).length > 0;
-    if (hasLoose) box.appendChild(this.looseTaskGroup(loose));
+    if (hasLoose) place(this.looseTaskGroup(loose), loose.length + 1);
     if (!groups.length && !hasLoose) {
       if (this._taskDraft) return;
       box.appendChild(this.tasksEmptyState());
@@ -110,7 +170,7 @@ export class TodosFeature {
       // the bar (its chevron at the right too) folds the group to the bar. Folded groups are kept.
       const folded = this.foldedTaskGroups().has(note.id);
       section.classList.toggle('is-folded', folded);
-      section.innerHTML = `<div class="task-group-title"><i></i><button type="button" class="task-group-name"></button><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+      section.innerHTML = `<div class="task-group-title"><i></i><button type="button" class="task-group-name"></button><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div>${this.taskPenHtml()}<div class="task-group-list"></div>`;
       const head = section.querySelector('.task-group-title');
       // The note's own icon (its color is the group's tone, below)
       head.querySelector(':scope > i').className = this.noteIconClass(note);
@@ -138,8 +198,7 @@ export class TodosFeature {
       });
       // Its icon and count in the note's own color, else its folder's; the folder's name beside it
       const folder = note.folderId ? this.folderById?.(note.folderId) : null;
-      const tone = this.noteTone(note);
-      if (tone) section.style.setProperty('--group-tone', tone);
+      section.style.setProperty('--group-tone', this.noteTone(note) || PLAIN_TONE);
       if (folder) {
         section.classList.add('has-folder');
         const place = document.createElement('span');
@@ -148,6 +207,17 @@ export class TodosFeature {
         name.after(place);
       }
       this.setTaskGroupProgress(section, all.length - open, all.length);
+      // The note's next reminder: its time left, with a ring that empties over the last day
+      const [reminder] = this.upcomingNoteReminders(note);
+      if (reminder) {
+        const at = new Date(reminder.datetime);
+        const left = document.createElement('span');
+        left.className = 'task-group-reminder';
+        left.title = this.routineWhenText(at);
+        left.innerHTML = `<svg viewBox="0 0 15 15" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6"/><circle cx="7.5" cy="7.5" r="6" pathLength="1" stroke-dasharray="${Math.min(1, (at - new Date()) / RING_MS)} 1"/></svg><span></span>`;
+        left.querySelector('span').textContent = this.noteSideTimeLeft(at);
+        section.querySelector('.task-group-title small').before(left);
+      }
       const list = section.querySelector('.task-group-list');
       tasks.forEach((task) => {
         const row = document.createElement('label');
@@ -155,23 +225,77 @@ export class TodosFeature {
         row.classList.toggle('is-done', task.done);
         row.dataset.noteId = note.id;
         row.dataset.index = task.index;
+        row.dataset.task = `${note.id}:${task.index}`;
         if (task.priority) row.dataset.priority = task.priority;
         row.innerHTML = '<input type="checkbox"><span></span>';
         const box = row.querySelector('input');
         box.checked = task.done;
-        row.querySelector('span').textContent = task.text || '…';
+        this.fillTaskText(row, task);
         box.addEventListener('change', () => {
           row.classList.toggle('is-done', box.checked);
+          this.setFlowerDone(row.dataset.task, box.checked);
           this.setTaskDone(note, task, box.checked);
         });
         list.appendChild(row);
       });
-      box.appendChild(section);
+      place(section, tasks.length);
     });
   }
 
-  // A group's progress at the right of its bar: "1/3" in a pill
+  taskColumnCount() {
+    const width = document.getElementById('todosSectionsContainer')?.clientWidth || 0;
+    return width && width < TWO_COLUMNS ? 1 : 2;
+  }
+
+  // Every task of the page for its garden, done ones too, note by note (the newest note first, so
+  // a tick does not move the flowers)
+  gardenGroups() {
+    const loose = this.looseTasks || [];
+    const groups = this.taskNotes()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .map((note) => {
+        const folder = note.folderId ? this.folderById?.(note.folderId) : null;
+        return {
+          title: this.displayTitle(note),
+          place: folder
+            ? this.folderDisplayName?.(folder) || folder.name
+            : i18n.t('dashboard.weekNoFolder'),
+          placeTone: folder?.color ? this.safeColor(folder.color) : PLAIN_TONE,
+          tone: this.noteTone(note) || PLAIN_TONE,
+          tasks: this.tasksOfNote(note)
+            .filter((t) => t.text || !t.done)
+            .map((task) => ({
+              key: `${note.id}:${task.index}`,
+              text: task.text,
+              done: task.done,
+              toggle: () => this.setTaskDone(note, task, !task.done),
+            })),
+        };
+      });
+    groups.unshift({
+      title: i18n.t('todos.looseTitle'),
+      place: i18n.t('todos.gardenLoose'),
+      placeTone: LOOSE_TONE,
+      tone: LOOSE_TONE,
+      tasks: loose.map((task) => ({
+        key: `loose:${task.id}`,
+        text: task.text,
+        done: task.done,
+        toggle: () => this.setLooseTaskDone(task, !task.done),
+      })),
+    });
+    return groups.filter((g) => g.tasks.length);
+  }
+
+  // The line under a group's name, drawn with a pen as far as the group is done
+  taskPenHtml() {
+    return `<svg class="task-pen" viewBox="0 0 400 8" preserveAspectRatio="none" aria-hidden="true"><path d="${PEN}"/><path class="is-done" d="${PEN}"/></svg>`;
+  }
+
+  // A group's progress: "1/3" at the right of its bar, and the pen's line under it
   setTaskGroupProgress(section, done, total) {
+    const pen = section.querySelector('.task-pen .is-done');
+    if (pen) pen.style.clipPath = `inset(-4px ${total ? 100 - (done / total) * 100 : 100}% -4px 0)`;
     const small = section.querySelector('.task-group-title small');
     small.className = 'task-group-progress';
     small.innerHTML = '<span class="task-group-count"></span>';
@@ -183,9 +307,10 @@ export class TodosFeature {
   looseTaskGroup(tasks) {
     const section = document.createElement('section');
     section.className = 'list-card task-group is-loose';
+    section.style.setProperty('--group-tone', LOOSE_TONE);
     const folded = this.foldedTaskGroups().has(LOOSE_GROUP);
     section.classList.toggle('is-folded', folded);
-    section.innerHTML = `<div class="task-group-title"><i class="fas fa-list-check"></i><span class="task-group-name"></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+    section.innerHTML = `<div class="task-group-title"><i class="fas fa-list-check"></i><span class="task-group-name"></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div>${this.taskPenHtml()}<div class="task-group-list"></div>`;
     const head = section.querySelector('.task-group-title');
     const toggle = section.querySelector('.task-group-toggle');
     const label = () => {
@@ -208,6 +333,7 @@ export class TodosFeature {
     tasks.forEach((task) => {
       const row = document.createElement('label');
       row.className = 'task-row';
+      row.dataset.task = `loose:${task.id}`;
       row.classList.toggle('is-done', task.done);
       row.innerHTML =
         '<input type="checkbox"><span></span><button type="button" class="task-row-remove"><i class="fas fa-xmark"></i></button>';
@@ -225,20 +351,22 @@ export class TodosFeature {
         this.updateTodosCount();
         this.renderTodosSections();
       });
-      check.addEventListener('change', async () => {
+      check.addEventListener('change', () => {
         row.classList.toggle('is-done', check.checked);
-        task.done = check.checked;
-        await this.saveLooseTasks();
-        this.updateTodosCount();
-        setTimeout(
-          () => this.renderTodosSections(),
-          check.checked && !this.showDoneTasks ? 450 : 0
-        );
+        this.setLooseTaskDone(task, check.checked);
       });
       list.appendChild(row);
     });
     list.appendChild(this.looseTaskAddRow());
     return section;
+  }
+
+  async setLooseTaskDone(task, done) {
+    task.done = done;
+    this.setFlowerDone(`loose:${task.id}`, done);
+    await this.saveLooseTasks();
+    this.updateTodosCount();
+    setTimeout(() => this.renderTodosSections(), done && !this.showDoneTasks ? 450 : 0);
   }
 
   // The last row of the tasks without a note: a task typed there and Enter adds it to them
@@ -502,6 +630,7 @@ export class TodosFeature {
   }
 
   setupTasksPage() {
+    this.setupTaskGarden();
     document.getElementById('newTaskBtn')?.addEventListener('click', () => this.openTaskDraft());
     this.showDoneTasksBtn?.addEventListener('click', () => {
       this.showDoneTasks = !this.showDoneTasks;
