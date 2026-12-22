@@ -574,24 +574,26 @@ export class DashboardFeature {
     legend.firstChild.textContent = i18n.t('summary.heatmapLess');
     legend.lastChild.textContent = i18n.t('summary.heatmapMore');
 
-    const months = document.createElement('div');
-    months.className = 'heatmap-months';
-    const weekdays = document.createElement('div');
-    weekdays.className = 'heatmap-weekdays';
+    // One grid for all of it, so nothing drifts at any width: a column for the day names, then a
+    // column per week; a row for the month names, then a row per weekday (Monday on top)
+    const map = document.createElement('div');
+    map.className = 'year-map';
+    map.style.setProperty('--weeks', weeks);
     [0, 2, 4].forEach((offset) => {
       const label = document.createElement('span');
-      label.style.gridRow = String(offset + 1);
+      label.className = 'year-weekday';
+      label.style.gridRow = String(offset + 2);
       label.textContent = new Date(2024, 0, 1 + offset).toLocaleDateString(locale, {
         weekday: 'short',
       });
-      weekdays.appendChild(label);
+      map.appendChild(label);
     });
-    const grid = document.createElement('div');
-    grid.className = 'heatmap-grid';
     for (let i = 0; i < weeks * 7; i++) {
       const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       const cell = document.createElement('span');
       cell.className = 'heatmap-day';
+      cell.style.gridColumn = String(Math.floor(i / 7) + 2);
+      cell.style.gridRow = String((i % 7) + 2);
       if (date > today) {
         cell.classList.add('is-outside');
       } else {
@@ -613,22 +615,16 @@ export class DashboardFeature {
         // A month's name over the week its first day is in (not over the first, cut-off week)
         if (date.getDate() === 1 && i >= 7 && i < (weeks - 2) * 7) {
           const label = document.createElement('span');
-          label.style.gridColumn = `${Math.floor(i / 7) + 1} / span 4`;
+          label.className = 'year-month';
+          label.style.gridColumn = `${Math.floor(i / 7) + 2} / span 4`;
           label.textContent = date.toLocaleDateString(locale, { month: 'short' });
-          months.appendChild(label);
+          map.appendChild(label);
         }
       }
-      grid.appendChild(cell);
+      map.appendChild(cell);
     }
     facts.textContent = i18n.t('dashboard.lastTwelveMonths');
     head.append(title, facts, legend);
-    const body = document.createElement('div');
-    body.className = 'heatmap-body';
-    body.append(weekdays, grid);
-    const map = document.createElement('div');
-    map.className = 'summary-heatmap year-map';
-    map.style.setProperty('--weeks', weeks);
-    map.append(months, body);
     card.replaceChildren(head, map);
   }
 
