@@ -973,9 +973,9 @@
 
 /* ============ Routines ============
    A ring above the cards: the turns done of those open now. Each card: the routine's icon in
-   its color, its name and rhythm with when it comes next (or since when it waits), its last
-   seven turns as small beads, the run of turns done, and a round button that ticks the open
-   turn off. A waiting card has a thin line of its color at the left; a done one is quieter. */
+   its color, its name and rhythm with where it stands, its last two weeks (the days done in a
+   row on one strip, the open turn a round button that ticks it off), the run of turns done with
+   the longest one, and the success rate with its ring. A line of its color is at the left. */
 .routines-summary {
   display: flex;
   align-items: center;
@@ -1035,14 +1035,47 @@
   font-size: var(--fs-md);
 }
 
+/* The columns, the same for the line of names above the cards */
+#routinesList {
+  container-type: inline-size;
+  --routine-day: 28px;
+  --routine-days: 14;
+}
+
+.routine-head,
 .routine-card {
-  position: relative;
-  flex-wrap: nowrap;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--routine-day) * var(--routine-days)) 80px 84px;
+  align-items: center;
+  column-gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
 }
 
-.routine-card.is-due::before {
+.routine-head {
+  padding-block: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.routine-head .is-today {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.routine-head-streak {
+  text-align: center;
+}
+
+.routine-head-rate {
+  text-align: right;
+}
+
+.routine-card {
+  position: relative;
+}
+
+.routine-card::before {
   content: '';
   position: absolute;
   left: 0;
@@ -1054,7 +1087,6 @@
 }
 
 .routine-open {
-  flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -1102,128 +1134,201 @@
 
 .routine-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
+  gap: var(--space-2);
   color: var(--text-secondary);
   font-size: var(--fs-md);
-}
-
-.routine-card.is-due .routine-when {
-  color: var(--tone);
-  font-weight: 500;
-}
-
-/* The last seven turns, the newest at the right: done ones full, missed ones a faint ring of
-   the color, the open one ringed, those before the routine was made barely there */
-.routine-trail {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-/* A turn: a square (ticked in the routine's color when done, ringed when open, a faint ring when
-   missed or before the first turn) and its day under it, today's in bold */
-.routine-day {
-  min-width: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.routine-day-box {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  color: #fff;
-  font-size: 10px;
-}
-
-.routine-day.is-done .routine-day-box {
-  background: var(--tone);
-}
-
-.routine-day.is-missed .routine-day-box {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-muted) 55%, transparent);
-}
-
-.routine-day.is-open .routine-day-box {
-  box-shadow: inset 0 0 0 1.5px var(--tone);
-}
-
-.routine-day.is-none .routine-day-box {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-muted) 25%, transparent);
-}
-
-.routine-day-label {
-  min-height: 12px;
-  color: var(--text-muted);
-  font-size: 10px;
-  line-height: 12px;
   white-space: nowrap;
 }
 
-.routine-day.is-today .routine-day-label {
-  color: var(--text-strong);
-  font-weight: 600;
+.routine-rhythm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* The success rate: the share over its word */
-.routine-rate {
-  width: 48px;
+.routine-when {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
   color: var(--text-muted);
-  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.routine-when.is-toned {
+  color: var(--tone);
+}
+
+/* The last days, today at the right; a narrow page cuts the older ones off at the left */
+.routine-days {
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.routine-days-grid {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(14, var(--routine-day));
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.routine-card .routine-days-grid {
+  height: 34px;
+}
+
+.routine-card .routine-days-grid > * {
+  grid-row: 1;
+}
+
+/* Days done in a row: one strip under their ticks, the run going on darker */
+.routine-strip {
+  justify-self: stretch;
+  height: 22px;
+  margin: 0 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+
+.routine-strip.is-live {
+  background: color-mix(in srgb, var(--tone) 27%, transparent);
+}
+
+.routine-day {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+  font-size: 11px;
+}
+
+/* A dot: no turn that day; a ring: missed (in the color when partly done, larger when to come) */
+.routine-day:not(.is-done)::before {
+  content: '';
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+.routine-day.is-missed::before,
+.routine-day.is-part::before,
+.routine-day.is-open::before {
+  width: 11px;
+  height: 11px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+.routine-day.is-part::before,
+.routine-day.is-open::before {
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+
+.routine-day.is-next::before {
+  width: 26px;
+  height: 26px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 35%, transparent);
+}
+
+/* The success rate and its ring */
+.routine-rate {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .routine-rate b {
   color: var(--text-strong);
   font-size: var(--fs-base);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.routine-streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 40px;
+.routine-rate svg {
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.routine-rate circle {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 4;
+}
+
+.routine-rate circle:first-child {
+  stroke-opacity: 0.16;
+}
+
+.routine-rate circle:last-child {
+  stroke-linecap: round;
+}
+
+.routine-rate.is-empty circle:last-child {
+  display: none;
+}
+
+/* The run going on over the longest one */
+.routine-streak {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.routine-streak i {
+  margin-right: 6px;
   color: var(--tone-red);
   font-size: var(--fs-md);
 }
 
 .routine-streak b {
   color: var(--text-strong);
-  font-weight: 700;
+  font-size: var(--fs-base);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.routine-streak.is-zero {
-  opacity: 0.4;
+.routine-streak small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.routine-streak.is-record small {
+  color: var(--accent-text, var(--accent-color));
+  font-family: var(--font-hand);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.routine-streak.is-zero i {
+  color: var(--text-muted);
+  opacity: 0.6;
 }
 
 .routine-check {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
+  position: relative;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tone) 45%, transparent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--tone);
   color: transparent;
-  font-size: 14px;
+  font-size: 11px;
   cursor: pointer;
   transition: var(--transition-fast);
 }
 
-.routine-check:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
+.routine-check:hover {
+  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
   color: color-mix(in srgb, var(--tone) 70%, transparent);
 }
 
@@ -1238,9 +1343,14 @@
   color: #fff;
 }
 
-.routine-check:disabled {
-  opacity: 0.35;
-  cursor: default;
+/* Done on an earlier day (the next turn is still to come): a tick of the strip like the others */
+.routine-check.is-on.is-past {
+  background: none;
+  color: var(--tone);
+}
+
+.routine-check.is-on.is-past:hover {
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
 }
 
 .routine-check.is-popping {
@@ -1253,12 +1363,14 @@
   }
 }
 
-.routine-card.is-done .routine-name,
 .routine-card.is-paused .routine-name {
   color: var(--text-secondary);
 }
 
-.routine-card.is-paused .routine-icon {
+.routine-card.is-paused::before,
+.routine-card.is-paused .routine-icon,
+.routine-card.is-paused .routine-days,
+.routine-card.is-paused .routine-rate svg {
   filter: grayscale(1);
   opacity: 0.6;
 }
@@ -1269,9 +1381,28 @@
   }
 }
 
-/* Narrow: the last turns go, the rest stays on one line */
-@media (max-width: 720px) {
-  .routine-trail {
+/* Narrow: only the last week and the rate without its ring; narrower still, without the rate */
+@container (max-width: 800px) {
+  .routine-head,
+  .routine-card {
+    --routine-days: 7;
+    grid-template-columns: minmax(0, 1fr) calc(var(--routine-day) * var(--routine-days)) 64px 44px;
+    column-gap: var(--space-3);
+  }
+
+  .routine-rate svg {
+    display: none;
+  }
+}
+
+@container (max-width: 540px) {
+  .routine-head,
+  .routine-card {
+    grid-template-columns: minmax(0, 1fr) calc(var(--routine-day) * var(--routine-days)) 64px;
+  }
+
+  .routine-head-rate,
+  .routine-rate {
     display: none;
   }
 }

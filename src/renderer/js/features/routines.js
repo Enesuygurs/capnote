@@ -1,7 +1,8 @@
 // Routines: what is done again and again (a walk every day, the plants every three days, a pill
 // every eight hours). Each one has its rhythm (every day, some days of the week, a day of the
 // month, every few days or every few hours) and a time. Its turn is open from that time until the
-// next one: its card ticks the turn off, counts the turns done in a row and shows the last seven.
+// next one: its card ticks the turn off, counts the turns done in a row and shows the last two
+// weeks, the days done in a row joined into one strip.
 // When a turn comes, a notification says so (with the reminder sound) if the routine asks for one.
 
 import { i18n } from '../i18n.js';
@@ -31,8 +32,11 @@ export const ROUTINE_ICONS = [
   'fa-heart',
 ];
 export const ROUTINE_TONES = ['teal', 'sky', 'blue', 'violet', 'rose', 'amber', 'green', 'slate'];
-// The last turns a card shows
+// The last turns the overview shows
 const TRAIL = 7;
+// The days a card shows, today the last, and how many of them a narrow page keeps
+const CARD_DAYS = 14;
+const CARD_DAYS_NARROW = 7;
 // The turns the success rate looks at
 const RATE_TURNS = 30;
 
@@ -331,6 +335,52 @@ export class RoutinesFeature {
     };
   }
 
+  // What a card shows of the past: the longest run of turns done, and the last days (oldest
+  // first), each 'done', 'missed', 'part' (some of the day's turns done), 'open' (its turn waits),
+  // 'next' (its turn is still to come) or 'off' (no turn that counts)
+  routineHistory(r, state, now = new Date()) {
+    const today = dayStart(now);
+    const days = Array.from({ length: CARD_DAYS }, (_, i) => ({
+      date: addDays(today, i - CARD_DAYS + 1),
+      turns: [],
+    }));
+    const byDay = new Map(days.map((d) => [d.date.getTime(), d]));
+    const created = new Date(r.createdAt);
+    const done = r.done.map((iso) => Date.parse(iso)).sort((a, b) => a - b);
+    let best = 0;
+    let run = 0;
+    let turn = state.last;
+    let end = state.next;
+    while (end && done.length && done[done.length - 1] >= end.getTime()) done.pop();
+    for (let i = 0; turn && i < 1000; i++) {
+      if (end && end <= created) break;
+      if (turn < days[0].date && !done.length) break;
+      let made = false;
+      while (done.length && done[done.length - 1] >= turn.getTime()) {
+        done.pop();
+        made = true;
+      }
+      const waits = !made && i === 0 && !!state.current;
+      const missed = !made && !waits && this.routineOwnsTurn(r, turn);
+      if (made) best = Math.max(best, ++run);
+      else if (missed) run = 0;
+      const day = byDay.get(dayStart(turn).getTime());
+      if (day && (made || missed || (waits && !r.paused)))
+        day.turns.push(made ? 'done' : waits ? 'open' : 'missed');
+      end = turn;
+      turn = this.routinePrevTurn(r, turn);
+    }
+    days.forEach((day) => {
+      const has = (s) => day.turns.includes(s);
+      if (has('done')) day.status = has('missed') ? 'part' : 'done';
+      else day.status = has('missed') ? 'missed' : has('open') ? 'open' : 'off';
+    });
+    const last = days[days.length - 1];
+    if (last.status === 'off' && !r.paused && state.next && state.next < addDays(today, 1))
+      last.status = 'next';
+    return { best: Math.max(best, state.streak), days };
+  }
+
   // A turn is waiting: begun, not done, the routine not paused
   routineIsDue(r, now = new Date()) {
     if (r.paused) return false;
@@ -415,7 +465,10 @@ export class RoutinesFeature {
     const box = document.getElementById('routinesList');
     if (!box) return;
     const now = new Date();
-    const items = this.routines.map((r) => ({ r, state: this.routineState(r, now) }));
+    const items = this.routines.map((r) => {
+      const state = this.routineState(r, now);
+      return { r, state, history: this.routineHistory(r, state, now) };
+    });
     // Waiting first (the oldest turn first), then those to come, those done, the paused ones
     const rank = ({ r, state }) => (r.paused ? 3 : !state.current ? 1 : state.done ? 2 : 0);
     items.sort(
@@ -434,6 +487,7 @@ export class RoutinesFeature {
       box.querySelector('small').textContent = i18n.t('routines.emptyHint');
       return;
     }
+    box.appendChild(this.routineHead(items[0].history.days));
     items.forEach((item) => box.appendChild(this.routineCard(item, now)));
   }
 
@@ -465,7 +519,7 @@ export class RoutinesFeature {
     else if (done === plan.length) title = i18n.t('routines.allDone');
     else title = i18n.t('routines.laterToday', { count: plan.length - done });
     bar.querySelector('.routines-summary-title').textContent = title;
-    const best = Math.max(0, ...items.map(({ state }) => state.streak));
+    const best = Math.max(0, ...items.map(({ history }) => history.best));
     const parts = [];
     if (upcoming)
       parts.push(
@@ -478,12 +532,30 @@ export class RoutinesFeature {
     bar.querySelector('.routines-summary-text').textContent = parts.join(' · ');
   }
 
-  routineCard({ r, state }, now) {
+  // The line above the cards: what each column is, a day's name over its column
+  routineHead(days) {
+    const head = document.createElement('div');
+    head.className = 'routine-head';
+    head.setAttribute('aria-hidden', 'true');
+    head.innerHTML =
+      '<span></span><span class="routine-days"><span class="routine-days-grid"></span></span><span class="routine-head-streak"></span><span class="routine-head-rate"></span>';
+    head.firstChild.textContent = i18n.t('routines.columnRoutine');
+    head.querySelector('.routine-head-streak').textContent = i18n.t('routines.columnStreak');
+    head.querySelector('.routine-head-rate').textContent = i18n.t('routines.columnRate');
+    const locale = this.getLocale();
+    days.forEach(({ date }, i) => {
+      const name = document.createElement('span');
+      name.textContent = date.toLocaleDateString(locale, { weekday: 'short' }).slice(0, 3);
+      name.classList.toggle('is-today', i === days.length - 1);
+      head.querySelector('.routine-days-grid').appendChild(name);
+    });
+    return head;
+  }
+
+  routineCard({ r, state, history }, now) {
     const card = document.createElement('div');
     const due = !r.paused && !!state.current && !state.done;
     card.className = `list-card routine-card tone-${r.tone}`;
-    card.classList.toggle('is-due', due);
-    card.classList.toggle('is-done', !r.paused && state.done);
     card.classList.toggle('is-paused', r.paused);
     card.dataset.routineId = r.id;
     card.innerHTML = `
@@ -494,66 +566,35 @@ export class RoutinesFeature {
           <span class="routine-meta"><span class="routine-rhythm"></span><span class="routine-when"></span></span>
         </span>
       </button>
-      <span class="routine-trail" aria-hidden="true"></span>
-      <span class="routine-streak"><i class="fas fa-fire"></i><b></b></span>
-      <span class="routine-rate"><b></b><span></span></span>
-      <button type="button" class="routine-check"><i class="fas fa-check"></i></button>`;
+      <span class="routine-days"><span class="routine-days-grid"></span></span>
+      <span class="routine-streak"><span><i class="fas fa-fire"></i><b></b></span><small></small></span>
+      <span class="routine-rate"><b></b><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14"/><circle cx="17" cy="17" r="14" pathLength="100"/></svg></span>`;
     card.querySelector('.routine-icon i').classList.add(r.icon);
     card.querySelector('.routine-name').textContent = r.name;
-    card.querySelector('.routine-rhythm').textContent = this.routineRhythmText(r);
-    const when = card.querySelector('.routine-when');
-    if (r.paused) when.textContent = i18n.t('routines.paused');
-    else if (due)
-      when.textContent = i18n.t('routines.dueSince', {
-        when: this.routineWhenText(state.current, now),
-      });
-    else if (state.next)
-      when.textContent = i18n.t('routines.nextAt', { when: this.routineWhenText(state.next, now) });
-    // The last turns, oldest first: a square each (ticked when done, ringed when open), with its
-    // day under it (its time for a routine of every few hours); turns before the first have no day
-    const trail = card.querySelector('.routine-trail');
-    const turns = [];
-    let t = state.last;
-    while (t && turns.length < state.trail.length) {
-      turns.unshift(t);
-      t = this.routinePrevTurn(r, t);
-    }
-    const locale = this.getLocale();
-    const today = dayStart(now).getTime();
-    state.trail.forEach((s, i) => {
-      const turn = turns[i - (state.trail.length - turns.length)];
-      const day = document.createElement('span');
-      // A paused routine has no turn open
-      day.className = `routine-day is-${r.paused && s === 'open' ? 'none' : s}`;
-      day.classList.toggle('is-today', !!turn && dayStart(turn).getTime() === today);
-      day.innerHTML =
-        '<span class="routine-day-box"></span><span class="routine-day-label"></span>';
-      if (s === 'done') day.firstChild.innerHTML = '<i class="fas fa-check"></i>';
-      if (turn)
-        day.lastChild.textContent =
-          r.kind === 'hours'
-            ? turn.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
-            : turn.toLocaleDateString(locale, { weekday: 'short' }).slice(0, 3);
-      trail.appendChild(day);
-    });
-    // The share of the last turns done, beside the streak
-    const rate = card.querySelector('.routine-rate');
-    rate.querySelector('b').textContent =
-      state.rate === null ? '–' : i18n.t('routines.ratePercent', { count: state.rate });
-    rate.querySelector('span').textContent = i18n.t('routines.rateLabel');
-    rate.title = state.rate === null ? '' : i18n.t('routines.rate', { count: state.rate });
+    const rhythm = card.querySelector('.routine-rhythm');
+    rhythm.textContent = this.routineRhythmText(r);
+    rhythm.title = rhythm.textContent;
+    this.fillRoutineWhen(card.querySelector('.routine-when'), r, state, now);
+    this.fillRoutineDays(card.querySelector('.routine-days-grid'), r, state, history.days, now);
+    // The run going on, and the longest one under it (or that this is the longest)
     const streak = card.querySelector('.routine-streak');
     streak.querySelector('b').textContent = String(state.streak);
     streak.title = i18n.t('routines.streak', { count: state.streak });
     streak.classList.toggle('is-zero', !state.streak);
-    const check = card.querySelector('.routine-check');
-    check.disabled = r.paused || !state.current;
-    check.classList.toggle('is-on', state.done);
-    const label = i18n.t(state.done ? 'routines.undo' : 'routines.markDone');
-    check.title = label;
-    check.setAttribute('aria-label', label);
-    check.setAttribute('aria-pressed', String(state.done));
-    check.addEventListener('click', () => this.toggleRoutineDone(r.id));
+    const record = state.streak > 1 && state.streak >= history.best;
+    streak.classList.toggle('is-record', record);
+    if (history.best)
+      streak.querySelector('small').textContent = record
+        ? i18n.t('routines.bestNow')
+        : i18n.t('routines.best', { count: history.best });
+    // The share of the last turns done, with its ring
+    const rate = card.querySelector('.routine-rate');
+    rate.querySelector('b').textContent =
+      state.rate === null ? '–' : i18n.t('routines.ratePercent', { count: state.rate });
+    rate.title = state.rate === null ? '' : i18n.t('routines.rate', { count: state.rate });
+    rate.querySelector('circle:last-child').style.strokeDasharray = `${state.rate || 0} 100`;
+    rate.classList.toggle('is-empty', !state.rate);
+    card.classList.toggle('is-due', due);
     card
       .querySelector('.routine-open')
       .addEventListener('click', () => this.showRoutineModal(r.id));
@@ -562,6 +603,97 @@ export class RoutinesFeature {
       this.showRoutineMenu(r.id, e.clientX, e.clientY);
     });
     return card;
+  }
+
+  // Beside the rhythm, where the routine stands: done today, waiting (since when, if not since
+  // today) or the day of its next turn (the time too for one of every few hours)
+  fillRoutineWhen(el, r, state, now) {
+    const today = dayStart(now).getTime();
+    const isToday = (d) => !!d && dayStart(d).getTime() === today;
+    const dayOnly = (when) => when.replace(/ \S+$/, '');
+    const next = state.next ? this.routineWhenText(state.next, now) : '';
+    if (r.paused) {
+      el.textContent = i18n.t('routines.paused');
+      return;
+    }
+    if (state.current && !state.done) {
+      const since = this.routineWhenText(state.current, now);
+      el.textContent = isToday(state.current)
+        ? i18n.t('routines.due')
+        : i18n.t('routines.dueSince', { when: dayOnly(since) });
+      el.title = i18n.t('routines.dueSince', { when: since });
+      el.classList.add('is-toned');
+      return;
+    }
+    if (next) el.title = i18n.t('routines.nextAt', { when: next });
+    if (state.done && isToday(state.current) && r.kind !== 'hours') {
+      el.textContent = i18n.t('routines.doneToday');
+      el.classList.add('is-toned');
+    } else if (state.next) {
+      el.textContent = r.kind === 'hours' ? next : dayOnly(next);
+    }
+  }
+
+  // The last days: the days done in a row on one strip (over the days without a turn too), the
+  // run going on darker; the open turn is a round button on its own day, or on today's when that
+  // day is long past or the routine has several turns a day
+  fillRoutineDays(grid, r, state, days, now) {
+    const locale = this.getLocale();
+    const lastDay = days.length - 1;
+    let at = -1;
+    if (state.current && !r.paused) {
+      const back = Math.round((dayStart(now) - dayStart(state.current)) / DAY);
+      at = r.kind === 'hours' || back >= CARD_DAYS_NARROW ? lastDay : lastDay - back;
+    }
+    const statuses = days.map(({ status }, i) =>
+      i === at ? (state.done ? 'done' : 'open') : status
+    );
+    const strips = [];
+    let strip = null;
+    statuses.forEach((s, i) => {
+      if (s === 'done') {
+        if (!strip) strips.push((strip = { from: i, to: i }));
+        strip.to = i;
+      } else if (s === 'missed' || s === 'part') strip = null;
+    });
+    strips.forEach((item) => {
+      const el = document.createElement('span');
+      el.className = 'routine-strip';
+      el.classList.toggle('is-live', item === strip);
+      el.style.gridColumn = `${item.from + 1} / ${item.to + 2}`;
+      grid.appendChild(el);
+    });
+    statuses.forEach((s, i) => {
+      const day = document.createElement(i === at ? 'button' : 'span');
+      day.style.gridColumn = String(i + 1);
+      const date = days[i].date.toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      });
+      if (i === at) {
+        day.type = 'button';
+        day.className = 'routine-check';
+        day.classList.toggle('is-on', state.done);
+        day.classList.toggle('is-past', i !== lastDay);
+        day.innerHTML = '<i class="fas fa-check"></i>';
+        const label = i18n.t(state.done ? 'routines.undo' : 'routines.markDone');
+        day.title = `${label} · ${this.routineWhenText(state.current, now)}`;
+        day.setAttribute('aria-label', label);
+        day.setAttribute('aria-pressed', String(state.done));
+        day.addEventListener('click', () => this.toggleRoutineDone(r.id));
+      } else {
+        day.className = `routine-day is-${s}`;
+        day.title =
+          s === 'off'
+            ? date
+            : s === 'next'
+              ? i18n.t('routines.nextAt', { when: this.routineWhenText(state.next, now) })
+              : `${date} · ${i18n.t(`routines.day.${s}`)}`;
+        if (s === 'done') day.innerHTML = '<i class="fas fa-check"></i>';
+      }
+      grid.appendChild(day);
+    });
   }
 
   // Right-click on a card: edit, pause or go on, delete
