@@ -181,6 +181,8 @@
   width: 28px;
   height: 28px;
   flex-shrink: 0;
+  /* Its middle over the middle of the tasks' boxes (15px) under it */
+  margin-left: calc((15px - 28px) / 2);
   display: grid;
   place-items: center;
   border-radius: 8px;

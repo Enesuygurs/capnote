@@ -461,7 +461,8 @@ export class NoteListFeature {
   }
 
   // One sidebar entry for a note, used by the root list and inside folders.
-  // The icon shows a locked note; a heart on the right marks a favorite (pinned notes have their
+  // The icon shows a locked note, a file note's file, else the note's own icon in its color (a pin
+  // for a pinned note without one); a heart on the right marks a favorite (pinned notes have their
   // own section, so they need no pin).
   createNoteItem(note, inFolder = false) {
     const div = document.createElement('div');
@@ -498,12 +499,16 @@ export class NoteListFeature {
           : 'fas fa-lock tone-lock'
         : note.filePath
           ? this.fileNoteIcon(note)
-          : note.isPinned
-            ? 'fas fa-thumbtack tone-gold'
-            : 'far fa-file-lines';
+          : note.icon
+            ? this.noteIconClass(note)
+            : note.isPinned
+              ? 'fas fa-thumbtack tone-gold'
+              : 'far fa-file-lines';
+    const ownLook = !note.filePath && !(note.isLocked && !note.lockedByFolder);
     if (note.filePath) div.title = `${title}\n${note.filePath}`;
+    const iconColor = ownLook && this.noteColor(note);
     div.innerHTML = `
-            <i class="${icon} nav-icon"></i>
+            <i class="${icon} nav-icon"${iconColor ? ` style="color: ${iconColor}"` : ''}></i>
             <span class="nav-text note-item-title">${this.escapeHtml(title)}</span>
             ${note.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}
         `;
@@ -1154,6 +1159,7 @@ export class NoteListFeature {
             note,
             document.querySelector(`.note-item[data-note-id="${noteId}"]`)
           ),
+        look: () => this.openNoteLook(note),
         duplicate: () => this.duplicateNote(note),
         archive: () => this.setArchived([note], true),
         saveTemplate: () => this.saveNoteAsTemplate(note),

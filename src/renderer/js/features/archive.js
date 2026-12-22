@@ -193,7 +193,8 @@ export class ArchiveFeature {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'chip backlink';
-        chip.innerHTML = '<i class="fas fa-file-lines"></i><span></span>';
+        chip.innerHTML = '<i></i><span></span>';
+        this.paintNoteIcon(chip.querySelector('i'), note);
         chip.querySelector('span').textContent = this.displayTitle(note);
         chip.addEventListener('click', () => this.openNote(note));
         box.appendChild(chip);

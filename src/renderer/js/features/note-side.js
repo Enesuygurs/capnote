@@ -255,7 +255,9 @@ export class NoteSideFeature {
       row.type = 'button';
       row.className = 'note-side-link';
       row.title = i18n.t(back ? 'noteSide.linksHere' : 'noteSide.linksTo');
-      row.innerHTML = `<i class="fas ${back ? 'fa-reply' : 'fa-link'}"></i><span></span>`;
+      // The note's own icon in its color (a link, or a reply for a note linking here, without one)
+      row.innerHTML = '<i></i><span></span>';
+      this.paintNoteIcon(row.querySelector('i'), target, `fas ${back ? 'fa-reply' : 'fa-link'}`);
       row.querySelector('span').textContent = this.displayTitle(target);
       row.addEventListener('click', () => this.openLinkedNoteById(target.id));
       section.appendChild(row);

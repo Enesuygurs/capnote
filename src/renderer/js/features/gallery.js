@@ -59,7 +59,8 @@ export class GalleryFeature {
       open.type = 'button';
       open.className = 'gallery-note';
       open.title = i18n.t('gallery.openNote');
-      open.innerHTML = '<i class="far fa-file-lines"></i><span></span>';
+      open.innerHTML = '<i></i><span></span>';
+      this.paintNoteIcon(open.querySelector('i'), note, 'far fa-file-lines');
       open.querySelector('span').textContent = this.displayTitle(note);
       open.addEventListener('click', (e) => {
         e.stopPropagation();

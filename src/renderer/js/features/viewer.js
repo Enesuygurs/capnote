@@ -639,6 +639,12 @@ export class ViewerFeature {
       tag.textContent = i18n.t('nav.notes');
       crumb.append(tag, chevron());
     }
+    // The note's own icon in its color before its title
+    if (note.icon || note.color) {
+      const icon = document.createElement('i');
+      icon.className = 'viewer-crumb-icon';
+      crumb.append(this.paintNoteIcon(icon, note));
+    }
     const title = document.createElement('span');
     title.className = 'viewer-crumb-title';
     const locked = this.isNoteLockedForView?.(note);

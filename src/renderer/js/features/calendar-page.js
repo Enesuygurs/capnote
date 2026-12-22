@@ -188,8 +188,9 @@ export class CalendarPageFeature {
           const chip = document.createElement('span');
           chip.className = `cal-chip is-${row.kind}`;
           if (row.kind === 'note') {
-            const folder = row.note.folderId ? this.folderById?.(row.note.folderId) : null;
-            if (folder) chip.style.setProperty('--chip-tone', this.safeColor(folder.color));
+            // The note's own color, else its folder's
+            const tone = this.noteTone(row.note);
+            if (tone) chip.style.setProperty('--chip-tone', tone);
             chip.textContent = this.displayTitle(row.note);
           } else {
             chip.innerHTML = '<i class="fas fa-bell"></i><b></b><span></span>';
@@ -296,7 +297,8 @@ export class CalendarPageFeature {
       row.type = 'button';
       row.className = 'cal-day-row is-note';
       const folder = note.folderId ? this.folderById?.(note.folderId) : null;
-      if (folder) row.style.setProperty('--chip-tone', this.safeColor(folder.color));
+      const tone = this.noteTone(note);
+      if (tone) row.style.setProperty('--chip-tone', tone);
       row.innerHTML =
         '<span class="cal-day-mark"></span><span class="cal-day-text"><b></b><small></small></span><time></time>';
       row.querySelector('b').textContent = this.displayTitle(note);

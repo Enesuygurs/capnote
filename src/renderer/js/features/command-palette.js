@@ -187,7 +187,8 @@ export class CommandPaletteFeature {
     const side = document.createElement('span');
     side.className = 'palette-side';
     if (item.kind === 'note') {
-      icon.innerHTML = '<i class="fas fa-file-lines"></i>';
+      icon.innerHTML = '<i></i>';
+      this.paintNoteIcon(icon.firstChild, item.note);
       label.innerHTML = this.markSearch(this.displayTitle(item.note), term);
       const folder = item.note.folderId && this.folders.find((f) => f.id === item.note.folderId);
       if (folder) {
