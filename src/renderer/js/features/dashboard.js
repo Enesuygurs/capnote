@@ -532,7 +532,7 @@ export class DashboardFeature {
         .sort((a, b) => b[1] - a[1])
         .forEach(([id, count]) => {
           const folder = id ? this.folderById?.(id) : null;
-          const tone = folder?.color ? this.safeColor(folder.color) : null;
+          const tone = folder?.color ? this.toneColor(folder.color) : null;
           const share = count / touched.length;
           const part = document.createElement('i');
           part.style.flexGrow = count;
@@ -948,7 +948,7 @@ export class DashboardFeature {
         if (folder) {
           const place = document.createElement('span');
           place.className = 'flow-folder';
-          place.style.setProperty('--folder-tone', this.safeColor(folder.color));
+          place.style.setProperty('--folder-tone', this.toneColor(folder.color));
           place.textContent = this.folderDisplayName?.(folder) || folder.name;
           meta.appendChild(place);
         }

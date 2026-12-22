@@ -435,8 +435,9 @@ ol[style*='text-align: right'] li {
   background: linear-gradient(
     100deg,
     transparent 0,
-    color-mix(in srgb, var(--accent-color) 32%, transparent) 3px,
-    color-mix(in srgb, var(--accent-color) 25%, transparent) calc(100% - 4px),
+    color-mix(in srgb, var(--accent-color) calc(32% + var(--tint-lift)), transparent) 3px,
+    color-mix(in srgb, var(--accent-color) calc(25% + var(--tint-lift)), transparent)
+      calc(100% - 4px),
     transparent 100%
   );
   box-decoration-break: clone;
@@ -745,7 +746,7 @@ li.foldable.is-folded > ol,
 }
 
 :is(.checklist-item, .task-row)[data-priority] > input[type='checkbox'] {
-  background: color-mix(in srgb, var(--priority) 26%, transparent);
+  background: color-mix(in srgb, var(--priority) calc(26% + var(--tint-lift)), transparent);
   box-shadow: none;
 }
 
@@ -756,7 +757,7 @@ li.foldable.is-folded > ol,
 /* Under the pointer a flagged box keeps its priority's color, only a shade deeper (the app's
    own hover would turn it gray or to the accent) */
 :is(.checklist-item, .task-row)[data-priority] > input[type='checkbox']:not(:checked):hover {
-  background: color-mix(in srgb, var(--priority) 36%, transparent);
+  background: color-mix(in srgb, var(--priority) calc(36% + var(--tint-lift)), transparent);
 }
 
 :is(.checklist-item, .task-row)[data-priority] > input[type='checkbox']:checked:hover {

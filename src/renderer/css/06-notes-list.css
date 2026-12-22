@@ -125,11 +125,12 @@
 
 /* A note with a color, its own or its folder's: the field is in it */
 .note-item.is-renaming[style*='--rename-tone'] {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rename-tone) 25%, transparent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--rename-tone) calc(25% + var(--tint-lift)), transparent);
 }
 
 .note-item.is-renaming[style*='--rename-tone'] .note-rename-input::selection {
-  background: color-mix(in srgb, var(--rename-tone) 35%, transparent);
+  background: color-mix(in srgb, var(--rename-tone) calc(35% + var(--tint-lift)), transparent);
   color: var(--text-strong);
 }
 
@@ -209,11 +210,11 @@
 }
 
 .search-result:hover {
-  background: color-mix(in srgb, var(--row-tone) 10%, transparent);
+  background: color-mix(in srgb, var(--row-tone) calc(10% + var(--tint-lift)), transparent);
 }
 
 .search-result.active {
-  background: color-mix(in srgb, var(--row-tone) 20%, transparent);
+  background: color-mix(in srgb, var(--row-tone) calc(20% + var(--tint-lift)), transparent);
 }
 
 .search-result-icon {
@@ -300,7 +301,7 @@
 }
 
 .search-none-paper {
-  fill: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  fill: color-mix(in srgb, var(--accent-color) calc(12% + var(--tint-lift)), transparent);
   stroke: var(--accent-color);
 }
 

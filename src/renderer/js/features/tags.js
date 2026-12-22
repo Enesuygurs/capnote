@@ -404,7 +404,7 @@ export class TagsFeature {
         name.querySelector('small').textContent = count;
         if (folder?.color)
           [part, name].forEach((el) =>
-            el.style.setProperty('--part', this.safeColor(folder.color))
+            el.style.setProperty('--part', this.toneColor(folder.color))
           );
         bar.appendChild(part);
         names.appendChild(name);

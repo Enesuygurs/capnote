@@ -71,7 +71,7 @@ export class NoteLookFeature {
 
   // The note's own color (a safe value), or null
   noteColor(note) {
-    return note?.color ? this.safeColor(note.color) : null;
+    return note?.color ? this.toneColor(note.color) : null;
   }
 
   // A tint for the note: its own color, else its folder's, else null
@@ -79,7 +79,7 @@ export class NoteLookFeature {
     const own = this.noteColor(note);
     if (own) return own;
     const folder = note?.folderId ? this.folderById?.(note.folderId) : null;
-    return folder?.color ? this.safeColor(folder.color) : null;
+    return folder?.color ? this.toneColor(folder.color) : null;
   }
 
   // With the setting on, the accent inside the open note (read or edited) is the note's tint; a
@@ -216,7 +216,7 @@ export class NoteLookFeature {
   renderNoteLookDraft() {
     const modal = this.noteLookModal;
     const { icon, color } = this.noteLookDraft;
-    const safe = color ? this.safeColor(color) : null;
+    const safe = color ? this.toneColor(color) : null;
     const badge = modal.querySelector('.note-look-badge');
     badge.style.setProperty('--look', safe || 'var(--text-secondary)');
     badge.querySelector('i').className = iconClass(icon || DEFAULT_ICON);

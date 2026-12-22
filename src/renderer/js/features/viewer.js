@@ -653,7 +653,7 @@ export class ViewerFeature {
         tag.type = 'button';
         tag.className = 'viewer-crumb-folder';
         tag.addEventListener('click', () => this.showFolderPage(f));
-        tag.style.setProperty('--crumb-tone', this.safeColor(f.color));
+        tag.style.setProperty('--crumb-tone', this.toneColor(f.color));
         const dot = document.createElement('i');
         dot.className = 'viewer-crumb-dot';
         tag.append(dot, this.folderDisplayName?.(f) || f.name);
@@ -705,9 +705,9 @@ export class ViewerFeature {
       if (name) {
         const dot = document.createElement('i');
         dot.className = 'viewer-folder-dot';
-        dot.style.background = this.safeColor(folder.color);
+        dot.style.background = this.toneColor(folder.color);
         place.append(dot, name);
-        viewer?.style.setProperty('--folder-tone', this.safeColor(folder.color));
+        viewer?.style.setProperty('--folder-tone', this.toneColor(folder.color));
       } else viewer?.style.removeProperty('--folder-tone');
     }
     this.renderViewerGlow(note);

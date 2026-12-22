@@ -32,7 +32,7 @@ export class NoteShelfFeature {
       note,
       title: this.displayTitle(note),
       place: folder ? this.folderDisplayName(folder) : extra.place || '',
-      tone: folder?.color ? this.safeColor(folder.color) : PLAIN_TONE,
+      tone: folder?.color ? this.toneColor(folder.color) : PLAIN_TONE,
       words: note.wordCount || 0,
       edited: note.updatedAt || note.createdAt,
       tags: note.tags || [],

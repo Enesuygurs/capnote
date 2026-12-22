@@ -143,7 +143,7 @@ export class FolderLockFeature {
     const chosen = await this.askNewPassword({
       kind: 'folder',
       name: this.folderDisplayName(folder),
-      tone: this.safeColor(folder.color),
+      tone: this.toneColor(folder.color),
     });
     if (!chosen) return;
     const { password, hint } = chosen;
@@ -334,7 +334,7 @@ export class FolderLockFeature {
     const name = this.folderDisplayName(folder);
     this.folderLockTitle.textContent = name;
     this.folderLockScreen.querySelector('.viewer-crumb-folder span').textContent = name;
-    this.folderLockScreen.style.setProperty('--glow-tone', this.safeColor(folder.color));
+    this.folderLockScreen.style.setProperty('--glow-tone', this.toneColor(folder.color));
     this.folderLockBody.innerHTML = this.lockedNotePageHtml('folder');
     this.showScreen('folderLock');
     this.fitTitleLine(this.folderLockTitle);

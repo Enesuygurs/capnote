@@ -75,6 +75,8 @@ States that could be a border use something else:
 
 Cards and fields are translucent tints, so they are always one step from whatever they sit on, in both themes. A field inside a card is still `--field`.
 
+The dark theme is as vivid as the light one. A colored tint is written `color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent)`: `--tint-lift` is 0% in the light theme and 8% in the dark one (18% in the drawings), where a faint tint would be lost. A folder's or note's color is shown through `toneColor()` (`features/html.js`), never `safeColor()` alone: in the dark theme it lifts a dark color to a lightness that stands out, keeping its hue. The light at the top of a note is its color at 22% (plus the lift), fading out over 280px.
+
 A note (the viewer and the editor) is on `--note-paper`, a neutral off white (#f7f7f8 in the light theme, no warm or yellow cast; its header gray `--note-paper-header` #efeff1) rather than pure white, which tires the eyes when reading and writing; inside them `--surface` and `--note-header` take these values. Everything else keeps the white page. In the dark theme a note is the page.
 
 Shadows: `--panel-shadow` on the content panel, `--shadow-popover` on menus and toasts, `--shadow-modal` on dialogs. Nothing else has a shadow.

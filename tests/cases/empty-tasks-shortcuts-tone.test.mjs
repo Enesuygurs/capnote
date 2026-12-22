@@ -76,7 +76,11 @@ export async function run() {
   a.selectNote(a.notes.find((n) => n.id === 'nt'));
   a.colorModalFolderId = 'ft';
   a.applySelectedFolderColor('#ef4444');
-  result.tone = document.getElementById('noteViewer').style.getPropertyValue('--folder-tone');
+  // (the color as it is, then its lighter side for the dark theme)
+  result.tone = document
+    .getElementById('noteViewer')
+    .style.getPropertyValue('--folder-tone')
+    .match(/#[0-9a-f]{6}/i)?.[0];
   return result;
 }
 

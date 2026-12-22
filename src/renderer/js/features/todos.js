@@ -264,7 +264,7 @@ export class TodosFeature {
           place: folder
             ? this.folderDisplayName?.(folder) || folder.name
             : i18n.t('dashboard.weekNoFolder'),
-          placeTone: folder?.color ? this.safeColor(folder.color) : PLAIN_TONE,
+          placeTone: folder?.color ? this.toneColor(folder.color) : PLAIN_TONE,
           tone: this.noteTone(note) || PLAIN_TONE,
           tasks: this.tasksOfNote(note)
             .filter((t) => t.text || !t.done)

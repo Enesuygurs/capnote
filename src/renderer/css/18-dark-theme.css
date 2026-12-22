@@ -13,3 +13,8 @@
 [data-theme='dark'] .sidebar-tool[class*='tone-'] .nav-count {
   color: var(--chrome);
 }
+
+/* The drawings (the tasks' garden, the week's hills) take more color than a tint does */
+[data-theme='dark'] :is(.task-garden, .week-scene) {
+  --tint-lift: 18%;
+}

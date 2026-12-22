@@ -184,7 +184,7 @@ export class ArchiveFeature {
       folder,
       title: this.folderDisplayName(folder),
       place: i18n.t('archive.folders'),
-      tone: this.safeColor(folder.color),
+      tone: this.toneColor(folder.color),
       words: 0,
       tags: [],
       date: folder.archivedAt,

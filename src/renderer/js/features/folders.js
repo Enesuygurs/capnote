@@ -403,7 +403,7 @@ export class FoldersFeature {
     const container = document.createElement('div');
     container.className = 'folder-container';
     // The folder's color: its name's underline, its line and the dots of its notes
-    container.style.setProperty('--folder-tone', this.safeColor(folder.color));
+    container.style.setProperty('--folder-tone', this.toneColor(folder.color));
 
     const folderHeader = document.createElement('div');
     folderHeader.className = 'nav-item folder-item nav-expandable expanded';
@@ -419,7 +419,7 @@ export class FoldersFeature {
             ${
               lockedNow
                 ? '<i class="fas fa-lock nav-icon tone-lock" aria-hidden="true"></i>'
-                : `<i class="${this.folderIconClass(folder)} nav-icon" style="color: ${this.safeColor(folder.color)}"></i>`
+                : `<i class="${this.folderIconClass(folder)} nav-icon" style="color: ${this.toneColor(folder.color)}"></i>`
             }
             <span class="nav-text">${this.escapeHtml(this.folderDisplayName(folder))}</span>
             ${folder.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}

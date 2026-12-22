@@ -169,7 +169,7 @@ export class FolderPageFeature {
     if (!folder || !this.folderScreen) return;
     this.markFolderPageRow();
     const screen = this.folderScreen;
-    const tone = this.safeColor(folder.color);
+    const tone = this.toneColor(folder.color);
     screen.style.setProperty('--folder', tone);
     const title = screen.querySelector('.page-title');
     title.textContent = this.folderDisplayName(folder);
@@ -232,7 +232,7 @@ export class FolderPageFeature {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'folder-sub';
-        chip.style.setProperty('--folder', this.safeColor(child.color));
+        chip.style.setProperty('--folder', this.toneColor(child.color));
         chip.innerHTML = `<i class="${locked ? 'fas fa-lock' : this.folderIconClass(child)}"></i><span></span>`;
         chip.querySelector('span').textContent = this.folderDisplayName(child);
         if (!locked) chip.append(String(this.folderPageNotes(child.id).length));

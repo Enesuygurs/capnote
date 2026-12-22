@@ -184,9 +184,9 @@ export class PencilBoxFeature {
   // The draft's color in the window: its own, else its folder's, else none
   pencilTone() {
     const { color, parentId, mode } = this.lookDraft;
-    if (color) return this.safeColor(color);
+    if (color) return this.toneColor(color);
     const parent = mode === 'note' && parentId ? this.folderById(parentId) : null;
-    return parent?.color ? this.safeColor(parent.color) : null;
+    return parent?.color ? this.toneColor(parent.color) : null;
   }
 
   renderPencilBox() {

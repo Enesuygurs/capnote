@@ -117,15 +117,15 @@
 }
 
 [data-theme='dark'] .reminders-sea {
-  --sky-top: #263442;
-  --sky-low: #37332f;
-  --water-far: #2d5450;
-  --water-near: #23443f;
+  --sky-top: #1f4568;
+  --sky-low: #54402f;
+  --water-far: #23716a;
+  --water-near: #195a53;
   --water-text: #d9efea;
-  --shore: #3b6f66;
+  --shore: #2f8a7b;
   --tower: #d9d5cf;
-  --stripe: #b9566a;
-  --wood: #a08c7c;
+  --stripe: #e2526f;
+  --wood: #bd9472;
   --cloud: #8ea0b3;
   --beam: 0.38;
 }
@@ -294,7 +294,7 @@
   inset: 0;
   transform: rotate(-90deg);
   fill: none;
-  stroke: color-mix(in srgb, var(--group-tone) 18%, transparent);
+  stroke: color-mix(in srgb, var(--group-tone) calc(18% + var(--tint-lift)), transparent);
   stroke-width: 3.5;
 }
 
@@ -415,7 +415,7 @@
 }
 
 .reminder-check:hover {
-  background: color-mix(in srgb, var(--tone-green) 14%, transparent);
+  background: color-mix(in srgb, var(--tone-green) calc(14% + var(--tint-lift)), transparent);
   color: var(--tone-green);
 }
 
@@ -497,7 +497,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(13% + var(--tint-lift)), transparent);
   color: var(--tone);
   font-size: 13px;
 }
@@ -738,8 +738,8 @@
   margin-bottom: 14px;
   border-radius: var(--radius-lg);
   background: linear-gradient(
-    color-mix(in oklab, var(--tone-sky) 15%, var(--surface)),
-    color-mix(in oklab, var(--accent-color) 12%, var(--surface))
+    color-mix(in oklab, var(--tone-sky) calc(15% + var(--tint-lift)), var(--surface)),
+    color-mix(in oklab, var(--accent-color) calc(12% + var(--tint-lift)), var(--surface))
   );
   overflow: hidden;
 }
@@ -749,11 +749,11 @@
 }
 
 .garden-hill {
-  fill: color-mix(in oklab, var(--tone-violet) 16%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-violet) calc(16% + var(--tint-lift)), var(--surface));
 }
 
 .garden-soil {
-  fill: color-mix(in oklab, var(--tone-teal) 32%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-teal) calc(32% + var(--tint-lift)), var(--surface));
   pointer-events: none;
 }
 
@@ -1290,7 +1290,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   border-radius: 14px 9px 16px 10px / 11px 15px 9px 14px;
-  background: color-mix(in srgb, var(--tone) var(--ink), transparent);
+  background: color-mix(in srgb, var(--tone) calc(var(--ink) + 2 * var(--tint-lift)), transparent);
   transition: background var(--transition-fast);
 }
 
@@ -1396,7 +1396,7 @@
 }
 
 .tag-grid-more:hover {
-  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(10% + var(--tint-lift)), transparent);
 }
 
 .tag-detail {
@@ -1487,7 +1487,7 @@
 
 /* Under the pointer a row takes a little of its note's color, without the lines around it */
 .tag-note:hover {
-  background: color-mix(in srgb, var(--row-tone) 9%, transparent);
+  background: color-mix(in srgb, var(--row-tone) calc(9% + var(--tint-lift)), transparent);
 }
 
 .tag-note:hover::before,
@@ -1502,14 +1502,14 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--row-tone) 14%, transparent);
+  background: color-mix(in srgb, var(--row-tone) calc(14% + var(--tint-lift)), transparent);
   color: var(--row-tone);
   font-size: 13px;
   transition: background var(--transition-fast);
 }
 
 .tag-note:hover .tag-note-icon {
-  background: color-mix(in srgb, var(--row-tone) 24%, transparent);
+  background: color-mix(in srgb, var(--row-tone) calc(24% + var(--tint-lift)), transparent);
 }
 
 .tag-note-text {
@@ -1556,7 +1556,7 @@
   text-overflow: ellipsis;
   padding: 3px 9px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(12% + var(--tint-lift)), transparent);
   color: color-mix(in srgb, var(--tone) 85%, var(--text-strong));
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -1568,7 +1568,7 @@ button.tag-chip {
 }
 
 button.tag-chip:hover {
-  background: color-mix(in srgb, var(--tone) 20%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(20% + var(--tint-lift)), transparent);
 }
 
 .tag-chip.active {
@@ -1725,7 +1725,7 @@ button.tag-chip:hover {
 
 .graph-node:hover circle,
 .graph-node:focus-visible circle {
-  stroke: color-mix(in srgb, var(--accent-color) 35%, transparent);
+  stroke: color-mix(in srgb, var(--accent-color) calc(35% + var(--tint-lift)), transparent);
   stroke-width: 6;
 }
 
@@ -1812,13 +1812,13 @@ button.tag-chip:hover {
 }
 
 [data-theme='dark'] .note-shelf {
-  --wall-top: #26303f;
-  --wall-low: #332e2a;
-  --plank: #4a3d2c;
-  --plank-edge: #5e4e38;
+  --wall-top: #233c5c;
+  --wall-low: #46382b;
+  --plank: #684d2a;
+  --plank-edge: #856338;
   --plank-text: #dcc7a4;
-  --basket: #363d48;
-  --basket-line: #4a5361;
+  --basket: #37475f;
+  --basket-line: #506785;
   --spine: 32%;
   --spine-even: 42%;
 }
@@ -1829,7 +1829,8 @@ button.tag-chip:hover {
 }
 
 .note-shelf .garden-line.hand-line b {
-  border-bottom: 2px solid color-mix(in srgb, var(--group-tone) 45%, transparent);
+  border-bottom: 2px solid
+    color-mix(in srgb, var(--group-tone) calc(45% + var(--tint-lift)), transparent);
   color: color-mix(in srgb, var(--group-tone) 82%, var(--text-strong));
   cursor: pointer;
 }
@@ -1902,7 +1903,7 @@ button.tag-chip:hover {
 }
 
 .shelf-label:hover {
-  background: color-mix(in srgb, var(--group-tone) 16%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(16% + var(--tint-lift)), transparent);
 }
 
 .shelf-label.is-on {
@@ -1944,7 +1945,7 @@ button.tag-chip:hover {
   position: absolute;
   inset: 9px 0 auto;
   height: 2px;
-  background: color-mix(in srgb, var(--group-tone) 60%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(60% + var(--tint-lift)), transparent);
 }
 
 .shelf-book span {
@@ -1977,7 +1978,7 @@ button.tag-chip:hover {
   inset: 0 0 auto;
   height: 15px;
   border-radius: 5px 5px 0 0;
-  background: color-mix(in srgb, var(--group-tone) 48%, var(--surface));
+  background: color-mix(in srgb, var(--group-tone) calc(48% + var(--tint-lift)), var(--surface));
 }
 
 .shelf-box::after {
@@ -1988,7 +1989,7 @@ button.tag-chip:hover {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--group-tone) 60%, var(--surface));
+  background: color-mix(in srgb, var(--group-tone) calc(60% + var(--tint-lift)), var(--surface));
 }
 
 .shelf-box span {
@@ -2009,7 +2010,7 @@ button.tag-chip:hover {
 .shelf-book:hover,
 .shelf-box:hover,
 .shelf-sheet:hover {
-  background: color-mix(in srgb, var(--group-tone) 48%, var(--surface));
+  background: color-mix(in srgb, var(--group-tone) calc(48% + var(--tint-lift)), var(--surface));
 }
 
 .shelf-book.is-chosen,
@@ -2052,7 +2053,7 @@ button.tag-chip:hover {
   height: 112px;
   border-radius: 4px;
   clip-path: polygon(0 0, 68px 0, 100% 14px, 100% 100%, 0 100%);
-  background: color-mix(in srgb, var(--group-tone) 17%, var(--surface));
+  background: color-mix(in srgb, var(--group-tone) calc(17% + var(--tint-lift)), var(--surface));
   text-align: left;
   transform: rotate(var(--tilt));
 }
@@ -2065,7 +2066,7 @@ button.tag-chip:hover {
   width: 14px;
   height: 14px;
   border-radius: 0 0 0 3px;
-  background: color-mix(in srgb, var(--group-tone) 55%, var(--surface));
+  background: color-mix(in srgb, var(--group-tone) calc(55% + var(--tint-lift)), var(--surface));
 }
 
 .shelf-sheet span {
@@ -2087,7 +2088,7 @@ button.tag-chip:hover {
   width: 56px;
   height: 3px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--group-tone) 32%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(32% + var(--tint-lift)), transparent);
 }
 
 .shelf-sheet u + u {
@@ -2096,7 +2097,7 @@ button.tag-chip:hover {
 }
 
 .shelf-sheet.is-chosen {
-  background: color-mix(in srgb, var(--group-tone) 42%, var(--surface));
+  background: color-mix(in srgb, var(--group-tone) calc(42% + var(--tint-lift)), var(--surface));
 }
 
 /* The list and the chosen note */
@@ -2213,11 +2214,11 @@ button.tag-chip:hover {
 }
 
 .shelf-row:hover {
-  background: color-mix(in srgb, var(--group-tone) 7%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(7% + var(--tint-lift)), transparent);
 }
 
 .shelf-row.is-chosen {
-  background: color-mix(in srgb, var(--group-tone) 13%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(13% + var(--tint-lift)), transparent);
 }
 
 .shelf-row.is-chosen::before,
@@ -2249,7 +2250,7 @@ button.tag-chip:hover {
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--group-tone) 14%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(14% + var(--tint-lift)), transparent);
   color: var(--group-tone);
   font-size: 13px;
 }
@@ -2292,7 +2293,7 @@ button.tag-chip:hover {
   height: 30px;
   border: 0;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--group-tone) 14%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(14% + var(--tint-lift)), transparent);
   color: var(--group-tone);
   font-size: 12px;
   opacity: 0;
@@ -2336,7 +2337,7 @@ button.tag-chip:hover {
   max-width: 50%;
   padding: 2px 9px;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--group-tone) 13%, transparent);
+  background: color-mix(in srgb, var(--group-tone) calc(13% + var(--tint-lift)), transparent);
   overflow: hidden;
   text-overflow: ellipsis;
   color: color-mix(in srgb, var(--group-tone) 85%, var(--text-strong));
@@ -2723,11 +2724,11 @@ button.tag-chip:hover {
 }
 
 .thread-stitch:not(:disabled, .is-done):hover {
-  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(16% + var(--tint-lift)), transparent);
 }
 
 .thread-stitch:disabled {
-  border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+  border-color: color-mix(in srgb, var(--tone) calc(45% + var(--tint-lift)), transparent);
   cursor: default;
 }
 
@@ -2859,7 +2860,7 @@ button.tag-chip:hover {
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
   color: var(--tone);
   font-size: 15px;
 }
@@ -2886,7 +2887,7 @@ button.tag-chip:hover {
 }
 
 .routine-card:hover {
-  background: color-mix(in srgb, var(--tone) 7%, var(--card));
+  background: color-mix(in srgb, var(--tone) calc(7% + var(--tint-lift)), var(--card));
 }
 
 .routine-meta {
@@ -2944,7 +2945,7 @@ button.tag-chip:hover {
 }
 
 .routine-day.is-done {
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
   box-shadow: none;
   color: var(--tone);
   font-size: 10px;
@@ -2963,7 +2964,8 @@ button.tag-chip:hover {
 .routine-day.is-next {
   width: 24px;
   height: 24px;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tone) 40%, transparent);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--tone) calc(40% + var(--tint-lift)), transparent);
 }
 
 /* The success rate and its ring */
@@ -3048,7 +3050,7 @@ button.tag-chip:hover {
 }
 
 .routine-check:hover {
-  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), var(--surface));
   color: color-mix(in srgb, var(--tone) 70%, transparent);
 }
 
@@ -3067,12 +3069,12 @@ button.tag-chip:hover {
 .routine-check.is-on.is-past {
   width: 22px;
   height: 22px;
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
   color: var(--tone);
 }
 
 .routine-check.is-on.is-past:hover {
-  background: color-mix(in srgb, var(--tone) 30%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(30% + var(--tint-lift)), transparent);
 }
 
 .routine-check.is-popping {
@@ -3161,10 +3163,14 @@ button.tag-chip:hover {
 
 /* The chosen icon in the chosen color, as on the card */
 .routine-icon-choice[aria-checked='true'] {
-  background: color-mix(in srgb, var(--tone, var(--accent-color)) 16%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--tone, var(--accent-color)) calc(16% + var(--tint-lift)),
+    transparent
+  );
   color: var(--tone, var(--accent-color));
   box-shadow: inset 0 0 0 1.5px
-    color-mix(in srgb, var(--tone, var(--accent-color)) 45%, transparent);
+    color-mix(in srgb, var(--tone, var(--accent-color)) calc(45% + var(--tint-lift)), transparent);
 }
 
 .routine-tone-row {
@@ -3573,11 +3579,11 @@ button.tag-chip:hover {
 }
 
 .cal-grid.is-mood-view .cal-cell.has-mood {
-  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(16% + var(--tint-lift)), transparent);
 }
 
 .cal-grid.is-mood-view .cal-cell.has-mood:hover {
-  background: color-mix(in srgb, var(--tone) 24%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(24% + var(--tint-lift)), transparent);
 }
 
 .cal-grid.is-mood-view .cal-cell-bigmood {
@@ -3610,7 +3616,7 @@ button.tag-chip:hover {
   width: 13px;
   height: 9px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--tone-blue) 24%, transparent);
+  background: color-mix(in srgb, var(--tone-blue) calc(24% + var(--tint-lift)), transparent);
 }
 
 .cal-key.is-reminder::before {
@@ -3628,7 +3634,7 @@ button.tag-chip:hover {
 .cal-key.is-words::before {
   width: 16px;
   border-radius: 0;
-  background: color-mix(in oklab, var(--tone-teal) 60%, var(--surface));
+  background: color-mix(in oklab, var(--tone-teal) calc(60% + var(--tint-lift)), var(--surface));
   clip-path: polygon(0 100%, 22% 78%, 38% 22%, 50% 0, 62% 22%, 78% 78%, 100% 100%);
 }
 
@@ -3699,15 +3705,15 @@ button.tag-chip:hover {
 }
 
 .cal-hills .is-far {
-  fill: color-mix(in oklab, var(--tone-violet) 26%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-violet) calc(26% + var(--tint-lift)), var(--surface));
 }
 
 .cal-hills .is-mid {
-  fill: color-mix(in oklab, var(--tone-teal) 36%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-teal) calc(36% + var(--tint-lift)), var(--surface));
 }
 
 .cal-hills .is-near {
-  fill: color-mix(in oklab, var(--tone-teal) 60%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-teal) calc(60% + var(--tint-lift)), var(--surface));
 }
 
 .cal-sun {
@@ -3718,7 +3724,8 @@ button.tag-chip:hover {
   margin-left: -7px;
   border-radius: 50%;
   background: var(--accent-color);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 25%, transparent);
+  box-shadow: 0 0 0 4px
+    color-mix(in srgb, var(--accent-color) calc(25% + var(--tint-lift)), transparent);
 }
 
 .cal-grid.is-mood-view .cal-hills {
@@ -3782,7 +3789,7 @@ button.tag-chip:hover {
 /* The chosen day: light from above that fades before the hills, and its number filled */
 .cal-cell.is-selected {
   background: linear-gradient(
-    color-mix(in srgb, var(--accent-color) 20%, transparent),
+    color-mix(in srgb, var(--accent-color) calc(20% + var(--tint-lift)), transparent),
     transparent 75%
   );
 }
@@ -3880,7 +3887,7 @@ button.tag-chip:hover {
 .cal-chip mark {
   padding: 1px 4px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--chip-tone) 20%, var(--surface));
+  background: color-mix(in srgb, var(--chip-tone) calc(20% + var(--tint-lift)), var(--surface));
   color: color-mix(in srgb, var(--chip-tone) 65%, var(--text-strong));
   box-decoration-break: clone;
 }
@@ -3937,7 +3944,7 @@ button.tag-chip:hover {
   --pen: var(--tone-teal);
   background: linear-gradient(
     transparent 82%,
-    color-mix(in oklab, var(--pen) 48%, transparent) 82% 92%,
+    color-mix(in oklab, var(--pen) calc(48% + var(--tint-lift)), transparent) 82% 92%,
     transparent 92%
   );
   color: var(--pen);
@@ -4034,7 +4041,7 @@ button.tag-chip:hover {
   gap: 6px;
   padding: 3px 10px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
   color: color-mix(in srgb, var(--tone) 60%, var(--text-strong));
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -4059,8 +4066,8 @@ button.tag-chip:hover {
   --figure: var(--accent-color);
   padding-bottom: 2px;
   background: linear-gradient(
-      color-mix(in srgb, var(--figure) 45%, transparent),
-      color-mix(in srgb, var(--figure) 45%, transparent)
+      color-mix(in srgb, var(--figure) calc(45% + var(--tint-lift)), transparent),
+      color-mix(in srgb, var(--figure) calc(45% + var(--tint-lift)), transparent)
     )
     0 100% / 100% 2px no-repeat;
   color: color-mix(in srgb, var(--figure) 82%, var(--text-strong));

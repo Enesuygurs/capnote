@@ -44,12 +44,12 @@
 
 /* Finishing something (a reminder done) */
 .btn-tinted.btn-success {
-  background: color-mix(in srgb, var(--success-color) 14%, transparent);
+  background: color-mix(in srgb, var(--success-color) calc(14% + var(--tint-lift)), transparent);
   color: var(--success-color);
 }
 
 .btn-tinted.btn-success:hover {
-  background: color-mix(in srgb, var(--success-color) 22%, transparent);
+  background: color-mix(in srgb, var(--success-color) calc(22% + var(--tint-lift)), transparent);
 }
 
 .btn-secondary {
@@ -166,7 +166,7 @@
 /* A favorite keeps the heart's red (the same heart as in the sidebar and the menu) */
 .btn-icon.favorited,
 .btn-icon.favorited:hover {
-  background: color-mix(in srgb, var(--tone-heart) 26%, transparent);
+  background: color-mix(in srgb, var(--tone-heart) calc(26% + var(--tint-lift)), transparent);
   color: var(--tone-heart);
 }
 

@@ -35,7 +35,7 @@
   inset: 0 0 auto;
   height: 260px;
   background: linear-gradient(
-    color-mix(in srgb, var(--accent-color) 11%, transparent),
+    color-mix(in srgb, var(--accent-color) calc(11% + var(--tint-lift)), transparent),
     transparent
   );
   pointer-events: none;
@@ -326,8 +326,8 @@ body.settings-open .titlebar-crumb {
   background: linear-gradient(
     177deg,
     transparent 6%,
-    color-mix(in srgb, var(--accent-color) 42%, transparent) 9%,
-    color-mix(in srgb, var(--accent-color) 34%, transparent) 92%,
+    color-mix(in srgb, var(--accent-color) calc(42% + var(--tint-lift)), transparent) 9%,
+    color-mix(in srgb, var(--accent-color) calc(34% + var(--tint-lift)), transparent) 92%,
     transparent 95%
   );
   color: inherit;

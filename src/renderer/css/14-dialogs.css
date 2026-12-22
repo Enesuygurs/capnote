@@ -235,7 +235,7 @@
 }
 
 .palette-row.active {
-  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(14% + var(--tint-lift)), transparent);
 }
 
 .palette-icon {
@@ -266,7 +266,7 @@
 .palette-icon[data-page='todosNav'],
 .palette-icon[data-page='routinesNav'],
 .palette-icon[data-page='remindersNav'] {
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
   color: var(--tone);
 }
 
