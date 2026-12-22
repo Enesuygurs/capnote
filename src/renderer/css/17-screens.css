@@ -2386,15 +2386,15 @@ button.tag-chip:hover {
 .cal-page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 272px;
-  gap: var(--space-4);
-  align-items: start;
+  column-gap: var(--space-4);
+  align-content: start;
 }
 
 .cal-month {
   display: flex;
   flex-direction: column;
-  /* The page's height under its header, so the six weeks fit without scrolling */
-  height: max(560px, calc(100vh - 196px));
+  /* The page's height under its header and over the line below, so the weeks fit without scrolling */
+  height: max(520px, calc(100vh - 237px));
 }
 
 .cal-month-head {
@@ -2822,16 +2822,23 @@ button.tag-chip:hover {
   padding-top: var(--space-3);
 }
 
-/* The chosen day: its number large, its mood and weather, its figures, then what happened */
+/* The chosen day: its number large, its mood and weather, its figures, then what happened. As tall
+   as the month beside it; a day with more scrolls inside */
 .cal-day {
-  position: sticky;
-  top: 0;
+  grid-area: 1 / 2;
+  height: 0;
+  min-height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--card);
+}
+
+.cal-day > * {
+  flex-shrink: 0;
 }
 
 .cal-day-head {
@@ -3054,6 +3061,10 @@ button.cal-day-row:hover:not(:disabled) {
   }
 
   .cal-day {
-    position: static;
+    grid-area: auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    margin-top: var(--space-4);
   }
 }
