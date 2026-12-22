@@ -997,6 +997,7 @@
     "toggle": "Show or hide the side panel",
     "inNote": "In this note",
     "files": "Files",
+    "fileCount": "{count}",
     "links": "Links",
     "info": "Details",
     "created": "Created",

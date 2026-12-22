@@ -1136,6 +1136,26 @@
   overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
+  /* As wide as its text, for the line under it */
+  position: relative;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 8px;
+}
+
+/* A line under the title as if drawn with a pen, in the accent, a little longer than the text */
+.note-viewer #viewerTitle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: calc(8ch - 64px);
+  bottom: 0;
+  height: 10px;
+  background: var(--accent-color);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 6C80 2 170 4 260 5S360 3 398 6' stroke-width='2.4'/%3E%3Cpath d='M30 8.5C120 6 220 7 330 8' stroke-opacity='.45' stroke-width='1.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 /* The folder, the date and the edit time with a dot between them; the folder in a tag of its
@@ -2531,7 +2551,22 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   font-weight: 600;
 }
 
-/* A file: its type in a small box, its name and size */
+/* How many files, at the right of the section's title */
+.note-side-title:has(.note-side-count) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.note-side-count {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A file: its type's icon on a tint of its color, its name and size */
 .note-side-file,
 .note-side-link {
   display: flex;
@@ -2554,25 +2589,23 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   background: var(--tint-hover);
 }
 
-.note-side-file-ext {
+.note-side-file-icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 34px;
-  border-radius: 6px;
-  background: var(--card);
-  border: 1px solid var(--divider);
-  color: var(--text-muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tone, var(--text-muted)) 11%, transparent);
+  color: var(--tone, var(--text-muted));
+  font-size: 12px;
 }
 
 .note-side-file-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  line-height: 16px;
 }
 
 .note-side-file-name,
@@ -2591,7 +2624,7 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 .note-side-link i {
   flex: none;
   width: 14px;
-  color: var(--text-muted);
+  color: var(--accent-color);
   font-size: 11px;
   text-align: center;
 }

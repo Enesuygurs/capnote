@@ -997,6 +997,7 @@
     "toggle": "Yan paneli aç veya kapat",
     "inNote": "Bu notta",
     "files": "Ekler",
+    "fileCount": "{count} dosya",
     "links": "Bağlantılar",
     "info": "Bilgiler",
     "created": "Oluşturuldu",

@@ -208,16 +208,21 @@ export class NoteSideFeature {
     const files = note.isVersionPreview || !this.canAttachFiles(note) ? [] : this.noteFiles(note);
     if (!files.length) return null;
     const section = this.noteSideSection('files');
+    const count = document.createElement('span');
+    count.className = 'note-side-count';
+    count.textContent = i18n.t('noteSide.fileCount', { count: files.length });
+    section.querySelector('.note-side-title').appendChild(count);
     files.forEach((file) => {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'note-side-file';
       row.title = file.title;
-      const ext = (file.title.split('.').pop() || '').slice(0, 4).toUpperCase();
       row.innerHTML =
-        '<span class="note-side-file-ext"></span><span class="note-side-file-text">' +
+        '<span class="note-side-file-icon"><i></i></span><span class="note-side-file-text">' +
         '<span class="note-side-file-name"></span><small></small></span>';
-      row.querySelector('.note-side-file-ext').textContent = file.title.includes('.') ? ext : '';
+      const tone = this.noteFileTone(file.title);
+      if (tone) row.querySelector('.note-side-file-icon').classList.add(tone);
+      row.querySelector('i').className = this.noteFileIcon(file.title);
       row.querySelector('.note-side-file-name').textContent = file.title;
       row.querySelector('small').textContent = this.formatFileSize(file.size);
       row.addEventListener('click', () => this.openNoteFile(file));
@@ -255,9 +260,8 @@ export class NoteSideFeature {
       row.type = 'button';
       row.className = 'note-side-link';
       row.title = i18n.t(back ? 'noteSide.linksHere' : 'noteSide.linksTo');
-      // The note's own icon in its color (a link, or a reply for a note linking here, without one)
-      row.innerHTML = '<i></i><span></span>';
-      this.paintNoteIcon(row.querySelector('i'), target, `fas ${back ? 'fa-reply' : 'fa-link'}`);
+      // An arrow out to a note this one links to, an arrow in from a note linking here
+      row.innerHTML = `<i class="fas ${back ? 'fa-arrow-left' : 'fa-arrow-right'}"></i><span></span>`;
       row.querySelector('span').textContent = this.displayTitle(target);
       row.addEventListener('click', () => this.openLinkedNoteById(target.id));
       section.appendChild(row);
