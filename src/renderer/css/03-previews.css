@@ -421,6 +421,48 @@ ol[style*='text-align: right'] li {
   font-size: 23px;
 }
 
+/* Words written by hand at the end of a line ("— until Friday") */
+.hand-text {
+  color: var(--tone-sky);
+  font-family: var(--font-hand);
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Words gone over with a highlighter: its stroke fades at both ends */
+.hand-mark {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: linear-gradient(
+    100deg,
+    transparent 0,
+    color-mix(in srgb, var(--accent-color) 32%, transparent) 3px,
+    color-mix(in srgb, var(--accent-color) 25%, transparent) calc(100% - 4px),
+    transparent 100%
+  );
+  box-decoration-break: clone;
+}
+
+/* A heading's handwritten number, counted down the note */
+:is(.formatted-content, .rich-editor, .markdown-preview) {
+  counter-reset: hand-number;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) .hand-number {
+  counter-increment: hand-number;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) .hand-number::before {
+  content: counter(hand-number);
+  margin-right: 12px;
+  color: var(--accent-text);
+  font-family: var(--font-hand);
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1;
+}
+
 /* Who said it, under the quote */
 .quote-author {
   display: block;

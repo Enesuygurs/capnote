@@ -327,7 +327,7 @@ export class CalendarPageFeature {
       ? [
           ['fa-file-lines', 'calendarPage.factNotes', entry.notes.length + entry.edited.length],
           ['fa-pen-nib', 'calendarPage.factWords', entry.words],
-          ['fa-repeat', 'calendarPage.factRoutines', entry.routines.length],
+          ['fa-rotate', 'calendarPage.factRoutines', entry.routines.length],
         ]
       : [];
     counts.forEach(([icon, key, count]) => {

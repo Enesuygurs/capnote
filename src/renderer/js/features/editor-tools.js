@@ -82,6 +82,113 @@ export class EditorToolsFeature {
     this.trackContentChanges();
   }
 
+  // A heading with a handwritten number before it (1, 2, 3 down the note, counted by the page); a
+  // line that is not a heading becomes one. Again on the same heading takes the number away.
+  toggleHeadingNumber() {
+    this.restoreEditorSelection();
+    this.richEditor.focus();
+    this.ensureEditorLine();
+    if (!this.caretHeading()) this.applyBlockStyle('h2');
+    const line = this.styledLine();
+    if (!line || !/^H[1-6]$/.test(line.tagName)) return;
+    line.classList.toggle('hand-number');
+    if (!line.classList.length) line.removeAttribute('class');
+    this.trackContentChanges();
+  }
+
+  // Words of a line: handwritten ("hand-text") or gone over with a highlighter ("hand-mark"). The
+  // selected text takes it, or loses it when it has it. With nothing selected the handwriting
+  // starts at the caret after a dash (and ends, at its end), the highlighter takes the word there.
+  toggleHandSpan(className) {
+    this.restoreEditorSelection();
+    this.richEditor.focus();
+    this.ensureEditorLine();
+    const sel = window.getSelection();
+    let range = this.caretRange();
+    if (!range) return;
+    const elementOf = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+    if (elementOf(range.startContainer).closest('pre, code')) return;
+    const span = elementOf(range.startContainer).closest(`span.${className}`);
+
+    if (range.collapsed && className === 'hand-text') {
+      if (!span) {
+        const text = document.createElement('span');
+        text.className = className;
+        text.textContent = '—\u00a0';
+        const before = document.createRange();
+        before.selectNodeContents(this.topBlockOf(range.startContainer) || this.richEditor);
+        before.setEnd(range.startContainer, range.startOffset);
+        const gap = /\S$/.test(before.toString()) ? ' ' : '';
+        range.insertNode(text);
+        if (gap) text.before(gap);
+        if (text.nextSibling?.nodeName === 'BR' && !text.nextSibling.nextSibling) {
+          text.nextSibling.remove();
+        }
+        this.placeCaret(text.firstChild, text.firstChild.length);
+        this.trackContentChanges();
+        return;
+      }
+      const rest = document.createRange();
+      rest.selectNodeContents(span);
+      rest.setStart(range.endContainer, range.endOffset);
+      if (!rest.toString()) {
+        const out = document.createTextNode('\u00a0');
+        span.after(out);
+        this.placeCaret(out, 1);
+        this.trackContentChanges();
+        return;
+      }
+    }
+    if (range.collapsed && !span) {
+      sel.modify('move', 'forward', 'character');
+      sel.modify('move', 'backward', 'word');
+      sel.modify('extend', 'forward', 'word');
+      while (/\s$/.test(sel.toString())) sel.modify('extend', 'backward', 'character');
+      range = this.caretRange();
+      if (!range || range.collapsed) return;
+    }
+    const inside = [...this.richEditor.querySelectorAll(`span.${className}`)].filter(
+      (el) =>
+        el === span || (!range.collapsed && range.intersectsNode(el) && this.holdsText(range, el))
+    );
+    if (!inside.length) {
+      this.styleSelectedText(null, null, className);
+      return;
+    }
+    const { startContainer, startOffset, endContainer, endOffset } = range;
+    inside.forEach((el) => el.replaceWith(...el.childNodes));
+    if (startContainer.isConnected && endContainer.isConnected) {
+      sel.setBaseAndExtent(startContainer, startOffset, endContainer, endOffset);
+    }
+    this.trackContentChanges();
+  }
+
+  // Whether the range takes some of the element's text (not only touches its edge)
+  holdsText(range, el) {
+    const own = document.createRange();
+    own.selectNodeContents(el);
+    if (range.compareBoundaryPoints(Range.START_TO_START, own) > 0) {
+      own.setStart(range.startContainer, range.startOffset);
+    }
+    if (range.compareBoundaryPoints(Range.END_TO_END, own) < 0) {
+      own.setEnd(range.endContainer, range.endOffset);
+    }
+    return !!own.toString();
+  }
+
+  // Enter at the end of handwritten or highlighted words: the new line starts plain
+  dropEmptyHandSpans(e) {
+    if (e.inputType !== 'insertParagraph') return;
+    const range = this.caretRange();
+    const node = range?.startContainer;
+    const line = node && this.topBlockOf(node);
+    if (!line || line.textContent.trim()) return;
+    const spans = line.querySelectorAll('span.hand-text, span.hand-mark');
+    if (!spans.length) return;
+    spans.forEach((span) => span.replaceWith(...span.childNodes));
+    this.placeCaret(line, 0);
+  }
+
   // ============ Divider ============
   insertDivider() {
     const hr = this.insertBlockAtCaret('<hr>');
@@ -276,6 +383,12 @@ export class EditorToolsFeature {
   setupEditorTools() {
     this.insertLinkBtn?.addEventListener('click', () => this.showLinkModal());
     this.insertQuoteBtn?.addEventListener('click', () => this.toggleQuote());
+    this.richEditor.addEventListener('input', (e) => this.dropEmptyHandSpans(e));
+    [
+      ['handNumberBtn', () => this.toggleHeadingNumber()],
+      ['handTextBtn', () => this.toggleHandSpan('hand-text')],
+      ['handMarkBtn', () => this.toggleHandSpan('hand-mark')],
+    ].forEach(([id, run]) => document.getElementById(id)?.addEventListener('click', run));
     document
       .getElementById('insertHandNoteBtn')
       ?.addEventListener('click', () => this.toggleHandNote());

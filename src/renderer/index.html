@@ -171,7 +171,7 @@
           data-screens="graph"
           data-i18n-title="graph.title"
         >
-          <i class="fas fa-diagram-project"></i>
+          <i class="fas fa-circle-nodes"></i>
         </button>
         <span class="rail-spacer"></span>
         <button class="rail-item" id="railQuickNoteBtn" data-i18n-title="rail.quickNote">
@@ -184,14 +184,20 @@
 
       <!-- Sidebar: the notes panel -->
       <div class="sidebar" id="sidebar">
-        <!-- Fixed top: the user's name, the main action, search and the list filter -->
+        <!-- Fixed top: today, the main action, search and the list filter -->
         <div class="sidebar-top">
-          <div class="panel-header">
-            <div class="panel-who">
-              <div class="panel-greeting" id="panelGreeting"></div>
-              <div class="panel-title" id="sidebarUserName">Capnote</div>
-            </div>
-          </div>
+          <button class="panel-day" id="panelDay">
+            <span class="panel-day-num"></span>
+            <span class="panel-day-info">
+              <span class="panel-day-head">
+                <span class="panel-day-weekday"></span>
+                <span class="panel-day-month"></span>
+                <span class="panel-day-next"></span>
+              </span>
+              <span class="panel-day-peek"><span></span><b></b></span>
+              <span class="panel-day-hours"></span>
+            </span>
+          </button>
           <!-- New note, and beside it the templates to start one from -->
           <div class="new-note-split">
             <button class="btn-primary btn-small sidebar-new-note" id="newNoteNav">
@@ -295,11 +301,11 @@
               <!-- Sort Options (initially hidden) -->
               <div class="sort-dropdown menu hidden" id="sortDropdown">
                 <div class="sort-option active" data-value="date-desc">
-                  <i class="fas fa-calendar-days" aria-hidden="true"></i>
+                  <i class="fas fa-calendar" aria-hidden="true"></i>
                   <span data-i18n="sort.dateDesc">Önce en yeni</span>
                 </div>
                 <div class="sort-option" data-value="date-asc">
-                  <i class="fas fa-calendar-days" aria-hidden="true"></i>
+                  <i class="fas fa-calendar" aria-hidden="true"></i>
                   <span data-i18n="sort.dateAsc">Önce en eski</span>
                 </div>
                 <div class="sort-option" data-value="updated-desc">
@@ -519,7 +525,7 @@
              mood and the routines done; the chosen day in detail at the right -->
         <div id="calendarScreen" class="screen calendar-screen hidden">
           <div class="page-header">
-            <span class="page-icon tone-sky"><i class="fas fa-calendar-days"></i></span>
+            <span class="page-icon tone-sky"><i class="fas fa-calendar"></i></span>
             <div class="page-heading">
               <h2 class="page-title" data-i18n="calendarPage.title">Takvim</h2>
               <p class="page-subtitle" id="calPageSummary"></p>
@@ -581,7 +587,7 @@
         <!-- Deleted notes: kept for 14 days, then gone; put back or deleted for good -->
         <div id="trashScreen" class="screen trash-screen hidden">
           <div class="page-header">
-            <span class="page-icon tone-red"><i class="fas fa-trash-can"></i></span>
+            <span class="page-icon tone-red"><i class="fas fa-trash"></i></span>
             <div class="page-heading">
               <h2 class="page-title" data-i18n="trash.title">Silinenler</h2>
               <p class="page-subtitle" data-i18n="trash.subtitle">
@@ -629,7 +635,7 @@
         <!-- Routines: what is done again and again, each with its rhythm, its run and its last turns -->
         <div id="routinesScreen" class="screen routines-screen hidden">
           <div class="page-header">
-            <span class="page-icon tone-green"><i class="fas fa-repeat"></i></span>
+            <span class="page-icon tone-green"><i class="fas fa-rotate"></i></span>
             <div class="page-heading">
               <h2 class="page-title" data-i18n="routines.title">Rutinler</h2>
               <p class="page-subtitle" data-i18n="routines.subtitle">
@@ -728,18 +734,11 @@
                 <div class="page-heading">
                   <h2 id="viewerTitle" class="page-title"></h2>
                   <div class="page-meta viewer-meta">
-                    <!-- When the note was written and edited; if it has a mood or a weather, they
-                     take turns with those every few seconds -->
-                    <span id="viewerMetaSwap" class="viewer-meta-swap">
-                      <span class="viewer-meta-dates">
-                        <span id="viewerFolder" class="viewer-folder"></span>
-                        <span id="viewerDate"></span>
-                        <span id="viewerEdited" class="viewer-edited"></span>
-                      </span>
-                      <span class="viewer-meta-props hidden">
-                        <span id="viewerMood" class="viewer-prop"></span>
-                        <span id="viewerWeather" class="viewer-prop"></span>
-                      </span>
+                    <!-- The note's folder, when it was written and when it was last edited -->
+                    <span class="viewer-meta-dates">
+                      <span id="viewerFolder" class="viewer-folder"></span>
+                      <span id="viewerDate"></span>
+                      <span id="viewerEdited" class="viewer-edited"></span>
                     </span>
                     <button id="viewerFile" class="chip viewer-file hidden" type="button">
                       <i class="fas fa-file"></i>
@@ -769,7 +768,7 @@
                     aria-pressed="false"
                     data-i18n-title="history.showChanges"
                   >
-                    <i class="fas fa-code-compare"></i>
+                    <i class="fas fa-rotate"></i>
                     <span data-i18n="history.showChanges">Değişiklikler</span>
                   </button>
                   <button

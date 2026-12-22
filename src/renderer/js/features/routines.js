@@ -11,7 +11,7 @@ const HOUR = 3600000;
 const KINDS = ['daily', 'weekly', 'monthly', 'days', 'hours'];
 // What can be chosen for a routine
 export const ROUTINE_ICONS = [
-  'fa-repeat',
+  'fa-rotate',
   'fa-person-walking',
   'fa-dumbbell',
   'fa-book-open',
@@ -429,7 +429,7 @@ export class RoutinesFeature {
     this.renderRoutinesSummary(items, now);
     box.replaceChildren();
     if (!items.length) {
-      box.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-repeat"></i><p></p><small></small></div>`;
+      box.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-rotate"></i><p></p><small></small></div>`;
       box.querySelector('p').textContent = i18n.t('routines.empty');
       box.querySelector('small').textContent = i18n.t('routines.emptyHint');
       return;
@@ -660,6 +660,7 @@ export class RoutinesFeature {
 
   // The rail's badge: the turns waiting
   updateRoutinesCount() {
+    this.renderPanelDay?.();
     const badge = document.getElementById('routinesCount');
     if (!badge) return;
     const now = new Date();

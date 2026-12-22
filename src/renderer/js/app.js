@@ -19,6 +19,7 @@ import { ReminderFormFeature } from './features/reminder-form.js';
 import { NotePropsFeature } from './features/note-props.js';
 import { ProfileFeature } from './features/profile.js';
 import { RailFeature } from './features/rail.js';
+import { PanelDayFeature } from './features/panel-day.js';
 import { DeletedNotesFeature } from './features/deleted-notes.js';
 import { GalleryFeature } from './features/gallery.js';
 import { CalendarPageFeature } from './features/calendar-page.js';
@@ -227,8 +228,6 @@ export class CapnoteApp {
     // Durum elementleri
     this.viewerTitle = document.getElementById('viewerTitle');
     this.viewerDate = document.getElementById('viewerDate');
-    this.viewerMood = document.getElementById('viewerMood');
-    this.viewerWeather = document.getElementById('viewerWeather');
     this.viewerText = document.getElementById('viewerText');
     this.viewerWordCount = document.getElementById('viewerWordCount');
 
@@ -727,7 +726,7 @@ export class CapnoteApp {
 
   // The overview on the home page follows the notes
   updateStats() {
-    this.renderPanelStats?.();
+    this.renderPanelDay?.();
     // The tasks page's count follows the notes
     this.updateTodosCount?.();
     if (this.welcomeScreen && !this.welcomeScreen.classList.contains('hidden'))
@@ -737,7 +736,7 @@ export class CapnoteApp {
   // Re-render everything that builds translated text in JS (static markup is handled by i18n.js)
   updateDynamicTranslations() {
     this.renderProfile?.();
-    this.renderPanelStats?.();
+    this.renderPanelDay?.();
     this.updateTitlebarCrumb?.();
     this.updatePropChips?.();
     this.renderReminderWhen?.();
@@ -833,6 +832,7 @@ applyFeatures(CapnoteApp, [
   NotePropsFeature,
   ProfileFeature,
   RailFeature,
+  PanelDayFeature,
   DeletedNotesFeature,
   GalleryFeature,
   CalendarPageFeature,

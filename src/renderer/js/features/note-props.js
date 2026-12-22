@@ -145,7 +145,7 @@ export class NotePropsFeature {
       date.getHours()
     )}:${pad(date.getMinutes())}`;
     const repeat = this.reminderRecurrence?.value || 'none';
-    sub.innerHTML = `<i class="fas fa-repeat"></i> ${this.escapeHtml(
+    sub.innerHTML = `<i class="fas fa-rotate"></i> ${this.escapeHtml(
       i18n.t(`reminder.every_${repeat}`)
     )}`;
     // The quick choice that matches the time chosen is marked

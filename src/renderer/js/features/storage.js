@@ -198,6 +198,7 @@ export class StorageFeature {
   }
 
   async saveReminders() {
+    this.renderPanelDay?.();
     await this.persist(
       'reminders',
       this.withoutHiddenTitles(this.reminders),

@@ -2,6 +2,8 @@
 // them and getting out of them. The caret can always reach a line above or below any block.
 
 const BLOCKS = 'pre, table, ul, ol, blockquote, hr, .checklist';
+// Lines with a look of their own: past the last one the caret gets a plain line too
+const STYLED_LINES = 'p.hand-note, h1, h2, h3, h4, h5, h6';
 const ZW = '​';
 
 export class EditorBlocksFeature {
@@ -431,12 +433,75 @@ export class EditorBlocksFeature {
     return true;
   }
 
-  // Enter in a quote (or a handwritten remark) goes to a new line of it (where who said it can be written); on
+  // Enter at the end of a handwritten remark: a plain line below it (Shift+Enter goes on in the
+  // remark); before some of its text, a line break there; in an empty one, a plain line again
+  handleHandNoteKeys(e, range) {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const line = this.topBlockOf(range.startContainer);
+    if (!line?.matches('p.hand-note')) return false;
+    const hasText = (r) => !!r.toString().replace(new RegExp(ZW, 'g'), '').trim();
+    const rest = document.createRange();
+    rest.selectNodeContents(line);
+    const empty = !hasText(rest);
+    rest.setStart(range.endContainer, range.endOffset);
+    e.preventDefault();
+    if (!range.collapsed || hasText(rest)) {
+      document.execCommand('insertLineBreak');
+    } else {
+      const p = this.paragraphNextTo(line);
+      if (empty) line.remove();
+      else {
+        // The empty lines left at its end go
+        while (
+          line.lastChild &&
+          (line.lastChild.nodeName === 'BR' || !line.lastChild.textContent.trim())
+        ) {
+          line.lastChild.remove();
+        }
+      }
+      this.placeCaret(p, 0);
+    }
+    this.trackContentChanges();
+    return true;
+  }
+
+  // Text typed right after highlighted words is plain: the highlighter covers only what was marked
+  typeAfterHighlight(e) {
+    if (e.inputType !== 'insertText' || !e.data || e.isComposing) return;
+    const range = this.caretRange();
+    if (!range?.collapsed) return;
+    const at = range.startContainer;
+    // Right after the highlighted words the browser would type into them as well
+    const before = at.childNodes[range.startOffset - 1];
+    const mark = before?.matches?.('.hand-mark')
+      ? before
+      : (at.nodeType === Node.ELEMENT_NODE ? at : at.parentElement).closest('.hand-mark');
+    if (!mark || !this.richEditor.contains(mark)) return;
+    const rest = document.createRange();
+    rest.selectNodeContents(mark);
+    if (mark !== before) rest.setStart(range.endContainer, range.endOffset);
+    if (mark !== before && rest.toString()) return;
+    e.preventDefault();
+    let next = mark.nextSibling;
+    if (next?.nodeType !== Node.TEXT_NODE) {
+      next = document.createTextNode('');
+      mark.after(next);
+    }
+    // A plain space at the end of a line would not show
+    const text = e.data === ' ' && !next.data ? '\u00a0' : e.data;
+    next.insertData(0, text);
+    this.placeCaret(next, text.length);
+    this.richEditor.dispatchEvent(
+      new InputEvent('input', { bubbles: true, inputType: 'insertText', data: e.data })
+    );
+  }
+
+  // Enter in a quote goes to a new line of it (where who said it can be written); on
   // an empty last line, or after who said it, it leaves the quote, with a line below it
   handleQuoteKeys(e, range) {
     if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
     const quote = this.topBlockOf(range.startContainer);
-    if (!quote?.matches('blockquote, p.hand-note')) return false;
+    if (!quote?.matches('blockquote')) return false;
     const part = (fromStart) => {
       const r = document.createRange();
       r.selectNodeContents(quote);
@@ -1087,6 +1152,15 @@ export class EditorBlocksFeature {
   }
 
   // ============ Getting past a block ============
+  // The last line of the note needs a plain one after it: a block, a styled line, or a line that
+  // ends in handwritten or highlighted words
+  needsLineBelow(block) {
+    return (
+      block.matches(`${BLOCKS}, ${STYLED_LINES}`) ||
+      !!block.lastChild?.matches?.('.hand-text, .hand-mark')
+    );
+  }
+
   // ArrowDown/ArrowUp that cannot move (the caret is in the last/first block) makes a line there
   handleEdgeArrows(e) {
     if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.shiftKey) return;
@@ -1094,14 +1168,15 @@ export class EditorBlocksFeature {
     if (!range) return;
     const down = e.key === 'ArrowDown';
     const block = this.topBlockOf(range.startContainer);
-    if (!block || !block.matches(BLOCKS)) return;
+    if (!block || !(down ? this.needsLineBelow(block) : block.matches(BLOCKS))) return;
     const edge = down ? this.richEditor.lastElementChild : this.richEditor.firstElementChild;
     if (block !== edge) return;
-    const before = { node: range.startContainer, offset: range.startOffset };
+    // Compared as a place in the text: the browser may name the same place by another node
+    const before = this.pointOffsetIn(this.richEditor, range);
     // Let the caret move inside the block first; only when it stayed put add the line
     setTimeout(() => {
       const now = this.caretRange();
-      if (!now || now.startContainer !== before.node || now.startOffset !== before.offset) return;
+      if (!now || this.pointOffsetIn(this.richEditor, now) !== before) return;
       const p = this.paragraphNextTo(block, !down);
       this.placeCaret(p, 0);
     }, 0);
@@ -1111,7 +1186,7 @@ export class EditorBlocksFeature {
   handleClickBelow(e) {
     if (e.target !== this.richEditor) return;
     const last = this.richEditor.lastElementChild;
-    if (!last || !last.matches(BLOCKS)) return;
+    if (!last || !this.needsLineBelow(last)) return;
     if (e.clientY <= last.getBoundingClientRect().bottom) return;
     e.preventDefault();
     const p = this.paragraphNextTo(last);
@@ -1144,6 +1219,7 @@ export class EditorBlocksFeature {
       this.richEditor.innerHTML = '<p><br></p>';
       this.placeCaret(this.richEditor.firstChild, 0);
     });
+    this.richEditor.addEventListener('beforeinput', (e) => this.typeAfterHighlight(e));
     this.richEditor.addEventListener('input', () => this.repairBrokenChecklists(), true);
     this.richEditor.addEventListener('input', () => this.wrapLooseLineAtCaret(), true);
     // Any change can leave them: joining lines, typing over a selection that spans lines
@@ -1169,6 +1245,7 @@ export class EditorBlocksFeature {
             this.handleCodeKeys(e, range) ||
             this.handleChecklistKeys(e, range) ||
             this.handleListKeys(e, range) ||
+            this.handleHandNoteKeys(e, range) ||
             this.handleQuoteKeys(e, range) ||
             this.handleTableKeys(e, range) ||
             this.handleIndentKeys(e, range);

@@ -41,8 +41,6 @@ export class ProfileFeature {
     const name = this.profileName();
     const photo = this.settings?.profileAvatar || null;
     this.fillAvatar(document.getElementById('sidebarAvatar'), name, photo);
-    const label = document.getElementById('sidebarUserName');
-    if (label) label.textContent = name || 'Capnote';
     this.fillAvatar(document.getElementById('settingsAvatar'), name, photo);
     const input = document.getElementById('profileNameInput');
     if (input && document.activeElement !== input) input.value = name;

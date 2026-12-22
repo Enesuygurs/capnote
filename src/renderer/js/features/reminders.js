@@ -297,7 +297,7 @@ export class RemindersFeature {
       .map(
         (r) => `
         <div class="note-reminder-item">
-          <span class="note-reminder-icon"><i class="fas ${r.recurrence && r.recurrence !== 'none' ? 'fa-repeat' : 'fa-bell'}"></i></span>
+          <span class="note-reminder-icon"><i class="fas ${r.recurrence && r.recurrence !== 'none' ? 'fa-rotate' : 'fa-bell'}"></i></span>
           <div class="note-reminder-time">
             <span class="note-reminder-date">${new Date(r.datetime).toLocaleDateString(
               this.getLocale(),
