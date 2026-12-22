@@ -82,7 +82,8 @@ export class EditorFeature {
       this.prepareNoteLinks();
       if (this.markdownEditor) this.markdownEditor.value = '';
       // What the editor holds before any typing: unchanged, the file's own text is kept as it is
-      this.liveBaseline = this.richEditor.innerHTML;
+      this.liveBaseline = this.editorHtml();
+      this.dressEditorQuotes();
     } else if (note.isMarkdown) {
       if (this.markdownEditor) {
         this.markdownEditor.value = note.content || '';
@@ -93,6 +94,7 @@ export class EditorFeature {
       }
     } else {
       this.richEditor.innerHTML = this.noteHtml(note.content);
+      this.dressEditorQuotes();
       // Copy buttons are viewer UI and must not end up in edited content
       this.richEditor.querySelectorAll('.code-copy-btn').forEach((btn) => btn.remove());
       // ensure any images in loaded content are wrapped and wired for resizing
@@ -178,6 +180,7 @@ export class EditorFeature {
 
   // Content tracking for save button state
   trackContentChanges() {
+    this.dressEditorQuotes();
     // Every change made by a tool is an undo step
     this.recordEditorHistory?.('step');
     const currentContent = this.getCurrentNoteContent();
@@ -196,10 +199,10 @@ export class EditorFeature {
   // a file does not reformat it)
   editorContent() {
     if (this.isLiveMarkdown()) {
-      if (this.richEditor.innerHTML === this.liveBaseline) return this.currentNote.content || '';
-      return this.htmlToMarkdown(this.richEditor.innerHTML, { keepBlank: true });
+      if (this.editorHtml() === this.liveBaseline) return this.currentNote.content || '';
+      return this.htmlToMarkdown(this.editorHtml(), { keepBlank: true });
     }
-    return this.isMarkdownEditing() ? this.markdownEditor.value : this.richEditor.innerHTML;
+    return this.isMarkdownEditing() ? this.markdownEditor.value : this.editorHtml();
   }
 
   // Whether the open note is edited as markdown (its preview can hide the markdown editor)
