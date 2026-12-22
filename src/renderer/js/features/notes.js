@@ -684,8 +684,13 @@ export class NotesFeature {
     this.updateFoldersList();
     this.updateStats();
 
-    // If the deleted note was open, follow the "on note delete" setting
-    if (this.currentNote && this.currentNote.id === note.id) this.openAfterDelete([note.id]);
+    // If the deleted note was open, follow the "on note delete" setting; deleted from the archive's
+    // page, that page stays
+    if (this.currentNote && this.currentNote.id === note.id) {
+      if (this.currentScreen === 'archive') this.currentNote = null;
+      else this.openAfterDelete([note.id]);
+    }
+    this.refreshArchivePage();
 
     this.showNotification(
       i18n.t(permanent || !this.canTrash(note) ? 'messages.noteDeleted' : 'trash.movedOne'),

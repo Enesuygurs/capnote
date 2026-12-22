@@ -179,15 +179,6 @@ export class ViewerFeature {
 
     this.renderViewerPlace(note, updatedDate);
 
-    // Mood and weather (a locked note shows them only once it is opened)
-    const lockedNow = this.isNoteLockedForView(note);
-    this.showMoodWeatherIcon(this.viewerMood, lockedNow ? null : this.findMoodButton(note.mood));
-    this.showMoodWeatherIcon(
-      this.viewerWeather,
-      lockedNow ? null : this.findWeatherButton(note.weather)
-    );
-    this.startViewerMetaTicker();
-
     // Stats - compute from HTML content to avoid showing stale stored counts
     const lockedForView = this.isNoteLockedForView(note);
     const counts = lockedForView
@@ -658,35 +649,6 @@ export class ViewerFeature {
     requestAnimationFrame(() => box.classList.add('open'));
   }
 
-  // Above the title, the dates and the note's mood and weather take turns, with the
-  // same fade and rise as the figures beside the name; with none of those, the dates stay
-  startViewerMetaTicker() {
-    clearInterval(this.viewerMetaTimer);
-    const swap = document.getElementById('viewerMetaSwap');
-    if (!swap) return;
-    const dates = swap.querySelector('.viewer-meta-dates');
-    const props = swap.querySelector('.viewer-meta-props');
-    swap.classList.remove('is-swapping');
-    dates.classList.remove('hidden');
-    props.classList.add('hidden');
-    const any = [...props.children].some((el) => el.childNodes.length);
-    if (!any) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    this.viewerMetaTimer = setInterval(() => {
-      if (!this.windowInUse() || swap.matches(':hover') || this.currentScreen !== 'viewer') return;
-      const flip = () => {
-        dates.classList.toggle('hidden');
-        props.classList.toggle('hidden');
-      };
-      if (reduce) return flip();
-      swap.classList.add('is-swapping');
-      setTimeout(() => {
-        flip();
-        swap.classList.remove('is-swapping');
-      }, 160);
-    }, 3600);
-  }
-
   // The bar over the note: its folders, each a tag in its color (a note in no folder: "Notes"),
   // then its title
   renderViewerCrumb(note) {
@@ -730,6 +692,15 @@ export class ViewerFeature {
     crumb.append(title);
   }
 
+  // The light at the top of the note: in the note's own color when it has one, else its folder's
+  renderViewerGlow(note) {
+    const viewer = document.getElementById('noteViewer');
+    const tone = this.noteTone(note);
+    viewer?.classList.toggle('has-glow', !!tone);
+    if (tone) viewer?.style.setProperty('--glow-tone', tone);
+    else viewer?.style.removeProperty('--glow-tone');
+  }
+
   // Above the title: the note's folder (a small square in its color and its name) and when it was
   // last edited ("Edited 2 hours ago")
   renderViewerPlace(note, updatedDate) {
@@ -738,7 +709,7 @@ export class ViewerFeature {
       place.replaceChildren();
       const folder = note.folderId ? this.folderById?.(note.folderId) : null;
       const name = folder ? this.folderDisplayName?.(folder) || folder.name : '';
-      // The folder's color tints its tag and the top of the note
+      // The folder's color tints its tag
       const viewer = document.getElementById('noteViewer');
       viewer?.classList.toggle('has-folder-tone', !!name);
       if (name) {
@@ -749,6 +720,7 @@ export class ViewerFeature {
         viewer?.style.setProperty('--folder-tone', this.safeColor(folder.color));
       } else viewer?.style.removeProperty('--folder-tone');
     }
+    this.renderViewerGlow(note);
     this.renderViewerCrumb(note);
     const edited = document.getElementById('viewerEdited');
     if (!edited) return;

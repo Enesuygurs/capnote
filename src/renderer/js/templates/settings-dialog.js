@@ -351,9 +351,10 @@ export const SETTINGS_DIALOG = /* HTML */ `
               </div>
               <div class="setting-item">
                 <div class="setting-info">
-                  <label data-i18n="settings.folderGlow">Klasör rengiyle ışıltı</label>
+                  <label data-i18n="settings.folderGlow">Klasör veya not rengiyle ışıltı</label>
                   <small data-i18n="settings.folderGlowDesc"
-                    >Notun üstünde klasör renginde hafif bir ışıltı gösterir</small
+                    >Notun üstünde kendi renginde, rengi yoksa klasörünün renginde hafif bir ışıltı
+                    gösterir</small
                   >
                 </div>
                 <label class="toggle-switch">

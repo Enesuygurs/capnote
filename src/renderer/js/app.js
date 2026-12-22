@@ -228,8 +228,6 @@ export class CapnoteApp {
     // Durum elementleri
     this.viewerTitle = document.getElementById('viewerTitle');
     this.viewerDate = document.getElementById('viewerDate');
-    this.viewerMood = document.getElementById('viewerMood');
-    this.viewerWeather = document.getElementById('viewerWeather');
     this.viewerText = document.getElementById('viewerText');
     this.viewerWordCount = document.getElementById('viewerWordCount');
 

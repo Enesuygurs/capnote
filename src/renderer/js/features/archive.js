@@ -103,7 +103,7 @@ export class ArchiveFeature {
   }
 
   // The archived folders (each with its notes), then the notes archived on their own, the latest
-  // first: open one, or take it out of the archive
+  // first: open one, take it out of the archive, or delete it
   renderArchiveScreen() {
     const list = this.archiveList;
     list.innerHTML = '';
@@ -142,7 +142,7 @@ export class ArchiveFeature {
       const card = document.createElement('div');
       card.className = 'list-card archive-note';
       card.dataset.noteId = note.id;
-      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div></div><div class="list-card-actions"><button class="btn-secondary btn-small archive-open"><i class="fas fa-eye"></i> <span></span></button><button class="btn-tinted btn-small archive-restore"><i class="fas fa-box-open"></i> <span></span></button></div>`;
+      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div></div><div class="list-card-actions"><button class="btn-secondary btn-small archive-open"><i class="fas fa-eye"></i> <span></span></button><button class="btn-tinted btn-small archive-restore"><i class="fas fa-box-open"></i> <span></span></button><button class="btn-icon btn-icon-sm btn-icon-danger archive-delete"><i class="fas fa-trash"></i></button></div>`;
       card.querySelector('.list-card-title').textContent = this.displayTitle(note);
       card.querySelector('.list-card-meta').textContent = [
         new Date(note.updatedAt || note.createdAt).toLocaleDateString(this.getLocale(), {
@@ -160,6 +160,10 @@ export class ArchiveFeature {
       card
         .querySelector('.archive-restore')
         .addEventListener('click', () => this.setArchived([note], false));
+      card.querySelector('.archive-delete').title = i18n.t('buttons.delete');
+      card
+        .querySelector('.archive-delete')
+        .addEventListener('click', () => this.deleteNoteById(note.id));
       list.appendChild(card);
     });
   }

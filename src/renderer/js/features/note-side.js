@@ -1,5 +1,5 @@
 // The open note's side panel: a column at the right of the note with what is in it (its headings,
-// a click goes there and the one being read is marked), its coming reminders, its attached files, the notes it links to and that link to it, its last
+// a click goes there and the one being read is marked), its mood and weather, its coming reminders, its attached files, the notes it links to and that link to it, its last
 // versions, its tags, and a few facts (when it was written, its tasks done, its images). A button
 // beside the "more" button opens and closes it; the choice is kept in the settings.
 
@@ -59,6 +59,7 @@ export class NoteSideFeature {
     this.noteSide.append(
       ...[
         this.noteSideHeadings(),
+        this.noteSideProps(note),
         this.noteSideReminders(note),
         this.noteSideFiles(note),
         this.noteSideLinks(note),
@@ -100,6 +101,26 @@ export class NoteSideFeature {
       });
       item.heading = heading;
       list.appendChild(item);
+    });
+    section.appendChild(list);
+    return section;
+  }
+
+  // The note's mood and weather, each a pill in its color
+  noteSideProps(note) {
+    const props = [
+      ['mood', this.findMoodButton(note.mood)],
+      ['weather', this.findWeatherButton(note.weather)],
+    ].filter(([, button]) => button);
+    if (!props.length) return null;
+    const section = this.noteSideSection(props.length > 1 ? 'moodWeather' : props[0][0]);
+    const list = document.createElement('div');
+    list.className = 'note-side-props';
+    props.forEach(([, button]) => {
+      const pill = document.createElement('span');
+      pill.className = 'viewer-prop';
+      this.showMoodWeatherIcon(pill, button);
+      list.appendChild(pill);
     });
     section.appendChild(list);
     return section;

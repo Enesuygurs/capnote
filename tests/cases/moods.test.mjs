@@ -42,10 +42,12 @@ export async function run() {
   const byId = (id) => a.notes.find((n) => n.id === id);
   const stored = a.notes.map((n) => [n.title, n.mood, n.weather]);
   a.selectNote(byId('a'));
+  // In the side panel, the mood then the weather
+  const [mood, weather] = document.querySelectorAll('#noteSide .viewer-prop');
   const viewer = {
-    mood: a.viewerMood.innerHTML,
-    moodTitle: a.viewerMood.title,
-    weather: a.viewerWeather.innerHTML,
+    mood: mood.innerHTML,
+    moodTitle: mood.title,
+    weather: weather.innerHTML,
   };
   const search = (q) => {
     a.searchInput.value = q;

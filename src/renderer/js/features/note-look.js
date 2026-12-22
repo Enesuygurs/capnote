@@ -244,6 +244,7 @@ export class NoteLookFeature {
     this.updateFoldersList();
     if (this.currentNote?.id === note.id && this.isViewerOpen?.()) {
       this.renderViewerCrumb?.(this.currentNote);
+      this.renderViewerGlow?.(this.currentNote);
     }
     if (this.isViewerOpen?.()) this.refreshNoteLinks?.(this.viewerText);
     const redraw = {

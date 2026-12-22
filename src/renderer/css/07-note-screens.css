@@ -675,40 +675,13 @@
 }
 
 /* ============ Viewer ============ */
-/* The dates and the note's properties take turns in one place (see startViewerMetaTicker) */
-.viewer-meta-swap,
-.viewer-meta-dates,
-.viewer-meta-props {
+.viewer-meta-dates {
   display: inline-flex;
   align-items: center;
   gap: 6px 8px;
 }
 
-.viewer-meta-swap {
-  /* One fixed height whichever side shows, so nothing under it moves when they turn */
-  height: 24px;
-  /* Its turns move only its opacity, on a layer of its own: the graphics card puts those frames
-     together without restyling or redrawing the page, in four steps rather than at every frame */
-  contain: layout style;
-  will-change: opacity;
-  transition: opacity 160ms steps(4, end);
-}
-
-.viewer-meta-swap.is-swapping {
-  opacity: 0;
-}
-
-.viewer-meta-swap .hidden {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .viewer-meta-swap {
-    transition: none;
-  }
-}
-
-/* Above the title: the mood, the weather and the next reminder, each a small pill with its icon
+/* In the side panel: the mood and the weather, each a small pill with its icon
    and its name, in a light wash of its color (as in the editor's row under the title) */
 .viewer-prop {
   display: inline-flex;
@@ -727,10 +700,6 @@
 .viewer-prop > i {
   color: var(--tone, var(--accent-color));
   font-size: 13px;
-}
-
-.viewer-prop:empty {
-  display: none;
 }
 
 .viewer-content {
@@ -1078,8 +1047,6 @@
 .note-viewer .viewer-meta,
 .note-editor .note-meta {
   order: -1;
-  /* 24px: the height of the mood and weather pills that take turns with the dates (the title
-     stays where it was: 24 + 6 is the 18 + 12 of before) */
   min-height: 24px;
   align-items: center;
   margin: 0 0 6px;
@@ -1129,7 +1096,7 @@
 }
 
 /* The folder, the date and the edit time with a dot between them; the folder in a tag of its
-   color, and a soft band of that color across the top of the note */
+   color, and across the top of the note a soft band of the note's own color, else its folder's */
 .viewer-folder {
   display: inline-flex;
   align-items: center;
@@ -1137,16 +1104,16 @@
   color: var(--text-secondary);
 }
 
-.note-viewer.has-folder-tone {
+.note-viewer.has-glow {
   background-image: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--folder-tone) 10%, transparent) 0,
+    color-mix(in srgb, var(--glow-tone) 10%, transparent) 0,
     transparent 200px
   );
 }
 
 /* The setting "folder color glow" off: no light at the top of the note (the folder's tag stays) */
-body.no-folder-glow .note-viewer.has-folder-tone {
+body.no-folder-glow .note-viewer.has-glow {
   background-image: none;
 }
 
@@ -2537,7 +2504,8 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 }
 
 /* The tags, each "#name" on a tint of the accent */
-.note-side-tags {
+.note-side-tags,
+.note-side-props {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
