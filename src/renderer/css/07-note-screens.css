@@ -570,9 +570,13 @@
   margin: 6px 0 0;
   color: var(--text-strong);
   font-size: 34px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.025em;
+}
+
+.dash-hello-title :is(b, .dash-hello-dot) {
+  font-weight: 800;
 }
 
 .dash-hello-dot {

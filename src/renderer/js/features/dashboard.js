@@ -123,7 +123,7 @@ export class DashboardFeature {
     this.renderWeekCard();
   }
 
-  // The greeting for the time of day with the name, a dot of the accent after it
+  // The greeting for the time of day with the name in bold, a dot of the accent after it
   renderDashHello() {
     const title = document.getElementById('dashHelloTitle');
     if (!title) return;
@@ -141,7 +141,13 @@ export class DashboardFeature {
     const dot = document.createElement('span');
     dot.className = 'dash-hello-dot';
     dot.textContent = '.';
-    title.replaceChildren(name ? `${greeting} ${name}` : greeting.replace(/[,،]\s*$/, ''), dot);
+    if (!name) {
+      title.replaceChildren(greeting.replace(/[,،]\s*$/, ''), dot);
+      return;
+    }
+    const who = document.createElement('b');
+    who.textContent = name;
+    title.replaceChildren(`${greeting} `, who, dot);
   }
 
   // Under the greeting, what today holds (each count in bold)

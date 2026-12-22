@@ -623,9 +623,17 @@ ol[style*='text-align: right'] li {
   initial-value: 0px;
 }
 
+/* From a heading's baseline up to the middle of its letters, between capitals and small ones */
+@property --fold-middle {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .foldable {
   position: relative;
   --fold-line: 1lh;
+  --fold-middle: calc((1cap + 1ex) / 4);
 }
 
 .fold-toggle {
@@ -652,6 +660,37 @@ ol[style*='text-align: right'] li {
 /* The chevron sits a little low in its box: up to the middle of the capitals beside it */
 .fold-toggle i {
   margin-top: -2px;
+}
+
+/* A heading's arrow has no room of its own in the line: it stands on the baseline of the first row
+   and the chevron is placed from there, so it stays level with the letters whatever makes the row
+   taller (a handwritten number, a larger word, the count of the tasks left) */
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle {
+  position: static;
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle i {
+  position: absolute;
+  left: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: calc(-9px - var(--fold-middle));
+  border-radius: 4px;
+}
+
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle:hover {
+  background: none;
+}
+
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle:hover i {
+  background: var(--tint-hover);
 }
 
 /* Left of the bullet or number */

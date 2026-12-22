@@ -542,7 +542,6 @@ button.profile-avatar:hover {
 .rail-item.active {
   background: var(--surface);
   color: var(--accent-color);
-  box-shadow: var(--panel-shadow);
 }
 
 .rail-item.active::before {
