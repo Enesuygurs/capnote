@@ -501,8 +501,116 @@
   max-width: 100%;
 }
 
+/* Each figure's small picture, in its color, under its label */
+.stat-cell {
+  --viz: var(--tone, var(--accent-color));
+  --viz-empty: color-mix(in srgb, var(--viz) 14%, transparent);
+}
+
+.stat-cell.tone-red {
+  --tone: #e5484d;
+}
+
+.stat-viz {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 18px;
+  margin-top: 6px;
+}
+
+/* Bars: the notes per week, the words per three days; the latest the strongest */
+.stat-viz.is-notes i,
+.stat-viz.is-wordsLast30Days i {
+  width: 5px;
+  min-height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--viz) 45%, transparent);
+}
+
+.stat-viz.is-notes i.is-last,
+.stat-viz.is-wordsLast30Days i.is-last {
+  background: var(--viz);
+}
+
+/* This month's days: a small square for each in two rows, the written ones filled */
+.stat-viz.is-activeDays {
+  display: grid;
+  grid-template-columns: repeat(16, 4px);
+  align-content: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.stat-viz.is-activeDays i {
+  width: 4px;
+  height: 4px;
+  border-radius: 1.5px;
+  background: var(--viz-empty);
+}
+
+.stat-viz.is-activeDays i.is-on {
+  background: var(--viz);
+}
+
+.stat-viz.is-activeDays i.is-future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--viz-empty);
+}
+
+/* The last seven days as beads, today larger and ringed */
+.stat-viz.is-streak {
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-viz.is-streak i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--viz-empty);
+}
+
+.stat-viz.is-streak i.is-on {
+  background: var(--viz);
+}
+
+.stat-viz.is-streak i.is-today {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz) 18%, transparent);
+}
+
+/* The running streak against the longest, a trophy at its end */
+.stat-viz.is-longestStreak {
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-viz-track {
+  position: relative;
+  width: 64px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--viz-empty);
+  overflow: hidden;
+}
+
+.stat-viz-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--viz);
+}
+
+.stat-viz.is-longestStreak b {
+  color: var(--viz);
+  font-size: 11px;
+}
+
 .stat-cell-flame {
-  color: var(--accent-color);
+  color: var(--viz);
   font-size: 16px;
 }
 
@@ -1645,9 +1753,9 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 
 .flow-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
 }
 
 @container (max-width: 720px) {
@@ -1855,7 +1963,8 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 }
 
 .flow-foot {
-  margin-top: var(--space-3);
+  /* At the card's foot, however tall the card beside it makes it */
+  margin-top: auto;
   padding-top: var(--space-3);
   border-top: 1px solid var(--divider);
 }
@@ -1863,7 +1972,7 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 /* The list: the time at the left, a line through the dots, the rows beside it */
 .flow-list {
   position: relative;
-  margin: 0;
+  margin: 0 0 var(--space-3);
   padding: 0;
   list-style: none;
 }

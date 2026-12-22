@@ -12,8 +12,7 @@ export class RailFeature {
     });
   }
 
-  // Above the name a greeting for the time of day ("Good morning,"); beside it the writing
-  // streak (a click on it opens the overview)
+  // Above the name a greeting for the time of day ("Good morning,")
   renderPanelStats() {
     const greeting = document.getElementById('panelGreeting');
     if (greeting) {
@@ -28,56 +27,6 @@ export class RailFeature {
               : 'night';
       greeting.textContent = i18n.t(`profile.greeting.${part}`);
     }
-    const stats = document.getElementById('sidebarStats');
-    if (!stats) return;
-    const notes = (this.notes || []).filter((n) => !n.isArchived).length;
-    const folders = (this.folders || []).length;
-    let streak;
-    try {
-      streak = this.writingStreaks?.().current || 0;
-    } catch {
-      streak = 0;
-    }
-    // The last seven days, today last: whether there was writing that day
-    const now = this.dashboardNow?.() || new Date();
-    const written = this.writingDays?.() || new Set();
-    const week = [];
-    for (let i = 6; i >= 0; i--) {
-      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-      const key = this.dayKey?.(day);
-      week.push({
-        on: written.has(key),
-        today: i === 0,
-      });
-    }
-    this.drawPanelStreak(stats, { streak, notes, folders, week });
-  }
-
-  // At the right of the name, still: the writing streak in days over the last seven days as
-  // beads (the written ones red, today ringed). The notes and folders are in its tooltip. It
-  // used to turn through the notes, the folders and the streak every few seconds; it no longer
-  // moves at all.
-  drawPanelStreak(box, { streak, notes, folders, week }) {
-    box.dataset.kind = 'streak';
-    box.title = [
-      i18n.t('profile.statStreak', { count: streak }),
-      i18n.t('profile.statNotes', { count: notes }),
-      i18n.t('profile.statFolders', { count: folders }),
-    ].join(' · ');
-    const head = document.createElement('div');
-    head.className = 'chain-head';
-    head.innerHTML = '<i class="fas fa-fire"></i><b></b><span></span>';
-    head.querySelector('b').textContent = streak.toLocaleString(this.getLocale());
-    head.querySelector('span').textContent = i18n.t('profile.streakWord');
-    const beads = document.createElement('div');
-    beads.className = 'chain-beads';
-    week.forEach((day) => {
-      const bead = document.createElement('span');
-      bead.classList.toggle('is-on', day.on);
-      bead.classList.toggle('is-today', day.today);
-      beads.appendChild(bead);
-    });
-    box.replaceChildren(head, beads);
   }
 
   // The window is on screen and the one being used
