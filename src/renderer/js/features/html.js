@@ -23,7 +23,37 @@ export class HtmlFeature {
   // view and the exports all show
   noteHtml(html) {
     const body = this.parseInertHtml(this.sanitizeHtml(html));
-    return this.repairLineBreaks(body) ? body.innerHTML : this.sanitizeHtml(html);
+    const changed = [this.repairLineBreaks(body), this.trimMarks(body)].some(Boolean);
+    return changed ? body.innerHTML : this.sanitizeHtml(html);
+  }
+
+  // Highlighted words with a space at an end: the space goes outside the mark, so that the
+  // highlighter leaves the same room at both sides of the words. True when something changed.
+  trimMarks(root) {
+    let changed = false;
+    root.querySelectorAll('span.hand-mark').forEach((mark) => {
+      if (!mark.textContent.trim()) return;
+      const endText = (side) => {
+        let node = mark;
+        while (node?.nodeType === Node.ELEMENT_NODE) node = node[side];
+        return node?.nodeType === Node.TEXT_NODE ? node : null;
+      };
+      const first = endText('firstChild');
+      const before = first?.data.match(/^\s+/)?.[0];
+      if (before) {
+        first.data = first.data.slice(before.length);
+        mark.before(before);
+        changed = true;
+      }
+      const last = endText('lastChild');
+      const after = last?.data.match(/\s+$/)?.[0];
+      if (after) {
+        last.data = last.data.slice(0, -after.length);
+        mark.after(after);
+        changed = true;
+      }
+    });
+    return changed;
   }
 
   // Line breaks typed as bare newline characters (the editor once kept its spaces and newlines as

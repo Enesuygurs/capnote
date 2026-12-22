@@ -366,11 +366,16 @@ export class EditorFormattingFeature {
       nodes.push(n);
     }
     if (!nodes.length) return false;
+    // A mark hugs its words: the spaces at the ends of the selection (a double-click takes the one
+    // after the word) stay outside it
+    const isSpace = (node, at) => !!className && /\s/.test(node.data[at] || '');
     const spans = [];
     nodes.forEach((node) => {
       let piece = node;
-      const start = node === range.startContainer ? range.startOffset : 0;
-      const end = node === range.endContainer ? range.endOffset : node.length;
+      let start = node === range.startContainer ? range.startOffset : 0;
+      let end = node === range.endContainer ? range.endOffset : node.length;
+      if (node === nodes[0]) while (start < end && isSpace(node, start)) start++;
+      if (node === nodes[nodes.length - 1]) while (end > start && isSpace(node, end - 1)) end--;
       if (end <= start) return;
       if (end < piece.length) piece.splitText(end);
       if (start > 0) piece = piece.splitText(start);
