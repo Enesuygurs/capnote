@@ -624,11 +624,6 @@
   font-weight: 600;
 }
 
-.stat-cell-flame {
-  color: var(--viz);
-  font-size: 16px;
-}
-
 /* The writing calendar on the page itself, no card around it */
 .dashboard .year-card {
   margin-bottom: var(--space-6);

@@ -906,34 +906,34 @@
 }
 
 /* ============ Tags ============ */
-/* The tags on a rope, then the chosen one: its notes, and beside them when and with what it is used */
-.tag-rope,
+/* Every tag, then the chosen one: its notes, and beside them when and with what it is used */
+.tag-all,
 .tag-notes,
 .tag-side {
   border-radius: var(--radius-lg);
   background: var(--card);
 }
 
-.tag-rope {
+.tag-all {
   padding: var(--space-4);
 }
 
-.tag-rope.is-empty {
+.tag-all.is-empty {
   padding: 0;
   background: none;
 }
 
-.tag-rope.is-empty .tag-rope-head {
+.tag-all.is-empty .tag-head {
   display: none;
 }
 
-.tag-rope-head {
+.tag-head {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
 }
 
-.tag-rope-head h3 {
+.tag-head h3 {
   margin: 0;
   color: var(--text-strong);
   font-size: var(--fs-base);
@@ -945,132 +945,160 @@
   font-size: var(--fs-sm);
 }
 
-.tag-rope-head .tag-hint:last-child {
+.tag-head .tag-hint:last-child {
   margin-left: auto;
 }
 
 .tag-cloud {
-  position: relative;
-  margin-top: var(--space-2);
-}
-
-.tag-rope.is-empty .tag-cloud {
-  position: static;
-}
-
-.tag-rope-line {
-  --string: color-mix(in srgb, var(--text-muted) 65%, transparent);
-  position: absolute;
-  left: 0;
-  fill: var(--string);
-  pointer-events: none;
-}
-
-.tag-rope-line path {
-  fill: none;
-  stroke: var(--string);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-/* A hung tag, as long as its notes are many; it swings the other way under the pointer */
-.tag-card {
-  position: absolute;
-  width: 78px;
-  padding-top: 32px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--tone);
-  transform: rotate(var(--askew));
-  transform-origin: 39px 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 18px 30px;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+.tag-all.is-empty .tag-cloud {
+  padding: 0;
+}
+
+/* A tag, written by hand and gone over with a highlighter in its color */
+.tag-card {
+  position: relative;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--text-strong);
+  font-family: var(--font-hand);
+  font-weight: 600;
+  line-height: 1.15;
   cursor: pointer;
-  transition: transform 250ms ease;
 }
 
-.tag-card:hover {
-  transform: rotate(calc(var(--askew) * -1.6));
+.tag-card-name {
+  --ink: 20%;
+  min-width: 0;
+  padding: 0.04em 0.42em 0.08em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: 14px 9px 16px 10px / 11px 15px 9px 14px;
+  background: color-mix(in srgb, var(--tone) var(--ink), transparent);
+  transition: background var(--transition-fast);
 }
 
-.tag-card svg {
+.tag-card:hover .tag-card-name {
+  --ink: 32%;
+}
+
+.tag-card-count {
+  color: color-mix(in srgb, var(--tone) 85%, var(--text-strong));
+  font-size: max(0.55em, 18px);
+}
+
+/* The chosen one is circled with a pen */
+.tag-card.active .tag-card-name {
+  --ink: 32%;
+}
+
+.tag-card.active::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-
-.tag-card-body {
-  fill: color-mix(in srgb, var(--tone) 12%, var(--surface));
-  stroke: color-mix(in srgb, var(--tone) 30%, transparent);
-}
-
-.tag-card.active .tag-card-body {
-  fill: color-mix(in srgb, var(--tone) 26%, var(--surface));
-  stroke: var(--tone);
-  stroke-width: 1.5;
+  inset: -10px -18px;
+  background: var(--tone);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M66 3.500C36 -.5 3 6 2.500 20.500 2 34 30 38.500 55 37.500 82 36.500 98.500 30 97.500 18.500 96.500 8 72 2.500 42 5'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 .tag-card.is-none {
   color: var(--text-secondary);
 }
 
-.tag-card.is-none .tag-card-body {
-  fill: var(--surface);
-  stroke: var(--text-muted);
-  stroke-dasharray: 3 3;
+.tag-card.is-none .tag-card-name {
+  background: none;
+  text-decoration: underline dashed 1.5px var(--text-muted);
+  text-underline-offset: 3px;
 }
 
-.tag-card-hole {
-  fill: var(--surface);
-  stroke: currentColor;
-  stroke-opacity: 0.45;
+/* No tag chosen: a card for each, two side by side */
+.tag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(270px, 50% - var(--space-3)), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
-.tag-card-loop {
-  fill: none;
-  stroke: color-mix(in srgb, var(--text-muted) 75%, transparent);
-  stroke-width: 1.3;
+.tag-grid-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--card);
 }
 
-.tag-card-name {
-  position: relative;
-  max-width: 68px;
+.tag-grid-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tag-grid-head h3 {
+  min-width: 0;
+  margin: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 18px;
+  color: var(--text-strong);
+  font: 700 28px / 34px var(--font-hand);
 }
 
-/* The count is in the tag's length and its tooltip; here for a screen reader */
-.tag-card-count {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+/* Gone over with the highlighter, as in the cloud above */
+.tag-grid-head h3 span {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 12px 1px;
   overflow: hidden;
-  clip-path: inset(50%);
+  text-overflow: ellipsis;
+  vertical-align: top;
+  border-radius: 14px 9px 16px 10px / 11px 15px 9px 14px;
+  background: color-mix(in srgb, var(--tone) 20%, transparent);
 }
 
-.tag-card-notes {
-  position: relative;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 5px 13px 0;
+.tag-grid-head .tag-hint {
+  flex-shrink: 0;
 }
 
-.tag-card-note {
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: 0.5;
+.tag-grid-head > i {
+  margin-left: auto;
+  font-size: 11px;
+  transition: transform var(--transition-fast);
 }
 
-.tag-card-notes small {
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 8px;
+.tag-grid-head:hover > i {
+  color: var(--tone);
+  transform: translateX(3px);
+}
+
+.tag-grid-more {
+  margin-top: auto;
+  padding: var(--space-2);
+  border-top: 1px solid var(--divider);
+  color: color-mix(in srgb, var(--tone) 85%, var(--text-strong));
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tag-grid-more:hover {
+  background: var(--tint-hover);
 }
 
 .tag-detail {
@@ -1090,6 +1118,11 @@
   align-items: center;
   gap: 14px;
   padding: 0 var(--space-2) 14px;
+}
+
+.tag-back {
+  flex-shrink: 0;
+  margin: 0 -6px 0 -4px;
 }
 
 /* The tag's name, underlined with a pen */
@@ -1122,7 +1155,7 @@
   white-space: nowrap;
 }
 
-.tag-notes-head button {
+.tag-notes-head .btn-tinted {
   margin-left: auto;
   flex-shrink: 0;
 }
@@ -2589,16 +2622,20 @@ button.tag-chip:hover {
   opacity: 0.42;
 }
 
+/* The chosen day: light from above that fades before the hills, and its number filled */
 .cal-cell.is-selected {
-  background: color-mix(in srgb, var(--accent-color) 8%, transparent);
+  background: linear-gradient(
+    color-mix(in srgb, var(--accent-color) 20%, transparent),
+    transparent 75%
+  );
 }
 
-.cal-cell.is-selected::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid var(--accent-color);
-  border-radius: 10px;
+.cal-cell.is-selected .cal-cell-num {
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+  font-weight: 700;
 }
 
 .cal-cell-head {
@@ -2620,19 +2657,19 @@ button.tag-chip:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.cal-cell.has-writing .cal-cell-num {
+.cal-cell.has-writing:not(.is-selected) .cal-cell-num {
   color: var(--text-strong);
   font-weight: 650;
 }
 
 /* Today: its number circled with a pen */
-.cal-cell.is-today .cal-cell-num {
+.cal-cell.is-today:not(.is-selected) .cal-cell-num {
   margin-right: 5px;
   color: var(--accent-text);
   font-weight: 700;
 }
 
-.cal-cell.is-today .cal-cell-num::after {
+.cal-cell.is-today:not(.is-selected) .cal-cell-num::after {
   content: '';
   position: absolute;
   inset: -2px -4px;

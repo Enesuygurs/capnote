@@ -193,29 +193,22 @@ export class DashboardFeature {
       ...(this.looseTasks || []),
     ];
     const done = tasks.filter((task) => task.done).length;
-    // Each figure has its own icon color
+    // Each figure has its own color
     const tiles = [
-      ['notes', this.notes.length, 'fa-file-lines', 'blue'],
-      ['activeDays', days.size, 'fa-calendar-check', 'green'],
-      ['streak', current, 'fa-fire', 'red'],
-      ['doneTasks', done, 'fa-circle-check', 'violet'],
-      ['wordsLast30Days', wordsLast30Days, 'fa-pen-nib', 'rose'],
+      ['notes', this.notes.length, 'blue'],
+      ['activeDays', days.size, 'green'],
+      ['streak', current, 'red'],
+      ['doneTasks', done, 'violet'],
+      ['wordsLast30Days', wordsLast30Days, 'rose'],
     ];
     this.renderYearStrip();
     this.statTiles.innerHTML = '';
-    tiles.forEach(([key, value, icon, tone]) => {
+    tiles.forEach(([key, value, tone]) => {
       const tile = document.createElement('div');
       tile.className = 'stat-cell';
       tile.dataset.stat = key;
       tile.innerHTML = '<span class="stat-tile-value"></span><span class="stat-tile-label"></span>';
       tile.querySelector('.stat-tile-value').textContent = value.toLocaleString(this.getLocale());
-      // The running streak has its flame beside it, in the accent
-      if (key === 'streak' && value > 0) {
-        const flame = document.createElement('i');
-        flame.className = `fas ${icon} stat-cell-flame`;
-        flame.dataset.tone = tone;
-        tile.querySelector('.stat-tile-value').appendChild(flame);
-      }
       tile.querySelector('.stat-tile-label').textContent = i18n.t(`dashboard.${key}`);
       tile.dataset.tone = tone;
       tile.classList.add(`tone-${tone}`);

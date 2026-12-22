@@ -1,4 +1,4 @@
-// The tags page hangs every tag with its count and a line for each of its notes (tags match without
+// The tags page shows every tag with its count (tags match without
 // case; the notes without a tag have one of their own); choosing one filters the sidebar list and lists its notes; a tag on a note opens the page; the filter can be removed
 
 export async function run() {
@@ -25,9 +25,6 @@ export async function run() {
       c.querySelector('.tag-card-name').textContent +
       ':' +
       parseInt(c.querySelector('.tag-card-count').textContent, 10)
-  );
-  const cardNotes = [...a.tagsCloud.querySelectorAll('.tag-card')].map((c) =>
-    [...c.querySelectorAll('.tag-card-note')].map((n) => n.title).sort()
   );
   const navActive = a.tagsNavBtn.classList.contains('active');
 
@@ -58,7 +55,6 @@ export async function run() {
 
   return {
     cloud,
-    cardNotes,
     navActive,
     pageNotes,
     rootList,
@@ -73,7 +69,6 @@ export async function run() {
 
 export const expected = {
   cloud: ['Work:3', 'home:1', 'etiketsiz:1'],
-  cardNotes: [['One', 'Three', 'Two'], ['One'], ['Four']],
   navActive: true,
   pageNotes: ['One', 'Three', 'Two'],
   rootList: ['One', 'Two'],

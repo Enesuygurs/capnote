@@ -582,7 +582,7 @@
     "clearFilter": "Remove the tag filter",
     "all": "All tags",
     "tagsCount": "{count} tags",
-    "lineHint": "Each line is a note",
+    "lineHint": "The more used, the larger",
     "none": "untagged",
     "noneTitle": "Notes without a tag",
     "newNote": "Note with this tag",
@@ -594,7 +594,9 @@
     "lineMostWith": "You used this tag most in {when}, and most often with {tag}.",
     "lineLast": "You last used this tag in {when}.",
     "lineLastWith": "You last used this tag in {when}, and most often with {tag}.",
-    "lineNone": "Add tags to these notes\nand they take their place on the rope."
+    "lineNone": "Add tags to these notes\nto find them more easily.",
+    "moreNotes": "{count} more notes",
+    "back": "Back to all tags"
   },
   "dashboard": {
     "agendaTitle": "Today",

@@ -1,15 +1,17 @@
-// Tags: a page with every tag hung on a rope and the notes of the one chosen, and filtering the
+// Tags: a page with every tag, the more used the larger, and the notes of the one chosen, and filtering the
 // sidebar list by a tag. A tag is matched without case ("Work" and "work" are one tag).
 
 import { i18n } from '../i18n.js';
 import { fillHandLine } from './dashboard.js';
 
 const TONES = ['amber', 'blue', 'green', 'rose', 'violet', 'teal'];
-// A hung tag's width with the room beside it, and the notes it shows a line for at most
-const TAG_SLOT = 86;
-const TAG_LINES = 7;
+// The size of a tag's name on the page: of one used once, and of the most used
+const SIZE_MIN = 27;
+const SIZE_MAX = 44;
 // The key of the tag for the notes without one (no real tag is made of spaces)
 const NO_TAG = ' ';
+// The notes a tag's card lists
+const CARD_NOTES = 4;
 // The dots a month shows at most, and at least room for
 const DOTS_MAX = 8;
 const DOTS_MIN = 4;
@@ -71,121 +73,111 @@ export class TagsFeature {
   renderTagsScreen() {
     const tags = this.allTags();
     const cloud = this.tagsCloud;
-    const rope = cloud.closest('.tag-rope');
-    rope.classList.toggle('is-empty', !tags.length);
-    this.tagNotesSection.classList.toggle('hidden', !tags.length);
+    const box = cloud.closest('.tag-all');
+    box.classList.toggle('is-empty', !tags.length);
+    const grid = document.getElementById('tagGrid');
     if (!tags.length) {
-      cloud.style.height = '';
+      grid.classList.add('hidden');
+      this.tagNotesSection.classList.add('hidden');
       cloud.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-tags"></i><p>${i18n.t('tags.empty')}</p></div>`;
       return;
     }
-    rope.querySelector('.tag-rope-count').textContent = i18n.t('tags.tagsCount', {
+    box.querySelector('.tag-all-count').textContent = i18n.t('tags.tagsCount', {
       count: tags.length,
     });
     const notes = this.tagPageNotes();
     // Each tag in a color given in turn down the list, so tags side by side differ
-    const hung = tags.map((tag, i) => ({
+    const all = tags.map((tag, i) => ({
       ...tag,
       tone: TONES[i % TONES.length],
       notes: notes.filter((note) => this.noteHasTag(note, tag.key)),
     }));
     const loose = notes.filter((note) => !(note.tags || []).some((t) => this.tagKey(t)));
     if (loose.length)
-      hung.push({
+      all.push({
         key: NO_TAG,
         name: i18n.t('tags.none'),
         count: loose.length,
         tone: 'slate',
         notes: loose,
       });
-    // The one told below: the list's filter, else the most used
+    // The one told below (the list's filter); with none chosen, a card for each
     const chosen =
-      (this.tagPageLoose && hung.find((t) => t.key === NO_TAG)) ||
-      hung.find((t) => t.key === this.currentTag) ||
-      hung[0];
+      (this.tagPageLoose && all.find((t) => t.key === NO_TAG)) ||
+      all.find((t) => t.key === this.currentTag);
+    grid.classList.toggle('hidden', !!chosen);
+    this.tagNotesSection.classList.toggle('hidden', !chosen);
+    this.drawTagCloud(all, chosen);
+    if (!chosen) {
+      grid.replaceChildren(...all.map((tag) => this.tagGridCard(tag)));
+      return;
+    }
     if (this.tagPageShown !== chosen.key) this.tagPageAlso = null;
     this.tagPageShown = chosen.key;
-    this.hangTags(hung, chosen);
-    this.renderTagNotes(chosen, hung);
-    this.renderTagSide(chosen, hung);
+    this.renderTagNotes(chosen, all);
+    this.renderTagSide(chosen, all);
   }
 
-  // The tags on their rope (another rope under it when they do not fit), hanging a little askew,
-  // a line on each for each of its notes. A click chooses the tag; a second one clears the filter
-  hangTags(hung, chosen) {
-    const cloud = this.tagsCloud;
-    const width = cloud.clientWidth;
-    cloud.replaceChildren();
-    if (!width) return;
-    const perRope = Math.max(1, Math.floor((width - 24) / TAG_SLOT));
-    const ropes = Math.ceil(hung.length / perRope);
-    // As many on each rope as on the others
-    const each = Math.ceil(hung.length / ropes);
-    const half = width / 2;
-    const sag = (x) => 6 + 16 * (1 - ((x - half) / (half - 6)) ** 2);
-    let top = 0;
-    for (let r = 0; r < ropes; r++) {
-      const row = hung.slice(r * each, (r + 1) * each);
-      let path = '';
-      for (let i = 0; i <= 40; i++) {
-        const x = 6 + ((width - 12) * i) / 40;
-        path += `${i ? 'L' : 'M'}${x.toFixed(1)} ${sag(x).toFixed(1)}`;
-      }
-      cloud.insertAdjacentHTML(
-        'beforeend',
-        `<svg class="tag-rope-line" style="top:${top}px" width="${width}" height="26" aria-hidden="true"><path d="${path}"/><circle cx="6" cy="6" r="3.5"/><circle cx="${width - 6}" cy="6" r="3.5"/></svg>`
-      );
-      const slot = Math.min(TAG_SLOT * 1.5, (width - 24) / row.length);
-      const left = (width - slot * row.length) / 2;
-      let low = 0;
-      row.forEach((tag, i) => {
-        const lines = Math.min(tag.count, TAG_LINES);
-        const body = 42 + lines * 11 + (tag.count > lines ? 13 : 0);
-        const middle = left + slot * (i + 0.5);
+  // Every tag written by hand and gone over with a highlighter in its color, the more used the
+  // larger, the most used in the middle. A click chooses the tag; a second one clears the filter
+  drawTagCloud(all, chosen) {
+    const most = Math.max(...all.filter((t) => t.key !== NO_TAG).map((t) => t.count));
+    this.tagsCloud.replaceChildren(
+      ...all.map((tag, i) => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `tag-card tone-${tag.tone}`;
         card.classList.toggle('active', tag === chosen);
-        card.classList.toggle('is-none', tag.key === NO_TAG);
         card.setAttribute('aria-pressed', String(tag === chosen));
-        card.style.left = `${middle - 39}px`;
-        card.style.top = `${top + sag(middle)}px`;
-        card.style.height = `${body + 14}px`;
-        card.style.setProperty('--askew', `${[-1.2, 0.9, -0.7, 1.1][i % 4]}deg`);
-        card.innerHTML = `<svg width="78" height="${body + 14}" aria-hidden="true"><path class="tag-card-body" d="M17 12H61L77 25V${body + 6}q0 6-6 6H7q-6 0-6-6V25Z"/><circle class="tag-card-hole" cx="39" cy="21" r="3.5"/><path class="tag-card-loop" d="M39 0C35 6 36 13 39 21C42 13 43 6 39 0"/></svg><span class="tag-card-name"></span><span class="tag-card-count"></span><span class="tag-card-notes"></span>`;
+        const isNone = tag.key === NO_TAG;
+        card.classList.toggle('is-none', isNone);
+        // By turns to the right and to the left of the most used; the notes without a tag last
+        card.style.order = isNone ? all.length : i % 2 ? (i + 1) / 2 : -i / 2;
+        const share = isNone || most < 2 ? 0 : Math.sqrt((tag.count - 1) / (most - 1));
+        card.style.fontSize = `${Math.round(SIZE_MIN + (SIZE_MAX - SIZE_MIN) * share)}px`;
+        card.innerHTML =
+          '<span class="tag-card-name"></span><small class="tag-card-count"></small>';
         card.querySelector('.tag-card-name').textContent = tag.name;
-        const count = i18n.t('tags.notesCount', { count: tag.count });
-        card.querySelector('.tag-card-count').textContent = count;
-        card.title = `${tag.name} · ${count}`;
-        const list = card.querySelector('.tag-card-notes');
-        tag.notes.slice(0, lines).forEach((note) => {
-          const line = document.createElement('span');
-          line.className = 'tag-card-note';
-          line.title = this.displayTitle(note);
-          line.style.width = `${18 + Math.min(34, (note.wordCount || 0) / 8)}px`;
-          list.appendChild(line);
-        });
-        if (tag.count > lines) {
-          const more = document.createElement('small');
-          more.textContent = `+${tag.count - lines}`;
-          list.appendChild(more);
-        }
+        card.querySelector('.tag-card-count').textContent = tag.count;
+        card.title = `${tag.name} · ${i18n.t('tags.notesCount', { count: tag.count })}`;
         card.addEventListener('click', () => this.chooseTag(tag));
-        cloud.appendChild(card);
-        low = Math.max(low, sag(middle) + body + 14);
-      });
-      top += low + 16;
-    }
-    cloud.style.height = `${top - 8}px`;
-    this._tagRopeWidth = width;
+        return card;
+      })
+    );
   }
 
+  // Null for none: every tag again
   chooseTag(tag) {
-    this.tagPageLoose = tag.key === NO_TAG;
     // The notes without a tag have no filter of the list
-    const clear = this.tagPageLoose || tag.key === this.currentTag;
+    const loose = tag?.key === NO_TAG;
+    const clear = !tag || loose || tag.key === this.currentTag;
+    this.tagPageLoose = loose && !this.tagPageLoose;
     if (clear && !this.currentTag) this.renderTagsScreen();
     else this.setTagFilter(clear ? null : tag.name);
+  }
+
+  // A tag's card, with its notes edited last; its name and what is under the notes choose it
+  tagGridCard(tag) {
+    const card = document.createElement('section');
+    card.className = `tag-grid-card tone-${tag.tone}`;
+    card.innerHTML =
+      '<button type="button" class="tag-grid-head"><h3><span></span></h3><span class="tag-hint"></span><i class="fas fa-chevron-right"></i></button>';
+    card.querySelector('h3 span').textContent =
+      tag.key === NO_TAG ? i18n.t('tags.noneTitle') : `#${tag.name}`;
+    card.querySelector('.tag-hint').textContent = i18n.t('tags.notesCount', {
+      count: tag.notes.length,
+    });
+    card.querySelector('button').addEventListener('click', () => this.chooseTag(tag));
+    card.append(...tag.notes.slice(0, CARD_NOTES).map((note) => this.tagNoteRow(note)));
+    if (tag.notes.length > CARD_NOTES) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'tag-grid-more';
+      more.textContent = i18n.t('tags.moreNotes', { count: tag.notes.length - CARD_NOTES });
+      more.addEventListener('click', () => this.chooseTag(tag));
+      card.appendChild(more);
+    }
+    return card;
   }
 
   // A tag as a chip in its color
@@ -197,15 +189,15 @@ export class TagsFeature {
   }
 
   // The notes of the chosen tag (only those with a second tag too, when one is chosen beside it)
-  renderTagNotes(chosen, hung) {
+  renderTagNotes(chosen, all) {
     const locale = this.getLocale();
-    const also = this.tagPageAlso && hung.find((t) => t.key === this.tagPageAlso);
+    const also = this.tagPageAlso && all.find((t) => t.key === this.tagPageAlso);
     const notes = also
       ? chosen.notes.filter((note) => this.noteHasTag(note, also.key))
       : chosen.notes;
     const head = this.tagNotesLabel;
     head.innerHTML =
-      '<h3></h3><span class="tag-hint"></span><button type="button" class="btn-tinted btn-small"><i class="fas fa-plus"></i><span></span></button>';
+      '<button type="button" class="btn-icon-sm tag-back"><i class="fas fa-arrow-left"></i></button><h3></h3><span class="tag-hint"></span><button type="button" class="btn-tinted btn-small"><i class="fas fa-plus"></i><span></span></button>';
     const isNone = chosen.key === NO_TAG;
     head.querySelector('h3').textContent = isNone ? i18n.t('tags.noneTitle') : `#${chosen.name}`;
     if (also) {
@@ -220,7 +212,11 @@ export class TagsFeature {
         count: notes.reduce((sum, n) => sum + (n.wordCount || 0), 0).toLocaleString(locale),
       }),
     ].join(' · ');
-    const add = head.querySelector('button');
+    const back = head.querySelector('.tag-back');
+    back.title = i18n.t('tags.back');
+    back.setAttribute('aria-label', back.title);
+    back.addEventListener('click', () => this.chooseTag(null));
+    const add = head.querySelector('.btn-tinted');
     if (isNone) add.remove();
     else {
       add.querySelector('span').textContent = i18n.t('tags.newNote');
@@ -231,42 +227,49 @@ export class TagsFeature {
       });
     }
 
-    const list = this.tagNotesList;
-    list.replaceChildren();
-    const today = this.dayKey(this.dashboardNow());
+    this.tagNotesList.replaceChildren(
+      ...notes.map((note) =>
+        this.tagNoteRow(
+          note,
+          all.filter((t) => t !== chosen && t.key !== NO_TAG && this.noteHasTag(note, t.key))
+        )
+      )
+    );
+  }
+
+  // A note: its icon, title and beginning, the first two of the tags given and its day; a click
+  // opens it
+  tagNoteRow(note, tags = []) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'tag-note';
+    row.innerHTML =
+      '<span class="tag-note-icon"><i></i></span><span class="tag-note-text"><span class="list-card-title"></span><small></small></span><span class="tag-note-tags"></span><time></time>';
+    const tone = this.noteTone(note);
+    if (tone) row.style.setProperty('--note-tone', tone);
+    row.querySelector('i').className = this.noteIconClass(note);
+    row.querySelector('.list-card-title').textContent = this.displayTitle(note);
+    row.querySelector('small').textContent = this.isNoteLockedForView(note)
+      ? ''
+      : this.tagNotePreview(note);
+    row.querySelector('.tag-note-tags').append(...tags.slice(0, 2).map((t) => this.tagChip(t)));
+    row.querySelector('time').textContent = this.tagNoteDay(note);
+    row.addEventListener('click', () => this.selectNote(note));
+    return row;
+  }
+
+  // The day a note was edited last: "Today", "Yesterday" or its date
+  tagNoteDay(note) {
     const now = this.dashboardNow();
-    const yesterday = this.dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-    notes.forEach((note) => {
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className = 'tag-note';
-      row.innerHTML =
-        '<span class="tag-note-icon"><i></i></span><span class="tag-note-text"><span class="list-card-title"></span><small></small></span><span class="tag-note-tags"></span><time></time>';
-      const tone = this.noteTone(note);
-      if (tone) row.style.setProperty('--note-tone', tone);
-      row.querySelector('i').className = this.noteIconClass(note);
-      row.querySelector('.list-card-title').textContent = this.displayTitle(note);
-      row.querySelector('small').textContent = this.isNoteLockedForView(note)
-        ? ''
-        : this.tagNotePreview(note);
-      hung
-        .filter((t) => t !== chosen && t.key !== NO_TAG && this.noteHasTag(note, t.key))
-        .slice(0, 2)
-        .forEach((t) => row.querySelector('.tag-note-tags').appendChild(this.tagChip(t)));
-      const at = new Date(note.updatedAt || note.createdAt);
-      const key = this.dayKey(at);
-      row.querySelector('time').textContent =
-        key === today
-          ? i18n.t('routines.today')
-          : key === yesterday
-            ? i18n.t('routines.yesterday')
-            : at.toLocaleDateString(locale, {
-                day: 'numeric',
-                month: 'short',
-                ...(at.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
-              });
-      row.addEventListener('click', () => this.selectNote(note));
-      list.appendChild(row);
+    const at = new Date(note.updatedAt || note.createdAt);
+    const key = this.dayKey(at);
+    if (key === this.dayKey(now)) return i18n.t('routines.today');
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (key === this.dayKey(yesterday)) return i18n.t('routines.yesterday');
+    return at.toLocaleDateString(this.getLocale(), {
+      day: 'numeric',
+      month: 'short',
+      ...(at.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
     });
   }
 
@@ -285,12 +288,12 @@ export class TagsFeature {
 
   // Beside the notes: the last twelve months (a dot a note), what the tag is used with, by hand
   // and as chips that narrow the list, and the folders its notes are in
-  renderTagSide(chosen, hung) {
+  renderTagSide(chosen, all) {
     const side = document.getElementById('tagSide');
     const locale = this.getLocale();
     const now = this.dashboardNow();
     side.innerHTML =
-      '<div class="tag-rope-head"><h3></h3><span class="tag-hint"></span></div><div class="tag-months"></div><p class="hand-line"></p>';
+      '<div class="tag-head"><h3></h3><span class="tag-hint"></span></div><div class="tag-months"></div><p class="hand-line"></p>';
     side.querySelector('h3').textContent = i18n.t('tags.months');
     side.querySelector('.tag-hint').textContent = i18n.t('tags.monthsHint');
     const months = Array.from({ length: 12 }, (_, i) => {
@@ -323,7 +326,7 @@ export class TagsFeature {
     const isNone = chosen.key === NO_TAG;
     const together = isNone
       ? []
-      : hung
+      : all
           .filter((t) => t !== chosen && t.key !== NO_TAG)
           .map((tag) => ({
             tag,
@@ -411,13 +414,5 @@ export class TagsFeature {
       this.toggleScreenFromButton('tags', () => this.showTagsScreen())
     );
     this.clearTagFilterBtn?.addEventListener('click', () => this.setTagFilter(null));
-    // A page of another width hangs the tags again
-    if (this.tagsCloud)
-      new ResizeObserver(() =>
-        requestAnimationFrame(() => {
-          const width = this.tagsCloud.clientWidth;
-          if (width && this._tagRopeWidth && width !== this._tagRopeWidth) this.renderTagsScreen();
-        })
-      ).observe(this.tagsCloud);
   }
 }
