@@ -129,6 +129,16 @@
   cursor: text;
 }
 
+/* A note with a color, its own or its folder's: the field is in it */
+.note-item.is-renaming[style*='--rename-tone'] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rename-tone) 25%, transparent);
+}
+
+.note-item.is-renaming[style*='--rename-tone'] .note-rename-input::selection {
+  background: color-mix(in srgb, var(--rename-tone) 35%, transparent);
+  color: var(--text-strong);
+}
+
 .note-item.is-renaming .nav-icon,
 .folder-item.is-renaming .nav-icon {
   color: var(--tone, var(--text-muted));

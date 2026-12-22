@@ -100,7 +100,7 @@ export class NoteRowsFeature {
   }
 
   // The right side of a row: a bell for the nearest reminder, a ring filled as far as the tasks are
-  // done (a tick when all are), then the heart
+  // done (a full green circle when all are), then the heart
   dressNoteRow(row, note) {
     row.title = this.noteRowTooltip(note);
     row.dataset.age = this.noteAge(note);
@@ -120,7 +120,7 @@ export class NoteRowsFeature {
       side.insertAdjacentHTML(
         'beforeend',
         tasks.done === tasks.all
-          ? '<i class="fas fa-check note-item-done" aria-hidden="true"></i>'
+          ? '<svg class="note-item-ring is-done" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.8"/></svg>'
           : `<svg class="note-item-ring" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/>${
               tasks.done
                 ? `<circle cx="7" cy="7" r="5.6" stroke-dasharray="${((RING_LENGTH * tasks.done) / tasks.all).toFixed(2)} ${RING_LENGTH.toFixed(2)}"/>`
