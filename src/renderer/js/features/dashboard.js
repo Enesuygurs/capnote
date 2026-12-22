@@ -405,7 +405,7 @@ export class DashboardFeature {
       day.title = `${d.date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })} · ${i18n.t('dashboard.weekDayWords', { count: d.words.toLocaleString(locale) })}`;
       dayRow.appendChild(day);
     });
-    // The words a day so far, the notes made and the best day, in a sentence
+    // The words a day so far, the notes made and the best day, as a handwritten sentence
     const weekEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
     const inWeek = (d) => d >= monday && d < weekEnd;
     const made = this.notes.filter((n) => !n.isArchived && inWeek(new Date(n.createdAt))).length;
@@ -417,17 +417,20 @@ export class DashboardFeature {
       best: best.date.toLocaleDateString(locale, { weekday: 'long' }),
     };
     const line = card.querySelector('.week-line');
-    [i18n.t('dashboard.weekLine'), best.words ? i18n.t('dashboard.weekBestLine') : '']
-      .join(' ')
-      .trim()
+    // Without new notes, or without a word, the sentence leaves them out
+    const sentence = !best.words ? 'weekLineEmpty' : made ? 'weekLine' : 'weekLineNoNew';
+    i18n
+      .t(`dashboard.${sentence}`)
       .split(/\{(average|made|best)\}/)
       .forEach((part, i) => {
         if (i % 2) {
           const figure = document.createElement('b');
+          figure.className = `is-${part}`;
           figure.textContent = figures[part];
           line.append(figure);
         } else line.append(part);
       });
+    if (best.words) line.insertAdjacentHTML('beforeend', ' <i class="fas fa-sun"></i>');
 
     const extra = card.querySelector('.week-extra');
     const section = (key) => {
