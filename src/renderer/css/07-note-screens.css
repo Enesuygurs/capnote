@@ -1038,16 +1038,21 @@
    hidden while it is shown */
 /* 16px above and below it, so the note's text scrolling under it never touches it */
 .version-banner {
+  /* Its buttons follow its own width: in a narrow note (the side panel open) they show only their
+     icons, so everything stays on one line */
+  container-type: inline-size;
   display: flex;
-  /* In a narrow note (the side panel open) the buttons go under the text, not the text into a
-     thin column */
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin: var(--space-4) var(--gutter);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  padding: 10px 10px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 22%, transparent);
   border-radius: var(--radius-lg);
-  background: var(--accent-tint);
+  background: linear-gradient(
+    90deg,
+    var(--accent-tint),
+    color-mix(in srgb, var(--accent-color) 5%, transparent)
+  );
 }
 
 /* Under the banner the text starts at the same place as before (the banner's 16px below it and
@@ -1070,9 +1075,15 @@
 
 .version-banner-text {
   display: flex;
-  flex: 1 1 200px;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
+}
+
+.version-banner-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .version-banner-text strong {
@@ -1084,6 +1095,68 @@
 .version-banner-text span {
   color: var(--text-secondary);
   font-size: var(--fs-sm);
+}
+
+/* The comparison, the list and back to now in one soft group; the restore beside it */
+.version-tools {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 16%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+.version-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.version-tool:hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
+}
+
+.version-tool i {
+  font-size: 12px;
+}
+
+#versionRestoreBtn {
+  flex: none;
+  white-space: nowrap;
+}
+
+@container (max-width: 720px) {
+  .version-tool {
+    width: 30px;
+    padding: 0;
+  }
+
+  .version-tool span {
+    display: none;
+  }
+}
+
+/* Very narrow: the restore too is its icon */
+@container (max-width: 400px) {
+  #versionRestoreBtn span {
+    display: none;
+  }
 }
 
 .note-viewer.is-version-preview .viewer-actions {
