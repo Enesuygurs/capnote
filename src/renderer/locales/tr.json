@@ -631,7 +631,11 @@
     "weekAverage": "günlük kelime",
     "weekBest": "en verimli gün",
     "weekMoods": "Haftanın ruh hali",
-    "weekUpcoming": "Yaklaşan hatırlatmalar"
+    "weekUpcoming": "Yaklaşan hatırlatmalar",
+    "weekFolders": "Bu hafta yazılanlar",
+    "weekNoFolder": "Klasörsüz",
+    "weekNoteCount": "{count} not",
+    "weekTags": "Bu haftanın etiketleri"
   },
   "noteTemplates": {
     "choose": "Şablondan yeni not",

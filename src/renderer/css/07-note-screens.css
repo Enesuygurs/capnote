@@ -397,8 +397,22 @@
   min-width: 0;
 }
 
+/* This week is as tall as the left side, never taller: it does not set the row's height, and
+   the notes edited last take the room that is left (the ones that do not fit are not shown) */
+.dash-side {
+  position: relative;
+}
+
 .dash-side .week-card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.week-card .week-recent {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .flow-row > .card {
@@ -626,6 +640,11 @@
 @media (max-width: 1150px) {
   .dashboard .dash-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Under the rest, it takes its own height again */
+  .dash-side .week-card {
+    position: static;
   }
 }
 
@@ -1996,6 +2015,86 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   color: var(--text-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+/* The week's notes by folder: one bar split in the folders' colors, a line for each */
+.week-folder-bar {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-bottom: 10px;
+}
+
+.week-folder-bar i {
+  min-width: 6px;
+  border-radius: 4px;
+  background: var(--part, var(--text-muted));
+}
+
+.week-folder-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.week-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+
+.week-folder-row i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--part, var(--text-muted));
+}
+
+.week-folder-row span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-folder-row b {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.week-folder-row small {
+  width: 36px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The week's tags, the most used first */
+.week-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.week-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.week-tag b {
+  color: var(--accent-color);
+  font-weight: 650;
 }
 
 .week-recent {
