@@ -410,7 +410,14 @@
     "updated": "Updated",
     "createdLabel": "Created:",
     "updatedLabel": "Updated:",
-    "noHistory": "No edits yet"
+    "noHistory": "No edits yet",
+    "taskLeft": "{count} task left",
+    "tasksLeft": "{count} tasks left",
+    "tasksAllDone": "All done",
+    "tableTotal": "Total {value},",
+    "tableAverage": "average {value}",
+    "tableAverageOnly": "Average {value}",
+    "tableSort": "Sort"
   },
   "messages": {
     "folderFavorited": "\"{name}\" added to favorites",
@@ -825,6 +832,7 @@
     "handText": "Handwriting",
     "handNumber": "Numbered heading",
     "handMark": "Highlighter",
+    "handRing": "Circle",
     "divider": "Divider",
     "table": "Table",
     "codeBlock": "Code block",
@@ -900,7 +908,8 @@
     "copyLine": "Copy the line when nothing is selected",
     "slash": "Command menu (at line start)",
     "taskList": "Task list (at line start)",
-    "escape": "Close / go back"
+    "escape": "Close / go back",
+    "delete": "Delete"
   },
   "noteList": {
     "empty": "No notes yet",

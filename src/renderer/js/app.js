@@ -39,6 +39,7 @@ import { SelectionFeature } from './features/selection.js';
 import { EditorBlocksFeature } from './features/editor-blocks.js';
 import { EditorHistoryFeature } from './features/editor-history.js';
 import { EditorToolsFeature } from './features/editor-tools.js';
+import { NoteInkFeature } from './features/note-ink.js';
 import { NoteLinksFeature } from './features/note-links.js';
 import { VersionDiffFeature } from './features/version-diff.js';
 import { SlashMenuFeature } from './features/slash-menu.js';
@@ -134,6 +135,7 @@ export class CapnoteApp {
     this.setupFindReplace();
     // The note map (a setting)
     this.setupNoteMinimap();
+    this.setupPen();
     this.setupNoteSide();
     this.setupTitleLine();
     this.setupNoteLook();
@@ -897,4 +899,5 @@ applyFeatures(CapnoteApp, [
   NoteMinimapFeature,
   NoteSideFeature,
   NoteLookFeature,
+  NoteInkFeature,
 ]);

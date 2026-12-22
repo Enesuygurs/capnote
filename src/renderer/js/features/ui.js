@@ -342,6 +342,8 @@ export class UiFeature {
         }
       }
 
+      if (e.key === 'Delete' && !dialogOpen) this.deleteByKey(e);
+
       if (e.key === 'Escape') {
         // Close the top-most thing first; only leave the editor when nothing else is open
         // The top-most open dialog: the last one in the page (the import options sit above settings)

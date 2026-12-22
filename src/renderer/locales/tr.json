@@ -410,7 +410,14 @@
     "updated": "Güncellendi",
     "createdLabel": "Oluşturulma:",
     "updatedLabel": "Güncelleme:",
-    "noHistory": "Henüz düzenleme yok"
+    "noHistory": "Henüz düzenleme yok",
+    "taskLeft": "{count} görev kaldı",
+    "tasksLeft": "{count} görev kaldı",
+    "tasksAllDone": "Tamamlandı",
+    "tableTotal": "Toplam {value},",
+    "tableAverage": "ortalama {value}",
+    "tableAverageOnly": "Ortalama {value}",
+    "tableSort": "Sırala"
   },
   "messages": {
     "folderFavorited": "\"{name}\" favorilere eklendi",
@@ -825,6 +832,7 @@
     "handText": "El yazısı",
     "handNumber": "Numaralı başlık",
     "handMark": "Fosforlu kalem",
+    "handRing": "Yuvarlak içine al",
     "divider": "Ayırıcı çizgi",
     "table": "Tablo",
     "codeBlock": "Kod bloğu",
@@ -900,7 +908,8 @@
     "copyLine": "Seçim yokken satırı kopyala",
     "slash": "Komut menüsü (satır başında)",
     "taskList": "Görev listesi (satır başında)",
-    "escape": "Kapat / geri çık"
+    "escape": "Kapat / geri çık",
+    "delete": "Sil"
   },
   "noteList": {
     "empty": "Henüz not yok",

@@ -1075,22 +1075,25 @@ body:not(.compact-list) .sidebar-nav .note-item[data-age='0'] {
 }
 
 .note-item-ring {
-  --ring-tone: var(--accent-color);
   display: block;
   width: 14px;
   height: 14px;
   transform: rotate(-90deg);
 }
 
-.note-item-ring.is-today {
-  --ring-tone: var(--tone-rose);
+.note-item-bell {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.note-item-bell.is-today {
+  color: var(--tone-rose);
 }
 
 .note-item-ring circle {
   fill: none;
-  stroke: var(--ring-tone);
+  stroke: var(--row-tone);
   stroke-width: 2.4;
-  stroke-linecap: round;
 }
 
 .note-item-ring circle:first-child {

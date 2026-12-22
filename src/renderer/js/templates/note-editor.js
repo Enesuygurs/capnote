@@ -179,6 +179,10 @@ export const NOTE_EDITOR = /* HTML */ `
                 <i class="fas fa-highlighter"></i>
                 <span data-i18n="toolbar.handMark">Fosforlu kalem</span>
               </button>
+              <button class="format-btn" id="handRingBtn" data-i18n-title="toolbar.handRing">
+                <i class="far fa-circle"></i>
+                <span data-i18n="toolbar.handRing">Yuvarlak içine al</span>
+              </button>
               <button class="format-btn" id="handNumberBtn" data-i18n-title="toolbar.handNumber">
                 <i class="fas fa-1"></i>
                 <span data-i18n="toolbar.handNumber">Numaralı başlık</span>

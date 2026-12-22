@@ -92,3 +92,20 @@ ol[style*='text-align: center'] li,
 ol[style*='text-align: right'] li {
   list-style-position: inside;
 }
+
+/* What is drawn with a pen in the app, in plain lines */
+u {
+  text-decoration-color: #f59e0b;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.hand-mark {
+  background: #fde7c0;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.hand-ring {
+  border: 2px solid #f59e0b;
+  border-radius: 50%;
+  padding: 1px 8px;
+}

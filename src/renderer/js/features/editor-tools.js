@@ -96,9 +96,10 @@ export class EditorToolsFeature {
     this.trackContentChanges();
   }
 
-  // Words of a line: handwritten ("hand-text") or gone over with a highlighter ("hand-mark"). The
+  // Words of a line: handwritten ("hand-text"), gone over with a highlighter ("hand-mark") or with
+  // a circle drawn around them ("hand-ring"). The
   // selected text takes it, or loses it when it has it. With nothing selected the handwriting
-  // starts at the caret after a dash (and ends, at its end), the highlighter takes the word there.
+  // starts at the caret after a dash (and ends, at its end), the other two take the word there.
   toggleHandSpan(className) {
     this.restoreEditorSelection();
     this.richEditor.focus();
@@ -183,7 +184,7 @@ export class EditorToolsFeature {
     const node = range?.startContainer;
     const line = node && this.topBlockOf(node);
     if (!line || line.textContent.trim()) return;
-    const spans = line.querySelectorAll('span.hand-text, span.hand-mark');
+    const spans = line.querySelectorAll('span.hand-text, span.hand-mark, span.hand-ring');
     if (!spans.length) return;
     spans.forEach((span) => span.replaceWith(...span.childNodes));
     this.placeCaret(line, 0);
@@ -388,6 +389,7 @@ export class EditorToolsFeature {
       ['handNumberBtn', () => this.toggleHeadingNumber()],
       ['handTextBtn', () => this.toggleHandSpan('hand-text')],
       ['handMarkBtn', () => this.toggleHandSpan('hand-mark')],
+      ['handRingBtn', () => this.toggleHandSpan('hand-ring')],
     ].forEach(([id, run]) => document.getElementById(id)?.addEventListener('click', run));
     document
       .getElementById('insertHandNoteBtn')

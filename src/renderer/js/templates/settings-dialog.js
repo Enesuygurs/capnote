@@ -623,6 +623,10 @@ export const SETTINGS_DIALOG = /* HTML */ `
                 <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>D</kbd></span>
               </div>
               <div class="setting-item shortcut-item">
+                <span class="shortcut-name" data-i18n="shortcuts.delete">Sil</span>
+                <span class="shortcut-keys"><kbd>Delete</kbd></span>
+              </div>
+              <div class="setting-item shortcut-item">
                 <span class="shortcut-name" data-i18n="shortcuts.find">Notta bul</span>
                 <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>F</kbd></span>
               </div>

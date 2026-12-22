@@ -691,6 +691,7 @@ export class DashboardFeature {
         if (task.priority) row.dataset.priority = task.priority;
         row.innerHTML = '<input type="checkbox"><span class="agenda-task-text"></span>';
         row.querySelector('.agenda-task-text').textContent = task.text;
+        this.inkText(row.querySelector('.agenda-task-text'));
         const box = row.querySelector('input');
         box.addEventListener('click', (e) => e.stopPropagation());
         row.addEventListener('click', openIt);

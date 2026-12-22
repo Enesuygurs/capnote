@@ -8,6 +8,24 @@ import { i18n } from '../i18n.js';
 const MAX_SUGGESTIONS = 8;
 
 export class NoteLinksFeature {
+  // A link's color in the editor, from a rule of the page: a style on the link would be saved in
+  // the note
+  colorNoteLinks(notes) {
+    if (!this.noteLinkColors) {
+      this.noteLinkColors = new CSSStyleSheet();
+      document.adoptedStyleSheets.push(this.noteLinkColors);
+    }
+    this.noteLinkColors.replaceSync(
+      notes
+        .filter((note) => note && this.noteTone(note))
+        .map(
+          (note) =>
+            `.rich-editor a.note-link[data-note-id="${CSS.escape(String(note.id))}"] { --note-link-color: ${this.noteTone(note)}; }`
+        )
+        .join('\n')
+    );
+  }
+
   noteLinkElement(note) {
     const link = document.createElement('a');
     link.className = 'note-link';
@@ -23,6 +41,12 @@ export class NoteLinksFeature {
   // no half-deleted title from older versions), and no empty links
   prepareNoteLinks(root = this.richEditor) {
     if (!root) return;
+    if (root === this.richEditor) {
+      const linked = new Set(
+        [...root.querySelectorAll('a.note-link')].map((l) => l.dataset.noteId)
+      );
+      this.colorNoteLinks(this.notes.filter((n) => linked.has(String(n.id))));
+    }
     // Outer ones first: a link inside another is dropped with the outer one's text
     root.querySelectorAll('a.note-link').forEach((link) => {
       if (!link.isConnected) return;
@@ -256,6 +280,7 @@ export class NoteLinksFeature {
     const space = document.createTextNode('\u00a0');
     range.insertNode(space);
     range.insertNode(link);
+    this.prepareNoteLinks();
     this.placeCaret(space, 1);
     this.trackContentChanges();
   }
@@ -353,7 +378,7 @@ export class NoteLinksFeature {
         link.style.removeProperty('--note-link-glyph');
         link.style.removeProperty('--note-link-scale');
       }
-      const color = this.noteColor(note);
+      const color = this.noteTone(note);
       if (color) link.style.setProperty('--note-link-color', color);
       else link.style.removeProperty('--note-link-color');
     });

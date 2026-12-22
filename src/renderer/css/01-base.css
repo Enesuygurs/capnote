@@ -111,7 +111,7 @@ body.resizing .modal {
      An element picks one with a .tone-* class, which sets --tone */
   --tone-rose: #e11d48;
   /* The favorite heart: a blood red */
-  --tone-heart: #d90429;
+  --tone-heart: #e11d48;
   --tone-red: #dc2626;
   --tone-amber: #d97706;
   /* Pins: the yellow of the default accent */
@@ -255,7 +255,7 @@ body.resizing .modal {
   --error-color: #ef4444;
 
   --tone-rose: #fb7185;
-  --tone-heart: #ff2e4c;
+  --tone-heart: #fb7185;
   --tone-red: #f87171;
   --tone-amber: #fbbf24;
   --tone-gold: #f59e0b;
