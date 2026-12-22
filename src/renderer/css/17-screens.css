@@ -988,6 +988,10 @@
   transition: background var(--transition-fast);
 }
 
+.tag-card:not(.is-none) .tag-card-name::before {
+  content: '#';
+}
+
 .tag-card:hover .tag-card-name {
   --ink: 32%;
 }
