@@ -615,7 +615,8 @@
     "flowFootRoutines": "Rutinler {done}/{count}",
     "flowFootReminders": "{count} hatırlatma",
     "writingCalendar": "Yazma takvimi",
-    "lastTwelveMonths": "Son 12 ay"
+    "lastTwelveMonths": "Son 12 ay",
+    "agendaItems": "{count} öğe"
   },
   "noteTemplates": {
     "choose": "Şablondan yeni not",

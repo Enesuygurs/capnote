@@ -615,7 +615,8 @@
     "flowFootRoutines": "Routines {done}/{count}",
     "flowFootReminders": "{count} reminders",
     "writingCalendar": "Writing calendar",
-    "lastTwelveMonths": "Last 12 months"
+    "lastTwelveMonths": "Last 12 months",
+    "agendaItems": "{count} items"
   },
   "noteTemplates": {
     "choose": "New note from a template",
