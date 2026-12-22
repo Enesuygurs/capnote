@@ -943,7 +943,7 @@ body:not(.compact-list) .sidebar-nav .note-item > .nav-icon {
   font-size: 12.5px;
 }
 
-body:not(.compact-list) .sidebar-nav .note-item > .nav-icon.fa-file-lines {
+body:not(.compact-list) .sidebar-nav .note-item > .nav-icon.note-dot {
   color: var(--text-muted);
 }
 

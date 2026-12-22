@@ -503,7 +503,7 @@ export class NoteListFeature {
             ? this.noteIconClass(note)
             : note.isPinned
               ? 'fas fa-thumbtack tone-gold'
-              : 'far fa-file-lines';
+              : this.noteIconClass(note);
     const ownLook = !note.filePath && !(note.isLocked && !note.lockedByFolder);
     if (note.filePath) div.title = `${title}\n${note.filePath}`;
     const iconColor = ownLook && this.noteColor(note);
