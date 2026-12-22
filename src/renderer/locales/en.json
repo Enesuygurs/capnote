@@ -996,6 +996,7 @@
   "noteSide": {
     "toggle": "Show or hide the side panel",
     "inNote": "In this note",
+    "tags": "Tags",
     "files": "Files",
     "fileCount": "{count}",
     "links": "Links",

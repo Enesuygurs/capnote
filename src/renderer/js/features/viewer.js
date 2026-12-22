@@ -144,9 +144,6 @@ export class ViewerFeature {
     );
     this.startViewerMetaTicker();
 
-    // Tags
-    this.displayViewerTags(note.tags || []);
-
     // Stats - compute from HTML content to avoid showing stale stored counts
     const lockedForView = this.isNoteLockedForView(note);
     const counts = lockedForView
@@ -197,18 +194,6 @@ export class ViewerFeature {
     target.title = icon ? button.title : '';
     // Carries the key so the icon gets the same color as in the editor
     target.dataset.tone = icon ? button.dataset.mood || button.dataset.weather : '';
-  }
-
-  displayViewerTags(tags) {
-    this.viewerTags.innerHTML = '';
-    tags.forEach((tag) => {
-      // A tag opens the tags page with its notes
-      const tagElement = document.createElement('button');
-      tagElement.type = 'button';
-      tagElement.className = 'chip viewer-tag';
-      tagElement.textContent = tag;
-      this.viewerTags.appendChild(tagElement);
-    });
   }
 
   historyDate(ts) {

@@ -996,6 +996,7 @@
   "noteSide": {
     "toggle": "Yan paneli aç veya kapat",
     "inNote": "Bu notta",
+    "tags": "Etiketler",
     "files": "Ekler",
     "fileCount": "{count} dosya",
     "links": "Bağlantılar",

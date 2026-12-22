@@ -229,7 +229,6 @@ export class CapnoteApp {
     this.viewerDate = document.getElementById('viewerDate');
     this.viewerMood = document.getElementById('viewerMood');
     this.viewerWeather = document.getElementById('viewerWeather');
-    this.viewerTags = document.getElementById('viewerTags');
     this.viewerText = document.getElementById('viewerText');
     this.viewerWordCount = document.getElementById('viewerWordCount');
 
