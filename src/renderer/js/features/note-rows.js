@@ -1,7 +1,7 @@
 // What the rows of the note list tell besides a title: a dot in the folder's color that fades as
-// the note gets older, at the right the nearest reminder as a small ring or the state of its tasks
-// (the date takes their place under the pointer), and a closed folder's notes as small marks beside
-// its name. Also what the search shows when nothing is found.
+// the note gets older, at the right a bell for a reminder to come and how far its tasks are as a
+// small ring (the date takes their place under the pointer), and a closed folder's notes as small
+// marks beside its name. Also what the search shows when nothing is found.
 
 import { i18n } from '../i18n.js';
 
@@ -25,7 +25,7 @@ function editDistance(a, b) {
 
 export class NoteRowsFeature {
   setupNoteRows() {
-    // The rings empty as their time comes, and a passed reminder leaves its row
+    // A passed reminder leaves its row
     setInterval(() => {
       if (!document.hidden) this.refreshNoteRows();
     }, REFRESH_MS);
@@ -99,7 +99,8 @@ export class NoteRowsFeature {
     return days <= 7 ? 0 : days <= 30 ? 1 : 2;
   }
 
-  // The right side of a row: the ring of the nearest reminder, else the tasks; then the heart
+  // The right side of a row: a bell for the nearest reminder, a ring filled as far as the tasks are
+  // done (a tick when all are), then the heart
   dressNoteRow(row, note) {
     row.title = this.noteRowTooltip(note);
     row.dataset.age = this.noteAge(note);
@@ -111,15 +112,21 @@ export class NoteRowsFeature {
     const side = document.createElement('span');
     side.className = 'note-item-side';
     const reminder = this.nextReminderOf(note);
-    const tasks = !reminder && this.noteTaskCount(note);
+    const tasks = this.noteTaskCount(note);
     if (reminder) {
-      const left = Math.min(1, Math.max(0.04, (new Date(reminder.datetime) - new Date()) / DAY_MS));
-      side.innerHTML = `<svg class="note-item-ring${this.isReminderToday(reminder) ? ' is-today' : ''}" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/><circle cx="7" cy="7" r="5.6" stroke-dasharray="${(RING_LENGTH * left).toFixed(2)} ${RING_LENGTH.toFixed(2)}"/></svg>`;
-    } else if (tasks) {
-      side.innerHTML =
+      side.innerHTML = `<i class="fas fa-bell note-item-bell${this.isReminderToday(reminder) ? ' is-today' : ''}" aria-hidden="true"></i>`;
+    }
+    if (tasks) {
+      side.insertAdjacentHTML(
+        'beforeend',
         tasks.done === tasks.all
           ? '<i class="fas fa-check note-item-done" aria-hidden="true"></i>'
-          : `<span class="note-item-tasks">${tasks.done}/${tasks.all}</span>`;
+          : `<svg class="note-item-ring" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/>${
+              tasks.done
+                ? `<circle cx="7" cy="7" r="5.6" stroke-dasharray="${((RING_LENGTH * tasks.done) / tasks.all).toFixed(2)} ${RING_LENGTH.toFixed(2)}"/>`
+                : ''
+            }</svg>`
+      );
     }
     if (note.isFavorite) {
       side.insertAdjacentHTML(

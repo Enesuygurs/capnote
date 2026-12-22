@@ -160,6 +160,8 @@ export class ViewerFeature {
 
     // Restore checkbox states in viewer
     this.restoreCheckboxStatesInViewer();
+    // Then what is drawn over the note by hand (a file shows as it is)
+    if (!this.isNoteLockedForView(note) && !note.fileKind) this.inkNote(this.viewerText);
 
     // Save last viewed note
     this.saveLastViewedNote(note.id);
@@ -489,6 +491,7 @@ export class ViewerFeature {
     this.viewerText.addEventListener('change', (e) => {
       if (!e.target || e.target.type !== 'checkbox' || !this.currentNote) return;
       if (this.currentNote.isMarkdown) return;
+      this.inkTaskCounts(this.viewerText);
 
       const index = Array.from(this.viewerText.querySelectorAll('input[type="checkbox"]')).indexOf(
         e.target

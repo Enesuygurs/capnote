@@ -1,0 +1,411 @@
+/* What the writing tools leave in a note, drawn as if with a pen: underlines, strikes, links, circled
+   and highlighted words, tasks, tables, quotes, lists and rules. The drawings are painted by
+   js/pen-worklet.js in the color of --pen. */
+
+@property --pen {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f59e0b;
+}
+
+:root {
+  --pen: var(--accent-color);
+}
+
+/* ============ Words ============ */
+:is(.formatted-content, .rich-editor, .markdown-preview)
+  :is(u, s, strike, del, a, .hand-mark, span[style*='background-color']) {
+  box-decoration-break: clone;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview)
+  :is(u, a:not(.note-link), span[style*='underline']) {
+  text-decoration: none;
+  padding-bottom: 3px;
+  background-image: paint(pen-under);
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) a:not(.note-link) {
+  --pen: var(--link-color);
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview)
+  :is(s, strike, del, span[style*='line-through']) {
+  text-decoration: none;
+  color: var(--text-muted);
+  background-image: paint(pen-strike);
+}
+
+/* Words with a circle drawn around them, kept together so one circle holds them all */
+.hand-ring {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 9px 4px;
+  margin: -4px -2px -5px;
+  line-height: 1.35;
+  color: var(--text-strong);
+  background-image: paint(pen-ring);
+}
+
+.hand-mark {
+  --pen: color-mix(in srgb, var(--accent-color) 30%, transparent);
+  padding: 2px 5px;
+  border-radius: 0;
+  background: paint(pen-marker);
+  color: var(--text-strong);
+}
+
+/* A color behind the text: the corners a highlighter leaves */
+:is(.formatted-content, .rich-editor, .markdown-preview) span[style*='background-color'] {
+  padding: 2px 4px;
+  border-radius: 9px 4px 10px 3px / 4px 10px 3px 9px;
+}
+
+/* The browser does not paint drawings on a link with an address: a plain line of the same weight */
+:is(.formatted-content, .rich-editor, .markdown-preview) a[href]:not(.note-link) {
+  padding-bottom: 0;
+  background-image: none;
+  text-decoration: underline;
+  text-decoration-color: var(--pen);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* A link to another note: its dot (or icon) and its title over a line in the note's color */
+:is(.formatted-content, .rich-editor) a.note-link {
+  --pen: var(--note-link-color, var(--accent-color));
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  padding: 0 0 5px;
+  margin-bottom: -5px;
+  overflow: clip;
+  border-radius: 0;
+  background: none;
+  color: var(--text-strong);
+  font-size: inherit;
+  line-height: 1.35;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  vertical-align: baseline;
+}
+
+:is(.formatted-content, .rich-editor) a.note-link::before {
+  display: inline-block;
+  margin-right: 4px;
+  color: var(--pen);
+  font-size: 0.8em;
+  line-height: 1;
+  opacity: 1;
+}
+
+:is(.formatted-content, .rich-editor) a.note-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--pen);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 6' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 3.300C40 1.800 88 3.900 124 2.800S164 2.200 178 3.400'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+.formatted-content a.note-link:hover {
+  background: none;
+  color: color-mix(in srgb, var(--pen) 70%, var(--text-strong));
+}
+
+:is(.formatted-content, .rich-editor) a.note-link.is-broken {
+  --pen: var(--text-muted);
+  background: none;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* ============ Tasks ============
+   In a note, on the tasks page and in the overview's list: a tick larger than its box, and the
+   text of a done task crossed out with the pen */
+:is(.checklist .checklist-item, .task-group-list .task-row, [class].agenda-task, .task-list-item)
+  input[type='checkbox'] {
+  --tick: var(--priority, var(--accent-color));
+  overflow: visible;
+}
+
+.todos-screen .task-row input[type='checkbox'] {
+  --tick: var(--priority, var(--group-tone, var(--accent-color)));
+}
+
+:is(.checklist .checklist-item, .task-group-list .task-row, [class].agenda-task, .task-list-item)
+  input[type='checkbox']:is(:checked, :checked:hover) {
+  background: color-mix(in srgb, var(--tick) 17%, transparent);
+}
+
+:is(.checklist .checklist-item, .task-group-list .task-row, [class].agenda-task, .task-list-item)
+  input[type='checkbox']::after {
+  width: 21px;
+  height: 21px;
+  margin: -7px 0 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--tick);
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 100% 0 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12.500C4.800 13.800 6.500 15.600 7.900 17.600 10.200 11.800 13.600 7 18.600 3'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  transition: clip-path 260ms ease-out;
+}
+
+:is(.checklist .checklist-item, .task-group-list .task-row, [class].agenda-task, .task-list-item)
+  input[type='checkbox']:checked::after {
+  transform: none;
+  clip-path: inset(0);
+}
+
+.task-ink {
+  --pen: var(--priority, var(--accent-color));
+  box-decoration-break: clone;
+  background: paint(pen-strike) 0 0 / 0 100% no-repeat;
+  transition: background-size 300ms ease-out;
+}
+
+.todos-screen .task-ink {
+  --pen: var(--priority, var(--group-tone, var(--accent-color)));
+}
+
+:is(.checklist-item > input:checked + label, .is-done) > .task-ink,
+.is-done > span > .task-ink {
+  background-size: 100% 100%;
+}
+
+/* The line belongs to the text's own span where there is one; in the editor it is a plain one */
+.checklist-item input[type='checkbox']:checked + label,
+.checklist-item input[type='checkbox']:checked + label a {
+  text-decoration-color: var(--priority, var(--accent-color));
+  text-decoration-thickness: 2px;
+}
+
+.checklist-item input[type='checkbox']:checked + label:has(> .task-ink),
+.checklist-item input[type='checkbox']:checked + label:has(> .task-ink) a,
+.task-row.is-done span {
+  text-decoration: none;
+}
+
+/* How many tasks are left, by hand after the heading over them */
+#viewerText [data-tasks-left]::after {
+  content: attr(data-tasks-left);
+  margin-left: 14px;
+  color: var(--accent-text);
+  font-family: var(--font-hand);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ============ Tables ============
+   No box: a small title over each column, a line under each row, the first column in the strong
+   color */
+:is(.rich-editor, .formatted-content, .markdown-preview) table {
+  border: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+:is(.rich-editor, .formatted-content, .markdown-preview) :is(th, td),
+:is(.rich-editor, .formatted-content) .inserted-table :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  padding: 6px var(--space-4) 6px 0 !important;
+  vertical-align: middle;
+}
+
+:is(.rich-editor, .formatted-content, .markdown-preview) th {
+  border-bottom-width: 1.5px;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+:is(.rich-editor, .formatted-content, .markdown-preview) td:first-child {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+:is(.rich-editor, .formatted-content, .markdown-preview) tr:last-child > td {
+  border-bottom-color: transparent;
+}
+
+/* While a table is written its cells can be told apart, the empty ones too */
+.rich-editor :is(th, td) + :is(th, td) {
+  border-left: 1px dashed var(--divider);
+  padding-left: 10px !important;
+}
+
+.rich-editor tr:last-child > td {
+  border-bottom-color: var(--divider);
+}
+
+.table-ink {
+  container-type: inline-size;
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.table-ink > table {
+  margin: 0;
+}
+
+/* A column of amounts: the number, then a bar as long as it is; the largest one circled */
+.table-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-amount b {
+  flex: none;
+  min-width: 38px;
+  margin: -4px 0 -4px -9px;
+  padding: 3px 9px 4px;
+  color: var(--text-strong);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.is-largest .table-amount b {
+  background-image: paint(pen-ring);
+}
+
+.table-bar {
+  flex: 1;
+  min-width: 70px;
+}
+
+.table-bar i {
+  display: block;
+  height: 7px;
+  border-radius: 4px 5px 4px 3px;
+  background: var(--glow-tone, var(--accent-color));
+  opacity: 0.34;
+}
+
+.is-largest .table-bar i {
+  opacity: 0.85;
+}
+
+.formatted-content th.is-sortable {
+  cursor: pointer;
+}
+
+.formatted-content th.is-sortable:hover {
+  color: var(--text-strong);
+}
+
+.table-sort {
+  margin-left: 5px;
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+/* The brace and what the amounts add up to */
+.formatted-content .table-ink td:is(.table-total, .table-total-room) {
+  width: 1px;
+  border: 0;
+  padding: 0 0 0 24px !important;
+  white-space: nowrap;
+}
+
+.formatted-content .table-ink td.table-total {
+  background: paint(pen-brace);
+  color: var(--accent-text);
+  font: 600 21px / 22px var(--font-hand);
+}
+
+@container (max-width: 520px) {
+  .formatted-content .table-ink td:is(.table-total, .table-total-room) {
+    display: none;
+  }
+}
+
+/* ============ Quotes, rules and lists ============ */
+:is(.formatted-content, .rich-editor, .markdown-preview) blockquote {
+  border-left: 0;
+  padding-left: 29px;
+  background: paint(pen-bar) no-repeat;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) hr {
+  --pen: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  height: 26px;
+  border: 0;
+  margin: var(--space-4) 0;
+  background: paint(pen-rule);
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) li::marker {
+  color: var(--accent-text);
+  font-family: var(--font-hand);
+  font-weight: 600;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) ol > li::marker {
+  font-size: 1.55em;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) ul > li:not(.task-list-item)::marker {
+  content: '~  ';
+  color: var(--accent-color);
+  font-size: 1.3em;
+}
+
+/* ============ Without the drawings ============
+   Plain lines, should the pen not load */
+html:not(.has-pen) :is(.formatted-content, .rich-editor, .markdown-preview) {
+  :is(u, a, span[style*='underline']) {
+    text-decoration: underline;
+    text-decoration-color: var(--pen);
+  }
+
+  :is(s, strike, del, span[style*='line-through']) {
+    text-decoration: line-through;
+  }
+
+  .hand-ring {
+    border: 2px solid var(--pen);
+    border-radius: 50%;
+  }
+
+  .hand-mark {
+    background: var(--pen);
+  }
+
+  blockquote {
+    border-left: 3px solid var(--pen);
+  }
+
+  hr {
+    height: 0;
+    border-top: 1px solid var(--divider);
+  }
+}
+
+html:not(.has-pen) :is(.is-done, :checked + label) .task-ink {
+  text-decoration: line-through;
+}
+
+/* ============ The heart ============
+   Rounder than the icon font's, wherever a heart is shown */
+.fa-heart::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  vertical-align: -0.125em;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M47.600 300.400L228.300 469.100c7.500 7 17.400 10.900 27.700 10.900s20.200-3.900 27.700-10.900L464.400 300.400c30.400-28.300 47.600-68 47.600-109.500v-5.800c0-69.900-50.500-129.500-119.400-141C347 36.500 300.600 51.400 268 84L256 96 244 84c-32.600-32.600-79-47.500-124.600-39.900C50.500 55.600 0 115.200 0 185.100v5.800c0 41.500 17.200 81.200 47.600 109.500z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}

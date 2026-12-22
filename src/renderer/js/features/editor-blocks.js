@@ -465,7 +465,7 @@ export class EditorBlocksFeature {
     return true;
   }
 
-  // Text typed right after highlighted words is plain: the highlighter covers only what was marked
+  // Text typed right after highlighted or circled words is plain: only what was marked is covered
   typeAfterHighlight(e) {
     if (e.inputType !== 'insertText' || !e.data || e.isComposing) return;
     const range = this.caretRange();
@@ -473,9 +473,10 @@ export class EditorBlocksFeature {
     const at = range.startContainer;
     // Right after the highlighted words the browser would type into them as well
     const before = at.childNodes[range.startOffset - 1];
-    const mark = before?.matches?.('.hand-mark')
+    const MARKS = '.hand-mark, .hand-ring';
+    const mark = before?.matches?.(MARKS)
       ? before
-      : (at.nodeType === Node.ELEMENT_NODE ? at : at.parentElement).closest('.hand-mark');
+      : (at.nodeType === Node.ELEMENT_NODE ? at : at.parentElement).closest(MARKS);
     if (!mark || !this.richEditor.contains(mark)) return;
     const rest = document.createRange();
     rest.selectNodeContents(mark);
@@ -1157,7 +1158,7 @@ export class EditorBlocksFeature {
   needsLineBelow(block) {
     return (
       block.matches(`${BLOCKS}, ${STYLED_LINES}`) ||
-      !!block.lastChild?.matches?.('.hand-text, .hand-mark')
+      !!block.lastChild?.matches?.('.hand-text, .hand-mark, .hand-ring')
     );
   }
 

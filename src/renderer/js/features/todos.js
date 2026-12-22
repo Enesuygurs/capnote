@@ -231,6 +231,7 @@ export class TodosFeature {
         const box = row.querySelector('input');
         box.checked = task.done;
         this.fillTaskText(row, task);
+        this.inkText(row.querySelector('span'));
         box.addEventListener('change', () => {
           row.classList.toggle('is-done', box.checked);
           this.setFlowerDone(row.dataset.task, box.checked);
@@ -340,6 +341,7 @@ export class TodosFeature {
       const check = row.querySelector('input');
       check.checked = task.done;
       row.querySelector('span').textContent = task.text;
+      this.inkText(row.querySelector('span'));
       const remove = row.querySelector('.task-row-remove');
       remove.title = i18n.t('todos.removeTask');
       remove.setAttribute('aria-label', remove.title);

@@ -195,6 +195,23 @@ export class SelectionFeature {
     return { deleted: noteIds.size + folderIds.size, kept: kept.length };
   }
 
+  // The Delete key: asks about the picked notes and folders, else about the note that is open to
+  // be read. Not while something is typed, a menu is open or an earlier version is shown.
+  deleteByKey(e) {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const active = document.activeElement;
+    if (active?.isContentEditable || active?.matches?.('input, textarea, select')) return;
+    if (document.querySelector('.context-menu:not(.hidden), .sort-dropdown:not(.hidden)')) return;
+    if (this.isPaletteOpen?.()) return;
+    if (this.hasSelection) {
+      e.preventDefault();
+      this.deleteSelection();
+    } else if (this.currentNote && this.isViewerOpen() && !this.versionPreview) {
+      e.preventDefault();
+      this.deleteCurrentNote();
+    }
+  }
+
   deleteSelection() {
     const folderIds = new Set(this.selectedFolderIds);
     const noteIds = new Set(this.selectedNoteIds);

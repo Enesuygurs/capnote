@@ -2766,67 +2766,193 @@ button.tag-chip:hover {
 }
 
 /* ============ Routines ============
-   A ring above the cards: the turns done of those open now. Each card: the routine's icon in
-   its color, its name and rhythm with where it stands, its last week (the days done in a
-   row on one strip, the open turn a round button that ticks it off), the run of turns done with
-   the longest one, and the success rate with its ring. A line of its color is at the left. */
-.routines-summary {
+   Above the cards the day as a thread: what is left in words, a round stitch for each routine of
+   today with the thread between them (tied in a loop after one done), the time now, and the ball
+   of thread that is left. Each card: the routine's icon in its color, its name and rhythm with
+   where it stands, its last week, the run of turns done and the success rate with its ring. */
+.routine-thread {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
+  min-height: 114px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--card);
 }
 
-.routine-ring {
-  --share: 0;
-  position: relative;
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: conic-gradient(
-    var(--tone-teal) calc(var(--share) * 360deg),
-    var(--field) calc(var(--share) * 360deg)
-  );
+.routine-thread.hidden {
+  display: none;
 }
 
-.routine-ring::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  background: var(--surface);
+.thread-head {
+  flex: 1 0 210px;
+  max-width: 300px;
 }
 
-.routine-ring b {
-  position: relative;
+.thread-head:only-child {
+  max-width: none;
+}
+
+.thread-head b {
   color: var(--text-strong);
-  font-size: var(--fs-md);
+}
+
+.thread-head > div > b {
+  margin-right: var(--space-2);
+  font-size: 33px;
   font-weight: 700;
+  line-height: 38px;
+  letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
 }
 
-.routines-summary-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.thread-head > div > span {
+  color: var(--text-secondary);
+  font-size: 15px;
 }
 
-.routines-summary-title {
+.thread-line {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font: 600 22px / 1.15 var(--font-hand);
+  white-space: pre-line;
+}
+
+.thread-line .is-name {
+  color: var(--tone, var(--text-strong));
+}
+
+.thread-line .is-when {
+  color: var(--accent-text);
+}
+
+.thread-scroll {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.thread-lane {
+  position: relative;
+  height: 106px;
+}
+
+.thread-lane svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.thread-lane path {
+  fill: none;
+  stroke: var(--tint-strong);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.thread-lane path.is-tied {
+  stroke: color-mix(in srgb, var(--tone) 80%, var(--surface));
+}
+
+.thread-ball circle {
+  fill: var(--accent-color);
+}
+
+.thread-ball path {
+  stroke: #fff;
+  stroke-opacity: 0.55;
+  stroke-width: 1.6;
+}
+
+.thread-stitch {
+  position: absolute;
+  top: 48px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--tone);
+  border-radius: 50%;
+  color: var(--tone);
+  font-size: 13px;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: background-color var(--transition-fast);
+}
+
+.thread-stitch:not(:disabled, .is-done):hover {
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.thread-stitch:disabled {
+  border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+  cursor: default;
+}
+
+.thread-stitch.is-done {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--tone) 80%, var(--surface));
+  background-clip: border-box;
+  color: var(--surface);
+}
+
+.thread-stitch.is-end {
+  --tone: var(--accent-color);
+  cursor: default;
+}
+
+.thread-stitch.is-popping {
+  animation: thread-pop 400ms ease-out;
+}
+
+@keyframes thread-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+
+  60% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+.thread-label {
+  position: absolute;
+  top: 72px;
+  width: 90px;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  line-height: 15px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.thread-label > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thread-label b {
   color: var(--text-strong);
-  font-size: var(--fs-base);
   font-weight: 600;
 }
 
-.routines-summary-text {
-  color: var(--text-secondary);
-  font-size: var(--fs-md);
+.thread-now {
+  position: absolute;
+  top: 5px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 17px;
+  transform: translateX(-50%);
 }
 
 /* The columns, the same for the line of names above the cards */
@@ -2841,11 +2967,10 @@ button.tag-chip:hover {
   grid-template-columns: minmax(0, 1fr) calc(var(--routine-day) * 7) 80px 84px;
   align-items: center;
   column-gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  padding: 0 var(--space-4);
 }
 
 .routine-head {
-  padding-block: 0;
   color: var(--text-muted);
   font-size: 11px;
   line-height: 16px;
@@ -2866,14 +2991,15 @@ button.tag-chip:hover {
 
 .routine-card {
   position: relative;
+  height: 48px;
 }
 
 .routine-card::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 12px;
-  bottom: 12px;
+  top: 8px;
+  bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background: var(--tone);
@@ -2889,22 +3015,22 @@ button.tag-chip:hover {
 }
 
 .routine-icon {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--tone) 14%, transparent);
   color: var(--tone);
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .routine-main {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  line-height: 18px;
 }
 
 .routine-name {
@@ -2912,7 +3038,7 @@ button.tag-chip:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-strong);
-  font-size: var(--fs-base);
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 
@@ -2929,7 +3055,7 @@ button.tag-chip:hover {
   display: flex;
   gap: var(--space-2);
   color: var(--text-secondary);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   white-space: nowrap;
 }
 
@@ -2966,57 +3092,40 @@ button.tag-chip:hover {
   grid-row: 1;
 }
 
-/* Days done in a row: one strip under their ticks, the run going on darker */
-.routine-strip {
-  justify-self: stretch;
-  height: 22px;
-  margin: 0 3px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--tone) 13%, transparent);
-}
-
-.routine-strip.is-live {
-  background: color-mix(in srgb, var(--tone) 27%, transparent);
-}
-
+/* A day done: a tick on the color's tint; missed: a cross in a ring; its turn still open: a ring in
+   the color; no turn that day: a small ring */
 .routine-day {
-  position: relative;
-  width: 100%;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
-  color: var(--tone);
-  font-size: 11px;
-}
-
-/* A dot: no turn that day; a ring: missed (in the color when partly done, larger when to come) */
-.routine-day:not(.is-done)::before {
-  content: '';
-  width: 3px;
-  height: 3px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--tint-strong);
+  color: var(--text-muted);
+  font-size: 9px;
 }
 
-.routine-day.is-missed::before,
-.routine-day.is-part::before,
-.routine-day.is-open::before {
+.routine-day.is-done {
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  box-shadow: none;
+  color: var(--tone);
+  font-size: 10px;
+}
+
+.routine-day.is-off {
   width: 11px;
   height: 11px;
-  background: none;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-muted) 55%, transparent);
 }
 
-.routine-day.is-part::before,
-.routine-day.is-open::before {
+.routine-day.is-part,
+.routine-day.is-open {
   box-shadow: inset 0 0 0 1.5px var(--tone);
 }
 
-.routine-day.is-next::before {
-  width: 26px;
-  height: 26px;
-  background: none;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 35%, transparent);
+.routine-day.is-next {
+  width: 24px;
+  height: 24px;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tone) 40%, transparent);
 }
 
 /* The success rate and its ring */
@@ -3035,8 +3144,8 @@ button.tag-chip:hover {
 }
 
 .routine-rate svg {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   transform: rotate(-90deg);
 }
@@ -3044,7 +3153,7 @@ button.tag-chip:hover {
 .routine-rate circle {
   fill: none;
   stroke: var(--tone);
-  stroke-width: 4;
+  stroke-width: 3.5;
 }
 
 .routine-rate circle:first-child {
@@ -3059,17 +3168,17 @@ button.tag-chip:hover {
   display: none;
 }
 
-/* The run going on over the longest one */
+/* The run going on */
 .routine-streak {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
   white-space: nowrap;
 }
 
 .routine-streak i {
   margin-right: 6px;
-  color: var(--tone-red);
+  color: var(--accent-color);
   font-size: var(--fs-md);
 }
 
@@ -3080,19 +3189,6 @@ button.tag-chip:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.routine-streak small {
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 18px;
-}
-
-.routine-streak.is-record small {
-  color: var(--accent-text, var(--accent-color));
-  font-family: var(--font-hand);
-  font-size: 17px;
-  font-weight: 700;
-}
-
 .routine-streak.is-zero i {
   color: var(--text-muted);
   opacity: 0.6;
@@ -3100,8 +3196,8 @@ button.tag-chip:hover {
 
 .routine-check {
   position: relative;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -3119,24 +3215,26 @@ button.tag-chip:hover {
 }
 
 .routine-check.is-on {
-  background: var(--tone);
+  background: color-mix(in srgb, var(--tone) 80%, var(--surface));
   box-shadow: none;
-  color: #fff;
+  color: var(--surface);
 }
 
 .routine-check.is-on:hover {
-  background: color-mix(in srgb, var(--tone) 85%, black);
-  color: #fff;
+  background: var(--tone);
+  color: var(--surface);
 }
 
-/* Done on an earlier day (the next turn is still to come): a tick of the strip like the others */
+/* Done on an earlier day (the next turn is still to come): a tick like the others */
 .routine-check.is-on.is-past {
-  background: none;
+  width: 22px;
+  height: 22px;
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
   color: var(--tone);
 }
 
 .routine-check.is-on.is-past:hover {
-  background: color-mix(in srgb, var(--tone) 22%, transparent);
+  background: color-mix(in srgb, var(--tone) 30%, transparent);
 }
 
 .routine-check.is-popping {
@@ -3162,6 +3260,7 @@ button.tag-chip:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .thread-stitch.is-popping,
   .routine-check.is-popping {
     animation: none;
   }

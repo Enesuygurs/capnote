@@ -31,6 +31,8 @@
     <link rel="stylesheet" href="css/14-dialogs.css" />
     <link rel="stylesheet" href="css/15-folders.css" />
     <link rel="stylesheet" href="css/17-screens.css" />
+    <link rel="stylesheet" href="css/21-folder-page.css" />
+    <link rel="stylesheet" href="css/22-pen.css" />
     <link rel="stylesheet" href="css/19-find.css" />
     <link rel="stylesheet" href="css/20-minimap.css" />
     <link rel="stylesheet" href="css/18-dark-theme.css" />
@@ -100,7 +102,7 @@
         <button
           class="rail-item"
           id="railNotesBtn"
-          data-screens="viewer editor folderLock"
+          data-screens="viewer editor folderLock folder"
           data-i18n-title="nav.notes"
         >
           <i class="fas fa-file-lines"></i>
@@ -390,7 +392,9 @@
             <span class="page-icon tone-accent"><i class="fas fa-star"></i></span>
             <div class="page-heading">
               <h2 class="page-title" id="summaryTitle"></h2>
-              <p class="page-subtitle" data-i18n="summary.subtitle">Yılının özeti</p>
+              <p class="page-subtitle" data-i18n="summary.subtitle">
+                Bir yıl boyunca yazdıklarınız, tek satırda
+              </p>
             </div>
             <div class="page-actions">
               <button class="btn-icon" id="summaryPrevBtn" data-i18n-title="summary.prev">
@@ -407,6 +411,34 @@
           </div>
           <div class="page-body">
             <div class="summary-card" id="summaryCard"></div>
+            <div class="summary-controls" id="summaryControls">
+              <button
+                class="btn-icon"
+                id="summarySentencePrev"
+                data-i18n-title="summary.sentencePrev"
+              >
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button class="btn-secondary btn-small" id="summaryReadBtn">
+                <i class="fas fa-play"></i><span></span>
+              </button>
+              <button
+                class="btn-icon"
+                id="summarySentenceNext"
+                data-i18n-title="summary.sentenceNext"
+              >
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <span id="summaryCount"></span>
+              <label class="summary-private">
+                <span data-i18n="summary.private">Görselde cümleleri gizle</span>
+                <span class="toggle-switch"
+                  ><input type="checkbox" id="summaryPrivateToggle" /><span
+                    class="toggle-slider"
+                  ></span
+                ></span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -507,6 +539,60 @@
             </div>
           </div>
           <div class="graph-canvas" id="graphCanvas"></div>
+        </div>
+
+        <!-- A folder's page: its notes as papers in the folder, where the chosen one was left, and
+             what waits in the folder -->
+        <div id="folderScreen" class="screen folder-screen hidden">
+          <div class="page-header">
+            <span class="page-icon"><i class="fas fa-folder-open"></i></span>
+            <div class="page-heading">
+              <h2 class="page-title"></h2>
+              <p class="page-subtitle"></p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" id="folderPageAddBtn">
+                <i class="fas fa-plus"></i>
+                <span data-i18n="folderPage.add">Bu klasöre not ekle</span>
+              </button>
+              <button class="btn-icon" id="folderPageMoreBtn" data-i18n-title="folderPage.options">
+                <i class="fas fa-ellipsis"></i>
+              </button>
+            </div>
+          </div>
+          <div class="page-body">
+            <div class="folder-top">
+              <div class="folder-tab">
+                <span data-i18n="folderPage.order">Son çalışılandan en eskiye</span>
+                <svg viewBox="0 0 42 29" aria-hidden="true">
+                  <path d="M0 0C8 0 12 5 18 14S30 28 42 29H0Z" />
+                </svg>
+              </div>
+              <div class="folder-subs"></div>
+            </div>
+            <div class="folder-draw">
+              <div class="folder-papers"></div>
+              <div class="folder-front">
+                <div>
+                  <p></p>
+                  <p></p>
+                </div>
+                <div class="folder-depth">
+                  <span data-i18n="folderPage.depth"></span>
+                  <svg viewBox="0 0 46 34" aria-hidden="true">
+                    <rect x="4" y=".5" width="10" height="26" rx="2" />
+                    <rect x="18" y="7" width="10" height="19" rx="2" />
+                    <rect x="32" y="15" width="10" height="11" rx="2" />
+                    <rect y="22" width="46" height="12" rx="3" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="folder-cards">
+              <section class="folder-left" id="folderLeft"></section>
+              <section class="folder-waiting" id="folderWaiting"></section>
+            </div>
+          </div>
         </div>
 
         <!-- A locked folder: its name, and its password asked in the middle -->
@@ -668,13 +754,8 @@
             </div>
           </div>
           <div class="page-body">
-            <div id="routinesSummary" class="routines-summary hidden">
-              <span class="routine-ring"><b></b></span>
-              <span class="routines-summary-body">
-                <span class="routines-summary-title"></span>
-                <span class="routines-summary-text"></span>
-              </span>
-            </div>
+            <!-- The day as a thread: a stitch for each routine of today -->
+            <div id="routinesSummary" class="routine-thread hidden"></div>
             <div id="routinesList" class="card-list"></div>
           </div>
         </div>

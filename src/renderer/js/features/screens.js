@@ -29,6 +29,7 @@ export class ScreensFeature {
       todos: this.todosScreen,
       routines: document.getElementById('routinesScreen'),
       folderLock: this.folderLockScreen,
+      folder: this.folderScreen,
     };
     Object.entries(screens).forEach(([key, el]) => el?.classList.toggle('hidden', key !== name));
     if (name !== 'viewer') this.clearVersionPreview?.();
@@ -48,6 +49,7 @@ export class ScreensFeature {
     Object.entries(navItems).forEach(([key, el]) => el?.classList.toggle('active', key === name));
     // The rail marks the page on screen; the title bar shows where the open note is
     this.markRail?.(name);
+    this.markFolderPageRow?.();
     this.updateTitlebarCrumb?.();
     // The find bar and the note map follow the note on screen (or close)
     this.refreshFind?.();
@@ -72,6 +74,11 @@ export class ScreensFeature {
       archive: () => this.showArchiveScreen(),
       trash: () => this.showTrashScreen(),
       graph: () => this.showNoteGraph(),
+      folder: () => {
+        const folder = this.folderById(this.folderPageId);
+        if (folder) this.showFolderPage(folder);
+        else this.showWelcome();
+      },
     };
     const note =
       this.currentNote && this.notes.includes(this.currentNote) ? this.currentNote : null;

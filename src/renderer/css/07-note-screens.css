@@ -7,10 +7,19 @@
   overflow: hidden;
 }
 
+/* Being saved as an image: over the whole window, so the card is laid out side by side and fits */
+.summary-screen.is-capturing {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--surface);
+}
+
 /* ============ Year summary ============
-   One card to read or save as an image: the year large with the app's mark, three figures, the
-   months as columns (the most written one in the accent), then facts with a toned icon each.
-   While it is saved as an image the page header steps aside, so the whole card is in view. */
+   One card to read or save as an image: the year's sentences on a spiral, every word in a color
+   of its own, and at its right the year in handwriting, the chosen sentence and the months.
+   While it is saved as an image the page header and the controls step aside. */
+.summary-screen.is-capturing .summary-controls,
 .summary-screen.is-capturing .page-header {
   display: none;
 }
@@ -22,163 +31,322 @@
 /* The card sits in the middle of the page, both ways; a window shorter than the card scrolls it
    from its top (auto margins never push it above the page) */
 .summary-screen .page-body {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
 }
 
 .summary-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr);
   gap: var(--space-5);
+  align-items: center;
   width: 100%;
-  max-width: 720px;
-  margin: auto;
-  padding: var(--space-6);
+  max-width: 1060px;
+  margin: auto auto 0;
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--divider);
 }
 
-.summary-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.summary-card.is-empty {
+  display: block;
+  margin-bottom: auto;
 }
 
-/* The title: the app's mark, "Capnote", a round dot, the year in the accent */
-.summary-mark {
-  width: 40px;
-  height: 40px;
+.year-disc {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 250px);
+  overflow: visible;
 }
 
-.summary-brand,
-.summary-year {
-  font-size: 36px;
+.year-spiral {
+  transition: transform 900ms cubic-bezier(0.35, 0.05, 0.2, 1);
+}
+
+.year-sentence {
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  transition: opacity 250ms;
+}
+
+.year-sentence.is-dim {
+  opacity: 0.14;
+}
+
+.year-words tspan {
+  fill: var(--tone);
+}
+
+.year-month {
+  fill: var(--text-strong);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
 }
 
-.summary-brand {
-  color: var(--text-strong);
+/* The chosen sentence as gone over with a highlighter */
+.year-mark {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  transition: stroke var(--transition-normal);
 }
 
-.summary-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--text-muted);
+.year-sentence:hover .year-mark {
+  stroke: var(--accent-tint);
 }
 
-.summary-year {
-  color: var(--accent-text);
+.year-sentence.is-chosen .year-mark {
+  stroke: color-mix(in srgb, var(--accent-color) 26%, transparent);
 }
 
-/* The year's figures: the overview's tiles, three in a row */
-.summary-figures {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 0;
+.year-sentence.is-chosen .year-words tspan {
+  fill: var(--text-strong);
 }
 
-.summary-label {
+/* Without the sentences: a stroke for each word */
+.year-stroke {
+  display: none;
+  fill: none;
+  stroke: var(--tone);
+  stroke-linecap: round;
+  stroke-opacity: 0.65;
+}
+
+.is-private .year-stroke {
+  display: inline;
+}
+
+.is-private .year-words {
+  display: none;
+}
+
+.year-end circle {
+  fill: var(--accent-color);
+}
+
+.year-end circle:first-child {
+  opacity: 0.22;
+}
+
+.year-core {
+  fill: color-mix(in srgb, var(--accent-color) 13%, var(--surface));
+}
+
+.year-number,
+.year-brand {
+  text-anchor: middle;
+}
+
+.year-number {
+  fill: var(--accent-text);
+  font: 600 42px var(--font-hand);
+}
+
+.year-brand {
+  fill: var(--text-secondary);
+  font: 600 10.5px var(--font-sans);
+}
+
+.year-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.year-story {
+  margin: 0;
   color: var(--text-secondary);
+  font: 600 24px / 1.32 var(--font-hand);
+  text-wrap: pretty;
+}
+
+.year-story b {
+  --pen: var(--accent-text);
+  border-bottom: 2px solid color-mix(in srgb, var(--pen) 45%, transparent);
+  color: var(--pen);
+  white-space: nowrap;
+}
+
+.year-story .is-notes {
+  --pen: var(--tone-violet);
+}
+
+.year-story .is-words {
+  --pen: var(--tone-rose);
+}
+
+.year-story .is-streak {
+  --pen: var(--tone-teal);
+}
+
+.year-story .is-tag {
+  --pen: var(--tone-blue);
+}
+
+.year-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 126px;
+  padding: 2px 0 2px var(--space-4);
+  border-left: 3px solid var(--accent-color);
+  text-align: left;
+  cursor: pointer;
+}
+
+.year-quote q {
+  quotes: none;
+  color: var(--text-strong);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.year-quote q::before {
+  content: '“';
+  color: var(--accent-color);
+}
+
+.year-quote small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 
-.summary-label {
-  font-weight: 500;
+.year-quote small b {
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
-.summary-section {
+.year-quote:hover small b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.year-quote small b::after {
+  content: ' · ';
+}
+
+.is-private .year-quote q::before,
+.is-private .year-quote small b {
+  display: none;
+}
+
+.is-private .year-quote q span {
+  border-radius: 4px;
+  background: linear-gradient(var(--tint-strong), var(--tint-strong)) 0 55% / 100% 9px no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: transparent;
+}
+
+.year-months-head {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
 }
 
-.summary-months {
+.year-months-head b {
+  color: var(--text-strong);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.year-months {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-1);
-  height: 96px;
+  margin-top: var(--space-2);
 }
 
-.summary-month {
+.year-months button {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 0;
-}
-
-.summary-month-bar {
-  width: 100%;
-  max-width: 24px;
-  border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--accent-color) 30%, transparent);
-}
-
-.summary-month.is-top .summary-month-bar {
-  background: var(--accent-color);
-}
-
-.summary-month-name {
+  justify-content: flex-end;
+  gap: 5px;
+  height: 78px;
   color: var(--text-muted);
-  font-size: var(--fs-xs);
+  font-size: 10.5px;
+  cursor: pointer;
 }
 
-.summary-month.is-top .summary-month-name {
+.year-months i {
+  width: 14px;
+  max-width: 80%;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--accent-color) 28%, transparent);
+  transition: background var(--transition-normal);
+}
+
+.year-months button:hover i {
+  background: color-mix(in srgb, var(--accent-color) 60%, transparent);
+}
+
+.year-months .is-on {
   color: var(--accent-text);
   font-weight: 600;
 }
 
-/* The heat map: a square per day, the weeks as columns; the accent in four steps for the words
-   written, a faint field for a day without writing */
-.summary-heatmap {
+.year-months .is-on i {
+  background: var(--accent-color);
+}
+
+.summary-controls {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.heatmap-months,
-.heatmap-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
-  gap: 3px;
-}
-
-.heatmap-months {
-  margin-left: 32px;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 1060px;
+  margin: var(--space-3) auto auto;
   color: var(--text-muted);
-  font-size: var(--fs-xs);
-  line-height: 14px;
-  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
 }
 
-.heatmap-body {
+.summary-controls.hidden {
+  display: none;
+}
+
+#summaryReadBtn {
+  min-width: 124px;
+}
+
+.summary-private {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  cursor: pointer;
 }
 
-.heatmap-weekdays {
-  display: grid;
-  grid-template-rows: repeat(7, minmax(0, 1fr));
-  gap: 3px;
-  flex: none;
-  width: 26px;
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-  line-height: 1;
+@container (max-width: 760px) {
+  .summary-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-5);
+  }
+
+  .year-disc {
+    max-width: 540px;
+    max-height: none;
+    margin: 0 auto;
+  }
 }
 
-.heatmap-weekdays span {
-  align-self: center;
-}
-
-.heatmap-grid {
-  flex: 1;
-  grid-template-rows: repeat(7, auto);
-  grid-auto-flow: column;
+@media (prefers-reduced-motion: reduce) {
+  .year-spiral {
+    transition: none;
+  }
 }
 
 .heatmap-day {
@@ -207,14 +375,6 @@
   background: var(--accent-color);
 }
 
-.heatmap-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-1);
-}
-
 .heatmap-legend {
   display: flex;
   align-items: center;
@@ -233,50 +393,6 @@
 
 .heatmap-legend > span:last-child {
   margin-left: 3px;
-}
-
-.summary-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.summary-fact {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--card);
-  min-width: 0;
-}
-
-.summary-fact > div {
-  min-width: 0;
-}
-
-.summary-fact-icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-md);
-  height: var(--control-md);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
-  color: var(--tone);
-}
-
-.summary-fact-text {
-  overflow: hidden;
-  color: var(--text-strong);
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.summary-fact-sub {
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
 }
 
 .stat-tiles {

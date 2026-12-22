@@ -1,11 +1,12 @@
 // Routines: what is done again and again (a walk every day, the plants every three days, a pill
 // every eight hours). Each one has its rhythm (every day, some days of the week, a day of the
 // month, every few days or every few hours) and a time. Its turn is open from that time until the
-// next one: its card ticks the turn off, counts the turns done in a row and shows the last
-// week, the days done in a row joined into one strip.
+// next one: its card ticks the turn off, counts the turns done in a row and shows the last week.
+// Above the cards the day is a thread with a stitch for each of its routines.
 // When a turn comes, a notification says so (with the reminder sound) if the routine asks for one.
 
 import { i18n } from '../i18n.js';
+import { fillHandLine } from './dashboard.js';
 
 const DAY = 86400000;
 const HOUR = 3600000;
@@ -38,6 +39,9 @@ const TRAIL = 7;
 const CARD_DAYS = 7;
 // The turns the success rate looks at
 const RATE_TURNS = 30;
+// The thread of the day: the room of a stitch and where its line runs
+const STITCH = 94;
+const THREAD_Y = 48;
 
 const validTime = (value) => !isNaN(Date.parse(value));
 const dayStart = (d) => {
@@ -490,45 +494,159 @@ export class RoutinesFeature {
     items.forEach((item) => box.appendChild(this.routineCard(item, now)));
   }
 
-  // Above the cards, today: of the routines with a turn today (or one still waiting), how many
-  // are done, what waits or comes next, and the longest run
+  // Above the cards, today as a thread: a stitch for each routine with a turn today (or one still
+  // waiting), in the order of their times; one done is tied in a loop. The time now stands among
+  // them, the ball of thread at the end is what is left. At the left how many are left and
+  // which one comes next. A click on a stitch ticks its routine off.
   renderRoutinesSummary(items, now = new Date()) {
-    const bar = document.getElementById('routinesSummary');
-    if (!bar) return;
-    bar.classList.toggle('hidden', !items.length);
+    const box = document.getElementById('routinesSummary');
+    if (!box) return;
+    const scrolled = box.querySelector('.thread-scroll')?.scrollLeft;
+    box.classList.toggle('hidden', !items.length);
+    box.replaceChildren();
     if (!items.length) return;
     const today = dayStart(now).getTime();
     const isToday = (d) => !!d && dayStart(d).getTime() === today;
     const live = items.filter(({ r }) => !r.paused);
-    const waiting = live.filter(({ state }) => state.current && !state.done);
-    const plan = live.filter(
-      ({ state }) => (state.current && !state.done) || isToday(state.current) || isToday(state.next)
-    );
-    const done = plan.filter(({ state }) => state.done && isToday(state.current)).length;
+    const plan = live
+      .map(({ r, state }) => {
+        const waits = !!state.current && !state.done;
+        // The turn it stands for: the one waiting, today's one, or the one to come today
+        const at = waits || isToday(state.current) ? state.current : state.next;
+        return { r, at, waits, done: state.done && at === state.current };
+      })
+      .filter(({ at, waits }) => waits || isToday(at))
+      .sort((a, b) => a.at - b.at || a.r.name.localeCompare(b.r.name));
+    const left = plan.filter(({ done }) => !done).length;
     const upcoming = live
       .filter(({ state }) => state.next)
-      .sort((x, y) => x.state.next - y.state.next)[0];
-    const ring = bar.querySelector('.routine-ring');
-    ring.style.setProperty('--share', String(plan.length ? done / plan.length : 0));
-    ring.querySelector('b').textContent = plan.length ? `${done}/${plan.length}` : '–';
-    ring.title = i18n.t('routines.todayRing', { done, count: plan.length });
-    let title;
-    if (waiting.length) title = i18n.t('routines.waiting', { count: waiting.length });
-    else if (!plan.length) title = i18n.t('routines.noneToday');
-    else if (done === plan.length) title = i18n.t('routines.allDone');
-    else title = i18n.t('routines.laterToday', { count: plan.length - done });
-    bar.querySelector('.routines-summary-title').textContent = title;
-    const best = Math.max(0, ...items.map(({ history }) => history.best));
-    const parts = [];
-    if (upcoming)
-      parts.push(
-        i18n.t('routines.nextUp', {
-          name: upcoming.r.name,
-          when: this.routineWhenText(upcoming.state.next, now),
-        })
+      .sort((a, b) => a.state.next - b.state.next)[0];
+
+    const head = document.createElement('div');
+    head.className = 'thread-head';
+    head.innerHTML = '<div><b></b><span></span></div><p class="thread-line"></p>';
+    head.querySelector('b').textContent = left;
+    head.querySelector('span').textContent = i18n.t('routines.left');
+    const line = head.querySelector('.thread-line');
+    const later = plan.find(({ done, waits }) => !done && !waits);
+    const waiting = plan.find(({ waits }) => waits);
+    const say = (key, item, when) => {
+      fillHandLine(line, i18n.t(`routines.${key}`), { name: item.r.name, when });
+      line.querySelector('.is-name')?.classList.add(`tone-${item.r.tone}`);
+    };
+    if (later) say('threadNext', later, this.routineTimeLeft(later.at, now));
+    else if (waiting) say('threadWaiting', waiting);
+    else if (upcoming)
+      say(
+        plan.length ? 'threadDone' : 'threadNone',
+        upcoming,
+        this.routineWhenText(upcoming.state.next, now)
       );
-    parts.push(i18n.t('routines.bestStreak', { count: best }));
-    bar.querySelector('.routines-summary-text').textContent = parts.join(' · ');
+    else line.textContent = i18n.t('routines.noneToday');
+    box.appendChild(head);
+    if (!plan.length) return;
+
+    // The stitches, the thread between them (a loop after one done) and the ball at the end
+    const x = (i) => STITCH / 2 + i * STITCH;
+    const end = x(plan.length);
+    const size = left ? Math.min(22, 13 + left * 3) : 17;
+    let thread = '';
+    plan.forEach(({ r, done }, i) => {
+      const from = x(i) + 17;
+      const to = i < plan.length - 1 ? x(i + 1) - 17 : end - size;
+      const mid = (to - from) / 2;
+      const shape = done
+        ? `c${mid * 0.8} 0 ${mid * 1.3} -5 ${mid * 1.3} -15 0 -11 -${mid * 0.6} -11 -${mid * 0.6} 0 0 10 ${mid * 0.5} 15 ${mid * 1.3} 15`
+        : `q${mid} 15 ${mid * 2} 0`;
+      thread += `<path class="${done ? `is-tied tone-${r.tone}` : ''}" d="M${from} ${THREAD_Y}${shape}"/>`;
+    });
+    if (left)
+      thread += `<g class="thread-ball" transform="translate(${end} ${THREAD_Y}) scale(${size / 22})"><circle r="22"/><path d="M-21-5Q-4-20 18-13M-22 4Q-2-14 21-6M-20 10Q0-6 21 3M-9 20Q-2 8 20 9M0 22Q6 14 17 14M-15 16Q-12 10-2 2"/></g>`;
+    const scroll = document.createElement('div');
+    scroll.className = 'thread-scroll';
+    const lane = document.createElement('div');
+    lane.className = 'thread-lane';
+    lane.style.width = `${end + STITCH / 2}px`;
+    lane.innerHTML = `<svg aria-hidden="true" width="100%" height="80">${thread}</svg>`;
+    const label = (i, name, text) => {
+      const el = document.createElement('div');
+      el.className = 'thread-label';
+      el.style.left = `${x(i)}px`;
+      el.innerHTML = '<b></b><span></span>';
+      el.querySelector('b').textContent = name;
+      el.querySelector('b').title = name;
+      el.querySelector('span').textContent = text;
+      lane.appendChild(el);
+    };
+    const locale = this.getLocale();
+    const clock = (d) => d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    plan.forEach(({ r, at, waits, done }, i) => {
+      const stitch = document.createElement('button');
+      stitch.type = 'button';
+      stitch.className = `thread-stitch tone-${r.tone}`;
+      stitch.classList.toggle('is-done', done);
+      stitch.style.left = `${x(i)}px`;
+      stitch.dataset.routineId = r.id;
+      stitch.innerHTML = `<i class="fas ${done ? 'fa-check' : r.icon}"></i>`;
+      // One whose time has not come cannot be ticked off yet
+      stitch.disabled = !waits && !done;
+      const does = stitch.disabled
+        ? i18n.t('routines.nextAt', { when: this.routineWhenText(at, now) })
+        : i18n.t(done ? 'routines.undo' : 'routines.markDone');
+      stitch.title = `${r.name} · ${does}`;
+      stitch.setAttribute('aria-label', stitch.title);
+      stitch.addEventListener('click', () => this.toggleRoutineDone(r.id));
+      lane.appendChild(stitch);
+      label(i, r.name, isToday(at) ? clock(at) : this.routineWhenText(at, now));
+    });
+    if (left)
+      label(
+        plan.length,
+        i18n.t('routines.stitches', { count: left }),
+        i18n.t('routines.stitchesLeft')
+      );
+    else {
+      lane.insertAdjacentHTML(
+        'beforeend',
+        `<span class="thread-stitch is-done is-end" style="left:${end}px"><i class="fas fa-trophy"></i></span>`
+      );
+      label(plan.length, i18n.t('routines.threadEnd'), '');
+    }
+    // The time now, between the turn before and the one after it
+    const after = plan.findIndex(({ at }) => at > now);
+    const place = after < 0 ? plan.length : after;
+    const chip = document.createElement('span');
+    chip.className = 'thread-now';
+    chip.style.left = `${Math.max(24, x(place) - STITCH / 2)}px`;
+    chip.textContent = clock(now);
+    lane.appendChild(chip);
+    scroll.appendChild(lane);
+    // More routines than fit: the wheel moves along the thread
+    scroll.addEventListener(
+      'wheel',
+      (e) => {
+        if (scroll.scrollWidth <= scroll.clientWidth || e.deltaX) return;
+        const before = scroll.scrollLeft;
+        scroll.scrollLeft += e.deltaY;
+        if (scroll.scrollLeft !== before) e.preventDefault();
+      },
+      { passive: false }
+    );
+    box.appendChild(scroll);
+    // Opened on the time now; drawn again it stays where it was
+    scroll.scrollLeft = scrolled ?? chip.offsetLeft - scroll.clientWidth / 2;
+  }
+
+  // "1 hour 50 minutes" until a time
+  routineTimeLeft(date, now = new Date()) {
+    const minutes = Math.max(1, Math.ceil((date - now) / 60000));
+    return [
+      ['hours', Math.floor(minutes / 60)],
+      ['minutes', minutes % 60],
+    ]
+      .filter(([, count]) => count)
+      .map(([unit, count]) => i18n.t(`routines.${unit}`, { count }))
+      .join(' ');
   }
 
   // The line above the cards: what each column is, a day's name over its column
@@ -566,8 +684,8 @@ export class RoutinesFeature {
         </span>
       </button>
       <span class="routine-days"><span class="routine-days-grid"></span></span>
-      <span class="routine-streak"><span><i class="fas fa-fire"></i><b></b></span><small></small></span>
-      <span class="routine-rate"><b></b><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14"/><circle cx="17" cy="17" r="14" pathLength="100"/></svg></span>`;
+      <span class="routine-streak"><i class="fas fa-fire"></i><b></b></span>
+      <span class="routine-rate"><b></b><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5"/><circle cx="15" cy="15" r="12.5" pathLength="100"/></svg></span>`;
     card.querySelector('.routine-icon i').classList.add(r.icon);
     card.querySelector('.routine-name').textContent = r.name;
     const rhythm = card.querySelector('.routine-rhythm');
@@ -575,17 +693,14 @@ export class RoutinesFeature {
     rhythm.title = rhythm.textContent;
     this.fillRoutineWhen(card.querySelector('.routine-when'), r, state, now);
     this.fillRoutineDays(card.querySelector('.routine-days-grid'), r, state, history.days, now);
-    // The run going on, and the longest one under it (or that this is the longest)
+    // The run going on; the longest one in its tooltip
     const streak = card.querySelector('.routine-streak');
     streak.querySelector('b').textContent = String(state.streak);
-    streak.title = i18n.t('routines.streak', { count: state.streak });
+    streak.title = [
+      i18n.t('routines.streak', { count: state.streak }),
+      i18n.t('routines.bestStreak', { count: history.best }),
+    ].join(' · ');
     streak.classList.toggle('is-zero', !state.streak);
-    const record = state.streak > 1 && state.streak >= history.best;
-    streak.classList.toggle('is-record', record);
-    if (history.best)
-      streak.querySelector('small').textContent = record
-        ? i18n.t('routines.bestNow')
-        : i18n.t('routines.best', { count: history.best });
     // The share of the last turns done, with its ring
     const rate = card.querySelector('.routine-rate');
     rate.querySelector('b').textContent =
@@ -633,9 +748,8 @@ export class RoutinesFeature {
     }
   }
 
-  // The last days: the days done in a row on one strip (over the days without a turn too), the
-  // run going on darker; the open turn is a round button on its own day, or on today's when that
-  // day is long past or the routine has several turns a day
+  // The last days, a round mark each; the open turn is a button on its own day, or on today's when
+  // that day is long past or the routine has several turns a day
   fillRoutineDays(grid, r, state, days, now) {
     const locale = this.getLocale();
     const lastDay = days.length - 1;
@@ -647,21 +761,6 @@ export class RoutinesFeature {
     const statuses = days.map(({ status }, i) =>
       i === at ? (state.done ? 'done' : 'open') : status
     );
-    const strips = [];
-    let strip = null;
-    statuses.forEach((s, i) => {
-      if (s === 'done') {
-        if (!strip) strips.push((strip = { from: i, to: i }));
-        strip.to = i;
-      } else if (s === 'missed' || s === 'part') strip = null;
-    });
-    strips.forEach((item) => {
-      const el = document.createElement('span');
-      el.className = 'routine-strip';
-      el.classList.toggle('is-live', item === strip);
-      el.style.gridColumn = `${item.from + 1} / ${item.to + 2}`;
-      grid.appendChild(el);
-    });
     statuses.forEach((s, i) => {
       const day = document.createElement(i === at ? 'button' : 'span');
       day.style.gridColumn = String(i + 1);
@@ -690,6 +789,7 @@ export class RoutinesFeature {
               ? i18n.t('routines.nextAt', { when: this.routineWhenText(state.next, now) })
               : `${date} · ${i18n.t(`routines.day.${s}`)}`;
         if (s === 'done') day.innerHTML = '<i class="fas fa-check"></i>';
+        if (s === 'missed') day.innerHTML = '<i class="fas fa-xmark"></i>';
       }
       grid.appendChild(day);
     });
@@ -786,6 +886,9 @@ export class RoutinesFeature {
         `.routine-card[data-routine-id="${CSS.escape(id)}"] .routine-check`
       );
       check?.classList.add('is-popping');
+      document
+        .querySelector(`.thread-stitch[data-routine-id="${CSS.escape(id)}"]`)
+        ?.classList.add('is-popping');
     }
   }
 
