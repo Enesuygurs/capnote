@@ -1,10 +1,10 @@
-// Editor tools for lines and links: text style (paragraph, heading 1-3), quote, divider, links,
+// Editor tools for lines and links: text style (paragraph, heading 1-6), quote, divider, links,
 // and the Markdown-style shortcuts typed at the start of a line ("## ", "- ", "[] ", "```", ...)
 
 import { i18n } from '../i18n.js';
 
 // Lines a style or a shortcut can change: plain paragraphs and headings directly in the note
-const LINE = /^(P|DIV|H1|H2|H3)$/;
+const LINE = /^(P|DIV|H[1-6])$/;
 
 export class EditorToolsFeature {
   // The line at the caret, if it is one a tool can restyle
@@ -14,7 +14,7 @@ export class EditorToolsFeature {
     return line && LINE.test(line.tagName) && !line.classList.contains('checklist') ? line : null;
   }
 
-  // Give a line another tag (p, h1, h2, h3, blockquote) keeping its content, alignment and caret
+  // Give a line another tag (p, h1 to h6, blockquote) keeping its content, alignment and caret
   retagLine(line, tag) {
     const range = this.caretRange();
     const offset = range ? this.textOffsetIn(line, range) : 0;
@@ -37,11 +37,25 @@ export class EditorToolsFeature {
     this.updateBlockStyleSelect();
   }
 
-  updateBlockStyleSelect() {
+  // The heading of the line at the caret ('h1' to 'h6'), or null for any other line
+  caretHeading() {
     const range = this.caretRange();
     const line = range && this.topBlockOf(range.startContainer);
-    const tag = line && /^H[1-3]$/.test(line.tagName) ? line.tagName.toLowerCase() : 'p';
-    this.updateCustomDropdown('blockStyle', tag);
+    return line && /^H[1-6]$/.test(line.tagName) ? line.tagName.toLowerCase() : null;
+  }
+
+  // A heading button: the line becomes that heading, or text again when it already is one
+  toggleHeading(tag) {
+    this.restoreEditorSelection();
+    this.applyBlockStyle(this.caretHeading() === tag ? 'p' : tag);
+  }
+
+  // The heading buttons follow the caret: the line's level is marked
+  updateBlockStyleSelect() {
+    const tag = this.caretHeading();
+    document.querySelectorAll('.heading-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.heading === tag);
+    });
   }
 
   // ============ Quote ============
@@ -192,6 +206,9 @@ export class EditorToolsFeature {
       '# ': 'h1',
       '## ': 'h2',
       '### ': 'h3',
+      '#### ': 'h4',
+      '##### ': 'h5',
+      '###### ': 'h6',
       '- ': 'ul',
       '* ': 'ul',
       '1. ': 'ol',
@@ -204,7 +221,7 @@ export class EditorToolsFeature {
     if (!kind) return;
     this.removeLeadingText(line, before.length);
 
-    if (/^h[1-3]$|^blockquote$/.test(kind)) {
+    if (/^h[1-6]$|^blockquote$/.test(kind)) {
       this.placeCaret(this.retagLine(line, kind), 0);
     } else if (kind === 'ul' || kind === 'ol') {
       const list = document.createElement(kind);
@@ -258,7 +275,7 @@ export class EditorToolsFeature {
         this.showLinkModal();
       }
     });
-    // The text style list follows the caret
+    // The heading buttons follow the caret
     this.richEditor.addEventListener('keyup', () => this.updateBlockStyleSelect());
     this.richEditor.addEventListener('mouseup', () => this.updateBlockStyleSelect());
   }

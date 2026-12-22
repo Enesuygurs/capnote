@@ -37,8 +37,11 @@ export class EditorFormattingFeature {
       btn.addEventListener('click', (e) => {
         const format = e.target.closest('button').dataset.format;
         const align = e.target.closest('button').dataset.align;
+        const heading = e.target.closest('button').dataset.heading;
 
-        if (format) {
+        if (heading) {
+          this.toggleHeading(heading);
+        } else if (format) {
           this.toggleFormat(format);
         } else if (align) {
           this.applyAlignment(align);
@@ -286,7 +289,7 @@ export class EditorFormattingFeature {
     document.querySelectorAll('.format-btn[data-align]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.align === 'left');
     });
-    this.updateCustomDropdown('blockStyle', 'p');
+    document.querySelectorAll('.heading-btn').forEach((btn) => btn.classList.remove('active'));
     if (this.textColor) this.textColor.value = '#363636';
     if (this.bgColor) this.bgColor.value = '#ffffff';
     this.closeAllDropdowns();
@@ -417,7 +420,6 @@ export class EditorFormattingFeature {
       selectOptions.forEach((option) => {
         option.addEventListener('click', (e) => {
           e.stopPropagation();
-          const value = option.dataset.value;
           const text = option.textContent;
 
           // Update selected text
@@ -430,9 +432,6 @@ export class EditorFormattingFeature {
           // Close dropdown
           selectItems.classList.add('select-hide');
           selectSelected.classList.remove('select-arrow-active');
-
-          // Handle different dropdown types
-          if (customSelect.id === 'blockStyle') this.applyBlockStyle(value);
         });
       });
     });

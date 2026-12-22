@@ -247,7 +247,7 @@ ${b.textContent.replace(/\u200b/g, '')}`;
   }
 
   // Convert the lines the selection (or the caret) touches into `target`: 'ul', 'ol', 'task',
-  // 'quote', 'code', or a line of text: 'p', 'h1', 'h2', 'h3'. False when the selection is not in
+  // 'quote', 'code', or a line of text: 'p', 'h1' to 'h6'. False when the selection is not in
   // lines that can be converted (a table, a code block).
   convertLines(target) {
     const range = this.caretRange();
@@ -275,7 +275,7 @@ ${b.textContent.replace(/\u200b/g, '')}`;
 
     // Already all of this kind: back to plain lines (a code block is made, never undone here). A
     // heading or plain text is a line with that tag.
-    const lineTag = /^(p|h[1-3])$/.test(target) ? target.toUpperCase() : null;
+    const lineTag = /^(p|h[1-6])$/.test(target) ? target.toUpperCase() : null;
     const result = lineTag
       ? 'p'
       : target !== 'code' && touched.every((line) => line.kind === target)

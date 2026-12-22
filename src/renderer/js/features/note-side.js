@@ -1,14 +1,12 @@
 // The open note's side panel: a column at the right of the note with what is in it (its headings,
-// a click goes there and the one being read is marked), its open tasks (ticked from here), its
-// coming reminders, its attached files, the notes it links to and that link to it, its last
+// a click goes there and the one being read is marked), its coming reminders, its attached files, the notes it links to and that link to it, its last
 // versions, and a few facts (when it was written, its tasks done, its images). A button
 // beside the "more" button opens and closes it; the choice is kept in the settings.
 
 import { i18n } from '../i18n.js';
 
-const HEADINGS = 'h1, h2, h3';
-// At most this many open tasks, reminders and earlier versions; the rest are counted
-const MAX_TASKS = 6;
+const HEADINGS = 'h1, h2, h3, h4, h5, h6';
+// At most this many reminders and earlier versions; the rest are counted
 const MAX_REMINDERS = 3;
 const MAX_VERSIONS = 4;
 
@@ -56,7 +54,6 @@ export class NoteSideFeature {
     this.noteSide.append(
       ...[
         this.noteSideHeadings(),
-        this.noteSideTasks(note),
         this.noteSideReminders(note),
         this.noteSideFiles(note),
         this.noteSideLinks(note),
@@ -129,43 +126,6 @@ export class NoteSideFeature {
       more.addEventListener('click', onClick);
     }
     return more;
-  }
-
-  // The tasks not done yet: a tick here ticks the task in the note (saved as a tick there is);
-  // a click on its text goes to it
-  noteSideTasks(note) {
-    if (note.isVersionPreview || note.isMarkdown) return null;
-    const open = [...this.viewerText.querySelectorAll('input[type="checkbox"]')].filter(
-      (box) => !box.checked && !box.disabled
-    );
-    if (!open.length) return null;
-    const section = this.noteSideSection('openTasks');
-    open.slice(0, MAX_TASKS).forEach((box) => {
-      const item = box.closest('.checklist-item, li') || box.parentElement;
-      const text = (item.querySelector(':scope > label')?.textContent || item.textContent).trim();
-      const row = document.createElement('div');
-      row.className = 'note-side-task';
-      const check = document.createElement('button');
-      check.type = 'button';
-      check.className = 'note-side-check';
-      check.title = i18n.t('noteSide.markDone');
-      check.addEventListener('click', () => box.click());
-      const label = document.createElement('button');
-      label.type = 'button';
-      label.className = 'note-side-task-text';
-      label.textContent = text || i18n.t('noteSide.emptyTask');
-      label.addEventListener('click', () => {
-        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-      row.append(check, label);
-      section.appendChild(row);
-    });
-    if (open.length > MAX_TASKS) {
-      section.appendChild(
-        this.noteSideMore(i18n.t('noteSide.moreTasks', { count: open.length - MAX_TASKS }))
-      );
-    }
-    return section;
   }
 
   // "in 40 min", "in 5 h", "in 3 days"

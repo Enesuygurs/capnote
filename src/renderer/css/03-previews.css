@@ -13,10 +13,14 @@
 .formatted-content h2,
 .formatted-content h3,
 .formatted-content h4,
+.formatted-content h5,
+.formatted-content h6,
 .rich-editor h1,
 .rich-editor h2,
 .rich-editor h3,
 .rich-editor h4,
+.rich-editor h5,
+.rich-editor h6,
 .markdown-preview h1,
 .markdown-preview h2,
 .markdown-preview h3,
@@ -52,10 +56,21 @@
 }
 .formatted-content h4,
 .rich-editor h4,
-.markdown-preview h4,
-.markdown-preview h5,
-.markdown-preview h6 {
+.markdown-preview h4 {
   font-size: var(--fs-lg);
+}
+.formatted-content h5,
+.rich-editor h5,
+.markdown-preview h5 {
+  /* The text's own size, set apart by its weight */
+  font-size: 1em;
+}
+/* The smallest heading: a little under the text, set apart by its weight and a muted color */
+.formatted-content h6,
+.rich-editor h6,
+.markdown-preview h6 {
+  font-size: 0.9em;
+  color: var(--text-secondary);
 }
 
 .markdown-preview p {
