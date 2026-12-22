@@ -100,7 +100,7 @@ export class NoteRowsFeature {
   }
 
   // The right side of a row: a bell for the nearest reminder, a ring filled as far as the tasks are
-  // done (a whole green ring when all are), then the heart
+  // done (none when all are), then the heart
   dressNoteRow(row, note) {
     row.title = this.noteRowTooltip(note);
     row.dataset.age = this.noteAge(note);
@@ -116,16 +116,14 @@ export class NoteRowsFeature {
     if (reminder) {
       side.innerHTML = `<i class="fas fa-bell note-item-bell${this.isReminderToday(reminder) ? ' is-today' : ''}" aria-hidden="true"></i>`;
     }
-    if (tasks) {
+    if (tasks && tasks.done < tasks.all) {
       side.insertAdjacentHTML(
         'beforeend',
-        tasks.done === tasks.all
-          ? '<svg class="note-item-ring is-done" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/></svg>'
-          : `<svg class="note-item-ring" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/>${
-              tasks.done
-                ? `<circle cx="7" cy="7" r="5.6" stroke-dasharray="${((RING_LENGTH * tasks.done) / tasks.all).toFixed(2)} ${RING_LENGTH.toFixed(2)}"/>`
-                : ''
-            }</svg>`
+        `<svg class="note-item-ring" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/>${
+          tasks.done
+            ? `<circle cx="7" cy="7" r="5.6" stroke-dasharray="${((RING_LENGTH * tasks.done) / tasks.all).toFixed(2)} ${RING_LENGTH.toFixed(2)}"/>`
+            : ''
+        }</svg>`
       );
     }
     if (note.isFavorite) {
