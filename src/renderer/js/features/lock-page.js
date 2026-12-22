@@ -118,8 +118,10 @@ export class LockPageFeature {
     const say = form.querySelector('.pw-say');
     const hintLine = form.querySelector('.pw-hint');
     let capsLock = false;
+    let hintShown = false;
     const isWrong = () => form.classList.contains('is-wrong');
     const showHint = () => {
+      hintShown = true;
       hintLine.textContent = hint || '';
       tell();
     };
@@ -127,7 +129,8 @@ export class LockPageFeature {
       const text = document.createElement(isWrong() ? 'strong' : 'span');
       text.textContent = i18n.t(isWrong() ? 'lockPage.wrong' : `lockPage.${form.dataset.kind}`);
       say.replaceChildren(text);
-      if (hint && !hintLine.textContent) {
+      // Under the sentence, where the hint itself then comes
+      if (hint && !hintShown) {
         const ask = document.createElement('button');
         ask.type = 'button';
         ask.textContent = i18n.t('lockPage.showHint');
@@ -135,7 +138,7 @@ export class LockPageFeature {
           showHint();
           line.focus();
         });
-        say.append(ask);
+        hintLine.replaceChildren(ask);
       }
       if (capsLock) {
         const caps = document.createElement('span');

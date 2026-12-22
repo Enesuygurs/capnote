@@ -224,14 +224,13 @@
   font-weight: 500;
 }
 
-.pw-say button {
+.pw-hint button {
   color: var(--lock-ink);
-  font: inherit;
-  font-weight: 500;
+  font: 500 14px/22px var(--font-sans);
   cursor: pointer;
 }
 
-.pw-say button:is(:hover, :focus-visible) {
+.pw-hint button:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -248,7 +247,7 @@
   overflow-wrap: anywhere;
 }
 
-.pw-hint:not(:empty) {
+.pw-hint:not(:empty, :has(button)) {
   animation: pw-write 0.5s cubic-bezier(0.4, 0, 0.3, 1);
 }
 
