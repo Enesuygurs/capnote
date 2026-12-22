@@ -6,6 +6,11 @@
 
 import { i18n } from '../i18n.js';
 
+// The day a note's mood was given (a note from before this was kept: the day it was written)
+export function moodDay(note) {
+  return new Date(note.moodAt || note.createdAt);
+}
+
 // The rows a day shows before "+N more"
 const DAY_ROWS = 3;
 // The routine dots a day shows at most
@@ -42,7 +47,14 @@ export class CalendarPageFeature {
     const days = new Map();
     const day = (key) => {
       if (!days.has(key))
-        days.set(key, { notes: [], edited: [], reminders: [], routines: [], words: 0 });
+        days.set(key, {
+          notes: [],
+          edited: [],
+          moods: [],
+          reminders: [],
+          routines: [],
+          words: 0,
+        });
       return days.get(key);
     };
     const inRange = (d) => d >= from && d < to;
@@ -65,6 +77,11 @@ export class CalendarPageFeature {
         if (!lastEdit.has(key) || lastEdit.get(key) < at) lastEdit.set(key, at);
       });
       lastEdit.forEach((at, key) => day(key).edited.push({ note, at }));
+      // The mood: on the day it was given only
+      if (note.mood) {
+        const at = moodDay(note);
+        if (inRange(at)) day(this.dayKey(at)).moods.push({ note, at });
+      }
     });
     (this.reminders || []).forEach((r) => {
       const at = new Date(r.datetime);
@@ -77,19 +94,25 @@ export class CalendarPageFeature {
       });
     });
     days.forEach((entry) => {
-      ['notes', 'edited', 'reminders', 'routines'].forEach((k) =>
+      ['notes', 'edited', 'moods', 'reminders', 'routines'].forEach((k) =>
         entry[k].sort((a, b) => a.at - b.at)
       );
     });
     return days;
   }
 
-  // A day's mood (or weather): the latest note of the day that has one
+  // A day's mood: the last one given that day; its weather: the latest note of the day that has one
   calendarPageTone(entry, field) {
-    const note = [...entry.notes, ...entry.edited]
-      .map((n) => n.note)
-      .filter((n) => n[field] && this.moodCounts(n))
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    const note =
+      field === 'mood'
+        ? entry.moods
+            .map((n) => n.note)
+            .filter((n) => this.moodCounts(n))
+            .at(-1)
+        : [...entry.notes, ...entry.edited]
+            .map((n) => n.note)
+            .filter((n) => n[field] && this.moodCounts(n))
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
     if (!note) return null;
     const button =
       field === 'mood' ? this.findMoodButton(note.mood) : this.findWeatherButton(note.weather);
@@ -135,14 +158,42 @@ export class CalendarPageFeature {
       reminders,
     });
 
+    // The events of each day, or the moods: each day in its mood's color
+    const moodView = this.calPageView === 'mood';
+    grid.classList.toggle('is-mood-view', moodView);
+    document.querySelectorAll('#calPageView .segment').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === (moodView ? 'mood' : 'events'));
+    });
     const legend = document.getElementById('calPageLegend');
     legend.replaceChildren();
-    ['note', 'reminder', 'routine'].forEach((kind) => {
-      const key = document.createElement('span');
-      key.className = `cal-key is-${kind}`;
-      key.textContent = i18n.t(`calendarPage.legend_${kind}`);
-      legend.appendChild(key);
-    });
+    if (moodView) {
+      // The month's moods, each with how many days had it
+      const perMood = new Map();
+      days.forEach((entry, key) => {
+        if (!inMonth(key)) return;
+        const mood = this.calendarPageTone(entry, 'mood');
+        if (mood)
+          perMood.set(mood.key, { ...mood, count: (perMood.get(mood.key)?.count || 0) + 1 });
+      });
+      [...perMood.values()]
+        .sort((a, b) => b.count - a.count)
+        .forEach((mood) => {
+          const key = document.createElement('span');
+          key.className = 'cal-key is-mood';
+          key.dataset.tone = mood.key;
+          key.title = mood.button.title;
+          key.append(mood.button.querySelector('i').cloneNode(), String(mood.count));
+          legend.appendChild(key);
+        });
+      if (!perMood.size) legend.textContent = i18n.t('calendarPage.noMoods');
+    } else {
+      ['note', 'reminder', 'routine'].forEach((kind) => {
+        const key = document.createElement('span');
+        key.className = `cal-key is-${kind}`;
+        key.textContent = i18n.t(`calendarPage.legend_${kind}`);
+        legend.appendChild(key);
+      });
+    }
 
     const weekdays = document.getElementById('calPageWeekdays');
     weekdays.replaceChildren();
@@ -177,6 +228,14 @@ export class CalendarPageFeature {
           box.dataset.tone = mood.key;
           box.title = mood.button.title;
           box.appendChild(mood.button.querySelector('i').cloneNode());
+          // The mood view: the day in the mood's color, its icon large and its name under it
+          cell.dataset.tone = mood.key;
+          cell.classList.add('has-mood');
+          const big = document.createElement('span');
+          big.className = 'cal-cell-bigmood';
+          big.append(mood.button.querySelector('i').cloneNode(), document.createElement('small'));
+          big.querySelector('small').textContent = mood.button.title;
+          cell.appendChild(big);
         }
         // The reminders and the notes written that day, by their time
         const rows = [
@@ -372,5 +431,11 @@ export class CalendarPageFeature {
     document
       .getElementById('calPageToday')
       ?.addEventListener('click', () => this.moveCalendarPage(0));
+    document.querySelectorAll('#calPageView .segment').forEach((button) => {
+      button.addEventListener('click', () => {
+        this.calPageView = button.dataset.view;
+        this.renderCalendarPage();
+      });
+    });
   }
 }

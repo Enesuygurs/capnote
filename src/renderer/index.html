@@ -366,68 +366,6 @@
               </div>
               <!-- The last year: a square for each day, deeper for more writing -->
               <section class="card year-card" id="yearCard"></section>
-              <div class="dashboard-grid">
-                <section class="card calendar-card">
-                  <div class="calendar-header">
-                    <h3 class="calendar-title" id="calendarTitle"></h3>
-                    <div class="calendar-nav">
-                      <button
-                        class="btn-icon btn-icon-sm"
-                        id="calendarPrevBtn"
-                        data-i18n-title="dashboard.prevMonth"
-                      >
-                        <i class="fas fa-chevron-left"></i>
-                      </button>
-                      <button
-                        class="btn-secondary btn-small"
-                        id="calendarTodayBtn"
-                        data-i18n="dashboard.today"
-                      >
-                        Bugün
-                      </button>
-                      <button
-                        class="btn-icon btn-icon-sm"
-                        id="calendarNextBtn"
-                        data-i18n-title="dashboard.nextMonth"
-                      >
-                        <i class="fas fa-chevron-right"></i>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="calendar-weekdays" id="calendarWeekdays"></div>
-                  <div class="calendar-grid" id="calendarGrid"></div>
-                </section>
-                <!-- The words per month; a day chosen in the calendar shows its notes here instead -->
-                <section class="card chart-card words-card" id="wordsCard">
-                  <div class="chart-card-header">
-                    <h3 class="section-label" data-i18n="dashboard.wordsPerMonth">
-                      Aylık kelime sayısı
-                    </h3>
-                    <span class="chart-card-total" id="wordsTotal"></span>
-                  </div>
-                  <div id="wordsChart" class="area-chart"></div>
-                  <div class="calendar-day-notes hidden" id="calendarDayNotes">
-                    <h4 class="calendar-day-label" id="calendarDayLabel"></h4>
-                    <div class="calendar-day-list" id="calendarDayList"></div>
-                  </div>
-                </section>
-                <div class="dashboard-side">
-                  <section class="card chart-card spread-card">
-                    <div class="chart-card-header">
-                      <h3 class="section-label" data-i18n="dashboard.moods">Ruh hali dağılımı</h3>
-                      <span class="chart-card-total" id="moodTotal"></span>
-                    </div>
-                    <div id="moodChart" class="bar-list"></div>
-                  </section>
-                  <section class="card chart-card spread-card">
-                    <div class="chart-card-header">
-                      <h3 class="section-label" data-i18n="dashboard.weather">Hava durumu</h3>
-                      <span class="chart-card-total" id="weatherTotal"></span>
-                    </div>
-                    <div id="weatherChart" class="bar-list"></div>
-                  </section>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -598,6 +536,18 @@
               <div class="cal-month-head">
                 <h3 class="cal-month-title" id="calPageTitle"></h3>
                 <span class="cal-legend" id="calPageLegend"></span>
+                <div class="segmented cal-view" id="calPageView" role="tablist">
+                  <button
+                    class="segment active"
+                    data-view="events"
+                    data-i18n="calendarPage.viewEvents"
+                  >
+                    Etkinlikler
+                  </button>
+                  <button class="segment" data-view="mood" data-i18n="calendarPage.viewMood">
+                    Ruh hali
+                  </button>
+                </div>
               </div>
               <div class="cal-weekdays" id="calPageWeekdays"></div>
               <div class="cal-grid" id="calPageGrid"></div>

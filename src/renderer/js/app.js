@@ -183,20 +183,6 @@ export class CapnoteApp {
     this.dashboard = document.getElementById('dashboard');
     this.dashboardDate = document.getElementById('dashboardDate');
     this.statTiles = document.getElementById('statTiles');
-    this.calendarTitle = document.getElementById('calendarTitle');
-    this.calendarPrevBtn = document.getElementById('calendarPrevBtn');
-    this.calendarNextBtn = document.getElementById('calendarNextBtn');
-    this.calendarTodayBtn = document.getElementById('calendarTodayBtn');
-    this.calendarWeekdays = document.getElementById('calendarWeekdays');
-    this.calendarGrid = document.getElementById('calendarGrid');
-    this.calendarDayNotes = document.getElementById('calendarDayNotes');
-    this.wordsCard = document.getElementById('wordsCard');
-    this.calendarDayLabel = document.getElementById('calendarDayLabel');
-    this.calendarDayList = document.getElementById('calendarDayList');
-    this.moodChart = document.getElementById('moodChart');
-    this.weatherChart = document.getElementById('weatherChart');
-    this.wordsChart = document.getElementById('wordsChart');
-    this.wordsTotal = document.getElementById('wordsTotal');
     this.noteEditor = document.getElementById('noteEditor');
     this.noteViewer = document.getElementById('noteViewer');
     this.notesList = document.getElementById('notesList');
@@ -374,8 +360,6 @@ export class CapnoteApp {
     this.folderLockIcon = document.getElementById('folderLockIcon');
     this.folderLockBody = document.getElementById('folderLockBody');
     this.graphScreen = document.getElementById('graphScreen');
-    this.moodTotal = document.getElementById('moodTotal');
-    this.weatherTotal = document.getElementById('weatherTotal');
     this.graphCanvas = document.getElementById('graphCanvas');
     this.graphSubtitle = document.getElementById('graphSubtitle');
     this.graphRangeTabs = document.getElementById('graphRange');
@@ -528,7 +512,6 @@ export class CapnoteApp {
     this.setupIdleLock();
     this.setupTags();
     this.setupArchive();
-    this.setupDashboard();
     this.setupTemplates();
     this.setupCustomDropdown();
     this.setupFormattingToolbar();

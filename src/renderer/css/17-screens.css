@@ -1644,7 +1644,7 @@
 
 .cal-month-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
@@ -1675,6 +1675,81 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Events or moods, at the right of the month's name */
+.cal-view {
+  flex: none;
+}
+
+.cal-view .segment {
+  flex: none;
+  padding: 0 var(--space-3);
+}
+
+.cal-legend {
+  margin-left: auto;
+}
+
+/* The mood view's key: each mood of the month with its count of days */
+.cal-key.is-mood {
+  gap: 5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-key.is-mood::before {
+  content: none;
+}
+
+.cal-key.is-mood i {
+  color: var(--tone);
+}
+
+/* The mood view: no events; a day with a mood is filled with its color, the icon large in the
+   middle and its name under it */
+.cal-cell-bigmood {
+  display: none;
+}
+
+.cal-grid.is-mood-view .cal-cell-mood,
+.cal-grid.is-mood-view .cal-cell-rows,
+.cal-grid.is-mood-view .cal-cell-dots {
+  display: none;
+}
+
+.cal-grid.is-mood-view .cal-cell.has-mood {
+  background: color-mix(in srgb, var(--tone) 16%, var(--card));
+}
+
+.cal-grid.is-mood-view .cal-cell.has-mood:hover {
+  background: color-mix(in srgb, var(--tone) 24%, var(--card));
+}
+
+.cal-grid.is-mood-view .cal-cell-bigmood {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 0;
+  color: var(--tone);
+}
+
+.cal-grid.is-mood-view .cal-cell-bigmood i {
+  font-size: 22px;
+}
+
+.cal-grid.is-mood-view .cal-cell-bigmood small {
+  max-width: 100%;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--tone) 75%, var(--text-strong));
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cal-key::before {
