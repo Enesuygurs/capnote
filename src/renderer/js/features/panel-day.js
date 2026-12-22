@@ -1,6 +1,6 @@
 // The top of the notes panel: today's date in large figures, the weekday and month, and the day as
 // a line of 24 hours. The hours gone by are dark, this one is in the accent; an hour with a
-// routine or a reminder stands taller in its color. At the right the time of what comes next.
+// routine or a reminder stands taller in a softer accent. At the right the time of what comes next.
 // Pointing at the line names the nearest item; a click opens the calendar on today.
 import { i18n } from '../i18n.js';
 
