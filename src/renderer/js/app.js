@@ -196,6 +196,7 @@ export class CapnoteApp {
     // Butonlar
     this.homeBtn = document.getElementById('homeBtn');
     this.editNoteBtn = document.getElementById('editNoteBtn');
+    this.readViewBtn = document.getElementById('readViewBtn');
     this.deleteNoteBtn = document.getElementById('deleteNoteBtn');
     this.favoriteViewBtn = document.getElementById('favoriteViewBtn');
     this.duplicateNoteBtn = document.getElementById('duplicateNoteBtn');

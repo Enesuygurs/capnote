@@ -6,20 +6,26 @@
 }
 
 /* The bar across the top, as high as the reading view's and with the same line under it: the
-   formatting tools, and at the right the view controls */
+   formatting tools in its middle, and at its right edge the view controls, which the middle does
+   not count: the same room is left free at both sides */
 .editor-bar {
+  --view-tools: 52px;
+  position: relative;
   flex: none;
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
   min-height: 48px;
-  padding: 0 16px 0 12px;
   border-bottom: 1px solid var(--divider);
 }
 
+.is-markdown-note:not(.is-file-note) .editor-bar {
+  --view-tools: 85px;
+}
+
 .editor-bar .editor-actions {
+  position: absolute;
+  top: 0;
+  right: 16px;
   height: 47px;
-  margin-left: auto;
 }
 
 .editor-view-tools {
@@ -67,11 +73,6 @@
   display: none;
 }
 
-/* A plain text or HTML file has nothing in the bar: no line under it either */
-.note-editor.is-file-note:not([data-file-kind='md']) .editor-bar {
-  border-bottom-color: transparent;
-}
-
 /* The Markdown preview is only for notes written in Markdown; an ordinary note formats headings,
    rules and lists as they are typed. A .md file has none: its reading view shows the same */
 .note-editor:not(.is-markdown-note) #toggleMarkdownBtn,
@@ -85,8 +86,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 4px 0;
-  padding: 7.5px 0;
+  padding: 7.5px var(--view-tools);
 }
 
 /* The groups, a thin line between them */
