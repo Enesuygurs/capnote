@@ -703,17 +703,9 @@ button.profile-avatar:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.panel-day .is-reminder {
-  --day-tone: var(--tone-rose);
-}
-
-.panel-day .is-routine {
-  --day-tone: var(--tone-green);
-}
-
 .panel-day-next,
 .panel-day-peek b {
-  color: var(--day-tone);
+  color: var(--text-secondary);
 }
 
 .panel-day-hours {
@@ -735,9 +727,14 @@ button.profile-avatar:hover {
   background: var(--text-secondary);
 }
 
+/* What is planned: the accent, softer than the hour it is now */
 .panel-day-hours i:is(.is-reminder, .is-routine) {
   height: 10px;
-  background: var(--day-tone);
+  background: color-mix(in srgb, var(--accent-color) 62%, var(--panel-bg));
+}
+
+[data-theme='dark'] .panel-day-hours i:is(.is-reminder, .is-routine):not(.is-now) {
+  background: color-mix(in srgb, var(--accent-color) 72%, var(--panel-bg));
 }
 
 .panel-day-hours i.is-done {
