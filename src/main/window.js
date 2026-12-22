@@ -285,6 +285,8 @@ function createMainWindow({
       nodeIntegration: false,
       contextIsolation: true,
       preload: PRELOAD_FILE,
+      // No red lines under words
+      spellcheck: false,
     },
     // macOS keeps its native traffic-light buttons; other platforms use the custom titlebar
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',

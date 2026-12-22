@@ -704,7 +704,7 @@ export class RoutinesFeature {
     // The share of the last turns done, with its ring
     const rate = card.querySelector('.routine-rate');
     rate.querySelector('b').textContent =
-      state.rate === null ? '–' : i18n.t('routines.ratePercent', { count: state.rate });
+      state.rate === null ? '' : i18n.t('routines.ratePercent', { count: state.rate });
     rate.title = state.rate === null ? '' : i18n.t('routines.rate', { count: state.rate });
     rate.querySelector('circle:last-child').style.strokeDasharray = `${state.rate || 0} 100`;
     rate.classList.toggle('is-empty', !state.rate);

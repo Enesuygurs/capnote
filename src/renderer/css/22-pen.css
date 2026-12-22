@@ -362,6 +362,16 @@
   font-size: 1.3em;
 }
 
+/* The handwritten bullet or number makes the first line taller above its text; the arrow that
+   folds the item stays beside the text */
+:is(.formatted-content, .markdown-preview) ul > li.foldable:not(.task-list-item) {
+  --fold-line: calc(1lh + 0.72em);
+}
+
+:is(.formatted-content, .markdown-preview) ol > li.foldable {
+  --fold-line: calc(1lh + 1.3em);
+}
+
 /* ============ Without the drawings ============
    Plain lines, should the pen not load */
 html:not(.has-pen) :is(.formatted-content, .rich-editor, .markdown-preview) {

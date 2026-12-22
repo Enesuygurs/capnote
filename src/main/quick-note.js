@@ -81,6 +81,8 @@ function openQuickNote() {
       nodeIntegration: false,
       contextIsolation: true,
       preload: QUICK_NOTE_PRELOAD_FILE,
+      // No red lines under words
+      spellcheck: false,
     },
   });
   // Above other always-on-top windows too, as a sticky note

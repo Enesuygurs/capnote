@@ -403,13 +403,12 @@ ol[style*='text-align: right'] li {
 }
 
 /* A remark written by hand beside the text: at the right under the line it is about, a little
-   tilted; its first line in blue, the ones below it smaller and grey */
+   tilted, in the color of the text; the lines below its first one smaller */
 :is(.formatted-content, .rich-editor, .markdown-preview) p.hand-note {
   width: fit-content;
   min-width: 40px;
   max-width: 60%;
   margin: -2px 24px 10px auto;
-  color: var(--text-muted);
   font-family: var(--font-hand);
   font-size: 19px;
   font-weight: 600;
@@ -418,13 +417,11 @@ ol[style*='text-align: right'] li {
 }
 
 :is(.formatted-content, .rich-editor, .markdown-preview) p.hand-note::first-line {
-  color: var(--tone-sky);
   font-size: 23px;
 }
 
 /* Words written by hand at the end of a line ("— until Friday") */
 .hand-text {
-  color: var(--tone-sky);
   font-family: var(--font-hand);
   font-size: 1.3em;
   font-weight: 600;
@@ -650,6 +647,11 @@ ol[style*='text-align: right'] li {
   cursor: pointer;
   opacity: 0;
   transition: opacity var(--transition-fast);
+}
+
+/* The chevron sits a little low in its box: up to the middle of the capitals beside it */
+.fold-toggle i {
+  margin-top: -2px;
 }
 
 /* Left of the bullet or number */
