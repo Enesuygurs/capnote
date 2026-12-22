@@ -431,12 +431,12 @@ export class EditorBlocksFeature {
     return true;
   }
 
-  // Enter in a quote goes to a new line of the same quote (where who said it can be written); on
+  // Enter in a quote (or a handwritten remark) goes to a new line of it (where who said it can be written); on
   // an empty last line, or after who said it, it leaves the quote, with a line below it
   handleQuoteKeys(e, range) {
     if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
     const quote = this.topBlockOf(range.startContainer);
-    if (quote?.tagName !== 'BLOCKQUOTE') return false;
+    if (!quote?.matches('blockquote, p.hand-note')) return false;
     const part = (fromStart) => {
       const r = document.createRange();
       r.selectNodeContents(quote);

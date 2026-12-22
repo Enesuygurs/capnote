@@ -39,6 +39,13 @@ export class SlashMenuFeature {
         () => this.insertList('ol'),
       ],
       ['quote', 'fa-quote-right', 'toolbar.quote', 'quote', () => this.toggleQuote()],
+      [
+        'handNote',
+        'fa-pen-nib',
+        'toolbar.handNote',
+        'hand handwriting margin remark el yazisi',
+        () => this.toggleHandNote(),
+      ],
       ['divider', 'fa-minus', 'toolbar.divider', 'divider line hr', () => this.insertDivider()],
       ['table', 'fa-table', 'toolbar.table', 'table grid', () => this.showModal(this.tableModal)],
       ['code', 'fa-laptop-code', 'toolbar.codeBlock', 'code pre', () => this.insertCodeBlock()],
