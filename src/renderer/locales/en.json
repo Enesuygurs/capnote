@@ -574,13 +574,6 @@
     "clearFilter": "Remove the tag filter"
   },
   "dashboard": {
-    "todayQuestion": "here's what's ahead today",
-    "todayStreak": "your {count}-day writing streak continues",
-    "todayNoStreak": "Write today to start a streak",
-    "todayTasks": "open tasks",
-    "todayRoutines": "routines today",
-    "todayReminders": "reminders",
-    "todayNewNote": "New note",
     "agendaTitle": "Today",
     "agendaTasks": "Open tasks",
     "agendaRoutines": "Routines",

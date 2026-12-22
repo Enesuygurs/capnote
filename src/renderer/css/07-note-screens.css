@@ -385,82 +385,8 @@
 .dashboard .page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* Today's card, the figures, the list of today, the last year's map, then the cards */
-  grid-template-rows: auto auto auto auto minmax(656px, 1fr);
-}
-
-/* Today: a greeting with the day and the streak, what waits today in its pages' colors, a new
-   note at the right; a soft glow of the accent from its corner */
-.today-card {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  margin-bottom: var(--space-4);
-  /* The same room inside as the last year's card */
-  padding: var(--space-4) var(--space-5);
-  background: radial-gradient(
-    120% 140% at 0% 0%,
-    color-mix(in srgb, var(--accent-color) 16%, var(--card)) 0%,
-    var(--card) 60%
-  );
-}
-
-.today-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.today-title {
-  margin: 0;
-  color: var(--text-strong);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-}
-
-.today-sub {
-  margin: var(--space-2) 0 0;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-}
-
-.today-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-/* The number and its words one line of text, a plain space between them */
-.today-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 30px;
-  padding: 0 10px 0 4px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 10%, transparent);
-  color: var(--text-secondary);
-  font-size: var(--fs-md);
-}
-
-.today-chip i {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: var(--tone);
-  color: #fff;
-  font-size: 10px;
-}
-
-.today-chip b {
-  color: var(--text-strong);
-  font-weight: 600;
-}
-
-.today-new {
-  flex-shrink: 0;
+  /* The figures, the list of today, the last year's map, then the cards */
+  grid-template-rows: auto auto auto minmax(656px, 1fr);
 }
 
 .dashboard-grid {
