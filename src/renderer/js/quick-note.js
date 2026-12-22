@@ -1,6 +1,6 @@
 // The quick note window: a title, a text written in the app's own note editor (quick-editor.js),
-// and a sentence that says where the note goes and when it is reminded of; its colored words are
-// the choices. Saved with Ctrl+Enter or the round button (a paper plane flies to the folder, then
+// and the folder it goes to, written by hand at the foot (a click opens the folders). The + beside it
+// adds a sentence that says when the note is reminded of; its colored words are the choices. Saved with Ctrl+Enter or the round button (a paper plane flies to the folder, then
 // the main window adds the note) or opened in the app to go on writing there; Escape closes it.
 // The language, theme, accent and "format while typing" come from the app settings in the address,
 // and follow them when they change while the window is open.
@@ -14,6 +14,9 @@ const title = document.getElementById('qnTitle');
 const save = document.getElementById('qnSave');
 const error = document.getElementById('qnError');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const folderButton = document.getElementById('qnFolder');
+const pick = document.getElementById('qnPick');
+const add = document.getElementById('qnAdd');
 const editor = createQuickEditor({
   box: document.getElementById('qnText'),
   tools: document.getElementById('qnTools'),
@@ -28,7 +31,10 @@ const showLanguage = () => {
   save.title = i18n.t('quickNote.saveKeys', { mod });
   save.setAttribute('aria-label', save.title);
   editor.showLanguage();
+  add.title = i18n.t('quickNote.addReminder');
+  add.setAttribute('aria-label', add.title);
   showDate();
+  drawFolder();
   drawSentence();
 };
 let languageReady = false;
@@ -85,20 +91,15 @@ const locale = () => (language === 'en' ? 'en-US' : 'tr-TR');
 function showDate() {
   const now = new Date();
   const part = (options) => now.toLocaleDateString(locale(), options);
-  const day =
+  document.getElementById('qnDate').textContent =
     language === 'en'
-      ? part({ weekday: 'long', month: 'long', day: 'numeric' })
-      : `${part({ day: 'numeric', month: 'long' })} ${part({ weekday: 'long' })}`;
-  const time = now.toLocaleTimeString(locale(), {
-    hour: language === 'en' ? 'numeric' : '2-digit',
-    minute: '2-digit',
-  });
-  document.getElementById('qnDate').textContent = `${day}, ${time}`;
+      ? part({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+      : `${part({ day: 'numeric', month: 'long', year: 'numeric' })}, ${part({ weekday: 'long' })}`;
 }
 
-// ============ The sentence ============
-// "This note goes to Work, reminder tomorrow at 10:00.": a click on a colored word shows the other
-// choices in its place. folder: an id (null: the notes list); day: its midnight (null: no reminder)
+// ============ The reminder ============
+// "tomorrow at 10:00": a click on a colored word shows the other choices in its place. folder: an id
+// (null: the notes list); day: its midnight (null: no reminder)
 const sentence = document.getElementById('qnSentence');
 const TIMES = ['09:00', '10:00', '13:00', '17:00', '19:00', '21:00'];
 const LINES = [
@@ -109,7 +110,6 @@ const LINES = [
 let folders = [];
 const chosen = { folder: null, day: null, time: '10:00' };
 let open = null;
-let sent = false;
 
 const midnight = (offset) => {
   const now = new Date();
@@ -146,19 +146,6 @@ function sentenceWords() {
   const choice = (kind, value, label, tone, now, more) =>
     words.push({ key: `${kind}:${value}`, kind, value, text: label, tone, now, ...more });
   const slots = {
-    folder(end) {
-      const all = open === 'folder' ? [null, ...folders] : [folderNow()];
-      all.forEach((f) =>
-        choice(
-          'folder',
-          f?.id ?? null,
-          f?.name || i18n.t('nav.notes'),
-          f ? toneOf(f) : 'var(--accent-text)',
-          (f?.id ?? null) === (folderNow()?.id ?? null),
-          { end: open === 'folder' ? '' : end }
-        )
-      );
-    },
     day(end) {
       const week = [0, 1, 2, 3, 4, 5, 6].map(midnight);
       const all = open === 'day' ? [...week, null] : [chosen.day];
@@ -199,18 +186,10 @@ function sentenceWords() {
       .forEach((word, i) => {
         const slot = word.match(/^\{(\w+)\}(.*)$/);
         if (slot) slots[slot[1]](slot[2]);
-        else words.push({ key: `${key.replace('Sent', '')}${i}`, text: word });
+        else words.push({ key: `word${i}`, text: word });
       });
-  say(`quickNote.${folderNow() ? 'toFolder' : 'toList'}${sent ? 'Sent' : ''}`);
-  // The reminder has a sentence of its own once it is asked for
-  if (chosen.day === null && open !== 'day') {
-    const last = words[words.length - 1];
-    const end = last.kind ? 'end' : 'text';
-    last[end] = last[end].replace(/,$/, '.');
-    if (!sent) words.push({ key: 'add', add: true });
-    return words;
-  }
-  words.push({ rowEnd: true });
+  // Nothing until it is asked for
+  if (chosen.day === null && open !== 'day') return words;
   if (chosen.day === null) slots.day('');
   else say('quickNote.withReminder');
   return words;
@@ -223,29 +202,10 @@ function drawSentence(focus) {
     .querySelectorAll('[data-key]')
     .forEach((el) => before.set(el.dataset.key, el.getBoundingClientRect()));
   sentence.classList.toggle('is-open', !!open);
-  document.body.classList.toggle('is-choosing', !!open);
   sentence.replaceChildren(
     ...sentenceWords().map((word, i) => {
       const el = document.createElement('span');
-      if (word.rowEnd) {
-        el.className = 'qn-row-end';
-        return el;
-      }
       el.dataset.key = word.key;
-      if (word.add) {
-        const add = document.createElement('button');
-        add.className = 'qn-add';
-        add.title = i18n.t('quickNote.addReminder');
-        add.setAttribute('aria-label', add.title);
-        add.innerHTML = '<i class="fas fa-plus"></i>';
-        add.addEventListener('click', () => {
-          open = 'day';
-          drawSentence('day');
-        });
-        if (open) el.className = 'qn-plain';
-        el.append(add);
-        return el;
-      }
       if (!word.kind) {
         el.className = 'qn-plain';
         el.textContent = word.text;
@@ -281,18 +241,16 @@ function drawSentence(focus) {
   );
   sentence.classList.remove('is-long');
   sentence.classList.toggle('is-long', sentence.scrollHeight > sentence.clientHeight + 4);
-  document.body.style.setProperty('--tone', toneOf(folderNow()));
+  // The + makes way for the sentence; "never" brings it back
+  add.classList.toggle('hidden', sentence.childElementCount > 0);
   drawRoute();
-  if (before.size && !calm.matches) moveWords(before);
+  if (!calm.matches) moveWords(before);
   if (focus) {
     const field = sentence.querySelector('input');
     if (field) {
       field.focus();
       field.select();
-    } else
-      (
-        sentence.querySelector(`[data-kind="${focus}"].is-now`) || sentence.querySelector('.qn-add')
-      )?.focus();
+    } else (sentence.querySelector(`[data-kind="${focus}"].is-now`) || add).focus();
   }
 }
 
@@ -321,7 +279,6 @@ function moveWords(before) {
 }
 
 function choose(kind, value) {
-  const folder = chosen.folder;
   chosen[kind] = value;
   // A time gone by today moves the reminder on: another hour today, or that hour tomorrow
   if (chosen.day !== null && momentOf(chosen.day, chosen.time) <= new Date()) {
@@ -331,7 +288,6 @@ function choose(kind, value) {
   }
   open = null;
   drawSentence(kind);
-  if (folder !== chosen.folder) traceRoute();
 }
 
 // Any other time is typed over the chosen one: "14:30", "1430" or "14"
@@ -378,50 +334,92 @@ sentence.addEventListener('keydown', (e) => {
   (next.querySelector('input') || next).focus();
 });
 
+add.addEventListener('click', () => {
+  open = 'day';
+  drawSentence('day');
+});
+
+// ============ The folder ============
+const PEN_LINE =
+  '<svg viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 4.5C25 1.5 60 1.5 99 4"/></svg>';
+
+function drawFolder() {
+  const folder = folderNow();
+  const name = folder?.name || i18n.t('nav.notes');
+  folderButton.querySelector('b').textContent = name;
+  folderButton.title = i18n.t('quickNote.chooseFolder');
+  folderButton.setAttribute('aria-label', `${folderButton.title}: ${name}`);
+  pick.setAttribute('aria-label', folderButton.title);
+  document.body.style.setProperty('--tone', toneOf(folder));
+  drawRoute();
+}
+
+const isPicking = () => !pick.classList.contains('hidden');
+function openPick() {
+  pick.replaceChildren(
+    ...[null, ...folders].map((folder) => {
+      const item = document.createElement('button');
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String((folder?.id ?? null) === chosen.folder));
+      item.style.setProperty('--tone', toneOf(folder));
+      item.innerHTML = `<i class="fas ${folder ? 'fa-folder' : 'fa-file-lines'}"></i><span><b></b>${PEN_LINE}</span>`;
+      item.querySelector('b').textContent = folder?.name || i18n.t('nav.notes');
+      item.addEventListener('click', () => {
+        const changed = chosen.folder !== (folder?.id ?? null);
+        chosen.folder = folder?.id ?? null;
+        closePick();
+        if (!changed) return;
+        drawFolder();
+        folderButton.classList.remove('is-new');
+        void folderButton.offsetWidth;
+        folderButton.classList.add('is-new');
+        traceRoute();
+      });
+      return item;
+    })
+  );
+  pick.classList.remove('hidden');
+  folderButton.setAttribute('aria-expanded', 'true');
+  pick.querySelector('[aria-selected="true"]')?.focus();
+}
+// The keyboard goes back to the folder's name
+function closePick() {
+  pick.classList.add('hidden');
+  folderButton.setAttribute('aria-expanded', 'false');
+  folderButton.focus();
+}
+folderButton.addEventListener('click', () => (isPicking() ? closePick() : openPick()));
+pick.addEventListener('keydown', (e) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (e.key === 'Tab') closePick();
+  if (!step) return;
+  e.preventDefault();
+  const all = [...pick.children];
+  all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+});
+document.addEventListener('pointerdown', (e) => {
+  if (isPicking() && !pick.contains(e.target) && !folderButton.contains(e.target)) closePick();
+});
+
 // ============ The way from the folder to the button ============
 const route = document.getElementById('qnRoutePath');
 const routeMask = document.querySelector('#qnRouteMask path');
 const plane = document.getElementById('qnPlane');
-const folderWord = () => sentence.querySelector('[data-kind="folder"].is-now');
 
-// Where an element is at rest, also while it glides
-function placeOf(el) {
-  let [left, top] = [0, 0];
-  for (let at = el; at; at = at.offsetParent) {
-    left += at.offsetLeft;
-    top += at.offsetTop;
-  }
-  const [width, height] = [el.offsetWidth, el.offsetHeight];
-  return { left, top, width, height, bottom: top + height };
-}
-
-// From the send button, through a loop, up to the folder's name (the way the plane flies). With
-// words under the name it goes round them at the window's left edge.
+// From the send button to the folder's name (the way the plane flies), through a loop where there
+// is room for one
 function drawRoute() {
-  const word = folderWord();
-  if (!word || open) return;
-  const name = placeOf(word);
-  const button = placeOf(save);
-  const under = [...sentence.querySelectorAll('[data-key]')].some(
-    (el) => placeOf(el).top > name.top + 20
-  );
-  const [x, y] = [button.left - 11, button.top + button.height / 2];
-  const end = Math.min(name.left + name.width / 2, x - 150);
-  const top = name.bottom + 2;
-  const loop = under ? 215 : (end + x) / 2 + 24;
-  // Up the edge to the name's left side, or in the gap under the words before it
-  const middle = name.top + name.height / 2;
-  const aside =
-    name.left < 60
-      ? `C11 ${middle + 16} 11 ${middle} ${name.left - 8} ${middle}`
-      : `C11 ${top + 8} 24 ${top + 5} ${name.left - 26} ${top + 5}` +
-        `C${name.left - 8} ${top + 5} ${name.left + 6} ${top + 6} ${name.left + 14} ${top}`;
+  const last = add.classList.contains('hidden') ? folderButton : add;
+  const end = last.offsetLeft + last.offsetWidth + 12;
+  const x = save.offsetLeft - 11;
+  const y = save.offsetTop + save.offsetHeight / 2 + 4;
+  const loop = (end + x) / 2;
   const path =
-    `M${x} ${y}C${x - 14} ${y + 6} ${loop + 32} ${y + 3} ${loop + 8} ${y}` +
-    `c-20 -2 -20 -28 -4 -28c18 0 16 27 -8 29` +
-    (under
-      ? `C${loop - 80} ${y + 8} 11 ${y + 14} 11 ${(top + y) / 2}` + aside
-      : `C${loop - 46} ${y + 5} ${end - 6} ${y - 4} ${end} ${top}`);
+    x - end < 96
+      ? `M${x} ${y}Q${loop} ${y + 9} ${Math.min(end, x - 8)} ${y}`
+      : `M${x} ${y}C${x - 14} ${y + 6} ${loop + 32} ${y + 5} ${loop + 8} ${y + 2}` +
+        `c-20 -2 -20 -28 -4 -28c18 0 16 27 -8 29` +
+        `C${loop - 24} ${y + 5} ${end + 14} ${y + 5} ${end} ${y - 2}`;
   [route, routeMask].forEach((el) => el.setAttribute('d', path));
 }
 
@@ -463,18 +461,18 @@ function fly() {
         `translate(${p.x} ${p.y}) rotate(${angle}) scale(${scale} ${-scale})`
       );
       if (t < 1) return requestAnimationFrame(step);
-      folderWord()?.animate(
-        [
-          { transform: 'none' },
-          { transform: 'translateY(3px) scale(0.95)' },
-          { transform: 'none' },
-        ],
-        { duration: 220, easing: 'ease-out' }
-      );
+      folderButton
+        .querySelector('span')
+        .animate(
+          [
+            { transform: 'none' },
+            { transform: 'translateY(3px) scale(0.95)' },
+            { transform: 'none' },
+          ],
+          { duration: 220, easing: 'ease-out' }
+        );
       plane.removeAttribute('transform');
       document.body.classList.add('is-sent');
-      sent = true;
-      drawSentence();
       setTimeout(done, 380);
     };
     requestAnimationFrame(step);
@@ -486,14 +484,13 @@ let busy = false;
 async function send(action) {
   if (busy || (action === 'save' && isEmpty())) return;
   closeChoices();
+  if (isPicking()) closePick();
   busy = true;
   if (action === 'save') await fly();
   const result = await api?.[action]?.(note());
   busy = false;
   if (result?.ok) return;
-  sent = false;
   document.body.classList.remove('is-sending', 'is-sent');
-  drawSentence();
   error.textContent = i18n.t('quickNote.failed');
 }
 
@@ -521,7 +518,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     e.preventDefault();
     if (editor.closeMenus()) return;
-    if (open) closeChoices({ giveUp: true });
+    if (isPicking()) closePick();
+    else if (open) closeChoices({ giveUp: true });
     else api?.close();
   }
 });
@@ -536,9 +534,9 @@ i18n.ready.then(() => {
 });
 update();
 document.fonts.ready.then(measureTitle);
-// The words take their places once the handwriting has loaded
+// The name takes its place once the handwriting has loaded
 document.fonts.addEventListener('loadingdone', drawRoute);
-new ResizeObserver(drawRoute).observe(sentence);
+new ResizeObserver(drawRoute).observe(folderButton);
 setInterval(() => {
   showDate();
   // The reminder's time came while writing: it moves to tomorrow, as the sentence then says

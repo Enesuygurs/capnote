@@ -48,24 +48,34 @@
     <div class="qn-text" id="qnText">
       <div id="noteContentEditable" class="rich-editor" contenteditable="true"></div>
     </div>
-    <!-- Where the note goes and when it is reminded of: a sentence with words to choose -->
+    <!-- When it is reminded of, once asked for: a sentence with words to choose -->
     <div class="qn-sentence" id="qnSentence"></div>
-    <!-- The way from the folder in the sentence to the send button, over both -->
-    <svg class="qn-route" id="qnRoute" aria-hidden="true">
-      <mask id="qnRouteMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-        <path />
-      </mask>
-      <path id="qnRoutePath" mask="url(#qnRouteMask)" />
-      <g id="qnPlane">
-        <path d="M13 0L-10 9.5L-5 0L-10 -9.5Z" />
-        <path d="M13 0H-5L-10 9.5Z" />
-      </g>
-    </svg>
     <footer class="qn-footer">
+      <button class="qn-folder" id="qnFolder" aria-haspopup="listbox" aria-expanded="false">
+        <span
+          ><b></b
+          ><svg viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M.5 4.5C25 1.5 60 1.5 99 4" /></svg
+        ></span>
+        <i class="fas fa-chevron-down"></i>
+      </button>
+      <button class="qn-add" id="qnAdd"><i class="fas fa-plus"></i></button>
+      <!-- The way from the folder to the send button -->
+      <svg class="qn-route" aria-hidden="true">
+        <mask id="qnRouteMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <path />
+        </mask>
+        <path id="qnRoutePath" mask="url(#qnRouteMask)" />
+        <g id="qnPlane">
+          <path d="M13 0L-10 9.5L-5 0L-10 -9.5Z" />
+          <path d="M13 0H-5L-10 9.5Z" />
+        </g>
+      </svg>
       <span class="qn-error" id="qnError" role="alert"></span>
       <button class="qn-send" id="qnSave" disabled><i class="fas fa-paper-plane"></i></button>
     </footer>
 
+    <div class="qn-pick menu hidden" id="qnPick" role="listbox"></div>
     <!-- Over selected words: how they are written -->
     <div class="qn-tools menu hidden" id="qnTools" role="toolbar">
       <button type="button" class="format-btn" data-format="bold" data-i18n-title="titles.bold">
