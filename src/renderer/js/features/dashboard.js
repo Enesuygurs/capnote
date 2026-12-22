@@ -15,6 +15,23 @@ const LOOSE_GROUP = '__loose__';
 const WEEK_RECENT = 25;
 const WEEK_UPCOMING = 4;
 
+// A ridge of the week's mountains in a 308 x 150 view: a peak over each day, as high as its share
+// of the week's best day (a little for a day without words), `rise` at most above `base`
+function weekRidge(shares, rise, base, shift) {
+  let x = -10;
+  let y = base;
+  let path = `M${x} 150L${x} ${y}`;
+  const to = (nextX, nextY) => {
+    const mid = (x + nextX) / 2;
+    path += `C${mid} ${y} ${mid} ${nextY} ${nextX} ${nextY}`;
+    x = nextX;
+    y = nextY;
+  };
+  shares.forEach((share, i) => to(22 + i * 44 + shift, base - share * rise));
+  to(330, base);
+  return `${path}L${x} 150Z`;
+}
+
 export class DashboardFeature {
   // "Now" for the overview; tests set dashboardToday to see a fixed day
   dashboardNow() {
@@ -322,8 +339,9 @@ export class DashboardFeature {
     return sum;
   }
 
-  // Beside the day's flow: this week. Its words against last week's, a bar for each day (today
-  // in the accent, the days to come faint), then the notes edited last, each opening its note
+  // At the overview's right: this week. Its words against last week's, the days as mountains (the
+  // sun over the best one) and a line of figures, then the week's moods, reminders, folders and
+  // tags, and the notes edited last, each opening its note
   renderWeekCard() {
     const card = document.getElementById('weekCard');
     if (!card) return;
@@ -349,60 +367,67 @@ export class DashboardFeature {
       );
     }
     card.innerHTML =
-      '<div class="week-head"><h3 class="year-title"></h3><span class="week-total"><b></b><span></span></span></div><p class="week-change"></p><div class="week-bars"></div><div class="week-facts"></div><div class="week-extra"></div><div class="agenda-label week-recent-label"><span></span></div><div class="week-recent"></div>';
+      '<div class="week-head"><h3 class="year-title"></h3><span class="week-change"></span></div><div class="week-scene"><svg viewBox="0 0 308 150" preserveAspectRatio="none" aria-hidden="true"><path class="is-far" /><path class="is-mid" /><path class="is-near" /></svg><div class="week-total"><b></b><span></span></div><div class="week-days"></div></div><p class="week-line"></p><div class="week-extra"></div><div class="agenda-label week-recent-label"><span></span></div><div class="week-recent"></div>';
     card.querySelector('.year-title').textContent = i18n.t('dashboard.weekTitle');
     card.querySelector('.week-total b').textContent = total.toLocaleString(locale);
     card.querySelector('.week-total span').textContent = i18n.t('dashboard.weekWords');
     const change = card.querySelector('.week-change');
     if (last > 0) {
       const pct = Math.round(((total - last) / last) * 100);
-      change.textContent = i18n.t(pct >= 0 ? 'dashboard.weekUp' : 'dashboard.weekDown', {
-        count: Math.abs(pct),
-      });
-      change.classList.add(pct >= 0 ? 'is-up' : 'is-down');
+      const count = Math.abs(pct);
+      const up = pct >= 0;
+      change.innerHTML = `<i class="fas fa-arrow-trend-${up ? 'up' : 'down'}"></i>`;
+      change.append(i18n.t('dashboard.vizPercent', { count }));
+      change.title = i18n.t(up ? 'dashboard.weekUp' : 'dashboard.weekDown', { count });
+      change.classList.add(up ? 'is-up' : 'is-down');
     } else change.textContent = i18n.t('dashboard.weekNoLast');
-    const max = Math.max(1, ...days.map((d) => d.words));
-    const bars = card.querySelector('.week-bars');
+    // The mountains; the total stands at the side away from the best day's sun
+    const best = days.reduce((a, b) => (b.words > a.words ? b : a), days[0]);
+    const bestIndex = days.indexOf(best);
+    const shares = days.map((d) => (d.future ? 0 : Math.max(0.05, d.words / (best.words || 1))));
+    const scene = card.querySelector('.week-scene');
+    scene.querySelector('.is-far').setAttribute('d', weekRidge(shares, 52, 112, 18));
+    scene.querySelector('.is-mid').setAttribute('d', weekRidge(shares, 62, 128, 0));
+    scene.querySelector('.is-near').setAttribute('d', weekRidge(shares, 28, 142, -14));
+    if (best.words) {
+      const sun = document.createElement('span');
+      sun.className = 'week-sun';
+      sun.style.left = `${((bestIndex + 0.5) / 7) * 100}%`;
+      scene.prepend(sun);
+      scene.classList.toggle('is-early', bestIndex < 3);
+    }
+    const dayRow = card.querySelector('.week-days');
     const todayKey = this.dayKey(now);
     days.forEach((d) => {
-      const col = document.createElement('div');
-      col.className = 'week-bar';
-      col.classList.toggle('is-today', this.dayKey(d.date) === todayKey);
-      col.classList.toggle('is-future', d.future);
-      col.innerHTML = '<span class="week-bar-track"><i></i></span><small></small>';
-      col.querySelector('i').style.height = `${d.words ? Math.max(6, (d.words / max) * 100) : 0}%`;
-      col.querySelector('small').textContent = d.date.toLocaleDateString(locale, {
-        weekday: 'short',
-      });
-      col.title = `${d.date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })} · ${i18n.t('dashboard.weekDayWords', { count: d.words.toLocaleString(locale) })}`;
-      bars.appendChild(col);
+      const day = document.createElement('span');
+      day.classList.toggle('is-today', this.dayKey(d.date) === todayKey);
+      day.textContent = d.date.toLocaleDateString(locale, { weekday: 'short' });
+      day.title = `${d.date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })} · ${i18n.t('dashboard.weekDayWords', { count: d.words.toLocaleString(locale) })}`;
+      dayRow.appendChild(day);
     });
-    // Three figures of the week: the notes made, the words a day so far, the best day
+    // The words a day so far, the notes made and the best day, in a sentence
     const weekEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
     const inWeek = (d) => d >= monday && d < weekEnd;
     const made = this.notes.filter((n) => !n.isArchived && inWeek(new Date(n.createdAt))).length;
-    const best = days.reduce((a, b) => (b.words > a.words ? b : a), days[0]);
-    const facts = card.querySelector('.week-facts');
-    [
-      ['fa-file-circle-plus', made.toLocaleString(locale), 'dashboard.weekMade'],
-      [
-        'fa-chart-line',
-        Math.round(total / Math.max(1, passed)).toLocaleString(locale),
-        'dashboard.weekAverage',
-      ],
-      [
-        'fa-star',
-        best.words ? best.date.toLocaleDateString(locale, { weekday: 'long' }) : '–',
-        'dashboard.weekBest',
-      ],
-    ].forEach(([icon, value, key]) => {
-      const fact = document.createElement('div');
-      fact.className = 'week-fact';
-      fact.innerHTML = `<i class="fas ${icon}"></i><b></b><span></span>`;
-      fact.querySelector('b').textContent = value;
-      fact.querySelector('span').textContent = i18n.t(key);
-      facts.appendChild(fact);
-    });
+    const figures = {
+      average: i18n.t('dashboard.weekDayWords', {
+        count: Math.round(total / Math.max(1, passed)).toLocaleString(locale),
+      }),
+      made: made.toLocaleString(locale),
+      best: best.date.toLocaleDateString(locale, { weekday: 'long' }),
+    };
+    const line = card.querySelector('.week-line');
+    [i18n.t('dashboard.weekLine'), best.words ? i18n.t('dashboard.weekBestLine') : '']
+      .join(' ')
+      .trim()
+      .split(/\{(average|made|best)\}/)
+      .forEach((part, i) => {
+        if (i % 2) {
+          const figure = document.createElement('b');
+          figure.textContent = figures[part];
+          line.append(figure);
+        } else line.append(part);
+      });
 
     const extra = card.querySelector('.week-extra');
     const section = (key) => {

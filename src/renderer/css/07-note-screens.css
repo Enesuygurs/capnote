@@ -1710,8 +1710,8 @@ body.no-folder-glow .note-viewer.has-glow {
   }
 }
 
-/* This week: its words and how they compare with last week, a bar for each day, then the notes
-   edited last */
+/* This week: how its words compare with last week, the days as mountains, then the notes edited
+   last */
 .week-card {
   display: flex;
   flex-direction: column;
@@ -1720,132 +1720,140 @@ body.no-folder-glow .note-viewer.has-glow {
 
 .week-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
-.week-total {
+/* Against last week: a small pill with the share (words when there is nothing to compare) */
+.week-change {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
   color: var(--text-muted);
-  font-size: var(--fs-sm);
+  font-size: 11.5px;
 }
 
-.week-total b {
-  color: var(--text-strong);
-  font-size: 22px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.week-change {
-  margin: 2px 0 0;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-}
-
-.week-change.is-up {
-  color: var(--tone-green);
-}
-
+.week-change.is-up,
 .week-change.is-down {
-  color: var(--text-secondary);
-}
-
-.week-bars {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  height: 140px;
-  margin: var(--space-4) 0 var(--space-5);
-}
-
-.week-bar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-height: 0;
-}
-
-.week-bar-track {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  max-width: 28px;
-  border-radius: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
   background: var(--field);
-}
-
-.week-bar-track i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--accent-color) 45%, transparent);
-}
-
-.week-bar.is-today .week-bar-track i {
-  background: var(--accent-color);
-}
-
-.week-bar.is-future .week-bar-track {
-  background: transparent;
-  border: 1px dashed var(--divider);
-}
-
-.week-bar small {
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.week-bar.is-today small {
-  color: var(--accent-color);
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
-/* Three figures of the week, side by side in soft tiles */
-.week-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: var(--space-5);
+.week-change.is-up {
+  background: color-mix(in srgb, var(--tone-green) 12%, transparent);
+  color: var(--tone-green);
 }
 
-.week-fact {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: 10px;
-  border-radius: var(--radius-md);
-  background: var(--field);
+/* The mountains under a soft sky: three ridges with a peak over each day, the sun over the best */
+.week-scene {
+  position: relative;
+  margin-top: var(--space-3);
 }
 
-.week-fact i {
-  margin-bottom: 4px;
-  color: var(--accent-color);
+.week-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150px;
+  border-radius: 14px;
+  background: linear-gradient(
+    color-mix(in oklab, var(--tone-sky) 14%, transparent),
+    color-mix(in oklab, var(--accent-color) 16%, transparent)
+  );
+}
+
+.week-scene svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: 14px;
+}
+
+.week-scene .is-far {
+  fill: color-mix(in oklab, var(--tone-violet) 30%, var(--surface));
+}
+
+.week-scene .is-mid {
+  fill: color-mix(in oklab, var(--tone-teal) 45%, var(--surface));
+}
+
+.week-scene .is-near {
+  fill: color-mix(in oklab, var(--tone-teal) 75%, var(--surface));
+}
+
+.week-sun {
+  position: absolute;
+  top: 27px;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
+.week-total {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+}
+
+.week-scene.is-early .week-total {
+  right: 14px;
+  left: auto;
+  text-align: right;
+}
+
+.week-total b {
+  display: block;
+  color: var(--text-strong);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.week-total span {
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
-.week-fact b {
-  overflow: hidden;
-  color: var(--text-strong);
-  font-size: var(--fs-lg);
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* The days' names under the mountains; each covers its part of the picture, for its tooltip */
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: -150px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: center;
 }
 
-.week-fact span {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.week-days span {
+  position: relative;
+  padding-top: 156px;
+}
+
+.week-days .is-today {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.week-line {
+  margin: var(--space-3) 0 var(--space-5);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.week-line b {
+  color: var(--text-strong);
+  font-weight: 650;
 }
 
 .week-section {
