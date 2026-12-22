@@ -1849,6 +1849,7 @@ body.no-folder-glow .note-viewer.has-glow {
   margin: var(--space-3) 2px var(--space-5);
   color: var(--text-secondary);
   font: 600 21px / 1.35 var(--font-hand);
+  text-align: center;
   white-space: pre-line;
 }
 

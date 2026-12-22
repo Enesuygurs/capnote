@@ -417,8 +417,10 @@ export class DashboardFeature {
       best: best.date.toLocaleDateString(locale, { weekday: 'long' }),
     };
     const line = card.querySelector('.week-line');
+    // Without new notes, or without a word, the sentence leaves them out
+    const sentence = !best.words ? 'weekLineEmpty' : made ? 'weekLine' : 'weekLineNoNew';
     i18n
-      .t(best.words ? 'dashboard.weekLine' : 'dashboard.weekLineQuiet')
+      .t(`dashboard.${sentence}`)
       .split(/\{(average|made|best)\}/)
       .forEach((part, i) => {
         if (i % 2) {
