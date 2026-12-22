@@ -1007,7 +1007,10 @@
     "linksHere": "Bu nota bağlantı veren not",
     "reminder": "Hatırlatıcı",
     "moreReminders": "{count} hatırlatma daha",
-    "inDays": "{count} gün sonra",
+    "timeLeft": "{time} kaldı",
+    "days": "{count} gün",
+    "hours": "{count} sa",
+    "minutes": "{count} dk",
     "versions": "Son düzenlemeler",
     "allVersions": "Tüm geçmişi gör"
   },

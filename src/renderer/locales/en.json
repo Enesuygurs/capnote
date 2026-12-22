@@ -1007,7 +1007,10 @@
     "linksHere": "A note that links here",
     "reminder": "Reminder",
     "moreReminders": "{count} more reminders",
-    "inDays": "in {count} days",
+    "timeLeft": "{time} left",
+    "days": "{count} d",
+    "hours": "{count} h",
+    "minutes": "{count} min",
     "versions": "Recent edits",
     "allVersions": "See full history"
   },

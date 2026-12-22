@@ -9,6 +9,9 @@ const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 // At most this many reminders and earlier versions; the rest are counted
 const MAX_REMINDERS = 3;
 const MAX_VERSIONS = 4;
+// A reminder's ring empties over its last day; it is full before that
+const RING_MS = 24 * 60 * 60 * 1000;
+const RING_LENGTH = 2 * Math.PI * 13.5;
 
 export class NoteSideFeature {
   setupNoteSide() {
@@ -28,6 +31,8 @@ export class NoteSideFeature {
     this.viewerText?.addEventListener('change', (e) => {
       if (e.target.matches?.('input[type="checkbox"]')) setTimeout(() => this.renderNoteSide());
     });
+    // The time left until a reminder goes on while the note stays open
+    setInterval(() => this.updateNoteSideReminders(), 30000);
     this.applyNoteSide();
   }
 
@@ -128,16 +133,44 @@ export class NoteSideFeature {
     return more;
   }
 
-  // "in 40 min", "in 5 h", "in 3 days"
+  // "40 dk kaldı", "15 sa 50 dk kaldı", "3 gün 4 sa kaldı"
   noteSideTimeLeft(date) {
-    const minutes = Math.max(1, Math.round((date - new Date()) / 60000));
-    if (minutes < 60) return i18n.t('dashboard.flowInMinutes', { count: minutes });
-    if (minutes < 24 * 60)
-      return i18n.t('dashboard.flowInHours', { count: Math.round(minutes / 60) });
-    return i18n.t('noteSide.inDays', { count: Math.round(minutes / (24 * 60)) });
+    const minutes = Math.max(1, Math.ceil((date - new Date()) / 60000));
+    const days = Math.floor(minutes / (24 * 60));
+    const hours = Math.floor(minutes / 60) % 24;
+    const parts = days
+      ? [
+          ['days', days],
+          ['hours', hours],
+        ]
+      : [
+          ['hours', hours],
+          ['minutes', minutes % 60],
+        ];
+    const time = parts
+      .filter(([, count]) => count)
+      .map(([unit, count]) => i18n.t(`noteSide.${unit}`, { count }))
+      .join(' ');
+    return i18n.t('noteSide.timeLeft', { time });
   }
 
-  // The note's coming reminders: when, and how long until then; a click opens the reminders page
+  // A reminder's time left, in words and on its ring
+  paintNoteSideReminder(row) {
+    const left = Math.min(1, Math.max(0, (row.date - new Date()) / RING_MS));
+    row.querySelector('small').textContent = this.noteSideTimeLeft(row.date);
+    row
+      .querySelector('.note-side-ring-left')
+      .setAttribute('stroke-dasharray', `${left * RING_LENGTH} ${RING_LENGTH}`);
+  }
+
+  updateNoteSideReminders() {
+    const rows = [...(this.noteSide?.querySelectorAll('.note-side-reminder') || [])];
+    // One came due: it leaves the panel
+    if (rows.some((row) => row.date <= new Date())) this.renderNoteSide();
+    else rows.forEach((row) => this.paintNoteSideReminder(row));
+  }
+
+  // The note's coming reminders: when, and the time left with a ring; a click opens the reminders page
   noteSideReminders(note) {
     const reminders = note.isVersionPreview ? [] : this.upcomingNoteReminders(note);
     if (!reminders.length) return null;
@@ -149,11 +182,14 @@ export class NoteSideFeature {
       row.type = 'button';
       row.className = 'note-side-reminder';
       row.innerHTML =
-        '<span class="note-side-bell"><i class="fas fa-bell"></i></span>' +
+        '<svg class="note-side-ring" viewBox="0 0 30 30" aria-hidden="true">' +
+        '<circle cx="15" cy="15" r="13.5"/>' +
+        '<circle class="note-side-ring-left" cx="15" cy="15" r="13.5"/></svg>' +
         '<span class="note-side-reminder-text"><b></b><small></small></span>';
       row.querySelector('b').textContent =
         `${this.relativeDayLabel(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-      row.querySelector('small').textContent = this.noteSideTimeLeft(date);
+      row.date = date;
+      this.paintNoteSideReminder(row);
       row.addEventListener('click', () => this.showNotificationsScreen());
       section.appendChild(row);
     });
