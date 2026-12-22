@@ -85,6 +85,11 @@ export class NoteMinimapFeature {
     return !!this.settings?.noteMinimap;
   }
 
+  // The map is not shown beside a read note while its side panel is open: one or the other
+  minimapHiddenBySide(target) {
+    return target?.el === this.viewerText && !!this.isNoteSideOpen?.();
+  }
+
   // The text the map shows: the editor's (rich or plain) while editing, the note's while reading
   minimapTarget() {
     if (this.isEditorOpen?.()) {
@@ -109,7 +114,8 @@ export class NoteMinimapFeature {
     // Right after the screen changed (the next task, so its layout is in place)
     clearTimeout(m.frame);
     m.frame = setTimeout(() => {
-      const target = this.isMinimapOn() ? this.minimapTarget() : null;
+      let target = this.isMinimapOn() ? this.minimapTarget() : null;
+      if (this.minimapHiddenBySide(target)) target = null;
       const host = target ? scrollParentOf(target.el) || target.el : null;
       if (m.host !== host) {
         m.host?.removeEventListener('scroll', this.minimapScroll);
