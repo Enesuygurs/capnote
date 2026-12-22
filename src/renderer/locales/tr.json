@@ -578,7 +578,6 @@
     "agendaTasks": "Açık görevler",
     "agendaRoutines": "Rutinler",
     "agendaReminders": "Hatırlatmalar",
-    "agendaMoreTasks": "{count} görev daha",
     "agendaNoTasks": "Açık görev bulunmuyor",
     "agendaNoRoutines": "Bugün için rutin bulunmuyor",
     "agendaLoose": "Notsuz görev",
@@ -616,7 +615,14 @@
     "helloStart": "Bugün yazarak yeni bir seri başlatabilirsiniz.",
     "helloAnd": " ve ",
     "helloNothing": "Bugün için planlanmış bir şey yok.",
-    "openTasks": "Görevler sayfasını aç"
+    "openTasks": "Görevler sayfasını aç",
+    "weekTitle": "Bu hafta",
+    "weekWords": "kelime",
+    "weekUp": "Geçen haftaya göre %{count} artış",
+    "weekDown": "Geçen haftaya göre %{count} düşüş",
+    "weekNoLast": "Geçen hafta yazı yok",
+    "weekDayWords": "{count} kelime",
+    "weekRecent": "Son düzenlenenler"
   },
   "noteTemplates": {
     "choose": "Şablondan yeni not",

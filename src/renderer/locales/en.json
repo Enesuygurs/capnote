@@ -578,7 +578,6 @@
     "agendaTasks": "Open tasks",
     "agendaRoutines": "Routines",
     "agendaReminders": "Reminders",
-    "agendaMoreTasks": "{count} more tasks",
     "agendaNoTasks": "No open tasks",
     "agendaNoRoutines": "No routines today",
     "agendaLoose": "Task without a note",
@@ -616,7 +615,14 @@
     "helloStart": "Write today to start a new streak.",
     "helloAnd": " and ",
     "helloNothing": "Nothing is planned for today.",
-    "openTasks": "Open the tasks page"
+    "openTasks": "Open the tasks page",
+    "weekTitle": "This week",
+    "weekWords": "words",
+    "weekUp": "{count}% more than last week",
+    "weekDown": "{count}% less than last week",
+    "weekNoLast": "Nothing written last week",
+    "weekDayWords": "{count} words",
+    "weekRecent": "Edited lately"
   },
   "noteTemplates": {
     "choose": "New note from a template",
