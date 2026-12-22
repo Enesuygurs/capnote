@@ -1133,14 +1133,14 @@ body:not(.compact-list) .sidebar-nav .note-item:not(.active, .is-selected, .is-r
   background: color-mix(in srgb, var(--row-tone) 10%, transparent);
 }
 
-/* The open note: gone over with a highlighter, its edges a little uneven */
+/* The open note: gone over with a highlighter in its own color, its edges a little uneven */
 body:not(.compact-list, .has-list-selection, .open-note-unmarked)
   .sidebar-nav
   .note-item.active:not(.is-selected, .is-renaming),
 body:not(.compact-list, .has-list-selection, .open-note-unmarked)
   .sidebar-nav
   .note-item.active:not(.is-selected, .is-renaming):hover {
-  background: color-mix(in srgb, var(--accent-color) 22%, transparent);
+  background: color-mix(in srgb, var(--row-tone) 20%, transparent);
   border-radius: 9px 6px 11px 7px / 6px 12px 7px 13px;
 }
 

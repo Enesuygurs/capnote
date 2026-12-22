@@ -208,7 +208,7 @@
 }
 
 .search-result.active {
-  background: color-mix(in srgb, var(--accent-color) 15%, var(--panel-bg));
+  background: color-mix(in srgb, var(--row-tone) 20%, transparent);
 }
 
 .search-result-icon {
