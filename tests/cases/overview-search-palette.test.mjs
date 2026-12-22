@@ -127,7 +127,7 @@ export const expected = {
   search: {
     shown: true,
     listHidden: true,
-    rows: ['2 sonuç“plan”', 'Başlıkta', 'Tatil planı', 'İçerikte', 'Yol haritası'],
+    rows: ['Başlıkta1', 'Tatil planı', 'Metinde1', 'Yol haritası'],
     marks: ['plan', 'plan'],
     active: true,
     opened: 'Yol haritası',

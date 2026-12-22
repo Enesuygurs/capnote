@@ -17,7 +17,7 @@ export async function run() {
 
   a.richEditor.innerHTML = '<p>ikinci</p>';
   a.trackContentChanges();
-  a.readViewBtn.click();
+  a.finishEditing();
   r.readView = [a.notes[0].content, a.isViewerOpen()];
 
   await a.editCurrentNote();
@@ -35,7 +35,7 @@ export async function run() {
   r.beforeQuit = stored;
 
   a.createNewNote();
-  a.readViewBtn.click();
+  a.finishEditing();
   r.emptyGone = a.notes.length;
   return r;
 }

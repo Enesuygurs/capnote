@@ -72,10 +72,7 @@
     "blue": "Mavi",
     "strikethrough": "Üstü çizili",
     "link": "Bağlantı ekle (Ctrl+K)",
-    "focusMode": "Odak modu",
-    "focusModeExit": "Odak modundan çık (Esc)",
-    "toggleFold": "Daralt / genişlet",
-    "readView": "Okuma görünümü"
+    "toggleFold": "Daralt / genişlet"
   },
   "placeholders": {
     "noteTitle": "Not başlığı...",
@@ -321,7 +318,12 @@
     "daysLeft": "{count} gün içinde kalıcı olarak silinecek",
     "cannotRestoreLocked": "Bu not, silinmiş kilitli bir klasörün şifresiyle korunduğu için geri yüklenemiyor",
     "openLockedFolderFirst": "Bu notun klasörü kilitli. Geri yüklemek için önce klasörün kilidini açın.",
-    "restoredToArchive": "Not geri yüklendi; \"{name}\" klasörü arşivde olduğu için not da arşivde"
+    "restoredToArchive": "Not geri yüklendi; \"{name}\" klasörü arşivde olduğu için not da arşivde",
+    "shelfCount": "silinen not",
+    "shelfLine": "En son {last} silindi.\nGeri yüklenen notlar\nkendi klasörüne döner.",
+    "listed": "Silinen notlar",
+    "search": "Silinenlerde ara...",
+    "deletedAt": "{date} tarihinde silindi"
   },
   "gallery": {
     "title": "Galeri",
@@ -340,7 +342,29 @@
     "remindersTitle": "Hatırlatmalar",
     "remindersSubtitle": "Zamanı gelen ve yaklaşan hatırlatmalar",
     "incoming": "Gelenler",
-    "upcoming": "Yaklaşanlar"
+    "upcoming": "Yaklaşanlar",
+    "seaCount": "yaklaşan hatırlatma",
+    "seaNext": "En yakın hatırlatmanıza\n{time} kaldı.",
+    "seaNone": "Yaklaşan hatırlatmanız\nbulunmuyor.",
+    "sea_minutes": "{count} dakika",
+    "sea_hours": "{count} saat",
+    "sea_days": "{count} gün",
+    "unit_minutes": "dk",
+    "unit_hours": "sa",
+    "unit_days": "gün",
+    "openTasks": "{count} açık görev",
+    "snooze": "Ertele",
+    "snooze15": "15 dk",
+    "snooze60": "1 saat",
+    "snoozeDay": "1 gün",
+    "snoozed": "Hatırlatma ertelendi",
+    "yesterday": "Dün",
+    "missed": "Kaçırıldı",
+    "more": "{count} bildirim daha",
+    "routinesMissed": "{count} rutin kaçırıldı",
+    "routinesDue": "{count} rutinin zamanı geldi",
+    "routineDone": "Yapıldı",
+    "toRoutines": "Rutinlere git"
   },
   "todos": {
     "todosSubtitle": "Notlarınızdaki ve notsuz tüm görevleriniz",
@@ -736,14 +760,30 @@
     "notes": "Notlar",
     "folderMeta": "{count} not",
     "folderArchived": "“{name}” klasörü arşivlendi",
-    "folderUnarchived": "“{name}” klasörü arşivden çıkarıldı"
+    "folderUnarchived": "“{name}” klasörü arşivden çıkarıldı",
+    "shelfNotes": "arşivlenmiş not",
+    "shelfBoth": "not ve {count} klasör",
+    "shelfFolders": "arşivlenmiş klasör",
+    "shelfLine": "En uzun notunuz {long},\nen eskisi {old}.",
+    "shelfSame": "En uzun ve en eski notunuz\n{long}.",
+    "shelfOne": "Arşivinizdeki tek not\n{long}.",
+    "shelfOnlyFolders": "Arşivinizde yalnızca\nklasörler bulunuyor.",
+    "shelfHint": "Uzun notlar rafta daha kalın görünür",
+    "listed": "Arşivdekiler",
+    "search": "Arşivde ara...",
+    "showAll": "Tümünü göster",
+    "noMatch": "Aramanızla eşleşen not bulunamadı",
+    "noneChosen": "Not seçilmedi",
+    "folder": "Klasör",
+    "words": "{count} kelime",
+    "editedAt": "Son düzenleme {date}",
+    "archivedAt": "{date} tarihinde arşivlendi"
   },
   "listMenu": {
     "newNote": "Yeni not",
     "newFolder": "Klasör oluştur"
   },
   "toolbar": {
-    "lists": "Listeler",
     "insert": "Ekle",
     "quote": "Alıntı",
     "handNote": "Kenar notu",
@@ -755,12 +795,35 @@
     "codeBlock": "Kod bloğu",
     "image": "Görsel",
     "date": "Tarih",
-    "time": "Saat"
+    "time": "Saat",
+    "align": "Hizalama",
+    "otherColor": "Başka bir renk",
+    "plainColor": "Varsayılan",
+    "noHighlight": "Vurguyu kaldır",
+    "amber": "Kehribar",
+    "blue": "Mavi",
+    "green": "Yeşil",
+    "violet": "Mor",
+    "rose": "Gül",
+    "red": "Kırmızı",
+    "orange": "Turuncu",
+    "teal": "Turkuaz",
+    "sky": "Gök mavisi",
+    "purple": "Mürdüm",
+    "brown": "Kahverengi",
+    "gray": "Gri",
+    "recentColors": "Son kullanılanlar"
   },
   "search": {
-    "resultCount": "{count} sonuç",
     "inTitle": "Başlıkta",
-    "inText": "İçerikte"
+    "inText": "Metinde",
+    "inTags": "Etikette",
+    "none": "Sonuç bulunamadı",
+    "noneHint": "“{term}” hiçbir notta geçmiyor.",
+    "noneInView": "“{term}” bu filtredeki notlarda geçmiyor.",
+    "didYouMean": "Şunu mu aradınız:",
+    "create": "“{term}” notunu oluştur",
+    "recent": "Son düzenlenenler"
   },
   "palette": {
     "placeholder": "Not, sayfa veya komut arayın…",
@@ -808,7 +871,11 @@
     "empty": "Henüz not yok",
     "writeFirst": "İlk notunuzu yazın",
     "noMatch": "Eşleşen not yok",
-    "pinnedZone": "Sabitlenmişler"
+    "pinnedZone": "Sabitlenmişler",
+    "yesterday": "Dün",
+    "lastEdited": "Son düzenleme: {date}",
+    "reminderAt": "Hatırlatma: {date}",
+    "tasksDone": "Görevler: {done}/{all}"
   },
   "history": {
     "current": "Şu anki sürüm",

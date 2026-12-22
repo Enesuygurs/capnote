@@ -770,8 +770,6 @@ export class NotesFeature {
 
   // Save/cancel in the editor and the action buttons of the viewer
   setupNoteActionEvents() {
-    this.readViewBtn?.addEventListener('click', () => this.finishEditing());
-
     this.editNoteBtn.addEventListener('click', () => this.editCurrentNote());
 
     this.deleteNoteBtn.addEventListener('click', () => this.deleteCurrentNote());

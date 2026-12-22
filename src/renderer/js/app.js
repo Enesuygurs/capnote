@@ -24,6 +24,9 @@ import { DeletedNotesFeature } from './features/deleted-notes.js';
 import { GalleryFeature } from './features/gallery.js';
 import { CalendarPageFeature } from './features/calendar-page.js';
 import { TaskGardenFeature } from './features/task-garden.js';
+import { NoteShelfFeature } from './features/note-shelf.js';
+import { NoteRowsFeature } from './features/note-rows.js';
+import { RemindersSeaFeature } from './features/reminders-sea.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { RoutinesFeature } from './features/routines.js';
@@ -192,7 +195,6 @@ export class CapnoteApp {
 
     // Butonlar
     this.homeBtn = document.getElementById('homeBtn');
-    this.readViewBtn = document.getElementById('readViewBtn');
     this.editNoteBtn = document.getElementById('editNoteBtn');
     this.deleteNoteBtn = document.getElementById('deleteNoteBtn');
     this.favoriteViewBtn = document.getElementById('favoriteViewBtn');
@@ -327,7 +329,6 @@ export class CapnoteApp {
     // Folder elements
     this.addFolderBtn = document.getElementById('addFolderBtn');
     this.listContextMenu = document.getElementById('listContextMenu');
-    this.focusModeBtn = document.getElementById('focusModeBtn');
     this.summaryScreen = document.getElementById('summaryScreen');
     this.summaryCard = document.getElementById('summaryCard');
     this.summaryTitle = document.getElementById('summaryTitle');
@@ -512,6 +513,7 @@ export class CapnoteApp {
     this.setupIdleLock();
     this.setupTags();
     this.setupArchive();
+    this.setupNoteRows();
     this.setupTemplates();
     this.setupCustomDropdown();
     this.setupFormattingToolbar();
@@ -838,6 +840,9 @@ applyFeatures(CapnoteApp, [
   GalleryFeature,
   CalendarPageFeature,
   TaskGardenFeature,
+  RemindersSeaFeature,
+  NoteShelfFeature,
+  NoteRowsFeature,
   NotificationsFeature,
   TodosFeature,
   RoutinesFeature,

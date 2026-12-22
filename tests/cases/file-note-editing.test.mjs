@@ -1,4 +1,4 @@
-// A file note is its file, not a full note: in the editor it has no sidebar and no focus mode (a
+// A file note is its file, not a full note: in the editor it has no sidebar (a
 // plain text or HTML file no toolbar, a Markdown file the toolbar of what Markdown says, written as
 // it reads, with no preview button); it cannot be copied, archived, exported, locked or looked back through its history, and none of those show.
 // Its viewer has a "File path" button. Titles keep the extension, also for file notes made before
@@ -13,7 +13,6 @@ export async function run() {
   const editorButtons = () => ({
     md: shown(a.toggleMarkdownBtn),
     sidebarBtn: shown(byId('toggleSidebar')),
-    focus: shown(byId('focusModeBtn')),
     sidebar: shown(a.noteProps),
     toolbar: shown(document.querySelector('.formatting-toolbar')),
   });
@@ -150,7 +149,7 @@ export async function run() {
   return r;
 }
 
-const noButtons = { md: false, sidebarBtn: false, focus: false, sidebar: false, toolbar: false };
+const noButtons = { md: false, sidebarBtn: false, sidebar: false, toolbar: false };
 
 export const expected = {
   title: 'index.html',
@@ -162,7 +161,7 @@ export const expected = {
   txt: noButtons,
   // An ordinary note formats Markdown as it is typed: no preview button
   // The note's properties are a row of chips under the title (no sidebar button any more)
-  plain: { md: false, sidebarBtn: false, focus: true, sidebar: true, toolbar: true },
+  plain: { md: false, sidebarBtn: false, sidebar: true, toolbar: true },
   viewer: {
     file: {
       duplicateNoteBtn: false,

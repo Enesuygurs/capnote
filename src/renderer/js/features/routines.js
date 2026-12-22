@@ -789,6 +789,26 @@ export class RoutinesFeature {
     }
   }
 
+  // The routine of a notification (it keeps the routine's name) while its turn at `at` is not done
+  routineTurnOpen(name, at) {
+    const turn = new Date(at);
+    const r = (this.routines || []).find((x) => x.name === name);
+    if (!r || !at || isNaN(turn)) return null;
+    return this.routineDoneIn(r, turn, this.routineTurnAfter(r, turn)) ? null : r;
+  }
+
+  // Mark a turn that came (today's or an earlier one) as done
+  async markRoutineTurnDone(name, at) {
+    const r = this.routineTurnOpen(name, at);
+    if (!r) return;
+    r.done.push(new Date(at).toISOString());
+    r.done.sort();
+    r.done = r.done.slice(-500);
+    await this.saveRoutines();
+    this.renderRoutines();
+    this.updateRoutinesCount();
+  }
+
   // The rail's badge: the turns waiting
   updateRoutinesCount() {
     this.renderPanelDay?.();

@@ -86,9 +86,9 @@ export class NoteListFeature {
     }
   }
 
-  // While searching, the list makes way for the results: the notes found by their title first,
-  // then the ones found in their text (or tags, mood, weather), newest first; each with its
-  // folder's color, its title and a short piece of its text around the search, the search marked
+  // While searching, the list makes way for the results: the notes found by their title first, then
+  // by a tag, then in their text (or mood, weather), newest first; each with its icon, its title,
+  // its date and a short piece of its text around the search, the search marked
   renderSearchResults() {
     const box = document.getElementById('searchResults');
     const nav = document.querySelector('.sidebar-nav');
@@ -109,51 +109,78 @@ export class NoteListFeature {
       new Date(y.updatedAt || y.createdAt) - new Date(x.updatedAt || x.createdAt);
     const found = this.notes.filter((note) => this.matchesCurrentView(note, term)).sort(newest);
     const inTitle = found.filter((n) => text && this.normalizeForSearch(n.title).includes(text));
-    const inText = found.filter((n) => !inTitle.includes(n));
+    // The words looked for among the tags: those written with a #, and the search itself
+    const tagWords = [
+      ...term
+        .split(/\s+/)
+        .filter((w) => w.startsWith('#') && w.length > 1)
+        .map((w) => w.slice(1)),
+      ...(text ? [text] : []),
+    ];
+    const tagsFound = (note) =>
+      (note.tags || []).filter((tag) =>
+        tagWords.some((w) => this.normalizeForSearch(tag).includes(w))
+      );
+    const inTags = found.filter((n) => !inTitle.includes(n) && tagsFound(n).length);
+    const inText = found.filter((n) => !inTitle.includes(n) && !inTags.includes(n));
 
-    const head = document.createElement('div');
-    head.className = 'search-results-head';
-    head.innerHTML = '<b></b><span></span>';
-    head.querySelector('b').textContent = i18n.t('search.resultCount', { count: found.length });
-    head.querySelector('span').textContent = `“${this.searchInput.value.trim()}”`;
-    const parts = [head];
+    const parts = [];
     const group = (key, notes) => {
       if (!notes.length) return;
       const title = document.createElement('div');
       title.className = 'search-results-group';
-      title.textContent = i18n.t(key);
-      parts.push(title, ...notes.map((note) => this.searchResultRow(note, text)));
+      title.innerHTML = '<b></b><span></span>';
+      title.querySelector('b').textContent = i18n.t(key);
+      title.querySelector('span').textContent = notes.length;
+      parts.push(
+        title,
+        ...notes.map((note) =>
+          this.searchResultRow(note, text, {
+            tags: notes === inTags ? tagsFound(note) : [],
+            tagWords,
+          })
+        )
+      );
     };
     group('search.inTitle', inTitle);
+    group('search.inTags', inTags);
     group('search.inText', inText);
-    if (!found.length) {
-      const empty = document.createElement('div');
-      empty.className = 'notes-list-empty';
-      empty.textContent = i18n.t('noteList.noMatch');
-      parts.push(empty);
-    }
+    if (!found.length) parts.push(...this.nothingFound(term));
     box.replaceChildren(...parts);
   }
 
-  searchResultRow(note, text) {
+  // A note found: its icon, title and date, then a piece of its text (with the tags it was found
+  // by before it); a brief one has no text
+  searchResultRow(note, text, { tags = [], tagWords = [], brief = false } = {}) {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'search-result';
     row.dataset.noteId = note.id;
+    row.dataset.age = this.noteAge(note);
     row.classList.toggle('active', note.id === this.currentNote?.id);
+    const tone = this.noteTone(note);
+    if (tone) row.style.setProperty('--row-tone', tone);
     row.innerHTML =
-      '<span class="search-result-title"><i class="search-result-dot"></i><span></span></span><span class="search-result-text"></span>';
-    const folder = note.folderId && this.folders.find((f) => f.id === note.folderId);
-    const dot = row.querySelector('.search-result-dot');
-    if (folder?.color) dot.style.background = folder.color;
-    else dot.classList.add('is-root');
-    row.querySelector('.search-result-title span').innerHTML = this.markSearch(
+      '<i class="search-result-icon" aria-hidden="true"></i><span class="search-result-head"><span class="search-result-title"></span><span class="search-result-date"></span></span><span class="search-result-text"></span>';
+    const icon = row.querySelector('.search-result-icon');
+    if (note.isLocked) icon.classList.add('fas', 'fa-lock');
+    else if (note.filePath) icon.className += ` ${this.fileNoteIcon(note)}`;
+    else icon.className += ` ${this.noteIconClass(note)}`;
+    row.querySelector('.search-result-title').innerHTML = this.markSearch(
       this.displayTitle(note),
       text
     );
-    const snippet = this.searchSnippet(note, text);
+    row.querySelector('.search-result-date').textContent = this.noteListDate(
+      note.updatedAt || note.createdAt
+    );
+    const snippet = brief ? '' : this.searchSnippet(note, text);
+    const found = tags.map((tag) => {
+      const word = tagWords.find((w) => this.normalizeForSearch(tag).includes(w));
+      return `#${this.markSearch(tag, word)}`;
+    });
     const textEl = row.querySelector('.search-result-text');
-    if (snippet) textEl.innerHTML = this.markSearch(snippet, text);
+    const html = [found.join(' '), snippet && this.markSearch(snippet, text)].filter(Boolean);
+    if (html.length) textEl.innerHTML = html.join(' · ');
     else textEl.remove();
     row.addEventListener('click', () => this.selectNote(note));
     return row;
@@ -163,7 +190,7 @@ export class NoteListFeature {
   // is not in the text); nothing for a locked note
   searchSnippet(note, text, before = 40, length = 140) {
     if (note.isLocked) return '';
-    const plain = this.plainTextOf(note).replace(/\s+/g, ' ').trim();
+    const plain = this.noteExcerpt(note, Infinity);
     if (!plain) return '';
     const at = text ? this.foldCase(plain).indexOf(text) : -1;
     if (at < 0) return plain.slice(0, length);
@@ -462,8 +489,8 @@ export class NoteListFeature {
 
   // One sidebar entry for a note, used by the root list and inside folders.
   // The icon shows a locked note, a file note's file, else the note's own icon in its color (a pin
-  // for a pinned note without one); a heart on the right marks a favorite (pinned notes have their
-  // own section, so they need no pin).
+  // for a pinned note without one); at the right its nearest reminder or its tasks, and a heart for
+  // a favorite (dressNoteRow).
   createNoteItem(note, inFolder = false) {
     const div = document.createElement('div');
     div.className = inFolder ? 'nav-subitem folder-note-item note-item' : 'note-item';
@@ -488,9 +515,6 @@ export class NoteListFeature {
     div.classList.toggle('locked', !!note.isLocked);
 
     const title = this.displayTitle(note);
-    // Long titles are shortened by CSS; the full title shows as a tooltip
-    div.title = title;
-
     // A locked note shows its lock, open while it is opened for this session
     const icon =
       note.isLocked && !note.lockedByFolder
@@ -505,13 +529,12 @@ export class NoteListFeature {
               ? 'fas fa-thumbtack tone-gold'
               : this.noteIconClass(note);
     const ownLook = !note.filePath && !(note.isLocked && !note.lockedByFolder);
-    if (note.filePath) div.title = `${title}\n${note.filePath}`;
     const iconColor = ownLook && this.noteColor(note);
     div.innerHTML = `
             <i class="${icon} nav-icon"${iconColor ? ` style="color: ${iconColor}"` : ''}></i>
             <span class="nav-text note-item-title">${this.escapeHtml(title)}</span>
-            ${note.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}
         `;
+    this.dressNoteRow(div, note);
 
     div.classList.toggle('is-selected', this.selectedNoteIds.has(note.id));
     // Ctrl/Cmd+click picks the note for a selection; a plain click opens it
@@ -1154,11 +1177,12 @@ export class NoteListFeature {
         lock: () => this.toggleLock(noteId),
         relock: () => this.relockNote(note),
         // The title edited in place in the list, as with a double-click
-        rename: () =>
+        rename: () => {
           this.startRenameNote(
             note,
             document.querySelector(`.note-item[data-note-id="${noteId}"]`)
-          ),
+          );
+        },
         look: () => this.openNoteLook(note),
         duplicate: () => this.duplicateNote(note),
         archive: () => this.setArchived([note], true),

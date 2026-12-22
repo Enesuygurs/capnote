@@ -28,36 +28,6 @@
   padding: var(--space-4);
 }
 
-/* An upcoming reminder's day and month, in the reminders' color, at the left of its card */
-.reminder-card {
-  column-gap: var(--space-4);
-}
-
-.reminder-date-badge {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-content: center;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--tone-red) 12%, transparent);
-  color: var(--tone-red);
-  line-height: 1.05;
-  text-align: center;
-}
-
-.reminder-date-badge b {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.reminder-date-badge span {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 /* The note in the viewer is archived */
 .viewer-archived {
   gap: var(--space-1);
@@ -126,19 +96,517 @@
   gap: var(--space-2);
 }
 
-/* Unread notification: an accent dot before the title */
-.notification-card.unread .list-card-title::before {
+/* ============ Reminders ============
+   The sea with a boat for each of the next reminders, then two columns: those to come, a row each
+   (its time left on a ring; the open one with its buttons), and those that came */
+.reminders-sea {
+  --sky-top: #e1eaf6;
+  --sky-low: #f6f0e6;
+  --water-far: #c3ded8;
+  --water-near: #a3cbc3;
+  --water-text: #123f39;
+  --shore: #7fb3a8;
+  --tower: #fffdfa;
+  --stripe: #e8798d;
+  --wood: #6b5a4e;
+  --cloud: #ffffff;
+  --beam: 0.5;
+  height: 208px;
+  margin-bottom: var(--space-4);
+  background: linear-gradient(var(--sky-top), var(--sky-low) 72%);
+}
+
+[data-theme='dark'] .reminders-sea {
+  --sky-top: #263442;
+  --sky-low: #37332f;
+  --water-far: #2d5450;
+  --water-near: #23443f;
+  --water-text: #d9efea;
+  --shore: #3b6f66;
+  --tower: #d9d5cf;
+  --stripe: #b9566a;
+  --wood: #a08c7c;
+  --cloud: #8ea0b3;
+  --beam: 0.38;
+}
+
+.sea-cloud {
+  fill: var(--cloud);
+  opacity: 0.55;
+}
+
+.sea-hill {
+  fill: color-mix(in oklab, var(--tone-violet) 22%, var(--sky-top));
+}
+
+.sea-far {
+  fill: var(--water-far);
+}
+
+.sea-near {
+  fill: var(--water-near);
+  pointer-events: none;
+}
+
+.sea-land {
+  fill: var(--shore);
+}
+
+.sea-tower {
+  fill: var(--tower);
+}
+
+.sea-stripe {
+  fill: var(--stripe);
+}
+
+.sea-wood {
+  fill: var(--wood);
+}
+
+.sea-lamp {
+  fill: #fbbf4d;
+}
+
+.sea-beam-near {
+  stop-color: #f9b233;
+  stop-opacity: var(--beam);
+}
+
+.sea-beam-far {
+  stop-color: #f9b233;
+  stop-opacity: 0;
+}
+
+.sea-boat {
+  cursor: pointer;
+}
+
+.sea-sail {
+  fill: var(--group-tone);
+  opacity: 0.72;
+}
+
+.sea-sail.is-jib {
+  opacity: 0.42;
+}
+
+.sea-bob {
+  animation: sea-bob 5s ease-in-out infinite;
+}
+
+@keyframes sea-bob {
+  50% {
+    transform: translateY(-2px) rotate(-1.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-bob {
+    animation: none;
+  }
+}
+
+/* A boat's note and the time left, on the water under it */
+.sea-label {
+  position: absolute;
+  top: 171px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--water-text);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.sea-label b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.sea-label small {
+  font-size: inherit;
+}
+
+.reminders-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.reminders-columns > .page-section {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.reminders-columns > #upcomingSection:not(.hidden) + #notificationsSection {
+  flex: 0 0 340px;
+}
+
+.reminders-columns .page-section-label {
+  margin-bottom: var(--space-2);
+}
+
+.reminders-columns .page-section-label small {
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.reminders-box {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.reminders-box > * + * {
+  border-top: 1px solid var(--divider);
+}
+
+.reminder-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  cursor: pointer;
+}
+
+.reminder-ring {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.reminder-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: color-mix(in srgb, var(--group-tone) 18%, transparent);
+  stroke-width: 3.5;
+}
+
+.reminder-ring-left {
+  stroke: color-mix(in srgb, var(--group-tone) 78%, transparent);
+  stroke-linecap: round;
+}
+
+.reminder-ring b {
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.reminder-ring small {
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 11px;
+}
+
+.reminder-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-note-title,
+.notification-note-title {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+}
+
+.reminder-note-title {
+  cursor: pointer;
+}
+
+.reminder-head:hover .reminder-note-title {
+  color: var(--accent-text);
+}
+
+/* The open one is underlined with a pen */
+.reminder-card.is-open .reminder-note-title {
+  padding-bottom: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 5' preserveAspectRatio='none'%3E%3Cpath d='M1 3Q30 .8 60 1.8T99 2' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    no-repeat left bottom / 100% 5px;
+}
+
+.reminder-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.reminder-sub i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--group-tone);
+}
+
+.reminder-sub i[hidden] {
+  display: none;
+}
+
+.reminder-sub span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.reminder-datetime {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 17px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reminder-datetime b {
+  display: block;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reminder-check {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.reminder-check:hover {
+  background: color-mix(in srgb, var(--tone-green) 14%, transparent);
+  color: var(--tone-green);
+}
+
+.reminder-card.is-open .reminder-check,
+.reminder-card:not(.is-open) .reminder-more {
+  display: none;
+}
+
+.reminder-more {
+  padding: 0 0 var(--space-4) 60px;
+}
+
+.reminder-more p {
+  margin: 0 0 var(--space-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reminder-actions [hidden],
+.reminder-more p[hidden] {
+  display: none;
+}
+
+.reminder-snooze {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--control-sm);
+  padding: 0 3px 0 9px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.reminder-snooze span {
+  margin-right: 1px;
+}
+
+.reminder-snooze button {
+  height: calc(100% - 6px);
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.reminder-snooze button:hover {
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+/* Those that came */
+.notification-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.notification-tile {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  color: var(--tone);
+  font-size: 13px;
+}
+
+#notificationsList > .notification-card {
+  padding: 14px 0;
+}
+
+/* Not seen yet: an accent dot at the right */
+.unread > .notification-head::after {
   content: '';
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: var(--accent-color);
 }
 
-.notification-card:not(.unread) .list-card-title {
+.notification-message {
+  margin: var(--space-2) 0 0 46px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.notification-card > .reminder-actions {
+  gap: 6px;
+  margin: 10px 0 0 46px;
+}
+
+.reminders-box .reminder-actions .btn-small {
+  padding: 0 9px;
+}
+
+.routine-notifications {
+  padding-top: var(--space-3);
+}
+
+.routine-notifications h4 {
+  flex: 1;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.routine-notification-list {
+  padding: 6px 0;
+}
+
+.routine-notification {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-left: 46px;
+}
+
+.routine-notification .notification-note-title {
+  font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary);
+  line-height: 18px;
+}
+
+.routine-notification .reminder-sub {
+  margin: 0;
+}
+
+.view-notification-routines-btn,
+.notifications-more {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  background: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.view-notification-routines-btn:hover,
+.notifications-more:hover {
+  color: var(--text-strong);
+}
+
+.view-notification-routines-btn i {
+  font-size: 11px;
+  transition: transform 150ms ease;
+}
+
+.view-notification-routines-btn:hover i {
+  transform: translateX(3px);
+}
+
+/* A narrow page: those that came under those to come */
+@media (max-width: 1150px) {
+  .reminders-columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reminders-columns > #upcomingSection:not(.hidden) + #notificationsSection {
+    flex: none;
+  }
 }
 
 /* ============ Tasks ============
@@ -1466,26 +1934,729 @@ button.tag-chip:hover {
   max-width: 360px;
 }
 
-/* ============ Recently deleted ============ */
-.trash-note .list-card-title {
+/* ============ The archive and the deleted notes ============
+   A shelf of books (or a basket of papers), then the list and the chosen note side by side; the page
+   is as tall as the window and the list scrolls in it */
+.archive-screen .page-body,
+.trash-screen .page-body {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
 }
 
-.trash-lock {
-  font-size: var(--fs-xs);
+.shelf-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.trash-note .list-card-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+.shelf-page > .empty-state {
+  margin: auto;
+}
+
+.note-shelf {
+  --wall-top: #e2ebf7;
+  --wall-low: #f6f0e6;
+  --plank: #ecdcc3;
+  --plank-edge: #dfc9a6;
+  --plank-text: #6b5433;
+  --basket: #d5dae1;
+  --basket-line: #bec6d0;
+  --spine: 27%;
+  --spine-even: 36%;
+  position: relative;
+  flex: none;
+  height: 204px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--wall-top), var(--wall-low) 84%);
   overflow: hidden;
 }
 
-.trash-note .list-card-actions {
+[data-theme='dark'] .note-shelf {
+  --wall-top: #26303f;
+  --wall-low: #332e2a;
+  --plank: #4a3d2c;
+  --plank-edge: #5e4e38;
+  --plank-text: #dcc7a4;
+  --basket: #363d48;
+  --basket-line: #4a5361;
+  --spine: 32%;
+  --spine-even: 42%;
+}
+
+.note-shelf .garden-line.hand-line {
+  top: 64px;
+  width: 288px;
+}
+
+.note-shelf .garden-line.hand-line b {
+  border-bottom: 2px solid color-mix(in srgb, var(--group-tone) 45%, transparent);
+  color: color-mix(in srgb, var(--group-tone) 82%, var(--text-strong));
+  cursor: pointer;
+}
+
+.shelf-ledge {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34px;
+  border-top: 4px solid var(--plank-edge);
+  background: var(--plank);
+}
+
+.shelf-ledge p {
+  margin: 6px 0 0 22px;
+  color: var(--plank-text);
+  font-size: 11.5px;
+  line-height: 18px;
+}
+
+.shelf-stand {
+  position: absolute;
+  z-index: 1;
+  right: 22px;
+  bottom: 34px;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.shelf-group {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+
+.shelf-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  gap: 5px;
+  max-width: calc(100% + 12px);
+  height: 20px;
+  margin-top: 7px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--plank-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.shelf-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shelf-label small {
+  font-size: inherit;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.shelf-label:hover {
+  background: color-mix(in srgb, var(--group-tone) 16%, transparent);
+}
+
+.shelf-label.is-on {
+  background: var(--surface);
+  color: var(--text-strong);
+}
+
+.shelf-book,
+.shelf-box,
+.shelf-sheet {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--group-tone) var(--spine), var(--surface));
+  color: color-mix(in srgb, var(--group-tone) 32%, var(--text-strong));
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.shelf-book {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  min-height: 98px;
+  padding: 19px 0 9px;
+  border-radius: 4px 4px 0 0;
+}
+
+.shelf-book:nth-child(even) {
+  background: color-mix(in srgb, var(--group-tone) var(--spine-even), var(--surface));
+}
+
+.shelf-book::before {
+  content: '';
+  position: absolute;
+  inset: 9px 0 auto;
+  height: 2px;
+  background: color-mix(in srgb, var(--group-tone) 60%, transparent);
+}
+
+.shelf-book span {
+  max-height: 118px;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.shelf-book i {
+  margin-top: auto;
+  padding-top: 7px;
+  color: var(--group-tone);
+  font-size: 10px;
+}
+
+.shelf-box {
+  height: 92px;
+  border-radius: 5px 5px 0 0;
+}
+
+.shelf-box::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 15px;
+  border-radius: 5px 5px 0 0;
+  background: color-mix(in srgb, var(--group-tone) 48%, var(--surface));
+}
+
+.shelf-box::after {
+  content: '';
+  position: absolute;
+  bottom: 10px;
+  left: 29px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--group-tone) 60%, var(--surface));
+}
+
+.shelf-box span {
+  position: absolute;
+  inset: 24px 6px auto;
+  max-height: 36px;
+  padding: 5px 3px;
+  border-radius: 4px;
+  background: var(--surface);
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 13px;
+  text-align: center;
+}
+
+.shelf-book:hover,
+.shelf-box:hover,
+.shelf-sheet:hover {
+  background: color-mix(in srgb, var(--group-tone) 48%, var(--surface));
+}
+
+.shelf-book.is-chosen,
+.shelf-box.is-chosen {
+  background: color-mix(in srgb, var(--group-tone) 66%, var(--surface));
+  color: color-mix(in srgb, var(--group-tone) 12%, #1c1917);
+}
+
+.shelf-book.is-chosen span {
+  font-weight: 600;
+}
+
+.shelf-book.is-chosen i {
+  color: inherit;
+}
+
+.note-shelf .is-dim {
+  opacity: 0.3;
+}
+
+/* The deleted notes: papers in a basket */
+.is-trash .shelf-ledge {
+  inset: auto 22px 0 318px;
+  height: 50px;
+  border-top: 6px solid var(--basket-line);
+  border-radius: 6px 6px 0 0;
+  background: repeating-linear-gradient(90deg, var(--basket-line) 0 2px, var(--basket) 2px 14px);
+}
+
+.is-trash .shelf-stand {
+  z-index: 0;
+  bottom: 32px;
+  left: 318px;
+  justify-content: center;
+  gap: 8px;
+}
+
+.shelf-sheet {
+  width: 82px;
+  height: 112px;
+  border-radius: 4px;
+  clip-path: polygon(0 0, 68px 0, 100% 14px, 100% 100%, 0 100%);
+  background: color-mix(in srgb, var(--group-tone) 17%, var(--surface));
+  text-align: left;
+  transform: rotate(var(--tilt));
+}
+
+.shelf-sheet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 0 0 3px;
+  background: color-mix(in srgb, var(--group-tone) 55%, var(--surface));
+}
+
+.shelf-sheet span {
+  position: absolute;
+  inset: 17px 9px auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.shelf-sheet u {
+  position: absolute;
+  top: 66px;
+  left: 9px;
+  width: 56px;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--group-tone) 32%, transparent);
+}
+
+.shelf-sheet u + u {
+  top: 74px;
+  width: 62px;
+}
+
+.shelf-sheet.is-chosen {
+  background: color-mix(in srgb, var(--group-tone) 42%, var(--surface));
+}
+
+/* The list and the chosen note */
+.shelf-columns {
+  flex: 1;
+  min-height: 380px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.shelf-list,
+.shelf-preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.shelf-list-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 52px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  color: var(--text-strong);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.shelf-list-head b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.shelf-list-head small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.shelf-all {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.shelf-all[hidden] {
+  display: none;
+}
+
+.shelf-search {
+  flex: 0 1 168px;
+  min-width: 90px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  margin-left: auto;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.shelf-search:focus-within {
+  box-shadow: 0 0 0 1px var(--accent-color);
+}
+
+.shelf-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.shelf-search input::placeholder {
+  color: var(--text-muted);
+}
+
+.shelf-rows {
+  flex: 1;
+  min-height: 0;
+  padding: 0 6px 6px;
+  overflow-y: auto;
+}
+
+.shelf-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+
+.shelf-row + .shelf-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px auto;
+  height: 1px;
+  background: var(--divider);
+}
+
+.shelf-row:hover {
+  background: color-mix(in srgb, var(--group-tone) 7%, transparent);
+}
+
+.shelf-row.is-chosen {
+  background: color-mix(in srgb, var(--group-tone) 13%, transparent);
+}
+
+.shelf-row.is-chosen::before,
+.shelf-row.is-chosen + .shelf-row::before,
+.shelf-row:hover::before,
+.shelf-row:hover + .shelf-row::before {
+  opacity: 0;
+}
+
+.shelf-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 60px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shelf-tile {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--group-tone) 14%, transparent);
+  color: var(--group-tone);
+  font-size: 13px;
+}
+
+.shelf-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.shelf-row-text > * {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shelf-row-title {
+  color: var(--text-strong);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.shelf-row-text small,
+.shelf-row time {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.shelf-row time {
+  flex: none;
+}
+
+/* The way back, in the date's place under the pointer */
+.shelf-restore {
+  position: absolute;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--group-tone) 14%, transparent);
+  color: var(--group-tone);
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.shelf-row:hover .shelf-restore,
+.shelf-restore:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.shelf-row:hover time,
+.shelf-row:has(.shelf-restore:focus-visible) time {
+  visibility: hidden;
+}
+
+.shelf-none {
+  margin: auto;
+  padding: var(--space-6);
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.shelf-preview {
+  padding: 20px 22px 0;
+}
+
+.shelf-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.shelf-meta b {
+  max-width: 50%;
+  padding: 2px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--group-tone) 13%, transparent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--group-tone) 85%, var(--text-strong));
+  font-weight: 500;
+}
+
+.shelf-preview h3 {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 11px 0 0;
+  padding-bottom: 9px;
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 30px;
+}
+
+.shelf-preview h3 span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shelf-preview h3 svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.shelf-preview h3 path {
+  vector-effect: non-scaling-stroke;
+}
+
+.shelf-body,
+.shelf-body.formatted-content {
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 23px;
+  mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+}
+
+.shelf-body img {
+  max-height: 130px;
+}
+
+.shelf-inside {
+  width: 100%;
+  height: 33px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shelf-inside i {
+  flex: none;
+  width: 14px;
+  color: var(--group-tone);
+  font-size: 12px;
+  text-align: center;
+}
+
+.shelf-inside span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shelf-inside:hover span {
+  color: var(--accent-text);
+}
+
+.shelf-inside time {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.shelf-facts {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 0 14px;
+}
+
+.shelf-tags {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.shelf-tags span {
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.shelf-facts small {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.shelf-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 60px;
+  margin: 0 -22px;
+  padding: 0 22px;
+  border-top: 1px solid var(--divider);
+}
+
+.shelf-actions .btn-icon-danger {
+  margin-left: auto;
+}
+
+/* A narrow page: the chosen note under the list */
+@media (max-width: 1150px) {
+  .shelf-page {
+    flex: none;
+  }
+
+  .shelf-columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 330px 340px;
+  }
 }
 
 /* A page with nothing to show: its message in the middle of the page, both ways (not one inside a
@@ -2546,7 +3717,7 @@ button.tag-chip:hover {
   color: color-mix(in srgb, var(--accent-color) 70%, var(--text-muted));
 }
 
-/* A week is a card, its days side by side in it with a thin line between them */
+/* A week: the month's own days on a sheet with a thin line between them, the others beside it */
 .cal-grid {
   flex: 1;
   min-height: 0;
@@ -2562,15 +3733,24 @@ button.tag-chip:hover {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
+}
+
+.cal-sheet {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--from) * 100% / 7);
+  width: calc(var(--days) * 100% / 7);
   border-radius: var(--radius-lg);
   background: var(--card);
+  box-shadow: 0 0 0 1px var(--divider);
   overflow: hidden;
 }
 
 /* The words written, as hills along the week's foot; the sun over the month's best day */
 .cal-hills {
   position: absolute;
-  inset: auto 0 0;
+  bottom: 0;
+  left: calc(var(--from) * -100% / var(--days));
+  width: calc(700% / var(--days));
   height: 44px;
 }
 
@@ -2623,20 +3803,42 @@ button.tag-chip:hover {
   transition: background var(--transition-fast);
 }
 
-.cal-cell + .cal-cell {
+.cal-cell:not(.is-other, .is-first) {
   border-left: 1px solid var(--divider);
 }
 
-.cal-cell.is-weekend {
-  background: color-mix(in srgb, var(--accent-color) 5%, transparent);
+.cal-cell.is-first {
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
 }
 
-.cal-cell:hover {
-  background: var(--tint-hover);
+.cal-cell.is-last {
+  border-top-right-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+
+/* The days of the months beside it: on the page itself, small and pale */
+.cal-cell.is-other {
+  border-radius: var(--radius-lg);
 }
 
 .cal-cell.is-other > * {
-  opacity: 0.42;
+  opacity: 0.45;
+}
+
+.cal-cell.is-other:not(.is-selected) .cal-cell-num {
+  padding: 0 2px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cal-cell.is-other:hover > *,
+.cal-cell.is-other.is-selected > * {
+  opacity: 0.8;
+}
+
+.cal-grid .cal-cell:hover {
+  background-color: var(--tint-hover);
 }
 
 /* The chosen day: light from above that fades before the hills, and its number filled */
@@ -2649,7 +3851,7 @@ button.tag-chip:hover {
 
 .cal-cell.is-selected .cal-cell-num {
   margin-right: 5px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--accent-color);
   color: var(--text-on-accent);
   font-weight: 700;
@@ -2674,9 +3876,19 @@ button.tag-chip:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.cal-cell.has-writing:not(.is-selected) .cal-cell-num {
+.cal-cell.is-other.is-selected .cal-cell-num {
+  padding: 0 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cal-cell:not(.is-other, .is-selected) .cal-cell-num {
   color: var(--text-strong);
-  font-weight: 650;
+  font-weight: 600;
+}
+
+.cal-cell.has-writing:not(.is-selected) .cal-cell-num {
+  font-weight: 700;
 }
 
 /* Today: its number circled with a pen */

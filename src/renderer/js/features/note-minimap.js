@@ -161,7 +161,7 @@ export class NoteMinimapFeature {
     const scrollbar = m.host.offsetWidth - m.host.clientWidth;
     // It starts under the note's buttons in the top right corner, which stay where they are
     const actions = [
-      ...document.querySelectorAll('.note-viewer .viewer-actions, .note-editor .editor-view-tools'),
+      ...document.querySelectorAll('.note-viewer .viewer-actions, .note-editor .editor-bar'),
     ].find((el) => el.offsetParent);
     const below = actions ? actions.getBoundingClientRect().bottom + 8 : 0;
     const top = Math.max(box.top, below);

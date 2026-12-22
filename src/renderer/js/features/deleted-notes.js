@@ -190,55 +190,56 @@ export class DeletedNotesFeature {
       list.querySelector('p').textContent = i18n.t('trash.empty');
       return;
     }
-    const locale = this.getLocale();
-    this.trash.forEach((entry) => {
-      const note = entry.note;
-      const card = document.createElement('div');
-      card.className = 'list-card trash-note';
-      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div></div><div class="list-card-actions"><button class="btn-secondary btn-small trash-view"><i class="fas fa-eye"></i> <span></span></button><button class="btn-tinted btn-small trash-restore"><i class="fas fa-rotate-left"></i> <span></span></button><button class="btn-icon btn-icon-sm btn-icon-danger trash-delete"><i class="fas fa-trash"></i></button></div>`;
-      const title = card.querySelector('.list-card-title');
-      if (note.isLocked) {
-        const lock = document.createElement('i');
-        lock.className = 'fas fa-lock tone-lock trash-lock';
-        title.appendChild(lock);
-      }
-      title.append(
-        note.isLocked && this.settings?.hideLockedTitles
-          ? i18n.t('lockedNote.hiddenTitle')
-          : note.title || i18n.t('messages.untitledNote')
-      );
-      const left = this.daysLeft(entry);
-      card.querySelector('.list-card-meta').textContent = [
-        i18n.t('trash.deletedOn', {
-          date: new Date(note.createdAt || entry.deletedAt).toLocaleString(locale, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        }),
-        entry.folderName,
-        i18n.t('trash.daysLeft', { count: Math.max(1, left) }),
-      ]
-        .filter(Boolean)
-        .join(' · ');
-      card.querySelector('.trash-restore span').textContent = i18n.t('trash.restore');
-      const view = card.querySelector('.trash-view');
-      view.querySelector('span').textContent = i18n.t('messages.view');
-      if (note.isLocked) {
-        view.disabled = true;
-        view.title = i18n.t('trash.lockedNoView');
-      }
-      view.addEventListener('click', () => this.showNotePreview(note, entry));
-      card.querySelector('.trash-delete').title = i18n.t('trash.deleteForGood');
-      card
-        .querySelector('.trash-restore')
-        .addEventListener('click', () => this.restoreFromTrash(entry));
-      card
-        .querySelector('.trash-delete')
-        .addEventListener('click', () => this.deleteFromTrash(entry));
-      list.appendChild(card);
+    // The last deleted first
+    const items = this.trash
+      .map((entry) => {
+        const { note } = entry;
+        const item = this.shelfNote(note, { place: entry.folderName || '' });
+        return {
+          ...item,
+          entry,
+          title:
+            note.isLocked && this.settings?.hideLockedTitles
+              ? i18n.t('lockedNote.hiddenTitle')
+              : note.title || i18n.t('messages.untitledNote'),
+          hidden: !!note.isLocked,
+          date: entry.deletedAt,
+          fact: i18n.t('trash.daysLeft', { count: Math.max(1, this.daysLeft(entry)) }),
+        };
+      })
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    const restore = (item) => this.restoreFromTrash(item.entry);
+    this.renderNoteShelf({
+      kind: 'trash',
+      box: list,
+      items,
+      open: (item) => !item.hidden && this.showNotePreview(item.note, item.entry),
+      restore: { icon: 'fa-rotate-left', label: i18n.t('trash.restore'), run: restore },
+      actions: (item) => [
+        {
+          key: 'back',
+          icon: 'fa-rotate-left',
+          label: i18n.t('trash.restore'),
+          look: 'btn-primary',
+          run: () => restore(item),
+        },
+        {
+          key: 'view',
+          icon: 'fa-eye',
+          label: i18n.t('messages.view'),
+          look: 'btn-tinted',
+          disabled: item.hidden,
+          run: () => this.showNotePreview(item.note, item.entry),
+        },
+        {
+          key: 'delete',
+          icon: 'fa-trash',
+          label: i18n.t('trash.deleteForGood'),
+          look: 'btn-icon btn-icon-sm btn-icon-danger',
+          iconOnly: true,
+          run: () => this.deleteFromTrash(item.entry),
+        },
+      ],
     });
   }
 
@@ -260,17 +261,7 @@ export class DeletedNotesFeature {
       minute: '2-digit',
     });
     const body = modal.querySelector('.note-preview-body');
-    if (note.isMarkdown && window.marked?.parse) {
-      body.innerHTML = this.sanitizeHtml(
-        window.marked.parse(String(note.content || '').replace(/</g, '&lt;'))
-      );
-    } else {
-      body.innerHTML = this.noteHtml(note.content || '');
-    }
-    body.querySelectorAll('input, button, [contenteditable]').forEach((el) => {
-      el.disabled = true;
-      el.removeAttribute('contenteditable');
-    });
+    this.fillReadOnlyNote(body, note);
     const close = () => this.hideModal(modal);
     modal.querySelector('.note-preview-close').textContent = i18n.t('buttons.close');
     modal.querySelector('.note-preview-restore span').textContent = i18n.t('trash.restore');

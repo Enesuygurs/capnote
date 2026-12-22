@@ -102,113 +102,98 @@ export class ArchiveFeature {
     this.renderArchiveScreen();
   }
 
-  // The archived folders (each with its notes), then the notes archived on their own, the latest
-  // first: open one, take it out of the archive, or delete it
+  // The notes archived on their own and the archived folders (each with its notes), the latest
+  // first, on the shelf (see note-shelf.js): open one, take it out of the archive, or delete it
   renderArchiveScreen() {
     const list = this.archiveList;
-    list.innerHTML = '';
     // Folders archived themselves (not those inside an archived folder: they go with it)
-    const folders = this.folders
-      .filter(
-        (f) =>
-          f.isArchived && !(this.folderParentId(f) && this.isFolderArchived(this.folderParentId(f)))
-      )
-      .sort((x, y) => new Date(y.archivedAt || 0) - new Date(x.archivedAt || 0));
-    const notes = this.notes
-      .filter(
-        (note) =>
-          note.isArchived &&
-          !this.isNoteHiddenByFolderLock(note) &&
-          !(note.folderId && this.isFolderArchived(note.folderId))
-      )
-      .sort((x, y) => new Date(y.updatedAt || y.createdAt) - new Date(x.updatedAt || x.createdAt));
+    const folders = this.folders.filter(
+      (f) =>
+        f.isArchived && !(this.folderParentId(f) && this.isFolderArchived(this.folderParentId(f)))
+    );
+    const notes = this.notes.filter(
+      (note) =>
+        note.isArchived &&
+        !this.isNoteHiddenByFolderLock(note) &&
+        !(note.folderId && this.isFolderArchived(note.folderId))
+    );
     if (!notes.length && !folders.length) {
       list.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-box-archive"></i><p>${i18n.t('archive.empty')}</p></div>`;
       return;
     }
-    const heading = (key) => {
-      const h = document.createElement('h3');
-      h.className = 'panel-label archive-section';
-      h.textContent = i18n.t(key);
-      list.appendChild(h);
-    };
-    if (folders.length) {
-      heading('archive.folders');
-      folders.forEach((folder) => list.appendChild(this.archivedFolderCard(folder)));
-      if (notes.length) heading('archive.notes');
-    }
-    notes.forEach((note) => {
-      const folder = this.folders.find((f) => f.id === note.folderId);
-      const card = document.createElement('div');
-      card.className = 'list-card archive-note';
-      card.dataset.noteId = note.id;
-      card.innerHTML = `<div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div></div><div class="list-card-actions"><button class="btn-secondary btn-small archive-open"><i class="fas fa-eye"></i> <span></span></button><button class="btn-tinted btn-small archive-restore"><i class="fas fa-box-open"></i> <span></span></button><button class="btn-icon btn-icon-sm btn-icon-danger archive-delete"><i class="fas fa-trash"></i></button></div>`;
-      card.querySelector('.list-card-title').textContent = this.displayTitle(note);
-      card.querySelector('.list-card-meta').textContent = [
-        new Date(note.updatedAt || note.createdAt).toLocaleDateString(this.getLocale(), {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        }),
-        folder ? folder.name : null,
-      ]
-        .filter(Boolean)
-        .join(' · ');
-      card.querySelector('.archive-open span').textContent = i18n.t('messages.view');
-      card.querySelector('.archive-restore span').textContent = i18n.t('archive.unarchive');
-      card.querySelector('.archive-open').addEventListener('click', () => this.openNote(note));
-      card
-        .querySelector('.archive-restore')
-        .addEventListener('click', () => this.setArchived([note], false));
-      card.querySelector('.archive-delete').title = i18n.t('buttons.delete');
-      card
-        .querySelector('.archive-delete')
-        .addEventListener('click', () => this.deleteNoteById(note.id));
-      list.appendChild(card);
+    const items = [
+      ...notes.map((note) =>
+        this.shelfNote(note, {
+          place: i18n.t('dashboard.weekNoFolder'),
+          date: note.updatedAt || note.createdAt,
+        })
+      ),
+      ...folders.map((folder) => this.shelfFolder(folder)),
+    ];
+    // A note in a folder is under its folder's name
+    items.forEach((item) => {
+      const folder = item.note?.folderId ? this.folderById(item.note.folderId) : null;
+      if (folder) item.place = this.folderDisplayName(folder);
+    });
+    items.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    const unarchive = (item) =>
+      item.folder ? this.unarchiveFolder(item.folder) : this.setArchived([item.note], false);
+    this.renderNoteShelf({
+      kind: 'archive',
+      box: list,
+      items,
+      open: (item) => this.openNote(item.note),
+      restore: { icon: 'fa-box-open', label: i18n.t('archive.unarchive'), run: unarchive },
+      actions: (item) => [
+        {
+          key: 'unarchive',
+          icon: 'fa-box-open',
+          label: i18n.t('archive.unarchive'),
+          look: 'btn-primary',
+          run: () => unarchive(item),
+        },
+        ...(item.folder
+          ? []
+          : [
+              {
+                key: 'open',
+                icon: 'fa-eye',
+                label: i18n.t('messages.view'),
+                look: 'btn-tinted',
+                run: () => this.openNote(item.note),
+              },
+              {
+                key: 'delete',
+                icon: 'fa-trash',
+                label: i18n.t('buttons.delete'),
+                look: 'btn-icon btn-icon-sm btn-icon-danger',
+                iconOnly: true,
+                run: () => this.deleteNoteById(item.note.id),
+              },
+            ]),
+      ],
     });
   }
 
-  // An archived folder: its name and color, how many notes, its notes to open, and the way back
-  archivedFolderCard(folder) {
+  // An archived folder on the shelf: its color and its notes (not those of a locked folder, which
+  // cannot be read now)
+  shelfFolder(folder) {
     const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
-    const notes = this.notes.filter((n) => n.folderId && inside.has(n.folderId));
-    const card = document.createElement('div');
-    card.className = 'list-card archive-folder';
-    card.innerHTML = `<span class="archive-folder-icon"><i class="fas fa-folder"></i></span><div class="list-card-main"><div class="list-card-title"></div><div class="list-card-meta"></div><div class="archive-folder-notes"></div></div><div class="list-card-actions"><button class="btn-tinted btn-small archive-restore"><i class="fas fa-box-open"></i> <span></span></button></div>`;
-    card.querySelector('.archive-folder-icon').style.color = this.safeColor(folder.color);
-    card.querySelector('.list-card-title').textContent = this.folderDisplayName(folder);
-    card.querySelector('.list-card-meta').textContent = [
-      i18n.t('archive.folderMeta', { count: notes.length }),
-      folder.archivedAt
-        ? new Date(folder.archivedAt).toLocaleDateString(this.getLocale(), {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-          })
-        : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    const box = card.querySelector('.archive-folder-notes');
-    // Its notes, to open (not those of a locked folder, which cannot be read now)
-    notes
-      .filter((n) => !this.isNoteHiddenByFolderLock(n))
-      .forEach((note) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'chip backlink';
-        chip.innerHTML = '<i></i><span></span>';
-        this.paintNoteIcon(chip.querySelector('i'), note);
-        chip.querySelector('span').textContent = this.displayTitle(note);
-        chip.addEventListener('click', () => this.openNote(note));
-        box.appendChild(chip);
-      });
-    box.hidden = !box.children.length;
-    card.querySelector('.archive-restore span').textContent = i18n.t('archive.unarchive');
-    card
-      .querySelector('.archive-restore')
-      .addEventListener('click', () => this.unarchiveFolder(folder));
-    return card;
+    return {
+      id: folder.id,
+      folder,
+      title: this.folderDisplayName(folder),
+      place: i18n.t('archive.folders'),
+      tone: this.safeColor(folder.color),
+      words: 0,
+      tags: [],
+      date: folder.archivedAt,
+      inside: this.notes
+        .filter((n) => n.folderId && inside.has(n.folderId) && !this.isNoteHiddenByFolderLock(n))
+        .sort(
+          (a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt)
+        ),
+    };
   }
 
   // The viewer shows whether the open note is archived, and its button archives or brings it back
@@ -230,6 +215,7 @@ export class ArchiveFeature {
   }
 
   setupArchive() {
+    this.setupNoteShelf();
     this.archiveNavBtn?.addEventListener('click', () =>
       this.toggleScreenFromButton('archive', () => this.showArchiveScreen())
     );

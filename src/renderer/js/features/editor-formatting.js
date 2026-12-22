@@ -1,7 +1,210 @@
 // Formatting toolbar: colors, styles and alignment
 
+import { i18n } from '../i18n.js';
+
+// The colors to choose from, for the text and (thinner) behind it
+const INKS = [
+  ['red', '#dc2626'],
+  ['orange', '#ea580c'],
+  ['amber', '#d97706'],
+  ['green', '#16a34a'],
+  ['teal', '#0d9488'],
+  ['sky', '#0284c7'],
+  ['blue', '#2563eb'],
+  ['violet', '#7c3aed'],
+  ['purple', '#a21caf'],
+  ['rose', '#e11d48'],
+  ['brown', '#92603a'],
+  ['gray', '#64748b'],
+];
+// The colors picked by hand last, kept for each menu
+const RECENT_COLORS = 6;
+const recentKey = (command) => `capnote.recentColors.${command}`;
+const HIGHLIGHT_ALPHA = '42';
+// A color nobody picks: given to text to take its color away again
+const NO_COLOR = 'rgb(1, 2, 3)';
+
 export class EditorFormattingFeature {
+  // The two color menus: the colors, those picked by hand last, then the way back to none and the
+  // picker for any other
+  setupColorMenus() {
+    const fill = (id, command, heading, plain) => {
+      const popover = document.querySelector(`#${id} .toolbar-popover`);
+      if (!popover) return;
+      const picker = popover.querySelector('.color-picker');
+      popover.classList.toggle('is-highlight', command !== 'color');
+      popover.innerHTML = `
+        <span class="color-heading" data-i18n="titles.${heading}"></span>
+        <div class="color-grid"></div>
+        <div class="color-recent hidden">
+          <span class="color-heading" data-i18n="toolbar.recentColors"></span>
+          <div class="color-grid"></div>
+        </div>
+        <div class="color-actions">
+          <button type="button" class="format-btn color-plain">
+            <i class="fas fa-${command === 'color' ? 'rotate-left' : 'eraser'}"></i>
+            <span data-i18n="toolbar.${plain}"></span>
+          </button>
+          <label class="color-other">
+            <i class="fas fa-eye-dropper"></i>
+            <span data-i18n="toolbar.otherColor"></span>
+          </label>
+        </div>`;
+      popover.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = i18n.t(el.dataset.i18n);
+      });
+      popover.querySelector('.color-other').appendChild(picker);
+      popover
+        .querySelector('.color-grid')
+        .append(
+          ...INKS.map(([name, value]) =>
+            this.colorSwatch(
+              command,
+              value,
+              command === 'color' ? value : value + HIGHLIGHT_ALPHA,
+              name
+            )
+          )
+        );
+      popover.querySelector('.color-plain').addEventListener('click', () => {
+        this.clearColor(command);
+        this.updateFormatPanelFromSelection();
+      });
+      picker.addEventListener('change', () => this.keepRecentColor(command, picker.value));
+      this.renderRecentColors(command);
+    };
+    fill('textColorMenu', 'color', 'textColor', 'plainColor');
+    fill('bgColorMenu', 'backgroundColor', 'bgColor', 'noHighlight');
+    // A color taken away with nothing selected: what is typed next goes without it
+    this.richEditor?.addEventListener('input', () => {
+      if (!this._colorCleared) return;
+      this._colorCleared = false;
+      this.dropMarkedColor();
+    });
+  }
+
+  // A color to choose: the text in it, or a letter gone over with it
+  colorSwatch(command, value, applied, name) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'format-btn color-swatch';
+    btn.dataset.color = value;
+    if (name) btn.dataset.i18nTitle = `toolbar.${name}`;
+    btn.title = name ? i18n.t(btn.dataset.i18nTitle) : value;
+    btn.style.setProperty('--swatch', value);
+    btn.innerHTML = command === 'color' ? '<i class="fas fa-check"></i>' : '<span>Aa</span>';
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+      this.applyFormat(command, applied);
+      this.updateFormatPanelFromSelection();
+    });
+    return btn;
+  }
+
+  recentColors(command) {
+    try {
+      const kept = JSON.parse(localStorage.getItem(recentKey(command)) || '[]');
+      return kept.filter((color) => /^#[0-9a-f]{6}$/i.test(color)).slice(0, RECENT_COLORS);
+    } catch {
+      return [];
+    }
+  }
+
+  keepRecentColor(command, value) {
+    if (INKS.some(([, ink]) => ink === value)) return;
+    const kept = [value, ...this.recentColors(command).filter((color) => color !== value)];
+    localStorage.setItem(recentKey(command), JSON.stringify(kept.slice(0, RECENT_COLORS)));
+    this.renderRecentColors(command);
+  }
+
+  renderRecentColors(command) {
+    const id = command === 'color' ? 'textColorMenu' : 'bgColorMenu';
+    const box = document.querySelector(`#${id} .color-recent`);
+    if (!box) return;
+    const kept = this.recentColors(command);
+    box.classList.toggle('hidden', !kept.length);
+    box
+      .querySelector('.color-grid')
+      .replaceChildren(...kept.map((value) => this.colorSwatch(command, value, value)));
+  }
+
+  // Takes the color of the selected text (or what is behind it) away, so it follows the theme
+  clearColor(command) {
+    this.restoreEditorSelection();
+    this.richEditor.focus();
+    this.ensureEditorLine();
+    document.execCommand('styleWithCSS', false, true);
+    document.execCommand(command === 'color' ? 'foreColor' : 'hiliteColor', false, NO_COLOR);
+    document.execCommand('styleWithCSS', false, false);
+    // Nothing selected: the caret keeps the mark until something is typed
+    this._colorCleared = !!window.getSelection()?.isCollapsed;
+    if (this._colorCleared) return;
+    this.dropMarkedColor();
+    this.trackContentChanges();
+    this.captureEditorSelection();
+  }
+
+  // The marked color leaves the text; an element left with nothing of its own goes too
+  dropMarkedColor() {
+    const selection = window.getSelection();
+    const range = selection.rangeCount ? selection.getRangeAt(0) : null;
+    const ends = range && [
+      range.startContainer,
+      range.startOffset,
+      range.endContainer,
+      range.endOffset,
+    ];
+    this.richEditor.querySelectorAll('font[color="#010203"]').forEach((el) => {
+      el.removeAttribute('color');
+      if (!el.attributes.length) el.replaceWith(...el.childNodes);
+    });
+    this.richEditor.querySelectorAll('[style]').forEach((el) => {
+      ['color', 'backgroundColor'].forEach((property) => {
+        if (el.style[property] === NO_COLOR) el.style[property] = '';
+      });
+      if (el.getAttribute('style')) return;
+      el.removeAttribute('style');
+      if (el.tagName === 'SPAN' && !el.attributes.length) el.replaceWith(...el.childNodes);
+    });
+    if (ends?.[0].isConnected && ends[2].isConnected) {
+      selection.setBaseAndExtent(
+        ends[0],
+        Math.min(ends[1], ends[0].length ?? ends[0].childNodes.length),
+        ends[2],
+        Math.min(ends[3], ends[2].length ?? ends[2].childNodes.length)
+      );
+    }
+  }
+
+  // The bars under the color buttons and the alignment button's icon: how the text at the caret is
+  showFormatState({ color = '', background = '' } = {}) {
+    document
+      .querySelector('#textColorMenu .format-ink u')
+      ?.style.setProperty('background', color || '');
+    document
+      .querySelector('#bgColorMenu .format-ink u')
+      ?.style.setProperty('background', background || '');
+    // The color at the caret is marked in its menu
+    const mark = (id, current) => {
+      const hex = current ? this.rgbToHex(current)?.slice(0, 7).toLowerCase() : null;
+      document.querySelectorAll(`#${id} .color-swatch`).forEach((btn) => {
+        btn.classList.toggle('is-current', btn.dataset.color === hex);
+      });
+      document.querySelector(`#${id} .color-plain`)?.classList.toggle('is-current', !hex);
+    };
+    mark('textColorMenu', color);
+    mark('bgColorMenu', background);
+    this.showAlignment();
+  }
+
+  showAlignment() {
+    const icon = document.querySelector('#alignMenu .align-icon');
+    const align = document.querySelector('.format-btn[data-align].active')?.dataset.align;
+    if (icon) icon.className = `fas fa-align-${align || 'left'} align-icon`;
+  }
+
   setupFormattingToolbar() {
+    this.setupColorMenus();
     // Text color with debounce for performance
     let colorDebounceTimer;
     this.textColor.addEventListener('input', (e) => {
@@ -98,7 +301,6 @@ export class EditorFormattingFeature {
 
     // Sidebar toggle
     this.toggleSidebarBtn?.addEventListener('click', () => this.toggleEditorSidebar());
-    this.focusModeBtn?.addEventListener('click', () => this.setFocusMode(!this.isFocusMode()));
 
     // List buttons
     document.getElementById('insertList').addEventListener('click', () => this.insertList('ul'));
@@ -294,6 +496,8 @@ export class EditorFormattingFeature {
     document.querySelectorAll('.heading-btn').forEach((btn) => btn.classList.remove('active'));
     if (this.textColor) this.textColor.value = '#363636';
     if (this.bgColor) this.bgColor.value = '#ffffff';
+    this._colorCleared = false;
+    this.showFormatState();
     this.closeAllDropdowns();
     this.closeToolbarMenus?.();
   }
@@ -327,7 +531,20 @@ export class EditorFormattingFeature {
 
       // Update text color and background color pickers based on selection
       try {
-        const computedColor = window.getComputedStyle(node).color;
+        // The colors are those of the first text selected: the selection can lie around its span
+        let inked = node;
+        if (!range.collapsed) {
+          const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+          let text = texts.nextNode();
+          while (
+            text &&
+            (!range.intersectsNode(text) ||
+              (text === range.startContainer && range.startOffset === text.length))
+          )
+            text = texts.nextNode();
+          inked = text?.parentElement || node;
+        }
+        const computedColor = window.getComputedStyle(inked).color;
         // Update alignment buttons based on computed text alignment
         try {
           const textAlign = window.getComputedStyle(node).textAlign || 'left';
@@ -340,13 +557,15 @@ export class EditorFormattingFeature {
         }
 
         // Walk up ancestors to find a visible (non-transparent) background
-        let bgNode = node;
+        let bgNode = inked;
         let bgColor = null;
+        let background = '';
         while (bgNode && bgNode !== this.richEditor && bgNode !== document.documentElement) {
           const candidate = window.getComputedStyle(bgNode).backgroundColor;
           const hex = this.rgbToHex(candidate);
           if (hex) {
             bgColor = hex;
+            background = candidate;
             break;
           }
           bgNode = bgNode.parentElement;
@@ -362,6 +581,20 @@ export class EditorFormattingFeature {
 
         if (this.textColor && textHex) this.textColor.value = textHex;
         if (this.bgColor && bgColor) this.bgColor.value = bgColor;
+        // The text's own color only: the theme's (of a heading, a quote) is not one
+        let colored = inked;
+        while (
+          colored &&
+          colored !== this.richEditor &&
+          !colored.style?.color &&
+          !colored.getAttribute?.('color')
+        )
+          colored = colored.parentElement;
+        const own = colored && colored !== this.richEditor && this.richEditor.contains(colored);
+        this.showFormatState({
+          color: own ? computedColor : '',
+          background,
+        });
       } catch (e) {
         // ignore if any issue reading computed styles
       }

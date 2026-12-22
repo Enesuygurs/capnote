@@ -5,11 +5,26 @@
   border-bottom: 0;
 }
 
-/* The previews and the side panel toggle sit with the editor's actions, a gap before Cancel */
+/* The bar across the top, as high as the reading view's and with the same line under it: the
+   formatting tools, and at the right the view controls */
+.editor-bar {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.editor-bar .editor-actions {
+  height: 47px;
+  margin-left: auto;
+}
+
 .editor-view-tools {
   display: flex;
-  gap: var(--space-1);
-  margin-right: var(--space-3);
+  gap: 2px;
 }
 
 .note-title-input {
@@ -34,8 +49,8 @@
 .note-editor[data-file-kind='md']
   :is(
     [data-format='underline'],
-    [data-align],
-    .color-picker,
+    #alignMenu,
+    .color-menu,
     #addNoteFileBtn,
     #insertDate,
     #insertTime
@@ -43,14 +58,18 @@
   display: none;
 }
 
-.note-editor[data-file-kind='md'] .format-group:has(.color-picker) {
+.note-editor[data-file-kind='md'] .format-group:has(.color-menu) {
   display: none;
 }
 
-/* A file note has no sidebar and no focus mode */
-.note-editor.is-file-note #toggleSidebar,
-.note-editor.is-file-note #focusModeBtn {
+/* A file note has no sidebar */
+.note-editor.is-file-note #toggleSidebar {
   display: none;
+}
+
+/* A plain text or HTML file has nothing in the bar: no line under it either */
+.note-editor.is-file-note:not([data-file-kind='md']) .editor-bar {
+  border-bottom-color: transparent;
 }
 
 /* The Markdown preview is only for notes written in Markdown; an ordinary note formats headings,
@@ -60,37 +79,41 @@
   display: none;
 }
 
-/* No lines: the toolbar's own soft tint (--note-header) sets it apart from the title and the text */
 .formatting-toolbar {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--gutter);
-  flex-shrink: 0;
+  gap: 4px 0;
+  padding: 7.5px 0;
 }
 
-/* A narrow window: the groups a little closer, so the toolbar keeps one line down to ~1100px */
-@media (max-width: 1159px) {
-  .formatting-toolbar {
-    column-gap: var(--space-2);
-  }
-}
-
+/* The groups, a thin line between them */
 .format-group {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
 }
 
-/* Text style, font and size: a little room between the three boxes (8px) */
-.format-custom-select + .format-custom-select {
-  margin-left: 6px;
+.format-group + .format-group {
+  margin-left: 9px;
+  padding-left: 9px;
+}
+
+.format-group + .format-group::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  height: 18px;
+  border-left: 1px solid var(--divider);
 }
 
 .format-btn {
-  width: var(--control-sm);
-  height: var(--control-sm);
+  width: 31px;
+  height: 32px;
   flex: 0 0 auto;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
@@ -102,8 +125,8 @@
 }
 
 .format-btn:hover {
-  background: var(--tint-hover);
-  color: var(--text-strong);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .format-btn.active,
@@ -122,9 +145,9 @@
 
 .toolbar-menu-trigger {
   width: auto;
-  min-width: var(--control-sm);
-  gap: 2px;
-  padding: 0 var(--space-1) 0 var(--space-2);
+  min-width: 31px;
+  gap: 5px;
+  padding: 0 6px;
 }
 
 .toolbar-caret {
@@ -133,8 +156,35 @@
 }
 
 .toolbar-menu.open .toolbar-menu-trigger {
-  background: var(--tint-hover);
-  color: var(--text-strong);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+/* The insert menu's button says its name */
+.toolbar-word {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The two color buttons: the letter or the pen over a bar in the color at the caret */
+.format-ink {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 14px;
+}
+
+.format-ink u {
+  display: block;
+  width: 15px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text-strong);
+}
+
+#bgColorMenu .format-ink u {
+  background: color-mix(in srgb, var(--accent-color) 60%, transparent);
 }
 
 .menu.toolbar-popover {
@@ -175,24 +225,172 @@
   text-align: center;
 }
 
-/* The text style, as narrow as its longest choice allows */
-.format-custom-select {
-  width: 116px;
+/* A narrow window: the tools take two lines, the groups apart without a line between them */
+@media (max-width: 1190px) {
+  .formatting-toolbar {
+    column-gap: 14px;
+  }
+
+  .format-group + .format-group {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .format-group + .format-group::before {
+    content: none;
+  }
 }
 
-/* The heading levels: "H1" to "H6" in small bold letters, a little narrower than the icons */
+/* The heading levels, "H1" to "H6", each a little smaller than the one before */
 .heading-btn {
-  width: 28px;
-  font-size: 12px;
+  font-size: calc(16.4px - 0.92px * var(--level, 1));
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+
+.heading-btn[data-heading='h1'] {
+  --level: 1;
+}
+
+.heading-btn[data-heading='h2'] {
+  --level: 2;
+}
+
+.heading-btn[data-heading='h3'] {
+  --level: 3;
+}
+
+.heading-btn[data-heading='h4'] {
+  --level: 4;
+}
+
+.heading-btn[data-heading='h5'] {
+  --level: 5;
+}
+
+.heading-btn[data-heading='h6'] {
+  --level: 6;
+}
+
+/* A color to choose: a letter in it, or on it for the highlighter */
+/* A color menu: a heading, the colors six in a row, the ones picked last, then two rows of words */
+.menu.color-popover {
+  width: 244px;
+  gap: 0;
+  padding: var(--space-3);
+}
+
+.color-heading {
+  display: block;
+  padding: 0 2px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.color-recent {
+  margin-top: var(--space-3);
+}
+
+.menu .color-swatch {
+  width: 100%;
+  min-width: 0;
+  height: 31px;
+  padding: 0;
+  border-radius: 9px;
+  background: var(--swatch);
+  color: #fff;
+  font-size: 12px;
+  transition: transform var(--transition-fast);
+}
+
+.menu .color-swatch:hover {
+  background: var(--swatch);
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.menu .color-swatch i {
+  opacity: 0;
+}
+
+.menu .color-swatch.is-current i {
+  opacity: 1;
+}
+
+/* Behind the text: a letter gone over with the color */
+.menu.is-highlight .color-swatch,
+.menu.is-highlight .color-swatch:hover {
+  background: color-mix(in srgb, var(--swatch) 26%, transparent);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.menu.is-highlight .color-recent .color-swatch,
+.menu.is-highlight .color-recent .color-swatch:hover {
+  background: var(--swatch);
+}
+
+.menu .color-swatch.is-current {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--swatch);
+}
+
+.color-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+}
+
+.menu .color-plain,
+.color-other {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  height: var(--control-md);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.color-other:hover {
+  background: var(--tint-hover);
+}
+
+.color-plain i,
+.color-other i {
+  width: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.color-other .color-picker {
+  margin-left: auto;
 }
 
 /* Text and background color: a round swatch in a toolbar-sized button */
 .color-picker {
-  width: var(--control-sm);
-  height: var(--control-sm);
-  padding: var(--space-2);
+  width: 28px;
+  height: 28px;
+  padding: 6px;
   border-radius: var(--radius-md);
   background: transparent;
   cursor: pointer;
@@ -239,11 +437,6 @@
   font-size: var(--fs-base);
 }
 
-/* A file note has no toolbar: where it would be, a 1px strip in the toolbar's color */
-.note-editor.is-file-note .editor-header {
-  border-bottom: 1px solid var(--note-header);
-}
-
 .rich-editor {
   position: relative;
   min-height: 100%;
@@ -276,38 +469,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-base);
   line-height: 1.7;
-}
-
-/* ============ Focus mode ============
-   Only the title and the text: the sidebar, the toolbar and the side panel are hidden, the text
-   sits in a column in the middle */
-.focus-mode .sidebar,
-.focus-mode .formatting-toolbar,
-.focus-mode .note-props {
-  display: none !important;
-}
-
-/* The sidebar toggle has nothing to show here */
-.focus-mode .titlebar-start {
-  visibility: hidden;
-}
-
-.focus-mode .main-content {
-  margin-left: var(--space-2);
-}
-
-.focus-mode .rich-editor,
-.focus-mode .markdown-editor {
-  width: 100%;
-  max-width: 760px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* The header lines up with the text column */
-.focus-mode .editor-header {
-  padding-left: max(var(--gutter), calc((100% - 760px) / 2));
-  padding-right: max(var(--gutter), calc((100% - 760px) / 2));
 }
 
 /* ============ Properties row ============

@@ -839,39 +839,6 @@
   visibility: hidden;
 }
 
-/* The archive page: a heading over the folders and over the notes; an archived folder's card has its
-   icon in the folder's color and its notes as chips to open */
-.archive-section {
-  margin: var(--space-2) 0 var(--space-1);
-}
-
-.archive-section:first-child {
-  margin-top: 0;
-}
-
-.list-card.archive-folder {
-  align-items: flex-start;
-}
-
-.archive-folder-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-md);
-  height: var(--control-md);
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: var(--fs-lg);
-}
-
-.archive-folder-notes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-}
-
 /* ============ Comparing a version with now ============
    Added lines and words on a green tint, removed ones on a red tint and crossed out; unchanged
    lines in the text color; long unchanged runs fold into one row */
@@ -1239,19 +1206,9 @@ body.no-folder-glow .note-viewer.has-glow {
   position: relative;
   align-items: flex-start;
   min-height: 0;
-  padding: 28px max(var(--doc-pad), 96px) 12px var(--doc-pad);
+  padding: 24px var(--doc-pad) 12px;
   background: transparent;
   border-bottom: 0;
-}
-
-.note-editor .editor-header .page-actions {
-  position: absolute;
-  top: 60px;
-  right: 12px;
-}
-
-.note-editor .editor-view-tools {
-  gap: 2px;
 }
 
 .note-editor .note-content {
@@ -1383,12 +1340,6 @@ body.no-folder-glow .note-viewer.has-glow {
   box-shadow:
     0 0 0 1.5px var(--card-solid, var(--surface)),
     0 0 0 3px var(--text-strong);
-}
-
-/* The toolbar's tools start at the column's left edge, as the title and the text do */
-.note-editor .formatting-toolbar {
-  padding-left: var(--doc-pad);
-  padding-right: 12px;
 }
 
 /* ============ Today's list, on the overview ============
