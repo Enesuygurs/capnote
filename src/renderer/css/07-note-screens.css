@@ -1588,10 +1588,12 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   padding: var(--space-4) var(--space-5, 20px);
 }
 
+/* The name, its span and the legend on one line, centered on each other */
 .year-head {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 24px;
   margin-bottom: var(--space-3);
 }
 
@@ -1609,6 +1611,54 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 
 .year-head .heatmap-legend {
   margin-left: auto;
+  gap: 4px;
+  line-height: 1;
+}
+
+.year-head .heatmap-legend .heatmap-day {
+  width: 11px;
+}
+
+.year-head .heatmap-legend > span:first-child {
+  margin-right: 2px;
+}
+
+.year-head .heatmap-legend > span:last-child {
+  margin-left: 2px;
+}
+
+/* The map: the day names' column, then a square column per week; the month names' row, then a
+   row per weekday. A label sits in the middle of its row, so it stays beside its squares */
+.year-map {
+  display: grid;
+  grid-template-columns: 30px repeat(var(--weeks), minmax(0, 1fr));
+  grid-template-rows: 16px;
+  grid-auto-rows: auto;
+  gap: 3px;
+}
+
+.year-weekday,
+.year-month {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* No height of its own: the row keeps the squares' size, the name sits on its middle */
+.year-weekday {
+  grid-column: 1;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  height: 0;
+}
+
+/* Wider than its weeks in a narrow window: it runs over them, never widening a column */
+.year-month {
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
 }
 
 /* Deeper steps than the yearly summary's: a light tint for a little writing, the accent for a
