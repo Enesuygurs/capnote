@@ -974,5 +974,17 @@
     "routines": "Tamamlanan rutinler",
     "edited": "Düzenlendi",
     "emptyDay": "Bu günde kayıt bulunmuyor"
+  },
+  "noteSide": {
+    "toggle": "Yan paneli aç veya kapat",
+    "inNote": "Bu notta",
+    "files": "Ekler",
+    "links": "Bağlantılar",
+    "info": "Bilgiler",
+    "created": "Oluşturuldu",
+    "tasks": "Görevler",
+    "images": "Görseller",
+    "linksTo": "Bu notun bağlantı verdiği not",
+    "linksHere": "Bu nota bağlantı veren not"
   }
 }

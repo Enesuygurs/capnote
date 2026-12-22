@@ -139,6 +139,7 @@ export class ViewerFeature {
     });
 
     this.updateFavoriteButtons();
+    this.renderNoteSide?.(note);
   }
 
   // Shows a copy of an editor button's icon and its name; empty when nothing is selected

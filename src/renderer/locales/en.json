@@ -974,5 +974,17 @@
     "routines": "Routines done",
     "edited": "Edited",
     "emptyDay": "Nothing on this day"
+  },
+  "noteSide": {
+    "toggle": "Show or hide the side panel",
+    "inNote": "In this note",
+    "files": "Files",
+    "links": "Links",
+    "info": "Details",
+    "created": "Created",
+    "tasks": "Tasks",
+    "images": "Images",
+    "linksTo": "A note this one links to",
+    "linksHere": "A note that links here"
   }
 }

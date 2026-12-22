@@ -2194,3 +2194,179 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
+
+/* ============ The note's side panel ============
+   The note and its side panel side by side under the top bar: what is in the note (its headings),
+   its files, its links and a few facts, in quiet small text */
+.viewer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.viewer-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.note-side {
+  display: none;
+  flex: none;
+  width: 236px;
+  padding: 18px 16px 24px;
+  border-left: 1px solid var(--divider);
+  overflow-y: auto;
+}
+
+.note-viewer.side-open .note-side {
+  display: block;
+}
+
+/* A locked note shows no panel until it is opened */
+.note-viewer.is-locked .note-side {
+  display: none;
+}
+
+.note-side:empty {
+  display: none !important;
+}
+
+.note-side-section + .note-side-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.note-side-title {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The headings: a line on the left, the one being read in the accent */
+.note-side-toc {
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid var(--divider);
+}
+
+.note-side-toc-item {
+  margin-left: -2px;
+  padding: 4px 8px 4px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.note-side-toc-item.is-h2 {
+  padding-left: 22px;
+}
+
+.note-side-toc-item.is-h3 {
+  padding-left: 32px;
+}
+
+.note-side-toc-item:hover {
+  color: var(--text-strong);
+}
+
+.note-side-toc-item.active {
+  border-left-color: var(--accent-color);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* A file: its type in a small box, its name and size */
+.note-side-file,
+.note-side-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.note-side-file:hover,
+.note-side-link:hover {
+  background: var(--tint-hover);
+}
+
+.note-side-file-ext {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--divider);
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.note-side-file-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.note-side-file-name,
+.note-side-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.note-side-file-text small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.note-side-link i {
+  flex: none;
+  width: 14px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* A fact: its name, then its value in bold */
+.note-side-fact {
+  display: flex;
+  gap: 6px;
+  padding: 3px 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.note-side-fact b {
+  color: var(--text-strong);
+  font-weight: 650;
+}
