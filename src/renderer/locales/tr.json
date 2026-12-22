@@ -611,8 +611,6 @@
     "helloTasks": "{count} açık görev",
     "helloRoutines": "{count} rutin",
     "helloReminders": "{count} hatırlatıcı",
-    "helloKeep": "Serinizi sürdürmek için yazmaya devam edin.",
-    "helloStart": "Bugün yazarak yeni bir seri başlatabilirsiniz.",
     "helloAnd": " ve ",
     "helloNothing": "Bugün için planlanmış bir şey yok.",
     "openTasks": "Görevler sayfasını aç",

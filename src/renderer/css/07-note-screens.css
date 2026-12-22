@@ -1926,6 +1926,12 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   background: color-mix(in srgb, var(--flow-write) 9%, transparent);
 }
 
+/* A routine done: on a soft tint of its own color */
+.flow-item.is-routine.is-done .flow-body {
+  margin: 3px 0;
+  background: color-mix(in srgb, var(--tone, var(--flow-routine)) 10%, transparent);
+}
+
 .flow-item.is-link {
   cursor: pointer;
 }

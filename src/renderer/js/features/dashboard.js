@@ -112,7 +112,7 @@ export class DashboardFeature {
     title.replaceChildren(name ? `${greeting} ${name}` : greeting.replace(/[,،]\s*$/, ''), dot);
   }
 
-  // Under the greeting, what today holds (each count in bold) and a word on the streak
+  // Under the greeting, what today holds (each count in bold)
   renderDashHelloSub(tasks, routines, reminders) {
     const sub = document.getElementById('dashHelloSub');
     if (!sub) return;
@@ -143,8 +143,6 @@ export class DashboardFeature {
           if (piece) sub.append(piece);
         });
     } else sub.append(i18n.t('dashboard.helloNothing'));
-    const { current } = this.writingStreaks();
-    sub.append(' ', i18n.t(current ? 'dashboard.helloKeep' : 'dashboard.helloStart'));
   }
 
   renderStatTiles() {

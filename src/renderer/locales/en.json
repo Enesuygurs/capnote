@@ -611,8 +611,6 @@
     "helloTasks": "{count} open tasks",
     "helloRoutines": "{count} routines",
     "helloReminders": "{count} reminders",
-    "helloKeep": "Keep writing to keep your streak going.",
-    "helloStart": "Write today to start a new streak.",
     "helloAnd": " and ",
     "helloNothing": "Nothing is planned for today.",
     "openTasks": "Open the tasks page",
