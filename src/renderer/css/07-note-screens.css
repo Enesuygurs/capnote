@@ -1136,6 +1136,26 @@
   overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
+  /* As wide as its text, for the line under it */
+  position: relative;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 8px;
+}
+
+/* A line under the title as if drawn with a pen, in the accent, as long as its last row of text */
+.note-viewer #viewerTitle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: var(--title-line, 0);
+  bottom: 0;
+  height: 10px;
+  background: var(--accent-color);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 6C80 2 170 4 260 5S360 3 398 6' stroke-width='2.4'/%3E%3Cpath d='M30 8.5C120 6 220 7 330 8' stroke-opacity='.45' stroke-width='1.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 /* The folder, the date and the edit time with a dot between them; the folder in a tag of its
@@ -2531,7 +2551,22 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   font-weight: 600;
 }
 
-/* A file: its type in a small box, its name and size */
+/* How many files, at the right of the section's title */
+.note-side-title:has(.note-side-count) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.note-side-count {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A file: its type's icon on a tint of its color, its name and size */
 .note-side-file,
 .note-side-link {
   display: flex;
@@ -2554,25 +2589,23 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   background: var(--tint-hover);
 }
 
-.note-side-file-ext {
+.note-side-file-icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 34px;
-  border-radius: 6px;
-  background: var(--card);
-  border: 1px solid var(--divider);
-  color: var(--text-muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tone, var(--text-muted)) 11%, transparent);
+  color: var(--tone, var(--text-muted));
+  font-size: 12px;
 }
 
 .note-side-file-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  line-height: 16px;
 }
 
 .note-side-file-name,
@@ -2591,7 +2624,7 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 .note-side-link i {
   flex: none;
   width: 14px;
-  color: var(--text-muted);
+  color: var(--accent-color);
   font-size: 11px;
   text-align: center;
 }
@@ -2630,16 +2663,17 @@ button.note-side-more:hover {
   color: var(--accent-text);
 }
 
-/* A reminder: a bell on a soft red square, when, then how long until then */
+/* A reminder: on a soft red card, a ring of the time left (it empties over the last day), when,
+   then how long until then */
 .note-side-reminder {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 5px 6px;
+  padding: 9px 10px;
   border: 0;
-  border-radius: 8px;
-  background: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone-rose) 7%, transparent);
   color: var(--text-primary);
   font: inherit;
   text-align: left;
@@ -2647,20 +2681,27 @@ button.note-side-more:hover {
   transition: var(--transition-fast);
 }
 
-.note-side-reminder:hover {
-  background: var(--tint-hover);
+.note-side-reminder + .note-side-reminder {
+  margin-top: 6px;
 }
 
-.note-side-bell {
+.note-side-reminder:hover {
+  background: color-mix(in srgb, var(--tone-rose) 12%, transparent);
+}
+
+.note-side-ring {
   flex: none;
-  display: grid;
-  place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
-  background: color-mix(in srgb, #f43f5e 14%, transparent);
-  color: #f43f5e;
-  font-size: 12px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: color-mix(in srgb, var(--tone-rose) 16%, transparent);
+  stroke-width: 3;
+}
+
+.note-side-ring-left {
+  stroke: var(--tone-rose);
+  stroke-linecap: round;
 }
 
 .note-side-reminder-text {
@@ -2674,12 +2715,12 @@ button.note-side-more:hover {
 
 .note-side-reminder-text b {
   color: var(--text-strong);
-  font-size: var(--fs-sm);
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .note-side-reminder-text small {
-  color: var(--text-muted);
+  color: var(--tone-rose);
   font-size: 11px;
 }
 

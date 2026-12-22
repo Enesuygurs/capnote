@@ -129,6 +129,7 @@ export class CapnoteApp {
     // The note map (a setting)
     this.setupNoteMinimap();
     this.setupNoteSide();
+    this.setupTitleLine();
     this.setupNoteLook();
     this.setupSettingsEventListeners();
     // The settings' drop-down lists in the app's own look

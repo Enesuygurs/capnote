@@ -2,7 +2,53 @@
 
 import { i18n } from '../i18n.js';
 
+// A quote's last line that names who said it: "— Name, role"
+const AUTHOR = /^\s*(?:—|–|--?)\s*(?=\p{L})/u;
+
 export class ViewerFeature {
+  // The line drawn under the title ends where the title's last row of text ends
+  setupTitleLine() {
+    if (this.viewerTitle) new ResizeObserver(() => this.fitTitleLine()).observe(this.viewerTitle);
+  }
+
+  fitTitleLine() {
+    const range = document.createRange();
+    range.selectNodeContents(this.viewerTitle);
+    const last = [...range.getClientRects()].pop();
+    if (!last) return;
+    const width = last.right - this.viewerTitle.getBoundingClientRect().left;
+    this.viewerTitle.style.setProperty('--title-line', `${Math.round(width)}px`);
+  }
+
+  // Quotes on screen: the author's line under the quote becomes small, the name in bold; one that
+  // comes with its own quotation mark gets no second one (the note itself is not changed)
+  dressQuotes(root) {
+    root.querySelectorAll('blockquote').forEach((quote) => {
+      quote.classList.toggle('has-own-mark', /^\s*["“”«„]/.test(quote.textContent));
+      const line = quote.lastElementChild?.matches('p, div') ? quote.lastElementChild : quote;
+      const nodes = [...line.childNodes];
+      while (nodes.length && !nodes[nodes.length - 1].textContent.trim()) nodes.pop();
+      const start = nodes.findLastIndex((node) => node.nodeName === 'BR') + 1;
+      const author = nodes.slice(start);
+      // The quote itself has to be there: on a line above, or in the quote right before
+      const alone = start === 0 && (line === quote || line === quote.firstElementChild);
+      const follows = quote.previousElementSibling?.matches('blockquote');
+      if (!author.length || (alone && !follows)) return;
+      const text = author.map((node) => node.textContent).join('');
+      if (!AUTHOR.test(text)) return;
+      const box = document.createElement('span');
+      box.className = 'quote-author';
+      author[0].before(box);
+      box.append(...author);
+      const first = box.firstChild;
+      if (first.nodeType !== Node.TEXT_NODE || !AUTHOR.test(first.data)) return;
+      const [name, ...role] = first.data.replace(AUTHOR, '').split(',');
+      const bold = document.createElement('b');
+      bold.textContent = name;
+      first.replaceWith('— ', bold, role.length ? `,${role.join(',')}` : '');
+    });
+  }
+
   displayNote(note) {
     // The title bar's path follows the note on screen (after it is drawn)
     setTimeout(() => this.updateTitlebarCrumb?.());
@@ -12,6 +58,7 @@ export class ViewerFeature {
     this.viewerTitle.textContent = this.isNoteLockedForView(note)
       ? this.displayTitle(note)
       : note.title || i18n.t('messages.untitledNote');
+    this.fitTitleLine();
     this.updateArchiveView?.();
 
     // A locked note shows only its lock page: none of the note's actions until it is opened
@@ -41,6 +88,7 @@ export class ViewerFeature {
       this.attachCopyButtonsToPre(this.viewerText);
       // Links to other notes show their current titles
       this.refreshNoteLinks(this.viewerText);
+      this.dressQuotes(this.viewerText);
       // Lists with items under them and headings fold (an earlier version keeps no folds)
       this.makeFoldable(this.viewerText, note.isVersionPreview ? null : note.id);
     }

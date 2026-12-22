@@ -9,6 +9,9 @@ const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 // At most this many reminders and earlier versions; the rest are counted
 const MAX_REMINDERS = 3;
 const MAX_VERSIONS = 4;
+// A reminder's ring empties over its last day; it is full before that
+const RING_MS = 24 * 60 * 60 * 1000;
+const RING_LENGTH = 2 * Math.PI * 13.5;
 
 export class NoteSideFeature {
   setupNoteSide() {
@@ -28,6 +31,8 @@ export class NoteSideFeature {
     this.viewerText?.addEventListener('change', (e) => {
       if (e.target.matches?.('input[type="checkbox"]')) setTimeout(() => this.renderNoteSide());
     });
+    // The time left until a reminder goes on while the note stays open
+    setInterval(() => this.updateNoteSideReminders(), 30000);
     this.applyNoteSide();
   }
 
@@ -128,16 +133,44 @@ export class NoteSideFeature {
     return more;
   }
 
-  // "in 40 min", "in 5 h", "in 3 days"
+  // "40 dk kaldı", "15 sa 50 dk kaldı", "3 gün 4 sa kaldı"
   noteSideTimeLeft(date) {
-    const minutes = Math.max(1, Math.round((date - new Date()) / 60000));
-    if (minutes < 60) return i18n.t('dashboard.flowInMinutes', { count: minutes });
-    if (minutes < 24 * 60)
-      return i18n.t('dashboard.flowInHours', { count: Math.round(minutes / 60) });
-    return i18n.t('noteSide.inDays', { count: Math.round(minutes / (24 * 60)) });
+    const minutes = Math.max(1, Math.ceil((date - new Date()) / 60000));
+    const days = Math.floor(minutes / (24 * 60));
+    const hours = Math.floor(minutes / 60) % 24;
+    const parts = days
+      ? [
+          ['days', days],
+          ['hours', hours],
+        ]
+      : [
+          ['hours', hours],
+          ['minutes', minutes % 60],
+        ];
+    const time = parts
+      .filter(([, count]) => count)
+      .map(([unit, count]) => i18n.t(`noteSide.${unit}`, { count }))
+      .join(' ');
+    return i18n.t('noteSide.timeLeft', { time });
   }
 
-  // The note's coming reminders: when, and how long until then; a click opens the reminders page
+  // A reminder's time left, in words and on its ring
+  paintNoteSideReminder(row) {
+    const left = Math.min(1, Math.max(0, (row.date - new Date()) / RING_MS));
+    row.querySelector('small').textContent = this.noteSideTimeLeft(row.date);
+    row
+      .querySelector('.note-side-ring-left')
+      .setAttribute('stroke-dasharray', `${left * RING_LENGTH} ${RING_LENGTH}`);
+  }
+
+  updateNoteSideReminders() {
+    const rows = [...(this.noteSide?.querySelectorAll('.note-side-reminder') || [])];
+    // One came due: it leaves the panel
+    if (rows.some((row) => row.date <= new Date())) this.renderNoteSide();
+    else rows.forEach((row) => this.paintNoteSideReminder(row));
+  }
+
+  // The note's coming reminders: when, and the time left with a ring; a click opens the reminders page
   noteSideReminders(note) {
     const reminders = note.isVersionPreview ? [] : this.upcomingNoteReminders(note);
     if (!reminders.length) return null;
@@ -149,11 +182,14 @@ export class NoteSideFeature {
       row.type = 'button';
       row.className = 'note-side-reminder';
       row.innerHTML =
-        '<span class="note-side-bell"><i class="fas fa-bell"></i></span>' +
+        '<svg class="note-side-ring" viewBox="0 0 30 30" aria-hidden="true">' +
+        '<circle cx="15" cy="15" r="13.5"/>' +
+        '<circle class="note-side-ring-left" cx="15" cy="15" r="13.5"/></svg>' +
         '<span class="note-side-reminder-text"><b></b><small></small></span>';
       row.querySelector('b').textContent =
         `${this.relativeDayLabel(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-      row.querySelector('small').textContent = this.noteSideTimeLeft(date);
+      row.date = date;
+      this.paintNoteSideReminder(row);
       row.addEventListener('click', () => this.showNotificationsScreen());
       section.appendChild(row);
     });
@@ -208,16 +244,21 @@ export class NoteSideFeature {
     const files = note.isVersionPreview || !this.canAttachFiles(note) ? [] : this.noteFiles(note);
     if (!files.length) return null;
     const section = this.noteSideSection('files');
+    const count = document.createElement('span');
+    count.className = 'note-side-count';
+    count.textContent = i18n.t('noteSide.fileCount', { count: files.length });
+    section.querySelector('.note-side-title').appendChild(count);
     files.forEach((file) => {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'note-side-file';
       row.title = file.title;
-      const ext = (file.title.split('.').pop() || '').slice(0, 4).toUpperCase();
       row.innerHTML =
-        '<span class="note-side-file-ext"></span><span class="note-side-file-text">' +
+        '<span class="note-side-file-icon"><i></i></span><span class="note-side-file-text">' +
         '<span class="note-side-file-name"></span><small></small></span>';
-      row.querySelector('.note-side-file-ext').textContent = file.title.includes('.') ? ext : '';
+      const tone = this.noteFileTone(file.title);
+      if (tone) row.querySelector('.note-side-file-icon').classList.add(tone);
+      row.querySelector('i').className = this.noteFileIcon(file.title);
       row.querySelector('.note-side-file-name').textContent = file.title;
       row.querySelector('small').textContent = this.formatFileSize(file.size);
       row.addEventListener('click', () => this.openNoteFile(file));
@@ -255,9 +296,8 @@ export class NoteSideFeature {
       row.type = 'button';
       row.className = 'note-side-link';
       row.title = i18n.t(back ? 'noteSide.linksHere' : 'noteSide.linksTo');
-      // The note's own icon in its color (a link, or a reply for a note linking here, without one)
-      row.innerHTML = '<i></i><span></span>';
-      this.paintNoteIcon(row.querySelector('i'), target, `fas ${back ? 'fa-reply' : 'fa-link'}`);
+      // An arrow out to a note this one links to, an arrow in from a note linking here
+      row.innerHTML = `<i class="fas ${back ? 'fa-arrow-left' : 'fa-arrow-right'}"></i><span></span>`;
       row.querySelector('span').textContent = this.displayTitle(target);
       row.addEventListener('click', () => this.openLinkedNoteById(target.id));
       section.appendChild(row);

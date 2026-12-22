@@ -362,10 +362,59 @@ ol[style*='text-align: right'] li {
 .formatted-content blockquote,
 .rich-editor blockquote,
 .markdown-preview blockquote {
-  border-left: 3px solid var(--divider);
-  padding: 0 var(--space-4);
-  margin: var(--space-3) 0;
+  /* Large, beside an accent bar, after an accent quotation mark */
+  border-left: 3px solid var(--accent-color);
+  padding: 4px 0 4px 26px;
+  margin: 24px 0;
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.36;
+  letter-spacing: -0.022em;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) blockquote > p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview)
+  :is(blockquote:not(:has(> p:first-child)), blockquote > p:first-child)::before {
+  content: var(--quote-mark, '“');
+  margin-right: 2px;
+  color: var(--accent-color);
+  font-weight: 800;
+}
+
+/* Quotes one after another are one: a single bar and a single mark */
+:is(.formatted-content, .rich-editor, .markdown-preview) blockquote:has(+ blockquote) {
+  margin-bottom: 0;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview) blockquote + blockquote {
+  margin-top: 0;
+}
+
+:is(.formatted-content, .rich-editor, .markdown-preview)
+  :is(blockquote + blockquote, blockquote.has-own-mark) {
+  --quote-mark: none;
+}
+
+/* Who said it, under the quote */
+.quote-author {
+  display: block;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+}
+
+.quote-author b {
   color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .formatted-content hr,

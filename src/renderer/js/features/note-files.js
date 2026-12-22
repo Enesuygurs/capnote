@@ -24,6 +24,19 @@ const FILE_ICONS = [
   ],
 ];
 
+// The color of each type in the note's side panel (the others stay grey)
+const FILE_TONES = {
+  'fa-file-pdf': 'red',
+  'fa-file-image': 'sky',
+  'fa-file-zipper': 'slate',
+  'fa-file-word': 'blue',
+  'fa-file-excel': 'green',
+  'fa-file-powerpoint': 'amber',
+  'fa-file-audio': 'violet',
+  'fa-file-video': 'rose',
+  'fa-file-code': 'teal',
+};
+
 export class NoteFilesFeature {
   noteFiles(note) {
     return Array.isArray(note?.attachedFiles) ? note.attachedFiles : [];
@@ -49,6 +62,11 @@ export class NoteFilesFeature {
   noteFileIcon(title) {
     const found = FILE_ICONS.find(([pattern]) => pattern.test(title || ''));
     return `fas ${found ? found[1] : 'fa-file'}`;
+  }
+
+  noteFileTone(title) {
+    const tone = FILE_TONES[this.noteFileIcon(title).split(' ')[1]];
+    return tone ? `tone-${tone}` : '';
   }
 
   // Files go on ordinary notes that can be read now (not on file notes, not on locked ones)
