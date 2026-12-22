@@ -626,7 +626,12 @@
     "vizStreak": "The last 7 days",
     "vizRecord": "You are at your record",
     "vizToRecord": "{count} days to your record",
-    "vizWords": "Words over the last 30 days, three days a bar"
+    "vizWords": "Words over the last 30 days, three days a bar",
+    "weekMade": "new notes",
+    "weekAverage": "words a day",
+    "weekBest": "best day",
+    "weekMoods": "Moods this week",
+    "weekUpcoming": "Coming reminders"
   },
   "noteTemplates": {
     "choose": "New note from a template",

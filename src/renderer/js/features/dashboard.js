@@ -3,14 +3,16 @@
 // and the words written per month. A note belongs to the day it was created.
 
 import { i18n } from '../i18n.js';
+import { moodDay } from './calendar-page.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The open tasks shown on the overview's list of today (the rest: "N more tasks")
 // The folded groups of today's list (by note id), kept between runs
 const AGENDA_FOLDED_KEY = 'capnote-folded-agenda-groups';
 const LOOSE_GROUP = '__loose__';
-// The notes the week card lists as edited last
-const WEEK_RECENT = 5;
+// The notes the week card lists as edited last, and its reminders still to come
+const WEEK_RECENT = 6;
+const WEEK_UPCOMING = 4;
 
 export class DashboardFeature {
   // "Now" for the overview; tests set dashboardToday to see a fixed day
@@ -339,7 +341,7 @@ export class DashboardFeature {
       );
     }
     card.innerHTML =
-      '<div class="week-head"><h3 class="year-title"></h3><span class="week-total"><b></b><span></span></span></div><p class="week-change"></p><div class="week-bars"></div><div class="agenda-label week-recent-label"><span></span></div><div class="week-recent"></div>';
+      '<div class="week-head"><h3 class="year-title"></h3><span class="week-total"><b></b><span></span></span></div><p class="week-change"></p><div class="week-bars"></div><div class="week-facts"></div><div class="week-extra"></div><div class="agenda-label week-recent-label"><span></span></div><div class="week-recent"></div>';
     card.querySelector('.year-title').textContent = i18n.t('dashboard.weekTitle');
     card.querySelector('.week-total b').textContent = total.toLocaleString(locale);
     card.querySelector('.week-total span').textContent = i18n.t('dashboard.weekWords');
@@ -367,6 +369,111 @@ export class DashboardFeature {
       col.title = `${d.date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })} · ${i18n.t('dashboard.weekDayWords', { count: d.words.toLocaleString(locale) })}`;
       bars.appendChild(col);
     });
+    // Three figures of the week: the notes made, the words a day so far, the best day
+    const weekEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
+    const inWeek = (d) => d >= monday && d < weekEnd;
+    const made = this.notes.filter((n) => !n.isArchived && inWeek(new Date(n.createdAt))).length;
+    const best = days.reduce((a, b) => (b.words > a.words ? b : a), days[0]);
+    const facts = card.querySelector('.week-facts');
+    [
+      ['fa-file-circle-plus', made.toLocaleString(locale), 'dashboard.weekMade'],
+      [
+        'fa-chart-line',
+        Math.round(total / Math.max(1, passed)).toLocaleString(locale),
+        'dashboard.weekAverage',
+      ],
+      [
+        'fa-star',
+        best.words ? best.date.toLocaleDateString(locale, { weekday: 'long' }) : '–',
+        'dashboard.weekBest',
+      ],
+    ].forEach(([icon, value, key]) => {
+      const fact = document.createElement('div');
+      fact.className = 'week-fact';
+      fact.innerHTML = `<i class="fas ${icon}"></i><b></b><span></span>`;
+      fact.querySelector('b').textContent = value;
+      fact.querySelector('span').textContent = i18n.t(key);
+      facts.appendChild(fact);
+    });
+
+    const extra = card.querySelector('.week-extra');
+    const section = (key) => {
+      const box = document.createElement('div');
+      box.className = 'week-section';
+      const head = document.createElement('div');
+      head.className = 'agenda-label';
+      head.innerHTML = '<span></span>';
+      head.firstChild.textContent = i18n.t(key);
+      box.appendChild(head);
+      extra.appendChild(box);
+      return box;
+    };
+    // The week's moods, each on the day it was given: a chip with its icon and how many days
+    const moods = new Map();
+    this.notes.forEach((n) => {
+      if (!n.mood || n.isArchived || !this.moodCounts(n) || !inWeek(moodDay(n))) return;
+      const button = this.findMoodButton(n.mood);
+      if (!button) return;
+      moods.set(n.mood, { button, count: (moods.get(n.mood)?.count || 0) + 1 });
+    });
+    if (moods.size) {
+      const box = section('dashboard.weekMoods');
+      const row = document.createElement('div');
+      row.className = 'week-moods';
+      [...moods.entries()]
+        .sort((a, b) => b[1].count - a[1].count)
+        .forEach(([key, { button, count }]) => {
+          const chip = document.createElement('span');
+          chip.className = 'week-mood';
+          chip.dataset.tone = key;
+          chip.append(button.querySelector('i').cloneNode(), button.title);
+          if (count > 1) {
+            const b = document.createElement('b');
+            b.textContent = `×${count}`;
+            chip.appendChild(b);
+          }
+          row.appendChild(chip);
+        });
+      box.appendChild(row);
+    }
+    // The reminders of the next seven days, after today
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const horizon = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate() + 7);
+    const upcoming = (this.reminders || [])
+      .filter((r) => {
+        const at = new Date(r.datetime);
+        return !r.dismissed && at >= tomorrow && at < horizon;
+      })
+      .sort((a, b) => new Date(a.datetime) - new Date(b.datetime))
+      .slice(0, WEEK_UPCOMING);
+    if (upcoming.length) {
+      const box = section('dashboard.weekUpcoming');
+      upcoming.forEach((r) => {
+        const at = new Date(r.datetime);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'week-upcoming';
+        row.innerHTML =
+          '<span class="week-upcoming-day"><b></b><small></small></span><span class="week-upcoming-title"></span><time></time>';
+        row.querySelector('.week-upcoming-day b').textContent = at.getDate();
+        row.querySelector('.week-upcoming-day small').textContent = at.toLocaleDateString(locale, {
+          weekday: 'short',
+        });
+        row.querySelector('.week-upcoming-title').textContent = this.titleForNote(
+          r.noteId,
+          r.noteTitle
+        );
+        row.querySelector('time').textContent = at.toLocaleTimeString(locale, {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        const note = this.notes.find((n) => n.id === r.noteId);
+        if (note) row.addEventListener('click', () => this.selectNote(note));
+        else row.disabled = true;
+        box.appendChild(row);
+      });
+    }
+
     card.querySelector('.week-recent-label span').textContent = i18n.t('dashboard.weekRecent');
     const recent = this.notes
       .filter((n) => !n.isArchived && !this.isNoteHiddenByFolderLock(n))

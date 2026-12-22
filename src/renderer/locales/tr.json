@@ -626,7 +626,12 @@
     "vizStreak": "Son 7 gün",
     "vizRecord": "Rekordasınız",
     "vizToRecord": "Rekora {count} gün",
-    "vizWords": "Son 30 gün, üçer günlük kelime sayısı"
+    "vizWords": "Son 30 gün, üçer günlük kelime sayısı",
+    "weekMade": "yeni not",
+    "weekAverage": "günlük kelime",
+    "weekBest": "en verimli gün",
+    "weekMoods": "Haftanın ruh hali",
+    "weekUpcoming": "Yaklaşan hatırlatmalar"
   },
   "noteTemplates": {
     "choose": "Şablondan yeni not",
