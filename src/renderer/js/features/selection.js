@@ -292,6 +292,9 @@ export class SelectionFeature {
     input.value = note.title || '';
     input.maxLength = 200;
     titleEl.replaceWith(input);
+    // The field in the note's own color or its folder's; without one, in the accent
+    const tone = this.noteTone(note);
+    if (tone) row.style.setProperty('--rename-tone', tone);
     row.draggable = false;
     row.classList.add('is-renaming');
     input.focus();

@@ -24,9 +24,22 @@ export class NoteSideFeature {
     });
     // The heading being read follows the note's scrolling
     this.viewerScroll = this.viewerText?.closest('.viewer-content');
-    this.viewerScroll?.addEventListener('scroll', () => this.markNoteSideHeading(), {
-      passive: true,
-    });
+    this.viewerScroll?.addEventListener(
+      'scroll',
+      () => {
+        if (this.noteSideMoved) this.noteSideChosen = null;
+        this.markNoteSideHeading();
+      },
+      { passive: true }
+    );
+    // A heading chosen in the panel stays marked until the reader scrolls on themselves, not by
+    // the scrolling that goes to it
+    ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((type) =>
+      document.addEventListener(type, () => (this.noteSideMoved = true), {
+        capture: true,
+        passive: true,
+      })
+    );
     // A task ticked in the note changes its count
     this.viewerText?.addEventListener('change', (e) => {
       if (e.target.matches?.('input[type="checkbox"]')) setTimeout(() => this.renderNoteSide());
@@ -97,6 +110,9 @@ export class NoteSideFeature {
       item.className = `note-side-toc-item is-${heading.tagName.toLowerCase()}`;
       item.textContent = heading.textContent.trim();
       item.addEventListener('click', () => {
+        this.noteSideChosen = heading;
+        this.noteSideMoved = false;
+        this.markNoteSideHeading();
         heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       item.heading = heading;
@@ -159,7 +175,8 @@ export class NoteSideFeature {
     return section;
   }
 
-  // The heading at the top of what is on screen (the first one until the note is scrolled past it)
+  // The heading at the top of what is on screen (the first one until the note is scrolled past it),
+  // or the one chosen in the panel: one near the note's end cannot come up to the top
   markNoteSideHeading() {
     const items = [...(this.noteSide?.querySelectorAll('.note-side-toc-item') || [])];
     if (!items.length || !this.viewerScroll) return;
@@ -173,6 +190,7 @@ export class NoteSideFeature {
     if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) {
       current = items[items.length - 1];
     }
+    current = items.find((item) => item.heading === this.noteSideChosen) || current;
     items.forEach((item) => item.classList.toggle('active', item === current));
   }
 
