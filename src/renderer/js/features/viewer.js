@@ -686,6 +686,7 @@ export class ViewerFeature {
     viewer?.classList.toggle('has-glow', !!tone);
     if (tone) viewer?.style.setProperty('--glow-tone', tone);
     else viewer?.style.removeProperty('--glow-tone');
+    this.applyNoteAccent(note);
   }
 
   // Above the title: the note's folder (a small square in its color and its name) and when it was

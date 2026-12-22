@@ -92,6 +92,8 @@ export class SettingsFeature {
 
     if (this.folderGlowToggle) this.folderGlowToggle.checked = settings.folderGlow !== false;
     document.body.classList.toggle('no-folder-glow', settings.folderGlow === false);
+    if (this.noteAccentToggle) this.noteAccentToggle.checked = !!settings.noteAccent;
+    this.applyNoteAccent?.();
     // Drawn without the graphics card (the setting as it was when the app started): no blur
     // behind dialogs, which is slow to draw without it
     if (this.startedWithoutGpu === undefined) {
@@ -577,6 +579,12 @@ export class SettingsFeature {
     this.folderGlowToggle?.addEventListener('change', (e) => {
       this.setSetting('folderGlow', e.currentTarget.checked);
       document.body.classList.toggle('no-folder-glow', !e.currentTarget.checked);
+    });
+
+    // The accent inside a note: the note's own color or its folder's, or the app's
+    this.noteAccentToggle?.addEventListener('change', (e) => {
+      this.setSetting('noteAccent', e.currentTarget.checked);
+      this.applyNoteAccent();
     });
 
     // The compact note list: smaller rows and a folder tree with arrows and lines

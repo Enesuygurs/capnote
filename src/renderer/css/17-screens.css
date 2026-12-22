@@ -3730,7 +3730,8 @@ button.tag-chip:hover {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  /* The number's circle (chosen, today) stands clear of the notes under it */
+  gap: 7px;
   min-width: 0;
   min-height: 0;
   padding: 5px 6px;
@@ -4043,33 +4044,36 @@ button.tag-chip:hover {
   color: var(--tone);
 }
 
+/* What was written and done that day, as a sentence: each figure in the color it has in the month,
+   with a pen line under it */
 .cal-day-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.cal-day-fact {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--accent-color) 7%, transparent);
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-}
-
-.cal-day-fact i {
-  color: var(--accent-color);
-  font-size: 11px;
-}
-
-.cal-day-fact b {
+  margin: 0;
   color: var(--text-strong);
-  font-size: 18px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+}
+
+.cal-day-facts b {
+  --figure: var(--accent-color);
+  padding-bottom: 2px;
+  background: linear-gradient(
+      color-mix(in srgb, var(--figure) 45%, transparent),
+      color-mix(in srgb, var(--figure) 45%, transparent)
+    )
+    0 100% / 100% 2px no-repeat;
+  color: color-mix(in srgb, var(--figure) 82%, var(--text-strong));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cal-day-facts .is-words {
+  --figure: var(--tone-teal);
+}
+
+.cal-day-facts .is-routines {
+  --figure: var(--tone-green);
 }
 
 .cal-day-sections {

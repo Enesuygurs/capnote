@@ -222,6 +222,8 @@ Under the figures, the writing calendar: a heat map with a square per day of the
 
 **Moving the window**: besides the titlebar, by the empty parts of the sidebar's top and bottom, the note list's header and every page header (`-webkit-app-region: drag`, with what is clicked in them `no-drag`). A note being read and the space under the note list move it too, but not as drag areas (those take every mouse event: scrolling, clicks, double-clicks, right-clicks, dropping notes): there a press and a move of 4px start a move the main process follows with the cursor (`window-drag.js`), and a press without moving is an ordinary click. Not from links, tasks, buttons, images, code, tables or note and folder rows, and never in the editor.
 
+**The note's own accent** (a setting, off by default): inside the open note, read or edited, the accent is the note's color, or its folder's; a note with neither keeps the app's. `.has-note-accent` derives the accent's tints again from the `--accent-color` set on it.
+
 **Viewer header path**: the folders the note is in, each a tag in its color that opens the folder's page ("Notes", to the overview, for a note in no folder), then the note's own title, not a button.
 
 **Viewer header actions**: favorite, edit and delete as icon buttons, then a "⋯" button whose menu holds the others with their names (duplicate, history, export, archive; a file note has none, and then no "⋯"). The menu opens under the button, aligned to its right edge; a click there gives no item the focus, Enter or Space does.

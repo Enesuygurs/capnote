@@ -19,9 +19,10 @@ export const DEFAULT_SETTINGS = {
   followSystemTheme: false,
   accentColor: null,
   syncFolderAccent: false,
-  // The icons at the left of the notes in the note list are hidden
   // A note's light at its top in its folder's color (on by default)
   folderGlow: true,
+  // The accent inside a note is the note's own color, or its folder's
+  noteAccent: false,
   // A tighter note list: smaller rows, a folder tree with arrows and lines
   compactList: false,
   // A small picture of the whole note at the right of its text, to see and move through it

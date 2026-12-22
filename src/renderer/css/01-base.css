@@ -336,6 +336,24 @@ body {
   }
 }
 
+/* A note with its own accent (a setting): what the root derives from the accent, derived again from
+   the --accent-color set on the note */
+.has-note-accent {
+  --primary-color: var(--accent-color);
+  --pen: var(--accent-color);
+  --accent-tint: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--accent-color) 22%, transparent);
+  --accent-text: color-mix(in srgb, var(--accent-color) 86%, black);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent-color) 25%, transparent);
+  --swatch-ring: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--accent-color);
+  --link-color: color-mix(in srgb, var(--accent-color) 65%, black);
+}
+
+[data-theme='dark'] .has-note-accent {
+  --accent-text: color-mix(in srgb, var(--accent-color) 85%, white);
+  --link-color: color-mix(in srgb, var(--accent-color) 75%, white);
+}
+
 /* Tone classes: set the --tone an element (or its icon rules) colors with */
 .tone-rose {
   --tone: var(--tone-rose);

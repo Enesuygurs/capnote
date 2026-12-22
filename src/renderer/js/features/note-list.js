@@ -15,6 +15,8 @@ export class NoteListFeature {
       this.renderPendingAfterResize = true;
       return;
     }
+    // The open note may have another color or folder now
+    this.applyNoteAccent?.();
     // A folder's page on screen follows once the list is drawn
     queueMicrotask(() => this.refreshFolderPage?.());
 

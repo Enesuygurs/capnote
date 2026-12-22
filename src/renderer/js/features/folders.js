@@ -1045,6 +1045,7 @@ export class FoldersFeature {
     this.saveFolders();
     // Update only the folder header icon in the DOM to avoid re-rendering the entire notes list
     this.updateFolderColorInDOM(folderId, color);
+    this.applyNoteAccent();
     // The open note in this folder takes the new color at once (its folder tag and its top)
     const note = this.currentNote;
     if (note && note.folderId === folderId && this.isViewerOpen?.()) {

@@ -352,6 +352,20 @@ export const SETTINGS_DIALOG = /* HTML */ `
               </div>
               <div class="setting-item">
                 <div class="setting-info">
+                  <label data-i18n="settings.noteAccent"
+                    >Notlarda not rengini vurgu olarak kullan</label
+                  >
+                  <small data-i18n="settings.noteAccentDesc"
+                    >Vurguları not simgesinin, rengi yoksa klasörünün renginde gösterir.</small
+                  >
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="noteAccentToggle" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
                   <label data-i18n="settings.compactList">Kompakt liste</label>
                   <small data-i18n="settings.compactListDesc"
                     >Notları ve klasörleri daha sık, ağaç görünümünde listeler</small

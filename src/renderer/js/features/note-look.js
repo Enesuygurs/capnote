@@ -82,6 +82,17 @@ export class NoteLookFeature {
     return folder?.color ? this.safeColor(folder.color) : null;
   }
 
+  // With the setting on, the accent inside the open note (read or edited) is the note's tint; a
+  // note without one keeps the app's accent
+  applyNoteAccent(note = this.currentNote) {
+    const tone = this.settings?.noteAccent && note ? this.noteTone(note) : null;
+    [this.noteViewer, this.noteEditor, this.minimap?.map].forEach((page) => {
+      page?.classList.toggle('has-note-accent', !!tone);
+      if (tone) page?.style.setProperty('--accent-color', tone);
+      else page?.style.removeProperty('--accent-color');
+    });
+  }
+
   // An <i> showing the note's icon in its color (the dot and the text color without)
   paintNoteIcon(icon, note) {
     if (!icon) return icon;
