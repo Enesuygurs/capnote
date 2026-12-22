@@ -378,16 +378,24 @@ export class DashboardFeature {
         const waiting = state.current && !state.done;
         const later = state.next && inDay(state.next) && state.next > now;
         if (doneTimes.length || waiting || later) routinesPlanned += 1;
-        // One still waiting: right after now, with no time of its own (its turn may have begun
-        // before today)
-        if (waiting && !doneTimes.length)
-          items.push({
-            kind: 'routine',
-            at: new Date(now.getTime() + 1),
-            routine: r,
-            waiting: true,
-          });
-        else if (later) items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
+        // One still waiting: at its turn's time when the turn began today; one whose turn began
+        // before today, at its next turn when that is later today; otherwise right after now,
+        // with no time of its own
+        if (waiting && !doneTimes.length) {
+          if (inDay(state.current))
+            items.push({ kind: 'routine', at: state.current, routine: r, waiting: true });
+          else if (later)
+            items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
+          else
+            items.push({
+              kind: 'routine',
+              at: new Date(now.getTime() + 1),
+              routine: r,
+              waiting: true,
+              noTime: true,
+            });
+        } else if (later)
+          items.push({ kind: 'routine', at: state.next, routine: r, upcoming: true });
       });
 
     // Reminders of today, those gone by and those to come
@@ -434,7 +442,7 @@ export class DashboardFeature {
       row.classList.toggle('is-future', (future && !item.waiting) || !!item.upcoming);
       row.innerHTML =
         '<span class="flow-time"></span><span class="flow-dot"></span><div class="flow-body"><div class="flow-text"><div class="flow-line"><span class="flow-title"></span><span class="flow-tag"></span></div><div class="flow-meta"></div></div><span class="flow-side"></span></div>';
-      row.querySelector('.flow-time').textContent = item.waiting ? '' : time(item.at);
+      row.querySelector('.flow-time').textContent = item.noTime ? '' : time(item.at);
       const title = row.querySelector('.flow-title');
       const tag = row.querySelector('.flow-tag');
       const meta = row.querySelector('.flow-meta');
