@@ -443,12 +443,6 @@ export class CapnoteApp {
     this.weatherBtns = document.querySelectorAll('.weather-btn');
     // Password Modal
     this.passwordModal = document.getElementById('passwordModal');
-    this.passwordInput = document.getElementById('passwordInput');
-    this.passwordModalTitle = document.getElementById('passwordModalTitle');
-    this.passwordMessage = document.getElementById('passwordMessage');
-    this.confirmPasswordBtn = document.getElementById('confirmPasswordBtn');
-    this.cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
-    this.closePasswordModal = document.getElementById('closePasswordModal');
 
     // Note state tracking
     this.currentNoteContent = '';

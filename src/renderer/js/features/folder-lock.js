@@ -273,7 +273,13 @@ export class FolderLockFeature {
   // Take the lock off a folder (its password is asked)
   async removeFolderLock(folder) {
     if (!folder?.isLocked) return;
-    const password = await this.showPasswordModal(i18n.t('folderLock.passwordToRemove'));
+    const password = await this.showPasswordModal(i18n.t('folderLock.passwordToRemove'), {
+      kind: 'folder',
+      name: this.folderDisplayName(folder),
+      tone: folder.color,
+      hint: folder.lockHint,
+      check: (typed) => this.checkFolderPassword(folder, typed),
+    });
     if (password === null) return;
     if (!(await this.checkFolderPassword(folder, password))) {
       this.showNotification(i18n.t('messages.wrongPassword'), 'error');

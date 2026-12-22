@@ -9,7 +9,7 @@ import { withMainWindow, lockDownNavigation, prefersDarkTheme } from './window.j
 import { RENDERER_DIR, QUICK_NOTE_PRELOAD_FILE } from './paths.js';
 
 const ACCELERATOR = 'CommandOrControl+Alt+N';
-const SIZE = { width: 424, height: 540 };
+const SIZE = { width: 392, height: 500 };
 // Distance from the corner of the screen's work area (above the taskbar)
 const MARGIN = 16;
 // The longest title and text (as HTML) a quick note takes

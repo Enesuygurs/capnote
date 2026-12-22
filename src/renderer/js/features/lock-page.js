@@ -1,4 +1,4 @@
-// The page of a locked note or folder, and the window that sets a password. The password is written
+// The page of a locked note or folder, and the windows that ask and set a password. The password is written
 // on an empty line in the middle of the page: only a caret and a dot for each character show. The
 // right one turns the dots into the first words of the note (of a folder: into its notes' marks in
 // the list); a wrong one is struck out with a red pen, and the hint left with the password shows.
@@ -111,7 +111,7 @@ export class LockPageFeature {
   // The form of a lock page. unlock(password) answers whether it opened; then the dots go to the
   // places marks(count) gives, and the page's blocks come after them.
   wireLockPage(root, unlock, { hint = '', marks, page } = {}) {
-    const form = root.querySelector('.locked-note-form');
+    const form = root.querySelector('.locked-note-form, .ask-form');
     if (!form) return;
     const line = new PasswordLine(form.querySelector('.pw-line'));
     const go = form.querySelector('.pw-go');
@@ -179,7 +179,7 @@ export class LockPageFeature {
       const opened = await unlock(line.value);
       form.classList.remove('is-busy');
       if (opened) {
-        this.landDots(from, tone, marks?.(from.length) || [], page);
+        if (marks) this.landDots(from, tone, marks(from.length), page);
         return;
       }
       if (!form.isConnected) return;
@@ -276,8 +276,83 @@ export class LockPageFeature {
     });
   }
 
+  // ============ The window that asks a password ============
+  setupPasswordWindow() {
+    document
+      .getElementById('closePasswordModal')
+      .addEventListener('click', () => this.hidePasswordModal());
+    this.passwordModal.cancel = () => this.hidePasswordModal();
+    // Closed in any way without a password: the answer is none
+    new MutationObserver(() => {
+      if (this.passwordModal.classList.contains('hidden')) this.answerPassword(null);
+    }).observe(this.passwordModal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Ask the password of a note or a folder: it, or null when closed. With check(password) a wrong
+  // one is struck out as on the page, with the hint, and the window stays.
+  showPasswordModal(title, { kind = 'note', name = '', tone = '', hint = '', check } = {}) {
+    this.answerPassword(null);
+    const t = (key) => this.escapeHtml(i18n.t(key));
+    const form = this.passwordModal.querySelector('form').cloneNode();
+    form.className = 'ask-form';
+    form.dataset.kind = kind;
+    form.innerHTML = `
+      <p class="lock-name"><span></span></p>
+      <h3 id="passwordModalTitle"></h3>
+      ${lineHtml(t('lockPage.password'), t('lockPage.write'))}
+      <div class="lock-foot">
+        <div>
+          <p class="pw-say" aria-live="polite"></p>
+          <p class="pw-hint"></p>
+        </div>
+        <button type="submit" class="pw-go" title="${t('buttons.confirm')}">
+          <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>`;
+    form.querySelector('.lock-name').hidden = !name;
+    form.querySelector('.lock-name span').textContent = name;
+    form.querySelector('h3').textContent = title;
+    this.passwordModal.querySelector('form').replaceWith(form);
+    this.passwordModal.style.setProperty('--lock-tone', tone || 'var(--accent-color)');
+    this.passwordInput = form.querySelector('.locked-note-input');
+    this.showModal(this.passwordModal);
+    const answer = new Promise((resolve) => (this.passwordModalResolve = resolve));
+    this.wireLockPage(
+      this.passwordModal,
+      async (password) => {
+        if (check && !(await check(password))) return false;
+        // Closed while it was checked
+        if (!form.isConnected || this.passwordModal.classList.contains('hidden')) return true;
+        this.answerPassword(password);
+        this.hideModal(this.passwordModal);
+        return true;
+      },
+      { hint }
+    );
+    this.passwordInput.focus();
+    return answer;
+  }
+
+  answerPassword(answer) {
+    const resolve = this.passwordModalResolve;
+    this.passwordModalResolve = null;
+    resolve?.(answer);
+    // Not kept in the field
+    if (this.passwordInput) this.passwordInput.value = '';
+  }
+
+  hidePasswordModal() {
+    this.answerPassword(null);
+    this.hideModal(this.passwordModal);
+  }
+
+  handlePasswordConfirm() {
+    this.passwordModal.querySelector('form').requestSubmit();
+  }
+
   // ============ The window that sets a password ============
   setupLockWindow() {
+    this.setupPasswordWindow();
     this.lockModal = document.getElementById('lockModal');
     if (!this.lockModal) return;
     const t = (key) => this.escapeHtml(i18n.t(key));

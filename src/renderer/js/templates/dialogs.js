@@ -334,38 +334,11 @@ export const APP_DIALOGS = /* HTML */ `
   </div>
 
   <!-- Password Modal -->
+  <!-- The password of a locked note or folder (lock-page.js fills the form when it opens) -->
   <div id="passwordModal" class="modal hidden">
-    <div class="modal-content modal-sm">
-      <div class="modal-header">
-        <div class="modal-title">
-          <h3 id="passwordModalTitle" data-i18n="modals.enterPassword">Şifre Girin</h3>
-        </div>
-        <button class="modal-close" id="closePasswordModal">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="modal-body">
-        <p id="passwordMessage" class="modal-text form-message"></p>
-        <div class="form-group">
-          <label for="passwordInput" data-i18n="modals.password">Şifre:</label>
-          <input
-            type="password"
-            id="passwordInput"
-            class="form-input"
-            data-i18n-placeholder="placeholders.password"
-            placeholder="Şifre girin..."
-            autocomplete="off"
-          />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="cancelPasswordBtn" class="btn btn-secondary" data-i18n="buttons.cancel">
-          İptal
-        </button>
-        <button id="confirmPasswordBtn" class="btn btn-primary" data-i18n="buttons.confirm">
-          Onayla
-        </button>
-      </div>
+    <div class="modal-content lock-box" role="dialog" aria-labelledby="passwordModalTitle">
+      <button class="modal-close" id="closePasswordModal"><i class="fas fa-times"></i></button>
+      <form class="ask-form" autocomplete="off"></form>
     </div>
   </div>
 

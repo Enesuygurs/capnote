@@ -81,7 +81,6 @@
     "searchNotes": "Notlarda ara...",
     "addTag": "Etiket ekle...",
     "folderName": "Klasör adını girin...",
-    "password": "Şifre girin...",
     "markdown": "Markdown girin..."
   },
   "stats": {
@@ -200,8 +199,6 @@
     "folderName": "Klasör Adı",
     "confirmAction": "İşlemi Onayla",
     "confirmMessage": "Bu işlemi gerçekleştirmek istediğinizden emin misiniz?",
-    "enterPassword": "Şifre Girin",
-    "password": "Şifre:",
     "changeFolderColor": "Klasör Rengini Değiştir",
     "renameFolder": "Yeniden Adlandır",
     "deleteFolder": "Klasörü Sil",
@@ -440,7 +437,6 @@
     "minimizeToTrayError": "Tepsi ayarı yapılamadı",
     "appReset": "Uygulama sıfırlandı",
     "resetError": "İçerik silinirken hata oluştu",
-    "enterPassword": "Lütfen bir şifre girin",
     "notesSaveError": "Notlar kaydedilemedi!",
     "foldersSaveError": "Klasörler kaydedilemedi!",
     "remindersSaveError": "Hatırlatmalar kaydedilemedi!",

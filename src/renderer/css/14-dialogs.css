@@ -147,11 +147,6 @@
   color: var(--text-muted);
 }
 
-/* Password dialog: the optional message above the field */
-.form-message:empty {
-  display: none;
-}
-
 /* ============ Command palette (Ctrl+K) ============
    A field over the dimmed page with the notes, pages and commands it finds below, in sections;
    the row in use is tinted with the accent; the keys at the bottom */

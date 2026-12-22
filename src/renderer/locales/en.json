@@ -81,7 +81,6 @@
     "searchNotes": "Search notes...",
     "addTag": "Add tag...",
     "folderName": "Enter folder name...",
-    "password": "Enter password...",
     "markdown": "Enter markdown..."
   },
   "stats": {
@@ -200,8 +199,6 @@
     "folderName": "Folder Name",
     "confirmAction": "Confirm Action",
     "confirmMessage": "Are you sure you want to perform this action?",
-    "enterPassword": "Enter Password",
-    "password": "Password:",
     "changeFolderColor": "Change Folder Color",
     "renameFolder": "Rename",
     "deleteFolder": "Delete Folder",
@@ -440,7 +437,6 @@
     "minimizeToTrayError": "Failed to set tray option",
     "appReset": "Application reset",
     "resetError": "Error occurred while deleting content",
-    "enterPassword": "Please enter a password",
     "notesSaveError": "Failed to save notes!",
     "foldersSaveError": "Failed to save folders!",
     "remindersSaveError": "Failed to save reminders!",

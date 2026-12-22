@@ -91,16 +91,6 @@ export class UiFeature {
       });
     });
 
-    // Password modal events
-    this.confirmPasswordBtn.addEventListener('click', () => this.handlePasswordConfirm());
-    this.cancelPasswordBtn.addEventListener('click', () => this.hidePasswordModal());
-    this.closePasswordModal.addEventListener('click', () => this.hidePasswordModal());
-    this.passwordInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        this.handlePasswordConfirm();
-      }
-    });
-
     // Notifications will auto-hide after a few seconds
   }
 
@@ -351,7 +341,6 @@ export class UiFeature {
         if (openModal) {
           // A dialog built on the fly (import options) knows how to cancel itself
           if (openModal.cancel) openModal.cancel();
-          else if (openModal === this.passwordModal) this.hidePasswordModal();
           else this.hideAllModals();
           return;
         }

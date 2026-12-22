@@ -1,4 +1,4 @@
-// Locked notes: encryption, unlocking and the password dialog (their page is in lock-page.js)
+// Locked notes: encryption, unlocking (their page and the password windows are in lock-page.js)
 
 import { i18n } from '../i18n.js';
 import { encrypt, decrypt, needsUpgrade } from '../note-crypto.js';
@@ -81,10 +81,18 @@ export class LockFeature {
     }
   }
 
+  // What the password window shows of a note
+  lockedNoteToAsk(note) {
+    return { name: this.displayTitle(note), tone: this.noteTone(note), hint: note.lockHint };
+  }
+
   // For a locked note that is not open: ask its password. True when it is right (or not needed).
   async confirmLockedNotePassword(note) {
     if (!this.isNoteLockedForView(note)) return true;
-    const password = await this.showPasswordModal(i18n.t('messages.passwordToDelete'));
+    const password = await this.showPasswordModal(i18n.t('messages.passwordToDelete'), {
+      ...this.lockedNoteToAsk(note),
+      check: async (typed) => (await this.decryptNote(note, typed)) !== null,
+    });
     if (password === null) return false;
     if ((await this.decryptNote(note, password)) !== null) return true;
     this.showNotification(i18n.t('messages.wrongPassword'), 'error');
@@ -198,9 +206,13 @@ export class LockFeature {
 
     if (note.isLocked) {
       // Unlock note - ask for password
-      const password = await this.showPasswordModal(i18n.t('messages.enterPasswordToOpen'));
+      let plain = null;
+      const password = await this.showPasswordModal(i18n.t('messages.enterPasswordToOpen'), {
+        ...this.lockedNoteToAsk(note),
+        check: async (typed) => (plain = await this.decryptNote(note, typed)) !== null,
+      });
       if (password === null) return;
-      const plain = await this.decryptNote(note, password);
+      plain ??= await this.decryptNote(note, password);
       if (plain === null) {
         this.showNotification(i18n.t('messages.wrongPassword'), 'error');
         return;
@@ -260,45 +272,5 @@ export class LockFeature {
       this.updateNotesList();
     }
     if (this.currentFilter === 'favorites') this.updateNotesList();
-  }
-
-  showPasswordModal(title, message = '') {
-    this.passwordModalTitle.textContent = title;
-    // No message: it is hidden, and the field below it takes no room above it
-    this.passwordMessage.textContent = message;
-    this.passwordMessage.hidden = !message;
-    this.passwordInput.value = '';
-    this.passwordModal.classList.remove('hidden');
-
-    // Focus input after a short delay to ensure modal is visible
-    setTimeout(() => {
-      this.passwordInput.focus();
-    }, 100);
-
-    return new Promise((resolve) => {
-      this.passwordModalResolve = resolve;
-    });
-  }
-
-  hidePasswordModal() {
-    this.passwordModal.classList.add('hidden');
-    if (this.passwordModalResolve) {
-      this.passwordModalResolve(null);
-      this.passwordModalResolve = null;
-    }
-  }
-
-  handlePasswordConfirm() {
-    const password = this.passwordInput.value;
-    if (password === '') {
-      this.showNotification(i18n.t('messages.enterPassword'), 'warning');
-      return;
-    }
-
-    if (this.passwordModalResolve) {
-      this.passwordModalResolve(password);
-      this.passwordModalResolve = null;
-    }
-    this.passwordModal.classList.add('hidden');
   }
 }

@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 14px 24px 22px;
+  padding: 12px 22px 18px;
   overflow: hidden;
   background: var(--surface);
   transition: --tone 0.5s ease;
@@ -93,14 +93,14 @@
 
 /* As high as what is written, up to two rows */
 .qn-title {
-  max-height: 60px;
+  max-height: 56px;
   overflow: hidden;
   field-sizing: content;
   color: var(--text-strong);
   font-family: inherit;
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 700;
-  line-height: 30px;
+  line-height: 28px;
   letter-spacing: -0.022em;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -135,14 +135,15 @@
 .qn-text {
   flex: 1;
   min-height: 56px;
-  margin: 8px -24px 0;
-  padding: 0 24px;
+  margin: 6px -22px 0;
+  padding: 0 22px;
   overflow: hidden auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--tone) 40%, transparent) transparent;
 }
 
-.qn-text .rich-editor {
+.qn-text #noteContentEditable {
+  font-size: 14.5px;
   padding-bottom: 8px;
   overflow-wrap: anywhere;
 }
@@ -192,7 +193,7 @@
   margin: 0 -8px;
   padding: 10px 8px 0;
   color: var(--text-strong);
-  font: 600 26px/41px var(--font-hand);
+  font: 600 24px/41px var(--font-hand);
 }
 
 .qn-sentence:empty {
@@ -330,8 +331,8 @@
   display: flex;
   flex: none;
   align-items: center;
-  height: 60px;
-  margin-top: 8px;
+  height: 52px;
+  margin-top: 6px;
 }
 
 .qn-folder {
@@ -339,7 +340,7 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  max-width: 226px;
+  max-width: 206px;
   outline: none;
   color: var(--text-strong);
   cursor: pointer;
@@ -355,7 +356,7 @@
   display: block;
   padding: 0 9px 0 1px;
   overflow: hidden;
-  font: 700 40px/50px var(--font-hand);
+  font: 700 34px/43px var(--font-hand);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -406,13 +407,13 @@
 /* The folders, by hand too, each with its color; the one chosen is underlined */
 .qn-pick {
   position: fixed;
-  bottom: 88px;
-  left: 14px;
+  bottom: 74px;
+  left: 12px;
   z-index: var(--z-popover);
   gap: 0;
-  width: 250px;
-  max-height: 330px;
-  padding: 8px;
+  width: 212px;
+  max-height: 300px;
+  padding: 6px;
   overflow: hidden auto;
   scrollbar-width: thin;
 }
@@ -422,9 +423,9 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 13px;
-  height: 42px;
-  padding: 0 10px;
+  gap: 10px;
+  height: 34px;
+  padding: 0 9px;
   border-radius: var(--radius-md);
   outline: none;
   color: var(--text-strong);
@@ -442,9 +443,9 @@
 
 .qn-pick i {
   flex: none;
-  width: 18px;
+  width: 16px;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -457,7 +458,7 @@
   display: block;
   padding: 0 6px 0 1px;
   overflow: hidden;
-  font: 700 25px/32px var(--font-hand);
+  font: 700 21px/27px var(--font-hand);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -523,13 +524,13 @@
 .qn-send {
   flex: none;
   margin-left: auto;
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
   border: none;
   border-radius: 50%;
   background: var(--tone);
   color: #fff;
-  font-size: 20px;
+  font-size: 18px;
   cursor: pointer;
   transition:
     opacity 0.2s,

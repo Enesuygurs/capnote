@@ -261,7 +261,7 @@
 }
 
 /* While it is checked */
-.locked-note-form.is-busy .pw-dots {
+.is-busy .pw-dots {
   animation: pw-wait 0.7s ease-in-out infinite alternate;
 }
 
@@ -343,7 +343,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ============ The window that sets a password ============ */
+/* ============ The windows that ask and set a password ============ */
 .lock-box {
   width: 460px;
   background:
@@ -478,6 +478,42 @@
   color: var(--text-secondary);
   font-size: 12.5px;
   line-height: 19px;
+}
+
+/* The one that asks: one line, and what the page says beside the button. The hint has its room from
+   the start, so nothing moves when it shows. */
+.lock-box:has(.ask-form) {
+  width: 420px;
+}
+
+.ask-form h3 {
+  margin-bottom: 18px;
+  font-size: 23px;
+  letter-spacing: -0.5px;
+  line-height: 30px;
+  text-wrap: balance;
+}
+
+.ask-form .lock-foot {
+  align-items: flex-start;
+  margin-top: 10px;
+}
+
+.ask-form .lock-foot > div {
+  min-width: 0;
+  min-height: 62px;
+}
+
+.ask-form .pw-say {
+  padding-top: 4px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.ask-form .pw-hint {
+  padding-top: 4px;
+  color: var(--text-strong);
+  font: 700 25px/32px var(--font-hand);
 }
 
 @media (prefers-reduced-motion: reduce) {

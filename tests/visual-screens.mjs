@@ -254,7 +254,7 @@ export async function run() {
     a.showConfirm('Delete this note?', () => {});
     await shot(theme + '-13-confirm');
     await closeAll();
-    a.showPasswordModal('Password', 'Enter it');
+    a.showPasswordModal('Password');
     await shot(theme + '-14-password');
     a.hidePasswordModal();
     a.showFolderModal();
