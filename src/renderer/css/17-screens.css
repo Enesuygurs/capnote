@@ -178,15 +178,15 @@
 
 /* The group's icon in a small square; a note in a folder tints it with the folder's color */
 .task-group-title > i:first-child {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
   /* Its middle over the middle of the tasks' boxes (15px) under it */
-  margin-left: calc((15px - 28px) / 2);
+  margin-left: calc((15px - 22px) / 2);
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 10px;
   color: var(--group-tone, var(--text-muted));
   background: color-mix(in srgb, var(--group-tone, var(--text-muted)) 15%, transparent);
 }
