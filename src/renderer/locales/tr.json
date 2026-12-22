@@ -582,8 +582,6 @@
     "agendaNoTasks": "Açık görev bulunmuyor",
     "agendaNoRoutines": "Bugün için rutin bulunmuyor",
     "agendaLoose": "Notsuz görev",
-    "lastYear": "Son bir yıl",
-    "lastYearFacts": "{days} günde yazıldı · Süren seri {current} gün · En uzun seri {longest} gün",
     "title": "Genel bakış",
     "notes": "Not",
     "activeDays": "Yazılan gün",
@@ -615,7 +613,9 @@
     "flowInHours": "{count} sa sonra",
     "flowFootWords": "{count} kelime yazıldı",
     "flowFootRoutines": "Rutinler {done}/{count}",
-    "flowFootReminders": "{count} hatırlatma"
+    "flowFootReminders": "{count} hatırlatma",
+    "writingCalendar": "Yazma takvimi",
+    "lastTwelveMonths": "Son 12 ay"
   },
   "noteTemplates": {
     "choose": "Şablondan yeni not",

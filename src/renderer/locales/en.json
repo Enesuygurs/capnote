@@ -582,8 +582,6 @@
     "agendaNoTasks": "No open tasks",
     "agendaNoRoutines": "No routines today",
     "agendaLoose": "Task without a note",
-    "lastYear": "The last year",
-    "lastYearFacts": "Written on {days} days · Current streak {current} days · Longest streak {longest} days",
     "title": "Overview",
     "notes": "Notes",
     "activeDays": "Days written",
@@ -615,7 +613,9 @@
     "flowInHours": "in {count} h",
     "flowFootWords": "{count} words written",
     "flowFootRoutines": "Routines {done}/{count}",
-    "flowFootReminders": "{count} reminders"
+    "flowFootReminders": "{count} reminders",
+    "writingCalendar": "Writing calendar",
+    "lastTwelveMonths": "Last 12 months"
   },
   "noteTemplates": {
     "choose": "New note from a template",
