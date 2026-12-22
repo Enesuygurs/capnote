@@ -221,9 +221,10 @@ export class DashboardFeature {
       row.innerHTML = '<input type="checkbox"><span></span><small class="agenda-source"></small>';
       row.querySelector('span').textContent = task.text;
       const source = row.querySelector('.agenda-source');
-      const folder = note?.folderId ? this.folderById?.(note.folderId) : null;
-      if (folder) source.style.setProperty('--source-tone', this.safeColor(folder.color));
-      source.classList.toggle('has-folder', !!folder);
+      // The note's own color, else its folder's
+      const tone = note ? this.noteTone(note) : null;
+      if (tone) source.style.setProperty('--source-tone', tone);
+      source.classList.toggle('has-folder', !!tone);
       source.textContent = note ? this.displayTitle(note) : i18n.t('dashboard.agendaLoose');
       const box = row.querySelector('input');
       box.addEventListener('change', async () => {
@@ -450,9 +451,10 @@ export class DashboardFeature {
       if (item.kind === 'write') {
         title.textContent = this.displayTitle(item.note);
         const folder = item.note.folderId ? this.folderById?.(item.note.folderId) : null;
+        // A note is in its own color, else its folder's: its card, its dot and its words added
+        const tone = this.noteTone(item.note);
+        if (tone) row.style.setProperty('--flow-write', tone);
         if (folder) {
-          // A note in a folder is in its folder's color: its card, its dot and its words added
-          row.style.setProperty('--flow-write', this.safeColor(folder.color));
           const place = document.createElement('span');
           place.className = 'flow-folder';
           place.style.setProperty('--folder-tone', this.safeColor(folder.color));

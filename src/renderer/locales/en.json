@@ -986,5 +986,14 @@
     "inDays": "in {count} days",
     "versions": "Recent edits",
     "allVersions": "See full history"
+  },
+  "noteLook": {
+    "menu": "Icon and color",
+    "title": "Note icon and color",
+    "color": "Color",
+    "icon": "Icon",
+    "reset": "Reset",
+    "noColor": "No color",
+    "customColor": "Another color"
   }
 }

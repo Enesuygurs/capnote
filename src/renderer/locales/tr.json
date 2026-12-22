@@ -986,5 +986,14 @@
     "inDays": "{count} gün sonra",
     "versions": "Son düzenlemeler",
     "allVersions": "Tüm geçmişi gör"
+  },
+  "noteLook": {
+    "menu": "Simge ve renk",
+    "title": "Not simgesi ve rengi",
+    "color": "Renk",
+    "icon": "Simge",
+    "reset": "Varsayılana dön",
+    "noColor": "Renksiz",
+    "customColor": "Başka bir renk"
   }
 }

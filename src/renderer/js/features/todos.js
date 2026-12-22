@@ -112,6 +112,8 @@ export class TodosFeature {
       section.classList.toggle('is-folded', folded);
       section.innerHTML = `<div class="task-group-title"><i class="fas fa-file-lines"></i><button type="button" class="task-group-name"></button><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
       const head = section.querySelector('.task-group-title');
+      // The note's own icon (its color is the group's tone, below)
+      head.querySelector(':scope > i').className = this.noteIconClass(note);
       const toggle = section.querySelector('.task-group-toggle');
       const label = () => {
         const text = i18n.t(
@@ -134,11 +136,12 @@ export class TodosFeature {
         this.setTaskGroupFolded(note.id, now);
         label();
       });
-      // A note in a folder: its icon and count in the folder's color, the folder's name beside it
+      // Its icon and count in the note's own color, else its folder's; the folder's name beside it
       const folder = note.folderId ? this.folderById?.(note.folderId) : null;
+      const tone = this.noteTone(note);
+      if (tone) section.style.setProperty('--group-tone', tone);
       if (folder) {
         section.classList.add('has-folder');
-        section.style.setProperty('--group-tone', this.safeColor(folder.color));
         const place = document.createElement('span');
         place.className = 'task-group-folder';
         place.textContent = this.folderDisplayName?.(folder) || folder.name;

@@ -2509,3 +2509,158 @@ button.note-side-more:hover {
   background: var(--accent-color);
   box-shadow: none;
 }
+
+/* The note's own icon in the bar, before its title */
+.viewer-crumb-icon {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ============ A note's icon and color ============
+   How the note will look at the top, then a row of colors and a grid of icons; the chosen ones
+   ringed, the icons drawn in the chosen color */
+.note-look .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-look-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.note-look-badge {
+  --look: var(--text-secondary);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--look) 16%, transparent);
+  color: var(--look);
+  font-size: 17px;
+}
+
+.note-look-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.note-look-label {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.note-look-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.note-look-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch, transparent);
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.note-look-swatch:hover {
+  transform: scale(1.1);
+}
+
+.note-look-swatch.active {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--swatch, var(--text-muted));
+}
+
+/* No color: an empty ring crossed through */
+.note-look-swatch.is-none {
+  border: 1.5px dashed var(--text-muted);
+}
+
+.note-look-swatch.is-none::after {
+  content: '';
+  width: 2px;
+  height: 18px;
+  border-radius: 1px;
+  background: var(--text-muted);
+  transform: rotate(45deg);
+}
+
+/* Any other color: a dropper on a rainbow ring, the color itself once chosen */
+.note-look-swatch.is-custom {
+  background: var(--swatch, conic-gradient(#ef4444, #f59e0b, #22c55e, #0ea5e9, #a855f7, #ef4444));
+  color: #fff;
+  font-size: 10px;
+  overflow: hidden;
+}
+
+.note-look-swatch.is-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.note-look-icons {
+  --look: var(--accent-color);
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+}
+
+.note-look-icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.note-look-icon:hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
+}
+
+.note-look-icon.active {
+  background: color-mix(in srgb, var(--look) 16%, transparent);
+  color: var(--look);
+}
+
+.note-look .modal-footer {
+  display: flex;
+  align-items: center;
+}
+
+.note-look-gap {
+  flex: 1;
+}

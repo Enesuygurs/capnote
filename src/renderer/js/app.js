@@ -63,6 +63,7 @@ import { TraySyncFeature } from './features/tray-sync.js';
 import { FindReplaceFeature } from './features/find-replace.js';
 import { NoteMinimapFeature } from './features/note-minimap.js';
 import { NoteSideFeature } from './features/note-side.js';
+import { NoteLookFeature } from './features/note-look.js';
 import { i18n } from './i18n.js';
 
 export class CapnoteApp {
@@ -128,6 +129,7 @@ export class CapnoteApp {
     // The note map (a setting)
     this.setupNoteMinimap();
     this.setupNoteSide();
+    this.setupNoteLook();
     this.setupSettingsEventListeners();
     // The settings' drop-down lists in the app's own look
     this.enhanceSelects(this.settingsModal);
@@ -892,4 +894,5 @@ applyFeatures(CapnoteApp, [
   FindReplaceFeature,
   NoteMinimapFeature,
   NoteSideFeature,
+  NoteLookFeature,
 ]);

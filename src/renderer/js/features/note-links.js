@@ -221,7 +221,8 @@ export class NoteLinksFeature {
       item.type = 'button';
       item.className = 'menu-item';
       item.classList.toggle('active', index === 0);
-      item.innerHTML = `<i class="fas fa-file-lines"></i><span></span>`;
+      item.innerHTML = `<i></i><span></span>`;
+      this.paintNoteIcon(item.querySelector('i'), note);
       item.querySelector('span').textContent = this.displayTitle(note);
       // Keep the caret in the note while choosing
       item.addEventListener('mousedown', (e) => e.preventDefault());
@@ -343,6 +344,13 @@ export class NoteLinksFeature {
       link.classList.toggle('is-broken', !note);
       link.title = note ? '' : i18n.t('noteLinks.missing');
       if (note) link.textContent = this.displayTitle(note);
+      // The linked note's own icon and color on the link
+      const glyph = note?.icon ? this.noteIconGlyph(note.icon) : null;
+      if (glyph) link.style.setProperty('--note-link-glyph', glyph);
+      else link.style.removeProperty('--note-link-glyph');
+      const color = this.noteColor(note);
+      if (color) link.style.setProperty('--note-link-color', color);
+      else link.style.removeProperty('--note-link-color');
     });
   }
 
