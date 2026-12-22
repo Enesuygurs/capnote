@@ -964,15 +964,6 @@
   font-size: 13px;
 }
 
-.viewer-reminder {
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
-
-.viewer-reminder > i {
-  color: inherit;
-}
-
 .viewer-prop:empty {
   display: none;
 }
