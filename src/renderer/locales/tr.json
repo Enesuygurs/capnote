@@ -594,7 +594,9 @@
     "lineMostWith": "Bu etiketi en çok {when} ayında, en sık {tag} etiketiyle birlikte kullandınız.",
     "lineLast": "Bu etiketi en son {when} ayında kullandınız.",
     "lineLastWith": "Bu etiketi en son {when} ayında, en sık {tag} etiketiyle birlikte kullandınız.",
-    "lineNone": "Bu notlara etiket ekleyerek\nonları daha kolay bulabilirsiniz."
+    "lineNone": "Bu notlara etiket ekleyerek\nonları daha kolay bulabilirsiniz.",
+    "moreNotes": "{count} not daha",
+    "back": "Tüm etiketlere dön"
   },
   "dashboard": {
     "agendaTitle": "Bugün",

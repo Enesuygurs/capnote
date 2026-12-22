@@ -954,7 +954,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 14px 30px;
+  gap: 18px 30px;
   padding: var(--space-5) var(--space-4) var(--space-4);
 }
 
@@ -977,41 +977,35 @@
 }
 
 .tag-card-name {
-  --ink: 26%;
+  --ink: 20%;
   min-width: 0;
-  padding: 0 0.25em;
-  border-radius: 3px;
+  padding: 0.04em 0.42em 0.08em;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  background: linear-gradient(
-      100deg,
-      transparent 0,
-      color-mix(in srgb, var(--tone) calc(var(--ink) + 8%), transparent) 5px,
-      color-mix(in srgb, var(--tone) var(--ink), transparent) calc(100% - 7px),
-      transparent 100%
-    )
-    0 75% / 100% 62% no-repeat;
+  border-radius: 14px 9px 16px 10px / 11px 15px 9px 14px;
+  background: color-mix(in srgb, var(--tone) var(--ink), transparent);
+  transition: background var(--transition-fast);
 }
 
 .tag-card:hover .tag-card-name {
-  --ink: 42%;
+  --ink: 32%;
 }
 
 .tag-card-count {
   color: color-mix(in srgb, var(--tone) 85%, var(--text-strong));
-  font-size: max(0.55em, 14px);
+  font-size: max(0.55em, 18px);
 }
 
 /* The chosen one is circled with a pen */
 .tag-card.active .tag-card-name {
-  --ink: 42%;
+  --ink: 32%;
 }
 
 .tag-card.active::after {
   content: '';
   position: absolute;
-  inset: -6px -14px;
+  inset: -10px -18px;
   background: var(--tone);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M66 3.500C36 -.5 3 6 2.500 20.500 2 34 30 38.500 55 37.500 82 36.500 98.500 30 97.500 18.500 96.500 8 72 2.500 42 5'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
@@ -1026,6 +1020,85 @@
   background: none;
   text-decoration: underline dashed 1.5px var(--text-muted);
   text-underline-offset: 3px;
+}
+
+/* No tag chosen: a card for each, two side by side */
+.tag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(270px, 50% - var(--space-3)), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.tag-grid-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.tag-grid-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tag-grid-head h3 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-strong);
+  font: 700 28px / 34px var(--font-hand);
+}
+
+/* Gone over with the highlighter, as in the cloud above */
+.tag-grid-head h3 span {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 12px 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  border-radius: 14px 9px 16px 10px / 11px 15px 9px 14px;
+  background: color-mix(in srgb, var(--tone) 20%, transparent);
+}
+
+.tag-grid-head .tag-hint {
+  flex-shrink: 0;
+}
+
+.tag-grid-head > i {
+  margin-left: auto;
+  font-size: 11px;
+  transition: transform var(--transition-fast);
+}
+
+.tag-grid-head:hover > i {
+  color: var(--tone);
+  transform: translateX(3px);
+}
+
+.tag-grid-more {
+  margin-top: auto;
+  padding: var(--space-2);
+  border-top: 1px solid var(--divider);
+  color: color-mix(in srgb, var(--tone) 85%, var(--text-strong));
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tag-grid-more:hover {
+  background: var(--tint-hover);
 }
 
 .tag-detail {
@@ -1045,6 +1118,11 @@
   align-items: center;
   gap: 14px;
   padding: 0 var(--space-2) 14px;
+}
+
+.tag-back {
+  flex-shrink: 0;
+  margin: 0 -6px 0 -4px;
 }
 
 /* The tag's name, underlined with a pen */
@@ -1077,7 +1155,7 @@
   white-space: nowrap;
 }
 
-.tag-notes-head button {
+.tag-notes-head .btn-tinted {
   margin-left: auto;
   flex-shrink: 0;
 }

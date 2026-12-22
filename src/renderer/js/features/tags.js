@@ -6,10 +6,12 @@ import { fillHandLine } from './dashboard.js';
 
 const TONES = ['amber', 'blue', 'green', 'rose', 'violet', 'teal'];
 // The size of a tag's name on the page: of one used once, and of the most used
-const SIZE_MIN = 20;
-const SIZE_MAX = 40;
+const SIZE_MIN = 27;
+const SIZE_MAX = 44;
 // The key of the tag for the notes without one (no real tag is made of spaces)
 const NO_TAG = ' ';
+// The notes a tag's card lists
+const CARD_NOTES = 4;
 // The dots a month shows at most, and at least room for
 const DOTS_MAX = 8;
 const DOTS_MIN = 4;
@@ -73,8 +75,10 @@ export class TagsFeature {
     const cloud = this.tagsCloud;
     const box = cloud.closest('.tag-all');
     box.classList.toggle('is-empty', !tags.length);
-    this.tagNotesSection.classList.toggle('hidden', !tags.length);
+    const grid = document.getElementById('tagGrid');
     if (!tags.length) {
+      grid.classList.add('hidden');
+      this.tagNotesSection.classList.add('hidden');
       cloud.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-tags"></i><p>${i18n.t('tags.empty')}</p></div>`;
       return;
     }
@@ -97,14 +101,19 @@ export class TagsFeature {
         tone: 'slate',
         notes: loose,
       });
-    // The one told below: the list's filter, else the most used
+    // The one told below (the list's filter); with none chosen, a card for each
     const chosen =
       (this.tagPageLoose && all.find((t) => t.key === NO_TAG)) ||
-      all.find((t) => t.key === this.currentTag) ||
-      all[0];
+      all.find((t) => t.key === this.currentTag);
+    grid.classList.toggle('hidden', !!chosen);
+    this.tagNotesSection.classList.toggle('hidden', !chosen);
+    this.drawTagCloud(all, chosen);
+    if (!chosen) {
+      grid.replaceChildren(...all.map((tag) => this.tagGridCard(tag)));
+      return;
+    }
     if (this.tagPageShown !== chosen.key) this.tagPageAlso = null;
     this.tagPageShown = chosen.key;
-    this.drawTagCloud(all, chosen);
     this.renderTagNotes(chosen, all);
     this.renderTagSide(chosen, all);
   }
@@ -137,12 +146,38 @@ export class TagsFeature {
     );
   }
 
+  // Null for none: every tag again
   chooseTag(tag) {
-    this.tagPageLoose = tag.key === NO_TAG;
     // The notes without a tag have no filter of the list
-    const clear = this.tagPageLoose || tag.key === this.currentTag;
+    const loose = tag?.key === NO_TAG;
+    const clear = !tag || loose || tag.key === this.currentTag;
+    this.tagPageLoose = loose && !this.tagPageLoose;
     if (clear && !this.currentTag) this.renderTagsScreen();
     else this.setTagFilter(clear ? null : tag.name);
+  }
+
+  // A tag's card, with its notes edited last; its name and what is under the notes choose it
+  tagGridCard(tag) {
+    const card = document.createElement('section');
+    card.className = `tag-grid-card tone-${tag.tone}`;
+    card.innerHTML =
+      '<button type="button" class="tag-grid-head"><h3><span></span></h3><span class="tag-hint"></span><i class="fas fa-chevron-right"></i></button>';
+    card.querySelector('h3 span').textContent =
+      tag.key === NO_TAG ? i18n.t('tags.noneTitle') : `#${tag.name}`;
+    card.querySelector('.tag-hint').textContent = i18n.t('tags.notesCount', {
+      count: tag.notes.length,
+    });
+    card.querySelector('button').addEventListener('click', () => this.chooseTag(tag));
+    card.append(...tag.notes.slice(0, CARD_NOTES).map((note) => this.tagNoteRow(note)));
+    if (tag.notes.length > CARD_NOTES) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'tag-grid-more';
+      more.textContent = i18n.t('tags.moreNotes', { count: tag.notes.length - CARD_NOTES });
+      more.addEventListener('click', () => this.chooseTag(tag));
+      card.appendChild(more);
+    }
+    return card;
   }
 
   // A tag as a chip in its color
@@ -162,7 +197,7 @@ export class TagsFeature {
       : chosen.notes;
     const head = this.tagNotesLabel;
     head.innerHTML =
-      '<h3></h3><span class="tag-hint"></span><button type="button" class="btn-tinted btn-small"><i class="fas fa-plus"></i><span></span></button>';
+      '<button type="button" class="btn-icon-sm tag-back"><i class="fas fa-arrow-left"></i></button><h3></h3><span class="tag-hint"></span><button type="button" class="btn-tinted btn-small"><i class="fas fa-plus"></i><span></span></button>';
     const isNone = chosen.key === NO_TAG;
     head.querySelector('h3').textContent = isNone ? i18n.t('tags.noneTitle') : `#${chosen.name}`;
     if (also) {
@@ -177,7 +212,11 @@ export class TagsFeature {
         count: notes.reduce((sum, n) => sum + (n.wordCount || 0), 0).toLocaleString(locale),
       }),
     ].join(' · ');
-    const add = head.querySelector('button');
+    const back = head.querySelector('.tag-back');
+    back.title = i18n.t('tags.back');
+    back.setAttribute('aria-label', back.title);
+    back.addEventListener('click', () => this.chooseTag(null));
+    const add = head.querySelector('.btn-tinted');
     if (isNone) add.remove();
     else {
       add.querySelector('span').textContent = i18n.t('tags.newNote');
@@ -188,42 +227,49 @@ export class TagsFeature {
       });
     }
 
-    const list = this.tagNotesList;
-    list.replaceChildren();
-    const today = this.dayKey(this.dashboardNow());
+    this.tagNotesList.replaceChildren(
+      ...notes.map((note) =>
+        this.tagNoteRow(
+          note,
+          all.filter((t) => t !== chosen && t.key !== NO_TAG && this.noteHasTag(note, t.key))
+        )
+      )
+    );
+  }
+
+  // A note: its icon, title and beginning, the first two of the tags given and its day; a click
+  // opens it
+  tagNoteRow(note, tags = []) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'tag-note';
+    row.innerHTML =
+      '<span class="tag-note-icon"><i></i></span><span class="tag-note-text"><span class="list-card-title"></span><small></small></span><span class="tag-note-tags"></span><time></time>';
+    const tone = this.noteTone(note);
+    if (tone) row.style.setProperty('--note-tone', tone);
+    row.querySelector('i').className = this.noteIconClass(note);
+    row.querySelector('.list-card-title').textContent = this.displayTitle(note);
+    row.querySelector('small').textContent = this.isNoteLockedForView(note)
+      ? ''
+      : this.tagNotePreview(note);
+    row.querySelector('.tag-note-tags').append(...tags.slice(0, 2).map((t) => this.tagChip(t)));
+    row.querySelector('time').textContent = this.tagNoteDay(note);
+    row.addEventListener('click', () => this.selectNote(note));
+    return row;
+  }
+
+  // The day a note was edited last: "Today", "Yesterday" or its date
+  tagNoteDay(note) {
     const now = this.dashboardNow();
-    const yesterday = this.dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-    notes.forEach((note) => {
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className = 'tag-note';
-      row.innerHTML =
-        '<span class="tag-note-icon"><i></i></span><span class="tag-note-text"><span class="list-card-title"></span><small></small></span><span class="tag-note-tags"></span><time></time>';
-      const tone = this.noteTone(note);
-      if (tone) row.style.setProperty('--note-tone', tone);
-      row.querySelector('i').className = this.noteIconClass(note);
-      row.querySelector('.list-card-title').textContent = this.displayTitle(note);
-      row.querySelector('small').textContent = this.isNoteLockedForView(note)
-        ? ''
-        : this.tagNotePreview(note);
-      all
-        .filter((t) => t !== chosen && t.key !== NO_TAG && this.noteHasTag(note, t.key))
-        .slice(0, 2)
-        .forEach((t) => row.querySelector('.tag-note-tags').appendChild(this.tagChip(t)));
-      const at = new Date(note.updatedAt || note.createdAt);
-      const key = this.dayKey(at);
-      row.querySelector('time').textContent =
-        key === today
-          ? i18n.t('routines.today')
-          : key === yesterday
-            ? i18n.t('routines.yesterday')
-            : at.toLocaleDateString(locale, {
-                day: 'numeric',
-                month: 'short',
-                ...(at.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
-              });
-      row.addEventListener('click', () => this.selectNote(note));
-      list.appendChild(row);
+    const at = new Date(note.updatedAt || note.createdAt);
+    const key = this.dayKey(at);
+    if (key === this.dayKey(now)) return i18n.t('routines.today');
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (key === this.dayKey(yesterday)) return i18n.t('routines.yesterday');
+    return at.toLocaleDateString(this.getLocale(), {
+      day: 'numeric',
+      month: 'short',
+      ...(at.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
     });
   }
 
