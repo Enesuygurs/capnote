@@ -148,8 +148,8 @@ export class NoteRowsFeature {
     });
   }
 
-  // A closed folder's own notes as small marks beside its name; a click opens the note. Nothing for
-  // a folder that is locked now.
+  // A closed folder's own notes as small marks beside its name, only to look at: a click
+  // on them is a click on the folder. Nothing for a folder that is locked now.
   fillFolderMinis(box, folder) {
     if (!box) return;
     if (this.isFolderLockedForView(folder.id)) {
@@ -161,9 +161,7 @@ export class NoteRowsFeature {
       ...notes.map((note) => {
         const mini = document.createElement('span');
         mini.className = 'folder-mini';
-        mini.dataset.noteId = note.id;
         mini.dataset.age = this.noteAge(note);
-        mini.title = this.noteRowTooltip(note);
         const own = this.noteColor(note);
         if (own) mini.style.setProperty('--row-tone', own);
         const reminder = this.nextReminderOf(note);
@@ -176,20 +174,6 @@ export class NoteRowsFeature {
               ? this.fileNoteIcon(note)
               : this.noteIconClass(note);
         mini.append(icon);
-        mini.addEventListener('click', (e) => {
-          // Ctrl/Cmd+click picks the folder, as anywhere else on its row
-          if (e.ctrlKey || e.metaKey) return;
-          e.preventDefault();
-          e.stopPropagation();
-          this.clearSelection();
-          this.selectNote(note);
-        });
-        mini.addEventListener('dblclick', (e) => e.stopPropagation());
-        mini.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          this.showNoteContextMenu(e.clientX, e.clientY, note.id);
-        });
         return mini;
       })
     );

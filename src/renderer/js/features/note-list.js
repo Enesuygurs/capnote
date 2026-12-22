@@ -1178,8 +1178,6 @@ export class NoteListFeature {
         relock: () => this.relockNote(note),
         // The title edited in place in the list, as with a double-click
         rename: () => {
-          // Asked from a closed folder's marks: its row has to show first
-          this.revealNoteInList(note);
           this.startRenameNote(
             note,
             document.querySelector(`.note-item[data-note-id="${noteId}"]`)

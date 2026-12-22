@@ -3798,23 +3798,40 @@ button.tag-chip:hover {
   border-left: 1px solid var(--divider);
 }
 
-.cal-cell.is-weekend {
-  background: color-mix(in srgb, var(--accent-color) 5%, transparent);
+/* The month's own days on a warm tint (a little stronger at the weekend), their numbers strong */
+.cal-cell:not(.is-other) {
+  background: color-mix(in srgb, var(--accent-color) 7%, transparent);
 }
 
-.cal-cell:hover {
-  background: var(--tint-hover);
+.cal-cell.is-weekend:not(.is-other) {
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+}
+
+/* The days of the months beside it: gray and hatched, what is in them faint */
+.cal-cell.is-other {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--text-muted) 26%, transparent) 0 1px,
+      transparent 1px 7px
+    ),
+    color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
 .cal-cell.is-other > * {
-  opacity: 0.42;
+  opacity: 0.5;
+}
+
+.cal-grid .cal-cell:hover {
+  background-color: var(--tint-hover);
 }
 
 /* The chosen day: light from above that fades before the hills, and its number filled */
-.cal-cell.is-selected {
+.cal-cell.is-selected,
+.cal-cell.is-selected.is-weekend {
   background: linear-gradient(
     color-mix(in srgb, var(--accent-color) 20%, transparent),
-    transparent 75%
+    color-mix(in srgb, var(--accent-color) 7%, transparent) 75%
   );
 }
 
@@ -3845,9 +3862,13 @@ button.tag-chip:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.cal-cell.has-writing:not(.is-selected) .cal-cell-num {
+.cal-cell:not(.is-other, .is-selected) .cal-cell-num {
   color: var(--text-strong);
-  font-weight: 650;
+  font-weight: 600;
+}
+
+.cal-cell.has-writing:not(.is-selected) .cal-cell-num {
+  font-weight: 700;
 }
 
 /* Today: its number circled with a pen */

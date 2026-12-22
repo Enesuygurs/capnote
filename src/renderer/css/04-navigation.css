@@ -1174,6 +1174,7 @@ body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
 
 /* A closed folder's notes, a small mark for each; what does not fit drops to a hidden line */
 .folder-minis {
+  pointer-events: none;
   flex: 0 4 auto;
   display: flex;
   flex-wrap: wrap;
@@ -1207,10 +1208,6 @@ body:not(.compact-list) .sidebar-nav .folder-notes-container::before {
 
 .folder-mini > .note-dot::before {
   transform: scale(0.54);
-}
-
-.folder-mini:hover {
-  background: color-mix(in srgb, var(--row-tone) 20%, transparent);
 }
 
 /* A reminder today: a ring around the mark */
