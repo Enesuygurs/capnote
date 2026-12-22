@@ -432,7 +432,7 @@ export class EditorBlocksFeature {
   }
 
   // Enter in a quote goes to a new line of the same quote (where who said it can be written); on
-  // an empty last line it leaves the quote, with a line below it
+  // an empty last line, or after who said it, it leaves the quote, with a line below it
   handleQuoteKeys(e, range) {
     if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
     const quote = this.topBlockOf(range.startContainer);
@@ -453,6 +453,14 @@ export class EditorBlocksFeature {
       ? quote.lastElementChild?.contains(range.startContainer) && !filled(quote.lastElementChild)
       : !tail || tail.nodeName === 'BR';
 
+    const at = range.endContainer;
+    const inAuthor = (at.nodeType === 1 ? at : at.parentElement).closest('.quote-author');
+    if (range.collapsed && inAuthor && !filled(part(false))) {
+      e.preventDefault();
+      this.placeCaret(this.paragraphNextTo(quote), 0);
+      this.trackContentChanges();
+      return true;
+    }
     if (range.collapsed && onEmptyLine && !filled(part(false))) {
       e.preventDefault();
       const p = this.paragraphNextTo(quote);
@@ -1140,6 +1148,9 @@ export class EditorBlocksFeature {
     this.richEditor.addEventListener('input', () => this.wrapLooseLineAtCaret(), true);
     // Any change can leave them: joining lines, typing over a selection that spans lines
     this.richEditor.addEventListener('input', () => this.dropRedundantSpans());
+    this.richEditor.addEventListener('input', (e) => {
+      if (!e.isComposing) this.dressEditorQuotes();
+    });
 
     // Toolbar buttons keep the caret in the note (a pressed button would take the focus)
     document.querySelectorAll('.formatting-toolbar button').forEach((btn) => {

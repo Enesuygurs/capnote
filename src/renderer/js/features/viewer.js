@@ -20,33 +20,77 @@ export class ViewerFeature {
     this.viewerTitle.style.setProperty('--title-line', `${Math.round(width)}px`);
   }
 
+  // The nodes of the line that says who said a quote (its last line, "— Name, role"), or null
+  quoteAuthorNodes(quote) {
+    const line = quote.lastElementChild?.matches('p, div') ? quote.lastElementChild : quote;
+    const nodes = [...line.childNodes];
+    while (nodes.length && !nodes[nodes.length - 1].textContent.trim()) nodes.pop();
+    const start = nodes.findLastIndex((node) => node.nodeName === 'BR') + 1;
+    const author = nodes.slice(start);
+    // The quote itself has to be there: on a line above, or in the quote right before
+    const alone = start === 0 && (line === quote || line === quote.firstElementChild);
+    if (!author.length || (alone && !quote.previousElementSibling?.matches('blockquote'))) {
+      return null;
+    }
+    return AUTHOR.test(author.map((node) => node.textContent).join('')) ? author : null;
+  }
+
+  wrapQuoteAuthor(quote) {
+    const author = this.quoteAuthorNodes(quote);
+    if (!author) return null;
+    const box = document.createElement('span');
+    box.className = 'quote-author';
+    author[0].before(box);
+    box.append(...author);
+    return box;
+  }
+
   // Quotes on screen: the author's line under the quote becomes small, the name in bold; one that
   // comes with its own quotation mark gets no second one (the note itself is not changed)
   dressQuotes(root) {
     root.querySelectorAll('blockquote').forEach((quote) => {
       quote.classList.toggle('has-own-mark', /^\s*["“”«„]/.test(quote.textContent));
-      const line = quote.lastElementChild?.matches('p, div') ? quote.lastElementChild : quote;
-      const nodes = [...line.childNodes];
-      while (nodes.length && !nodes[nodes.length - 1].textContent.trim()) nodes.pop();
-      const start = nodes.findLastIndex((node) => node.nodeName === 'BR') + 1;
-      const author = nodes.slice(start);
-      // The quote itself has to be there: on a line above, or in the quote right before
-      const alone = start === 0 && (line === quote || line === quote.firstElementChild);
-      const follows = quote.previousElementSibling?.matches('blockquote');
-      if (!author.length || (alone && !follows)) return;
-      const text = author.map((node) => node.textContent).join('');
-      if (!AUTHOR.test(text)) return;
-      const box = document.createElement('span');
-      box.className = 'quote-author';
-      author[0].before(box);
-      box.append(...author);
-      const first = box.firstChild;
-      if (first.nodeType !== Node.TEXT_NODE || !AUTHOR.test(first.data)) return;
+      const first = this.wrapQuoteAuthor(quote)?.firstChild;
+      if (first?.nodeType !== Node.TEXT_NODE || !AUTHOR.test(first.data)) return;
       const [name, ...role] = first.data.replace(AUTHOR, '').split(',');
       const bold = document.createElement('b');
       bold.textContent = name;
       first.replaceWith('— ', bold, role.length ? `,${role.join(',')}` : '');
     });
+  }
+
+  // The same in the editor while it is written: the line is small as soon as it names someone, and
+  // as large as the quote again when it no longer does. The caret stays; the box around the line
+  // is not saved with the note (see editorHtml).
+  dressEditorQuotes() {
+    const ed = this.richEditor;
+    if (!ed.querySelector('blockquote, .quote-author')) return;
+    const sel = window.getSelection();
+    const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
+    let changed = false;
+    const boxes = [...ed.querySelectorAll('.quote-author')];
+    boxes.forEach((box) => {
+      const quote = box.closest('blockquote');
+      const author = quote && this.quoteAuthorNodes(quote);
+      if (author?.length === 1 && author[0] === box && !box.querySelector('br')) return;
+      box.replaceWith(...box.childNodes);
+      changed = true;
+    });
+    ed.querySelectorAll('blockquote').forEach((quote) => {
+      if (!quote.querySelector('.quote-author') && this.wrapQuoteAuthor(quote)) changed = true;
+    });
+    const at = (node) => node?.nodeType === Node.TEXT_NODE && ed.contains(node);
+    if (changed && at(anchorNode) && at(focusNode)) {
+      sel.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+    }
+  }
+
+  // The rich editor's HTML as it is saved
+  editorHtml() {
+    if (!this.richEditor.querySelector('.quote-author')) return this.richEditor.innerHTML;
+    const copy = this.richEditor.cloneNode(true);
+    copy.querySelectorAll('.quote-author').forEach((box) => box.replaceWith(...box.childNodes));
+    return copy.innerHTML;
   }
 
   displayNote(note) {
