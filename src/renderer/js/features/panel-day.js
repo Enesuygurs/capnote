@@ -1,6 +1,6 @@
 // The top of the notes panel: today's date in large figures, the weekday and month, and the day as
 // a line of 24 hours. The hours gone by are dark, this one is in the accent; an hour with a
-// routine or a reminder stands taller in a softer accent. At the right the time of what comes next.
+// routine or a reminder stands taller, in the color of that routine or of the note reminded of. At the right the time of what comes next.
 // Pointing at the line names the nearest item; a click opens the calendar on today.
 import { i18n } from '../i18n.js';
 
@@ -18,6 +18,7 @@ export class PanelDayFeature {
         time: time(item.at),
         kind: item.kind,
         done: !!item.done || (item.kind === 'reminder' && item.at <= now),
+        tone: this.panelDayTone(item),
         name:
           item.kind === 'routine'
             ? item.routine.name
@@ -34,7 +35,7 @@ export class PanelDayFeature {
     button.querySelector('.panel-day-month').textContent = month;
     const nextEl = button.querySelector('.panel-day-next');
     nextEl.textContent = next?.time || '';
-    nextEl.className = `panel-day-next${next ? ` is-${next.kind}` : ''}`;
+    this.tintPanelDay(nextEl, next);
 
     const hour = now.getHours();
     const line = button.querySelector('.panel-day-hours');
@@ -46,7 +47,7 @@ export class PanelDayFeature {
         const item =
           at.find((x) => !x.done && x.kind === 'reminder') || at.find((x) => !x.done) || at[0];
         if (h < hour) tick.classList.add('is-past');
-        if (item) tick.classList.add(`is-${item.kind}`);
+        this.tintPanelDay(tick, item);
         if (item?.done) tick.classList.add('is-done');
         if (h === hour) tick.classList.add('is-now');
         return tick;
@@ -58,6 +59,19 @@ export class PanelDayFeature {
     if (next) label.push(i18n.t('panelDay.next', { name: next.name, time: next.time }));
     label.push(i18n.t('panelDay.open'));
     button.setAttribute('aria-label', label.join('. '));
+  }
+
+  // A routine's own color; a reminder's is its note's (or its folder's), else rose
+  panelDayTone(item) {
+    if (item.kind === 'routine') return `var(--tone-${item.routine.tone})`;
+    const note = this.notes.find((n) => n.id === item.reminder.noteId);
+    return (note && this.noteTone(note)) || 'var(--tone-rose)';
+  }
+
+  tintPanelDay(el, item) {
+    el.toggleAttribute('data-tone-of', !!item);
+    if (item) el.style.setProperty('--day-own', item.tone);
+    else el.style.removeProperty('--day-own');
   }
 
   // The item nearest the pointer on the line, in the weekday's place
@@ -75,7 +89,8 @@ export class PanelDayFeature {
     button.classList.toggle('is-peeking', !!shown);
     if (!shown) return;
     const peek = button.querySelector('.panel-day-peek');
-    peek.className = `panel-day-peek is-${shown.kind}${shown.done ? ' is-done' : ''}`;
+    peek.className = `panel-day-peek${shown.done ? ' is-done' : ''}`;
+    this.tintPanelDay(peek, shown);
     peek.querySelector('span').textContent = shown.name;
     peek.querySelector('b').textContent = shown.time;
   }
