@@ -450,6 +450,8 @@ export class CapnoteApp {
     this.selectedWeather = null;
     this.tags = [];
     this.currentNote = null;
+    // The note whose text is in the editor
+    this.editorNoteId = null;
     this.isSidebarVisible = true;
   }
 
