@@ -984,6 +984,15 @@
     "tasks": "Tasks",
     "images": "Images",
     "linksTo": "A note this one links to",
-    "linksHere": "A note that links here"
+    "linksHere": "A note that links here",
+    "openTasks": "Open tasks",
+    "markDone": "Mark as done",
+    "emptyTask": "Untitled task",
+    "moreTasks": "{count} more tasks",
+    "reminder": "Reminder",
+    "moreReminders": "{count} more reminders",
+    "inDays": "in {count} days",
+    "versions": "Recent edits",
+    "allVersions": "See full history"
   }
 }
