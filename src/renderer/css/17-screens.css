@@ -2991,15 +2991,15 @@ button.tag-chip:hover {
 
 .routine-card {
   position: relative;
-  height: 48px;
+  height: 60px;
 }
 
 .routine-card::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 8px;
-  bottom: 8px;
+  top: 10px;
+  bottom: 10px;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background: var(--tone);
