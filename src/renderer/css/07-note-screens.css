@@ -377,8 +377,8 @@
   }
 }
 
-/* The overview: at the left the greeting, the figures, the writing calendar and the day's flow;
-   at the right today's list, as tall as the left */
+/* The overview: at the left the greeting, the figures, the writing calendar, the day's flow and
+   today's list; at the right this week, as tall as the left */
 .dashboard .dash-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
@@ -397,8 +397,11 @@
   min-width: 0;
 }
 
-.dash-side .agenda-card {
+.dash-side .week-card {
   flex: 1;
+}
+
+.flow-row > .card {
   margin-bottom: 0;
 }
 
@@ -1431,6 +1434,15 @@ body.no-folder-glow .note-viewer.has-folder-tone {
    opens it, on the rest folds the group), its tasks under it */
 .agenda-group + .agenda-group {
   margin-top: var(--space-3);
+}
+
+/* A smaller icon than on the tasks page, still centered over the tasks' boxes */
+.agenda-group .task-group-title > i:first-child {
+  width: 22px;
+  height: 22px;
+  margin-left: calc((15px - 22px) / 2);
+  border-radius: 6px;
+  font-size: 10px;
 }
 
 .agenda-group .task-group-list {
