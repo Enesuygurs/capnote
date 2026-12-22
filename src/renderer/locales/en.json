@@ -591,15 +591,6 @@
     "today": "Today",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
-    "moods": "Moods",
-    "weather": "Weather",
-    "wordsPerMonth": "Words per month",
-    "words": "words",
-    "no_mood": "No note has a mood yet",
-    "no_weather": "No note has the weather yet",
-    "wordsTotal": "{count} words in 12 months",
-    "dayNo_mood": "No mood chosen for this day",
-    "dayNo_weather": "No weather chosen for this day",
     "flowTitle": "The day so far",
     "flow_write": "Writing",
     "flow_routine": "Routine",
@@ -969,7 +960,10 @@
     "reminders": "Reminders",
     "routines": "Routines done",
     "edited": "Edited",
-    "emptyDay": "Nothing on this day"
+    "emptyDay": "Nothing on this day",
+    "viewEvents": "Events",
+    "viewMood": "Mood",
+    "noMoods": "No moods this month"
   },
   "noteSide": {
     "toggle": "Show or hide the side panel",

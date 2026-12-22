@@ -294,6 +294,11 @@ export class NotesFeature {
       this.updateNotesList();
       this.updateFoldersList();
     }
+    // The day a mood is given is kept once, when it is first given: later edits (or a change to
+    // another mood) do not move it, so the calendar shows it on that day only
+    if (!this.selectedMood) delete this.currentNote.moodAt;
+    else if (!this.currentNote.mood) this.currentNote.moodAt = nowIso;
+    else if (!this.currentNote.moodAt) this.currentNote.moodAt = this.currentNote.createdAt;
     this.currentNote.mood = this.selectedMood;
     this.currentNote.weather = this.selectedWeather;
     // Ensure accurate word/char counts are stored (handle multiline and HTML)

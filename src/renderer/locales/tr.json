@@ -591,15 +591,6 @@
     "today": "Bugün",
     "prevMonth": "Önceki ay",
     "nextMonth": "Sonraki ay",
-    "moods": "Ruh hali dağılımı",
-    "weather": "Hava durumu",
-    "wordsPerMonth": "Aylık kelime sayısı",
-    "words": "kelime",
-    "no_mood": "Henüz ruh hali seçilmiş not yok",
-    "no_weather": "Henüz hava durumu seçilmiş not yok",
-    "wordsTotal": "{count} kelime, son 12 ay",
-    "dayNo_mood": "Bu gün için ruh hali seçilmemiş",
-    "dayNo_weather": "Bu gün için hava durumu seçilmemiş",
     "flowTitle": "Günün akışı",
     "flow_write": "Yazı",
     "flow_routine": "Rutin",
@@ -969,7 +960,10 @@
     "reminders": "Hatırlatmalar",
     "routines": "Tamamlanan rutinler",
     "edited": "Düzenlendi",
-    "emptyDay": "Bu günde kayıt bulunmuyor"
+    "emptyDay": "Bu günde kayıt bulunmuyor",
+    "viewEvents": "Etkinlikler",
+    "viewMood": "Ruh hali",
+    "noMoods": "Bu ay ruh hali girilmemiş"
   },
   "noteSide": {
     "toggle": "Yan paneli aç veya kapat",
