@@ -1844,16 +1844,37 @@ body.no-folder-glow .note-viewer.has-glow {
   font-weight: 700;
 }
 
+/* Written by hand under the mountains, the words a day and the best day underlined with a pen */
 .week-line {
-  margin: var(--space-3) 0 var(--space-5);
+  margin: var(--space-3) 2px var(--space-5);
   color: var(--text-secondary);
-  font-size: 12.5px;
-  line-height: 1.55;
+  font: 600 21px / 1.35 var(--font-hand);
+  white-space: pre-line;
 }
 
 .week-line b {
   color: var(--text-strong);
-  font-weight: 650;
+  font-weight: 700;
+}
+
+.week-line .is-average,
+.week-line .is-best {
+  --pen: var(--tone-teal);
+  background: linear-gradient(
+    transparent 82%,
+    color-mix(in oklab, var(--pen) 48%, transparent) 82% 92%,
+    transparent 92%
+  );
+  color: var(--pen);
+}
+
+.week-line .is-best {
+  --pen: var(--accent-color);
+}
+
+.week-line i {
+  color: var(--accent-color);
+  font-size: 14px;
 }
 
 .week-section {
