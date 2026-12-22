@@ -54,27 +54,32 @@ export const NOTE_EDITOR = /* HTML */ `
       </div>
     </div>
 
-    <!-- Formatting Toolbar: the text style, character styles, colors, alignment, lists and things
-         to insert (the previews and the side panel are view controls, in the header). The text
-         style, bold to strikethrough, colors, alignment, an image, a file and the link in view;
+    <!-- Formatting Toolbar: the heading levels, character styles, colors, alignment, lists and things
+         to insert (the previews and the side panel are view controls, in the header). The
+         headings, bold to strikethrough, colors, alignment, an image, a file and the link in view;
          lists and the other insert tools in small menus that open under their button -->
     <div class="formatting-toolbar">
-      <div class="format-group">
-        <div class="custom-select format-custom-select" id="blockStyle">
-          <div class="select-selected" data-i18n="blockStyle.p">Metin</div>
-          <div class="select-items menu select-hide">
-            <div data-value="p" class="select-item active" data-i18n="blockStyle.p">Metin</div>
-            <div data-value="h1" class="select-item select-item-h1" data-i18n="blockStyle.h1">
-              Başlık 1
-            </div>
-            <div data-value="h2" class="select-item select-item-h2" data-i18n="blockStyle.h2">
-              Başlık 2
-            </div>
-            <div data-value="h3" class="select-item select-item-h3" data-i18n="blockStyle.h3">
-              Başlık 3
-            </div>
-          </div>
-        </div>
+      <!-- The six heading levels of Markdown: a click makes the line that heading, a click on the
+           level it already is makes it text again -->
+      <div class="format-group heading-group">
+        <button class="format-btn heading-btn" data-heading="h1" data-i18n-title="blockStyle.h1">
+          H1
+        </button>
+        <button class="format-btn heading-btn" data-heading="h2" data-i18n-title="blockStyle.h2">
+          H2
+        </button>
+        <button class="format-btn heading-btn" data-heading="h3" data-i18n-title="blockStyle.h3">
+          H3
+        </button>
+        <button class="format-btn heading-btn" data-heading="h4" data-i18n-title="blockStyle.h4">
+          H4
+        </button>
+        <button class="format-btn heading-btn" data-heading="h5" data-i18n-title="blockStyle.h5">
+          H5
+        </button>
+        <button class="format-btn heading-btn" data-heading="h6" data-i18n-title="blockStyle.h6">
+          H6
+        </button>
       </div>
 
       <div class="format-group">

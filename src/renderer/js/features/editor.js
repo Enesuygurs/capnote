@@ -519,7 +519,9 @@ export class EditorFeature {
     const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
     const lines = () =>
       [
-        ...ed.querySelectorAll('p, h1, h2, h3, h4, blockquote, pre, li, .checklist-item > label'),
+        ...ed.querySelectorAll(
+          'p, h1, h2, h3, h4, h5, h6, blockquote, pre, li, .checklist-item > label'
+        ),
       ].filter((line) => !line.querySelector('p, li, .checklist-item, pre, blockquote'));
     let target;
     let atEnd;

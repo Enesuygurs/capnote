@@ -2285,6 +2285,10 @@ body.no-folder-glow .note-viewer.has-folder-tone {
   padding-left: 32px;
 }
 
+.note-side-toc-item:is(.is-h4, .is-h5, .is-h6) {
+  padding-left: 42px;
+}
+
 .note-side-toc-item:hover {
   color: var(--text-strong);
 }
@@ -2372,50 +2376,6 @@ body.no-folder-glow .note-viewer.has-folder-tone {
 .note-side-fact b {
   color: var(--text-strong);
   font-weight: 650;
-}
-
-/* An open task: a round box to tick it, its text (a click goes to it) */
-.note-side-task {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 3px 0;
-}
-
-.note-side-check {
-  flex: none;
-  width: 15px;
-  height: 15px;
-  margin-top: 2px;
-  padding: 0;
-  border: 1.5px solid color-mix(in srgb, var(--text-muted) 70%, transparent);
-  border-radius: 5px;
-  background: none;
-  cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-.note-side-check:hover {
-  border-color: var(--accent-color);
-  background: var(--accent-tint);
-}
-
-.note-side-task-text {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.note-side-task-text:hover {
-  color: var(--accent-text);
 }
 
 /* "3 more", "See full history" */

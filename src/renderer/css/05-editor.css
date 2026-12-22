@@ -180,29 +180,12 @@
   width: 116px;
 }
 
-/* Just wide enough for the longest style ("Heading 3"): a narrower gap for the arrow */
-.format-custom-select#blockStyle {
-  width: 100px;
-}
-
-#blockStyle .select-selected {
-  padding-right: var(--space-6);
-}
-
-/* The text style list shows each style at its size */
-.select-item-h1 {
-  font-size: var(--fs-xl);
-  font-weight: 600;
-}
-
-.select-item-h2 {
-  font-size: var(--fs-lg);
-  font-weight: 600;
-}
-
-.select-item-h3 {
-  font-size: var(--fs-base);
-  font-weight: 600;
+/* The heading levels: "H1" to "H6" in small bold letters, a little narrower than the icons */
+.heading-btn {
+  width: 28px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 /* Text and background color: a round swatch in a toolbar-sized button */

@@ -536,7 +536,10 @@
     "p": "Metin",
     "h1": "Başlık 1",
     "h2": "Başlık 2",
-    "h3": "Başlık 3"
+    "h3": "Başlık 3",
+    "h4": "Başlık 4",
+    "h5": "Başlık 5",
+    "h6": "Başlık 6"
   },
   "noteLinks": {
     "noMatch": "Eşleşen not yok",
@@ -985,10 +988,6 @@
     "images": "Görseller",
     "linksTo": "Bu notun bağlantı verdiği not",
     "linksHere": "Bu nota bağlantı veren not",
-    "openTasks": "Açık görevler",
-    "markDone": "Tamamlandı olarak işaretle",
-    "emptyTask": "Adsız görev",
-    "moreTasks": "{count} görev daha",
     "reminder": "Hatırlatıcı",
     "moreReminders": "{count} hatırlatma daha",
     "inDays": "{count} gün sonra",
