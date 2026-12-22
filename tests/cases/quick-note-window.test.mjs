@@ -32,6 +32,29 @@ export async function run() {
   };
   const empty = a.addQuickNote({ title: ' ', text: '\n \n' });
 
+  // With a folder and a reminder chosen in the window; a locked folder and a time that passed are
+  // left out
+  a.folders.push(
+    { id: 'qf1', name: 'İş', color: '#3b82f6', parentId: null },
+    { id: 'qf2', name: 'Kasa', color: '#3b82f6', parentId: null, isLocked: true }
+  );
+  const at = new Date(Date.now() + 86400000).toISOString();
+  const filed = a.addQuickNote({ title: 'Teklif', text: '', folderId: 'qf1', remindAt: at });
+  const reminder = a.reminders.find((r) => r.noteId === filed.id);
+  const late = a.addQuickNote({
+    title: 'Geç',
+    text: '',
+    folderId: 'qf2',
+    remindAt: new Date(Date.now() - 60000).toISOString(),
+  });
+  const chosen = {
+    folder: filed.folderId,
+    reminderOnTime: reminder?.datetime === at,
+    reminderTitle: reminder?.noteTitle,
+    lockedFolder: late.folderId,
+    lateReminder: a.reminders.some((r) => r.noteId === late.id),
+  };
+
   // Open in the app: a new note in the editor with the text, untitled when it has no title
   a.saveNote(true);
   const count = a.notes.length;
@@ -60,7 +83,7 @@ export async function run() {
   a.settings.autoFormat = false;
   const plain = a.quickNoteHtml('- bread');
   a.settings.autoFormat = true;
-  return { afterAdd, empty, opened, html: a.quickNoteHtml(''), lists, plain };
+  return { afterAdd, empty, chosen, opened, html: a.quickNoteHtml(''), lists, plain };
 }
 
 export const expected = {
@@ -78,6 +101,13 @@ export const expected = {
     toast: /Hızlı not eklendi/,
   },
   empty: null,
+  chosen: {
+    folder: 'qf1',
+    reminderOnTime: true,
+    reminderTitle: 'Teklif',
+    lockedFolder: null,
+    lateReminder: false,
+  },
   opened: { editorVisible: true, isNew: true, title: '', text: '<p>Devamı burada</p>' },
   html: '',
   lists:

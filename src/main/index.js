@@ -169,7 +169,10 @@ registerNotificationIpc();
 registerAutostartIpc();
 registerExportIpc();
 registerUpdateIpc();
-registerQuickNoteIpc({ settings: () => getDataStore().read('settings') });
+registerQuickNoteIpc({
+  settings: () => getDataStore().read('settings'),
+  folders: () => getDataStore().read('folders'),
+});
 registerDataTransferIpc();
 registerNoteFilesIpc();
 registerLockedImagesIpc();

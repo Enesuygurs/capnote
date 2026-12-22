@@ -8,6 +8,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('quickNote', {
   save: (note) => ipcRenderer.invoke('quick-note:save', note),
   expand: (note) => ipcRenderer.invoke('quick-note:expand', note),
+  // The folders the note can go into: [{ id, name, color }]
+  folders: () => ipcRenderer.invoke('quick-note:folders'),
   close: () => ipcRenderer.send('quick-note:close'),
   // The app's settings changed while the window is open (language, theme, accent, formatting)
   onSettings: (callback) =>

@@ -70,7 +70,35 @@ export class QuickNoteFeature {
     return html.join('');
   }
 
-  addQuickNote({ title = '', text = '' } = {}) {
+  // The folder a quick note goes into: none when it is gone, archived or locked meanwhile
+  quickNoteFolder(folderId) {
+    const folder = folderId ? this.folderById(folderId) : null;
+    if (!folder || this.isFolderArchived(folder.id) || this.isFolderLockedForView(folder.id))
+      return null;
+    return folder;
+  }
+
+  // The reminder chosen for it; one whose time passed meanwhile is left out
+  remindOfQuickNote(note, title, remindAt) {
+    const at = new Date(remindAt || NaN);
+    if (!(at > new Date())) return;
+    this.reminders.push({
+      id: this.newId(),
+      noteId: note.id,
+      noteTitle: title,
+      datetime: at.toISOString(),
+      recurrence: 'none',
+      dismissed: false,
+      recurrenceDays: [],
+    });
+    this.saveReminders();
+    this.updateRemindersView();
+    this.updateNoteRemindersDisplay();
+    this.updateActiveRemindersCount();
+    this.armReminderTimer();
+  }
+
+  addQuickNote({ title = '', text = '', folderId = null, remindAt = null } = {}) {
     const name = String(title).trim();
     const content = this.quickNoteHtml(text);
     if (!name && !content) return null;
@@ -89,12 +117,13 @@ export class QuickNoteFeature {
       wordCount: counts.words,
       charCount: counts.chars,
       isLocked: false,
-      folderId: null,
+      folderId: this.quickNoteFolder(folderId)?.id ?? null,
       attachments: [],
       history: [{ type: 'created', ts: now }],
     };
     this.notes.unshift(note);
     this.saveNotes();
+    this.remindOfQuickNote(note, name, remindAt);
     this.updateNotesList();
     this.updateFoldersList();
     this.updateStats();
@@ -104,8 +133,8 @@ export class QuickNoteFeature {
   }
 
   // Go on writing it in the editor, as a new note
-  openQuickNoteInApp({ title = '', text = '' } = {}) {
-    this.createNewNote();
+  openQuickNoteInApp({ title = '', text = '', folderId = null, remindAt = null } = {}) {
+    this.createNewNote({ folderId: this.quickNoteFolder(folderId)?.id ?? null });
     this.noteTitle.value = String(title).trim();
     const content = this.quickNoteHtml(text);
     if (content) {
@@ -120,6 +149,7 @@ export class QuickNoteFeature {
     }
     this.richEditor.dispatchEvent(new Event('input', { bubbles: true }));
     this.updateSaveButtonState();
+    this.remindOfQuickNote(this.currentNote, this.noteTitle.value, remindAt);
   }
 
   setupQuickNote() {

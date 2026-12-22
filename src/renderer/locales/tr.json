@@ -969,15 +969,24 @@
     "heatmapMore": "Çok"
   },
   "quickNote": {
-    "title": "Hızlı not",
     "titlePlaceholder": "Başlık",
-    "textPlaceholder": "Aklındakini yaz…",
-    "save": "Kaydet",
+    "textPlaceholder": "Aklınızdakini yazın…",
     "expand": "Uygulamada aç",
     "close": "Kapat",
-    "hint": "{mod}+Enter kaydeder · Esc kapatır",
     "added": "Hızlı not eklendi",
-    "failed": "Not kaydedilemedi, Capnote açık mı?"
+    "failed": "Not kaydedilemedi, Capnote açık mı?",
+    "saveKeys": "Kaydet ({mod} + Enter)",
+    "toFolder": "Bu not {folder} klasörüne gidiyor,",
+    "toFolderSent": "Bu not {folder} klasörüne gitti,",
+    "toList": "Bu not {folder} listesine gidiyor,",
+    "toListSent": "Bu not {folder} listesine gitti,",
+    "withReminder": "{day} {time} hatırlatılacak.",
+    "withoutReminder": "{day}.",
+    "noReminder": "hatırlatılmayacak",
+    "never": "hiçbir zaman",
+    "today": "bugün",
+    "tomorrow": "yarın",
+    "time": "Saat"
   },
   "graph": {
     "title": "Not grafiği",

@@ -9,7 +9,7 @@ import { withMainWindow, lockDownNavigation, prefersDarkTheme } from './window.j
 import { RENDERER_DIR, QUICK_NOTE_PRELOAD_FILE } from './paths.js';
 
 const ACCELERATOR = 'CommandOrControl+Alt+N';
-const SIZE = { width: 360, height: 300 };
+const SIZE = { width: 424, height: 540 };
 // Distance from the corner of the screen's work area (above the taskbar)
 const MARGIN = 16;
 // The longest title and text a quick note takes
@@ -19,14 +19,19 @@ const MAX_TEXT = 100000;
 let quickWindow = null;
 // The app settings (language, theme, accent) the window opens with
 let readSettings = () => ({});
+// The folders as the app keeps them, for the ones a quick note can go into
+let readFolders = () => [];
 
 // The bottom right corner of the screen the mouse is on
 function cornerBounds() {
   const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  // A low screen gets a lower window
+  const height = Math.min(SIZE.height, area.height - 2 * MARGIN);
   return {
     x: area.x + area.width - SIZE.width - MARGIN,
-    y: area.y + area.height - SIZE.height - MARGIN,
-    ...SIZE,
+    y: area.y + area.height - height - MARGIN,
+    width: SIZE.width,
+    height,
   };
 }
 
@@ -39,6 +44,28 @@ function windowSettings() {
     accent: /^#[0-9a-f]{6}$/i.test(settings.accentColor || '') ? settings.accentColor : '',
     autoFormat: settings.autoFormat === false ? '0' : '1',
   };
+}
+
+// The folders to choose from, each followed by the ones inside it: { id, name, color }. The archived
+// and the locked ones are left out, with all that is in them.
+function foldersToChoose() {
+  const stored = readFolders();
+  const all = (Array.isArray(stored) ? stored : []).filter((f) => f && f.id != null);
+  const ids = new Set(all.map((f) => String(f.id)));
+  const seen = new Set();
+  const list = [];
+  const add = (parentId) =>
+    all.forEach((f) => {
+      const id = String(f.id);
+      const parent = f.parentId && ids.has(String(f.parentId)) ? String(f.parentId) : null;
+      if (parent !== parentId || seen.has(id) || f.isArchived || f.isLocked) return;
+      seen.add(id);
+      const color = /^#[0-9a-f]{3,8}$/i.test(f.color || '') ? f.color : '';
+      list.push({ id, name: String(f.name || ''), color });
+      add(id);
+    });
+  add(null);
+  return list;
 }
 
 // The --surface colors, so nothing flashes before the page paints
@@ -103,11 +130,14 @@ function closeQuickNote() {
   quickWindow?.close();
 }
 
-// A title and text from the window, as plain strings of a sane length
+// What the window sends: a title and text as plain strings of a sane length, the folder's id and the
+// reminder's time
 function cleanNote(note) {
   const title = typeof note?.title === 'string' ? note.title.slice(0, MAX_TITLE) : '';
   const text = typeof note?.text === 'string' ? note.text.slice(0, MAX_TEXT) : '';
-  return { title, text };
+  const folderId = typeof note?.folderId === 'string' ? note.folderId.slice(0, 100) : null;
+  const at = new Date(typeof note?.remindAt === 'string' ? note.remindAt : NaN);
+  return { title, text, folderId, remindAt: isNaN(at) ? null : at.toISOString() };
 }
 
 // Whether the shortcut works now (the tray menu shows it beside "Quick note" only then), and who
@@ -125,8 +155,9 @@ function setQuickNoteShortcut(enabled) {
   return ok ? { ok: true, enabled: true } : { ok: false, error: 'in-use' };
 }
 
-function registerQuickNoteIpc({ settings } = {}) {
+function registerQuickNoteIpc({ settings, folders } = {}) {
   if (settings) readSettings = settings;
+  if (folders) readFolders = folders;
   // The system's theme changed: a window that follows it changes with it
   nativeTheme.on('updated', refreshQuickNote);
   ipcMain.handle('quick-note-shortcut:set', (event, enabled) => setQuickNoteShortcut(!!enabled));
@@ -136,6 +167,10 @@ function registerQuickNoteIpc({ settings } = {}) {
 
   // Only the quick note window may send these
   const fromQuickWindow = (event) => quickWindow && event.sender === quickWindow.webContents;
+
+  ipcMain.handle('quick-note:folders', (event) =>
+    fromQuickWindow(event) ? foldersToChoose() : []
+  );
 
   // Save: the main window adds the note; the quick window closes
   ipcMain.handle('quick-note:open-window', () => openQuickNote());

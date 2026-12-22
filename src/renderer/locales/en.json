@@ -969,15 +969,24 @@
     "heatmapMore": "More"
   },
   "quickNote": {
-    "title": "Quick note",
     "titlePlaceholder": "Title",
     "textPlaceholder": "Write what is on your mind…",
-    "save": "Save",
     "expand": "Open in the app",
     "close": "Close",
-    "hint": "{mod}+Enter saves · Esc closes",
     "added": "Quick note added",
-    "failed": "The note could not be saved. Is Capnote open?"
+    "failed": "The note could not be saved. Is Capnote open?",
+    "saveKeys": "Save ({mod} + Enter)",
+    "toFolder": "This note goes to {folder},",
+    "toFolderSent": "This note went to {folder},",
+    "toList": "This note goes to {folder},",
+    "toListSent": "This note went to {folder},",
+    "withReminder": "reminder {day} at {time}.",
+    "withoutReminder": "{day}.",
+    "noReminder": "no reminder",
+    "never": "never",
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "time": "Time"
   },
   "graph": {
     "title": "Note graph",

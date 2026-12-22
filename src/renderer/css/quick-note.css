@@ -1,102 +1,410 @@
-/* The quick note window, with no borders: a bar to drag it by (the app's mark, the name, open in the app, close),
-   a title, the text filling the rest, and a footer with the keys and Save */
+/* The quick note window, with no borders: the date and two buttons on a bar to drag it by, a large
+   title with a pen line under it, the text filling the rest, a handwritten sentence whose colored
+   words choose the folder and the reminder, and a round send button with a dashed way to the folder.
+   --tone is the folder's color (the accent without one); the window is softly tinted with it */
+
+@property --tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f59e0b;
+}
 
 [data-theme='dark'] {
   color-scheme: dark;
 }
 
 .quick-note {
+  --tint-top: 13%;
+  --tint-low: 4%;
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: var(--surface);
+  padding: 0 28px 24px;
+  overflow: hidden;
+  background: linear-gradient(
+    color-mix(in srgb, var(--tone) var(--tint-top), var(--surface)),
+    color-mix(in srgb, var(--tone) var(--tint-low), var(--surface)) 62%
+  );
+  transition: --tone 0.5s ease;
+}
+
+[data-theme='dark'] .quick-note {
+  --tint-top: 17%;
+  --tint-low: 6%;
 }
 
 .qn-bar {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-1) var(--space-3);
+  height: 56px;
+  margin-right: -8px;
+  color: var(--text-secondary);
+  font-size: 13px;
   -webkit-app-region: drag;
   user-select: none;
 }
 
-.qn-bar button {
-  -webkit-app-region: no-drag;
-  color: var(--text-muted);
+.qn-bar time {
+  flex: 1;
 }
 
-/* Open in the app: a tint under it on hover, a deeper one while pressed */
-.qn-bar button:hover {
-  background: var(--tint-hover);
+.qn-bar button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.qn-bar #qnClose {
+  font-size: 16px;
+}
+
+.qn-bar button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
   color: var(--text-strong);
 }
 
-.qn-bar button:active {
-  background: var(--tint-strong);
-}
-
-/* Close: red on hover, as a window's close */
-#qnClose:hover {
-  background: var(--danger-tint);
-  color: var(--error-color);
-}
-
-#qnClose:active {
-  background: var(--danger-tint-strong);
-}
-
-.qn-brand {
-  width: 16px;
-  height: 16px;
-}
-
-.qn-name {
-  flex: 1;
-  color: var(--text-secondary);
-  font-size: var(--fs-sm);
-  font-weight: 600;
+/* ============ Title and text ============ */
+.qn-title-box {
+  position: relative;
+  flex: none;
+  padding-bottom: 17px;
 }
 
 .qn-title,
 .qn-text {
-  padding: 0 var(--space-4);
-  background: none;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
   outline: none;
+  background: none;
+  resize: none;
+  caret-color: var(--accent-color);
 }
 
+/* As high as what is written, up to two rows */
 .qn-title {
-  height: var(--control-md);
+  max-height: 74px;
+  overflow: hidden;
+  field-sizing: content;
   color: var(--text-strong);
-  font-size: var(--fs-lg);
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 37px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.qn-title-copy {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+}
+
+#qnTitleLine {
+  position: absolute;
+  bottom: 7px;
+  left: 0;
+  width: 86px;
+  height: 9px;
+  overflow: visible;
+  transition: width 0.2s ease;
+}
+
+#qnTitleLine path {
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .qn-text {
   flex: 1;
-  padding-top: var(--space-1);
-  resize: none;
+  min-height: 56px;
+  margin-top: 6px;
   color: var(--text-primary);
-  line-height: 22px;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 28px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tone) 40%, transparent) transparent;
 }
 
 .qn-title::placeholder,
 .qn-text::placeholder {
   color: var(--text-muted);
+  opacity: 1;
 }
 
-.qn-footer {
+/* ============ The sentence ============ */
+.qn-sentence {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  min-height: 92px;
+  max-height: 215px;
+  margin: 0 -8px;
+  padding: 10px 8px 0;
+  color: var(--text-strong);
+  font: 600 28px/41px var(--font-hand);
 }
 
-.qn-hint {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
+.qn-sentence.is-open {
+  column-gap: 13px;
+}
+
+/* More choices than fit: they scroll (words that glide are not cut otherwise) */
+.qn-sentence.is-long {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tone) 40%, transparent) transparent;
+}
+
+.qn-sentence > span {
+  max-width: 100%;
   white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.qn-sentence.is-open > .qn-plain {
+  opacity: 0.38;
+}
+
+.qn-row-end {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.qn-word {
+  --word: var(--text-secondary);
+  position: relative;
+  max-width: 300px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--word);
+  font: inherit;
+  vertical-align: top;
+  cursor: pointer;
+}
+
+.qn-word::before {
+  content: '';
+  position: absolute;
+  inset: 7px -5px 3px;
+  border-radius: 9px 7px 10px 6px;
+  background: var(--word);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+
+.qn-word input::selection {
+  background: transparent;
+  color: var(--word);
+}
+
+.qn-word:is(:hover, :focus-visible, :focus-within)::before {
+  opacity: 0.15;
+}
+
+.qn-word b {
+  position: relative;
+  display: block;
+  /* Room for the slant of the last letter */
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow: hidden;
+  font-weight: inherit;
   text-overflow: ellipsis;
+}
+
+.qn-word input {
+  position: relative;
+  width: 70px;
+  height: 41px;
+  margin: 0 -4px;
+  padding: 0 4px;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.qn-word svg {
+  position: absolute;
+  bottom: 3px;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: 6px;
+  overflow: visible;
+}
+
+.qn-word path {
+  fill: none;
+  stroke: var(--word);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ============ The send button and the way to the folder ============ */
+.qn-footer {
+  position: relative;
+  flex: none;
+  height: 76px;
+  margin-top: 8px;
+}
+
+.qn-target {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  width: 50px;
+  height: 39px;
+  transform-origin: 50% 100%;
+}
+
+.qn-target svg {
+  display: block;
+}
+
+.qn-target path {
+  fill: color-mix(in srgb, var(--tone) 72%, var(--surface));
+}
+
+.qn-target .qn-target-front {
+  fill: color-mix(in srgb, var(--tone) 46%, var(--surface));
+}
+
+.qn-target .qn-target-lines {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.qn-route {
+  position: absolute;
+  inset: 0;
+  width: 368px;
+  height: 76px;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.qn-route path {
+  fill: none;
+}
+
+#qnRoutePath {
+  stroke: var(--tone);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 7;
+}
+
+#qnRouteMask path {
+  stroke: #fff;
+  stroke-width: 8;
+}
+
+#qnPlane {
+  visibility: hidden;
+}
+
+#qnPlane path {
+  fill: var(--tone);
+}
+
+#qnPlane path + path {
+  fill: color-mix(in srgb, var(--tone) 70%, black);
+}
+
+.is-sending #qnPlane {
+  visibility: visible;
+}
+
+.is-sent #qnPlane {
+  visibility: hidden;
+}
+
+.qn-send {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    transform 0.15s;
+}
+
+.qn-send i {
+  transform: translate(-1px, 1px);
+}
+
+.qn-send:hover {
+  transform: scale(1.05);
+}
+
+.qn-send:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: 3px;
+}
+
+.qn-send:disabled {
+  opacity: 0.32;
+  cursor: default;
+  transform: none;
+}
+
+.is-sending .qn-send i {
+  opacity: 0;
+}
+
+.is-empty .qn-route,
+.is-empty .qn-target {
+  opacity: 0.4;
+}
+
+/* A note that could not be saved: said where the way was */
+.qn-error {
+  position: absolute;
+  right: 72px;
+  bottom: 10px;
+  left: 66px;
+  color: var(--error-color);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.qn-footer:has(.qn-error:not(:empty)) .qn-route {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-note,
+  .quick-note * {
+    transition: none;
+  }
 }
