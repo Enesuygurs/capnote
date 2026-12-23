@@ -109,7 +109,7 @@ export async function run() {
   mkNote('kilitli', del.id, { isLocked: true, encrypted: 'x', content: '' });
   a.selectedFolderId = del.id;
   let message = '';
-  a.showConfirm = (m) => (message = m);
+  a.showConfirm = (asked) => (message = asked.say(false));
   a.deleteSelectedFolder();
   a.showConfirm = confirm;
   r.confirm = message;
@@ -134,9 +134,9 @@ export const expected = {
   tagRows: ['Açık not'],
   confirm: (m) =>
     typeof m === 'string' &&
-    m.includes('2 not silinecek') &&
+    m.includes('içindeki 2 not') &&
     m.includes('Silinenler') &&
-    m.includes('1 not silinmez') &&
+    m.includes('Kilitli 1 not silinmeyecek') &&
     !m.includes('geri alınamaz'),
   siblingRename: 'Ortak',
 };

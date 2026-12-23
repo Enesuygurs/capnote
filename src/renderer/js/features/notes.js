@@ -674,15 +674,10 @@ export class NotesFeature {
     // A file note can take its file with it (to the Recycle Bin); by default the file stays. Any
     // other note goes to the deleted notes for 14 days, unless it is deleted for good.
     const isFile = this.isFileNote(note);
-    const option = isFile ? i18n.t('files.deleteFileToo') : i18n.t('trash.deleteForGoodOption');
-    this.showConfirm(
-      `"${this.displayTitle(note)}" ${i18n.t(isFile ? 'messages.confirmDelete' : 'trash.confirmDelete')}`,
-      (ticked) => {
-        this.performNoteDeletion(note, { permanent: isFile || ticked });
-        if (ticked && isFile) this.trashNoteFiles([note]);
-      },
-      { option, title: i18n.t('trash.deleteTitle'), confirmLabel: i18n.t('buttons.delete') }
-    );
+    this.showConfirm(this.noteQuestion(note), (ticked) => {
+      this.performNoteDeletion(note, { permanent: isFile || ticked });
+      if (ticked && isFile) this.trashNoteFiles([note]);
+    });
   }
 
   performNoteDeletion(note, { permanent = false } = {}) {

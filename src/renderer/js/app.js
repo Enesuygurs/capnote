@@ -7,6 +7,7 @@ import { SettingsFeature } from './features/settings.js';
 import { SettingsPageFeature } from './features/settings-page.js';
 import { LockFeature } from './features/lock.js';
 import { LockPageFeature } from './features/lock-page.js';
+import { ConfirmFeature } from './features/confirm.js';
 import { NotesFeature } from './features/notes.js';
 import { ScreensFeature } from './features/screens.js';
 import { ViewerFeature } from './features/viewer.js';
@@ -833,6 +834,7 @@ applyFeatures(CapnoteApp, [
   SettingsPageFeature,
   LockFeature,
   LockPageFeature,
+  ConfirmFeature,
   NotesFeature,
   ScreensFeature,
   ViewerFeature,

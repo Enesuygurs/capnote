@@ -104,8 +104,7 @@ export class CalendarPageFeature {
       if (inRange(at)) day(this.dayKey(at)).reminders.push({ reminder: r, at });
     });
     (this.routines || []).forEach((r) => {
-      (r.done || []).forEach((iso) => {
-        const at = new Date(iso);
+      this.routineDoneTimes(r).forEach((at) => {
         if (inRange(at)) day(this.dayKey(at)).routines.push({ routine: r, at });
       });
     });

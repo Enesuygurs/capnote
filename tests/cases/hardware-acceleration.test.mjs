@@ -24,5 +24,5 @@ export const expected = {
   before: { setting: true, checked: true },
   after: false,
   stored: false,
-  asked: { open: true, message: /yeniden başlatılsın mı/ },
+  asked: { open: true, message: /yeniden başlatılınca/ },
 };

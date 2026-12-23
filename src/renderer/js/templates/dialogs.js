@@ -252,35 +252,25 @@ export const NOTE_DIALOGS = /* HTML */ `
 `;
 
 export const APP_DIALOGS = /* HTML */ `
-  <!-- Confirm dialog -->
+  <!-- The question before something is deleted, restored or written over (confirm.js fills it) -->
   <div id="confirmModal" class="modal hidden">
-    <div class="modal-content modal-sm">
-      <div class="modal-header">
-        <div class="modal-title">
-          <h3 data-i18n="modals.confirmAction">İşlemi Onayla</h3>
-        </div>
-        <button class="modal-close" id="closeConfirmModal">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="modal-body">
-        <p id="confirmMessage" class="modal-text" data-i18n="modals.confirmMessage">
-          Bu işlemi gerçekleştirmek istediğinizden emin misiniz?
-        </p>
-        <!-- An extra choice some confirmations offer (e.g. deleting a file note's file too) -->
-        <label class="form-check confirm-option hidden" for="confirmOptionCheck">
-          <input id="confirmOptionCheck" type="checkbox" />
-          <span id="confirmOptionLabel"></span>
-        </label>
-        <label class="form-check confirm-option confirm-option-2 hidden" for="confirmOption2Check">
-          <input id="confirmOption2Check" type="checkbox" />
-          <span id="confirmOption2Label"></span>
-        </label>
-      </div>
-      <div class="modal-footer">
-        <button id="cancelBtn" class="btn btn-secondary" data-i18n="buttons.cancel">İptal</button>
-        <button id="confirmBtn" class="btn btn-danger" data-i18n="buttons.confirm">Onayla</button>
-      </div>
+    <div
+      class="modal-content confirm-box"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirmName"
+      aria-describedby="confirmMessage"
+    >
+      <div class="confirm-light"></div>
+      <div class="confirm-signs" aria-hidden="true"></div>
+      <h3 id="confirmName"><span></span></h3>
+      <div class="confirm-say"><p id="confirmMessage" aria-live="polite"></p></div>
+      <div class="confirm-picks"></div>
+      <button type="button" id="confirmBtn" class="confirm-go"><span></span></button>
+      <button type="button" id="cancelBtn" class="confirm-stay"></button>
+      <button type="button" class="modal-close" id="closeConfirmModal">
+        <i class="fas fa-times"></i>
+      </button>
     </div>
   </div>
 

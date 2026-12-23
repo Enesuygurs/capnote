@@ -55,6 +55,19 @@ export async function run() {
   await a.toggleRoutinePaused('q');
   await a.toggleRoutinePaused('q');
   r.toggled = a.routines[0].pauses.map((p) => !!p.from && !!p.to);
+  // Ticked at 10:00, a turn of 00:40 is told at 00:40; one ticked again in the same turn is one
+  r.doneTimes = a
+    .routineDoneTimes(
+      a.normalizeRoutine({
+        id: 'pill',
+        name: 'pill',
+        kind: 'daily',
+        time: '00:40',
+        createdAt: at(2026, 12, 1, 0),
+        done: [at(2026, 12, 14, 10), at(2026, 12, 15, 10), at(2026, 12, 15, 11)],
+      })
+    )
+    .map(f);
   a.routines = [];
 
   // ---- The rate looks at the last 30 turns ----
@@ -198,6 +211,7 @@ export const expected = {
   },
   legacyPauses: [['11-20 09:00', null]],
   toggled: [true],
+  doneTimes: ['12-14 00:40', '12-15 00:40'],
   rate40: [40, 100],
   everyChanged: {
     current: '12-13 20:00',

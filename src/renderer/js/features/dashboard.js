@@ -817,19 +817,28 @@ export class DashboardFeature {
     const inDay = (t) => t >= start && t < end;
     const items = [];
 
-    // Routines: each one done today; the ones still waiting today, at their turn
+    // Routines: today's turns, those done and those still waiting, each at the turn's own time
     let routinesDone = 0;
     let routinesPlanned = 0;
     (this.routines || [])
       .filter((r) => !r.paused)
       .forEach((r) => {
         const state = this.routineState(r, now);
-        const doneTimes = (r.done || []).map((iso) => new Date(iso)).filter(inDay);
+        const doneTimes = this.routineDoneTimes(r).filter(inDay);
         doneTimes.forEach((at) => items.push({ kind: 'routine', at, routine: r, done: true }));
-        routinesDone += doneTimes.length ? 1 : 0;
         const waiting = state.current && !state.done;
         const later = state.next && inDay(state.next) && state.next > now;
-        if (doneTimes.length || waiting || later) routinesPlanned += 1;
+        // A turn from before today ticked today, with none to come today: it stays on the list
+        // where it was ticked, with no time of its own
+        const ticked = (r.done || [])
+          .map((iso) => new Date(iso))
+          .filter(inDay)
+          .pop();
+        const caughtUp = !doneTimes.length && !later && state.done && ticked;
+        if (caughtUp)
+          items.push({ kind: 'routine', at: ticked, routine: r, done: true, noTime: true });
+        if (doneTimes.length || caughtUp) routinesDone += 1;
+        if (doneTimes.length || caughtUp || waiting || later) routinesPlanned += 1;
         // One still waiting: at its turn's time when the turn began today; one whose turn began
         // before today, at its next turn when that is later today; otherwise right after now,
         // with no time of its own

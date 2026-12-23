@@ -1,0 +1,320 @@
+/* ============ The window that asks before an act ============
+   js/features/confirm.js. A sibling of the lock pages: everything on one axis, a light of the
+   thing's color from the top. --tone is that color; red when the act cannot be undone. */
+.confirm-box {
+  --ink: color-mix(in srgb, var(--tone) 82%, black);
+  --pen: var(--accent-color);
+  isolation: isolate;
+  align-items: center;
+  width: 440px;
+  overflow: hidden auto;
+  padding: 40px 40px 18px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.confirm-box.is-hard {
+  --ink: #cb2020;
+  --pen: var(--error-color);
+}
+
+.confirm-box > * {
+  flex: none;
+}
+
+.confirm-box .modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.confirm-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 270px;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: confirm-light 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes confirm-light {
+  from {
+    opacity: 0;
+    scale: 0.8 0.45;
+  }
+}
+
+.confirm-signs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 40px;
+}
+
+.confirm-signs i {
+  color: color-mix(in srgb, var(--own) 82%, black);
+  font-size: 34px;
+  line-height: 40px;
+}
+
+.confirm-signs i:not(:only-child) {
+  font-size: 25px;
+}
+
+.confirm-signs i.confirm-mark {
+  width: 40px;
+  height: 40px;
+  background: url('../../../assets/icons/source/capnote.svg') center / contain no-repeat;
+}
+
+[data-theme='dark'] .confirm-signs i {
+  color: color-mix(in srgb, var(--own) 82%, white);
+}
+
+.confirm-box h3 {
+  position: relative;
+  max-width: 100%;
+  margin: 14px 0 0;
+  padding-bottom: 12px;
+  color: var(--text-strong);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  line-height: 34px;
+}
+
+.confirm-box h3.is-long {
+  font-size: 22px;
+  letter-spacing: -0.022em;
+  line-height: 28px;
+}
+
+.confirm-box h3 span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.confirm-box h3::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--title-line, 0px) / 2);
+  width: var(--title-line, 0);
+  height: 10px;
+  background: var(--pen);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 6C80 2 170 4 260 5S360 3 398 6' stroke-width='2.4'/%3E%3Cpath d='M30 8.5C120 6 220 7 330 8' stroke-opacity='.45' stroke-width='1.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  transition: background 0.2s;
+  animation: lock-line 0.42s 0.1s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+/* The sentence, over the room of the longest one */
+.confirm-say {
+  display: grid;
+  width: 100%;
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+.confirm-say p {
+  grid-area: 1 / 1;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.confirm-say .is-room {
+  visibility: hidden;
+}
+
+.confirm-say b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.confirm-say b.is-no {
+  color: var(--error-color);
+}
+
+/* The choices: two words side by side, the chosen one underlined with a pen */
+.confirm-picks {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.confirm-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+
+.confirm-pick button {
+  position: relative;
+  justify-self: start;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  font: 600 14px/38px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.confirm-pick button:first-child {
+  justify-self: end;
+}
+
+.confirm-pick button:is(:hover, [aria-checked='true']) {
+  color: var(--text-strong);
+}
+
+.confirm-pick button::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  bottom: 3px;
+  left: 9px;
+  height: 6px;
+  background: color-mix(in srgb, var(--tone) 90%, black);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 6' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 3.3C40 1.8 88 3.9 124 2.8S164 2.2 178 3.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  clip-path: inset(-3px 100% -3px 0);
+}
+
+.confirm-pick button.is-bad::after {
+  background: var(--error-color);
+}
+
+.confirm-pick button[aria-checked='true']::after {
+  clip-path: inset(-3px 0);
+  transition: clip-path 0.22s ease-out;
+}
+
+.confirm-go {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 15px/48px var(--font-sans);
+  cursor: pointer;
+  touch-action: none;
+  transition:
+    background 0.2s,
+    filter 0.15s,
+    scale 0.15s;
+}
+
+.confirm-go:hover {
+  filter: brightness(1.08);
+}
+
+.confirm-go:active {
+  scale: 0.985;
+}
+
+.confirm-go span {
+  position: relative;
+}
+
+.confirm-go small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* Held down: the button fills */
+.confirm-go::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(70, 0, 0, 0.38);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.16s;
+}
+
+.confirm-go.is-held::before {
+  transform: none;
+  transition: transform 1s linear;
+}
+
+.confirm-stay {
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-secondary);
+  font: 500 14px/36px var(--font-sans);
+  cursor: pointer;
+}
+
+.confirm-stay:is(:hover, :focus) {
+  background: var(--field);
+  color: var(--text-strong);
+}
+
+.confirm-box button:focus {
+  outline: none;
+}
+
+.confirm-box button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ink) 70%, var(--text-muted));
+  outline-offset: 2px;
+}
+
+.confirm-pick button:focus-visible {
+  outline-offset: -1px;
+}
+
+/* A row that went, struck out with a red pen in its old place */
+.row-going {
+  position: fixed !important;
+  z-index: 2;
+  margin: 0 !important;
+  background-color: var(--panel-bg) !important;
+  pointer-events: none;
+  animation: row-gone 0.24s 0.36s ease-in forwards;
+}
+
+.row-going :is(.nav-text, .routine-name) {
+  position: relative;
+}
+
+.row-going :is(.nav-text, .routine-name)::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 2px) 0 auto;
+  height: 6px;
+  background: var(--error-color);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 6' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 3.3C40 1.8 88 3.9 124 2.8S164 2.2 178 3.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  animation: pw-write 0.26s ease-out;
+}
+
+@keyframes row-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-light,
+  .confirm-box h3::after {
+    animation: none;
+  }
+}

@@ -65,7 +65,7 @@ export async function run() {
   let confirmed = false;
   a.showConfirm('Sure?', () => (confirmed = true));
   await wait(50);
-  const cancel = a.confirmModal.querySelector('.btn-secondary');
+  const cancel = a.cancelBtn;
   cancel.focus();
   cancel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   await wait(50);

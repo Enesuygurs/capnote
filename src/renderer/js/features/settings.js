@@ -436,13 +436,29 @@ export class SettingsFeature {
   }
 
   confirmClearAllData() {
-    this.showConfirm(i18n.t('messages.confirmDeleteAllContent'), async () => {
+    const asked = {
+      name: i18n.t('confirm.allName'),
+      signs: [{ icon: 'fas fa-layer-group', tone: 'var(--error-color)' }],
+      say: () => `${i18n.t('confirm.all')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('confirm.goAll'),
+      hold: true,
+    };
+    this.showConfirm(asked, async () => {
       await this.clearAllContent({ keepSettings: true });
     });
   }
 
   confirmClearAllContent() {
-    this.showConfirm(i18n.t('messages.confirmResetApp'), async () => {
+    const asked = {
+      name: 'Capnote',
+      signs: [{ icon: 'confirm-mark', tone: 'var(--error-color)' }],
+      say: () => `${i18n.t('confirm.reset')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('confirm.goReset'),
+      hold: true,
+    };
+    this.showConfirm(asked, async () => {
       await this.clearAllContent();
     });
   }
@@ -634,7 +650,14 @@ export class SettingsFeature {
     // Drawing with the graphics card can only change at startup: offer to restart now
     this.hardwareAccelerationToggle?.addEventListener('change', (e) => {
       this.setSetting('hardwareAcceleration', e.target.checked);
-      this.showConfirm(i18n.t('settings.hardwareAccelerationRestart'), async () => {
+      const asked = {
+        name: i18n.t('settings.hardwareAcceleration'),
+        signs: [{ icon: 'fas fa-rotate-right' }],
+        say: () => i18n.t('confirm.restart'),
+        go: () => i18n.t('confirm.goRestart'),
+        stay: i18n.t('confirm.later'),
+      };
+      this.showConfirm(asked, async () => {
         if (this.currentNote && this.isEditorOpen() && this.hasUnsavedChanges()) {
           this.saveNote(true);
         }

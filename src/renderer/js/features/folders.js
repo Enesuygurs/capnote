@@ -987,42 +987,29 @@ export class FoldersFeature {
     // note that is not open is not deleted: it stays, in the root list
     const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
     const notesInFolder = this.notes.filter((note) => note.folderId && inside.has(note.folderId));
-    const lockedCount = notesInFolder.filter((note) => this.isNoteLockedForView(note)).length;
-    const noteCount = notesInFolder.length - lockedCount;
-
-    const message = [
-      `"${folder.name}" ${
-        noteCount > 0
-          ? i18n.t('messages.confirmDeleteFolderWithNotes', { count: noteCount })
-          : i18n.t('messages.confirmDeleteFolder')
-      }`,
-      noteCount > 0 ? i18n.t('trash.selectionHint') : null,
-      lockedCount > 0 ? i18n.t('messages.folderLockedNotesKept', { count: lockedCount }) : null,
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const staying = notesInFolder.filter((note) => this.isNoteLockedForView(note));
+    const going = notesInFolder.filter((note) => !staying.includes(note));
+    const files = going.filter((note) => this.isFileNote(note)).length;
+    const asked = this.folderQuestion(folder, {
+      inside: inside.size - 1,
+      plain: going.length - files,
+      files,
+      locked: staying.length,
+    });
 
     // Store folderId locally before hiding context menu
     const folderIdToDelete = this.selectedFolderId;
 
     this.hideContextMenu();
     // Its notes go to the deleted notes, unless they are deleted for good
-    this.showConfirm(
-      message,
-      (forGood) => {
-        // Locked notes of the folder stay, in the root list
-        const { kept, blocked } = this.removeNotesAndFolders([], [folderIdToDelete], {
-          permanent: forGood,
-        });
-        if (kept || blocked) return;
-        this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
-      },
-      {
-        option: noteCount > 0 ? i18n.t('trash.deleteForGoodOption') : undefined,
-        title: i18n.t('trash.deleteFolderTitle'),
-        confirmLabel: i18n.t('buttons.delete'),
-      }
-    );
+    this.showConfirm(asked, (forGood) => {
+      // Locked notes of the folder stay, in the root list
+      const { kept, blocked } = this.removeNotesAndFolders([], [folderIdToDelete], {
+        permanent: !!forGood,
+      });
+      if (kept || blocked) return;
+      this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
+    });
   }
 
   openFolderColorModal() {

@@ -1,24 +1,8 @@
 // Modals, confirmation dialog, toasts and keyboard shortcuts
 
-import { i18n } from '../i18n.js';
-
 export class UiFeature {
   setupModalEvents() {
-    // Confirm modal
-    this.confirmBtn.addEventListener('click', () => {
-      if (this.confirmCallback) {
-        // The callback is told whether the dialog's extra choice was ticked
-        this.confirmCallback(
-          !!document.getElementById('confirmOptionCheck')?.checked,
-          !!document.getElementById('confirmOption2Check')?.checked
-        );
-      }
-      this.hideModal(this.confirmModal);
-    });
-
-    this.cancelBtn.addEventListener('click', () => {
-      this.hideModal(this.confirmModal);
-    });
+    this.setupConfirm();
 
     // Export modal
     document.querySelectorAll('.export-btn').forEach((btn) => {
@@ -121,14 +105,11 @@ export class UiFeature {
           return;
         }
 
-        // Special-case: if this is the confirm modal, prefer the explicit confirm button id
+        // The confirmation: its own button, but not for what cannot be undone
         if (modal.id === 'confirmModal') {
-          const cb = document.getElementById('confirmBtn');
-          if (cb) {
-            e.preventDefault();
-            cb.click();
-            return;
-          }
+          e.preventDefault();
+          if (!modal.querySelector('.is-hard')) this.confirmBtn.click();
+          return;
         }
 
         // Try a sequence of selectors to find the modal's primary action (supports btn-primary, btn-danger, generic btn)
@@ -167,10 +148,7 @@ export class UiFeature {
     // a delay when users expected the popup to close right away.
     modal.classList.remove('show');
     modal.classList.add('hidden');
-    // The confirm dialog's extra choice belongs to the one confirmation that asked for it
-    if (modal === this.confirmModal) {
-      modal.querySelectorAll('.confirm-option').forEach((row) => row.classList.add('hidden'));
-    }
+    if (modal === this.confirmModal) this.leaveConfirm();
     // Remove temporary enter key handler if present
     try {
       if (modal._enterKeyHandler) {
@@ -186,27 +164,6 @@ export class UiFeature {
     document.querySelectorAll('.modal').forEach((modal) => {
       this.hideModal(modal);
     });
-  }
-
-  // option: the label of an extra choice (a checkbox, unticked) the callback receives as true/false
-  showConfirm(message, callback, { option, option2, title, confirmLabel } = {}) {
-    this.confirmMessage.textContent = message;
-    // A deletion says so in its title and on its button; other confirmations keep the defaults
-    const heading = this.confirmModal.querySelector('.modal-title h3');
-    if (heading) heading.textContent = title || i18n.t('modals.confirmAction');
-    this.confirmBtn.textContent = confirmLabel || i18n.t('buttons.confirm');
-    this.confirmCallback = callback;
-    [
-      ['.confirm-option:not(.confirm-option-2)', 'confirmOptionLabel', option],
-      ['.confirm-option-2', 'confirmOption2Label', option2],
-    ].forEach(([selector, labelId, text]) => {
-      const row = this.confirmModal.querySelector(selector);
-      if (!row) return;
-      row.classList.toggle('hidden', !text);
-      row.querySelector('input').checked = false;
-      document.getElementById(labelId).textContent = text || '';
-    });
-    this.showModal(this.confirmModal);
   }
 
   // Notification methods
