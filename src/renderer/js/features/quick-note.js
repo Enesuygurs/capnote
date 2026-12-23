@@ -5,74 +5,38 @@
 import { i18n } from '../i18n.js';
 
 export class QuickNoteFeature {
-  // Plain text as the editor writes it: paragraphs, and with "format while typing" on, the marked
-  // lines as blocks: "• " / "- " a bulleted list, "1. " a numbered one, "☐ " / "[] " a task ("☑ " /
-  // "[x] " a done one), "# " to "### " a heading, "> " a quote. Lines of one kind in a row make one
-  // list.
-  quickNoteHtml(text) {
-    const lines = String(text || '')
-      .replace(/\r\n?/g, '\n')
-      .replace(/^\n+|\s+$/g, '')
-      .split('\n');
-    if (lines.length === 1 && !lines[0]) return '';
-    const kindOf = (line) => {
-      if (this.settings?.autoFormat === false) return null;
-      let m = line.match(/^[•*-] (.*)$/);
-      if (m) return { kind: 'ul', text: m[1] };
-      m = line.match(/^(\d+)\. (.*)$/);
-      if (m) return { kind: 'ol', text: m[2], number: Number(m[1]) };
-      m = line.match(/^(?:☐|\[ ?\]) (.*)$/);
-      if (m) return { kind: 'task', text: m[1] };
-      m = line.match(/^(?:☑|\[x\]) (.*)$/i);
-      if (m) return { kind: 'task', text: m[1], done: true };
-      m = line.match(/^(#{1,3}) (.*)$/);
-      if (m) return { kind: `h${m[1].length}`, text: m[2] };
-      m = line.match(/^> (.*)$/);
-      if (m) return { kind: 'blockquote', text: m[1] };
+  // The folder a quick note goes into: none when it is gone, archived or locked meanwhile
+  quickNoteFolder(folderId) {
+    const folder = folderId ? this.folderById(folderId) : null;
+    if (!folder || this.isFolderArchived(folder.id) || this.isFolderLockedForView(folder.id))
       return null;
-    };
-    const inline = (value) => this.escapeHtml(value) || '<br>';
-    const html = [];
-    let group = null;
-    const flush = () => {
-      if (!group) return;
-      if (group.kind === 'task') {
-        html.push(`<div class="checklist">${group.items.join('')}</div>`);
-      } else {
-        // A numbered list keeps the number it starts with
-        const start = group.start > 1 ? ` start="${group.start}"` : '';
-        html.push(
-          `<${group.kind}${start}>${group.items.map((i) => `<li>${i}</li>`).join('')}</${group.kind}>`
-        );
-      }
-      group = null;
-    };
-    lines.forEach((line) => {
-      const block = kindOf(line);
-      if (block && /^(ul|ol|task)$/.test(block.kind)) {
-        if (group?.kind !== block.kind) {
-          flush();
-          group = { kind: block.kind, items: [], start: block.number };
-        }
-        let item =
-          block.kind === 'task' ? this.checklistItemHtml(inline(block.text)) : inline(block.text);
-        if (block.done)
-          item = item.replace('<input type="checkbox"', '<input type="checkbox" checked');
-        group.items.push(item);
-        return;
-      }
-      flush();
-      if (block) html.push(`<${block.kind}>${inline(block.text)}</${block.kind}>`);
-      // A line of only spaces is an empty line
-      else html.push(line.trim() ? `<p>${this.escapeHtml(line)}</p>` : '<p><br></p>');
-    });
-    flush();
-    return html.join('');
+    return folder;
   }
 
-  addQuickNote({ title = '', text = '' } = {}) {
+  // The reminder chosen for it; one whose time passed meanwhile is left out
+  remindOfQuickNote(note, title, remindAt) {
+    const at = new Date(remindAt || NaN);
+    if (!(at > new Date())) return;
+    this.reminders.push({
+      id: this.newId(),
+      noteId: note.id,
+      noteTitle: title,
+      datetime: at.toISOString(),
+      recurrence: 'none',
+      dismissed: false,
+      recurrenceDays: [],
+    });
+    this.saveReminders();
+    this.updateRemindersView();
+    this.updateNoteRemindersDisplay();
+    this.updateActiveRemindersCount();
+    this.armReminderTimer();
+  }
+
+  // html: the text as the window's editor wrote it
+  addQuickNote({ title = '', html = '', folderId = null, remindAt = null } = {}) {
     const name = String(title).trim();
-    const content = this.quickNoteHtml(text);
+    const content = this.sanitizeHtml(html);
     if (!name && !content) return null;
     const now = new Date().toISOString();
     const counts = this.countWordsAndCharsFromHtml(content);
@@ -89,12 +53,13 @@ export class QuickNoteFeature {
       wordCount: counts.words,
       charCount: counts.chars,
       isLocked: false,
-      folderId: null,
+      folderId: this.quickNoteFolder(folderId)?.id ?? null,
       attachments: [],
       history: [{ type: 'created', ts: now }],
     };
     this.notes.unshift(note);
     this.saveNotes();
+    this.remindOfQuickNote(note, name, remindAt);
     this.updateNotesList();
     this.updateFoldersList();
     this.updateStats();
@@ -104,10 +69,10 @@ export class QuickNoteFeature {
   }
 
   // Go on writing it in the editor, as a new note
-  openQuickNoteInApp({ title = '', text = '' } = {}) {
-    this.createNewNote();
+  openQuickNoteInApp({ title = '', html = '', folderId = null, remindAt = null } = {}) {
+    this.createNewNote({ folderId: this.quickNoteFolder(folderId)?.id ?? null });
     this.noteTitle.value = String(title).trim();
-    const content = this.quickNoteHtml(text);
+    const content = this.sanitizeHtml(html);
     if (content) {
       this.richEditor.innerHTML = content;
       this.richEditor.focus();
@@ -120,6 +85,7 @@ export class QuickNoteFeature {
     }
     this.richEditor.dispatchEvent(new Event('input', { bubbles: true }));
     this.updateSaveButtonState();
+    this.remindOfQuickNote(this.currentNote, this.noteTitle.value, remindAt);
   }
 
   setupQuickNote() {

@@ -272,6 +272,18 @@ export class RoutinesFeature {
     });
   }
 
+  // When each done turn was: its own time, not the moment it was ticked (a pill for 00:40 ticked at
+  // ten in the morning is one of 00:40). One ticked before the first turn keeps its moment.
+  routineDoneTimes(r) {
+    const times = new Set(
+      (r.done || []).map((iso) => {
+        const ticked = new Date(iso);
+        return (this.routineTurnBefore(r, ticked) || ticked).getTime();
+      })
+    );
+    return [...times].sort((a, b) => a - b).map((time) => new Date(time));
+  }
+
   // A turn is the routine's own: it began after the routine was made and not while it was paused
   routineOwnsTurn(r, turn) {
     if (turn < new Date(r.createdAt)) return false;
@@ -1131,17 +1143,23 @@ export class RoutinesFeature {
     // The form closes first: the question is the only window on screen
     const modal = document.getElementById('routineModal');
     if (!modal.classList.contains('hidden')) this.hideModal(modal);
-    this.showConfirm(
-      i18n.t('routines.deleteConfirm', { name: r.name }),
-      async () => {
-        this.routines = this.routines.filter((x) => x !== r);
-        await this.saveRoutines();
-        this.renderRoutines();
-        this.updateRoutinesCount();
-        this.armRoutineTimer();
-      },
-      { title: i18n.t('routines.delete'), confirmLabel: i18n.t('routines.delete') }
-    );
+    const asked = {
+      name: r.name,
+      signs: [{ icon: `fas ${r.icon}`, tone: `var(--tone-${r.tone})` }],
+      say: () => `${i18n.t('confirm.routine')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('confirm.goRoutine'),
+      rows: () => [
+        document.querySelector(`.routine-card[data-routine-id="${CSS.escape(String(r.id))}"]`),
+      ],
+    };
+    this.showConfirm(asked, async () => {
+      this.routines = this.routines.filter((x) => x !== r);
+      await this.saveRoutines();
+      this.renderRoutines();
+      this.updateRoutinesCount();
+      this.armRoutineTimer();
+    });
   }
 
   // ============ Notifications ============

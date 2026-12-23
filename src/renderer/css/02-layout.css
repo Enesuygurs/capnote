@@ -139,7 +139,7 @@
   height: var(--control-lg);
   flex-shrink: 0;
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
   color: var(--tone);
   font-size: var(--fs-xl);
   display: flex;

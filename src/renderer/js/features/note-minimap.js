@@ -101,7 +101,9 @@ export class NoteMinimapFeature {
       }
       return null;
     }
-    if (this.isViewerOpen?.() && this.currentNote && this.viewerText) {
+    // (a locked note shows its password page, not its text)
+    const locked = this.currentNote && this.isNoteLockedForView?.(this.currentNote);
+    if (this.isViewerOpen?.() && this.currentNote && !locked && this.viewerText) {
       return { kind: 'rich', el: this.viewerText };
     }
     return null;

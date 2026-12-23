@@ -147,11 +147,6 @@
   color: var(--text-muted);
 }
 
-/* Password dialog: the optional message above the field */
-.form-message:empty {
-  display: none;
-}
-
 /* ============ Command palette (Ctrl+K) ============
    A field over the dimmed page with the notes, pages and commands it finds below, in sections;
    the row in use is tinted with the accent; the keys at the bottom */
@@ -240,7 +235,7 @@
 }
 
 .palette-row.active {
-  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(14% + var(--tint-lift)), transparent);
 }
 
 .palette-icon {
@@ -271,7 +266,7 @@
 .palette-icon[data-page='todosNav'],
 .palette-icon[data-page='routinesNav'],
 .palette-icon[data-page='remindersNav'] {
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
   color: var(--tone);
 }
 

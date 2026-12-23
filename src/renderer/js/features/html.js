@@ -159,4 +159,12 @@ export class HtmlFeature {
   safeColor(color) {
     return /^#[0-9a-f]{3,8}$/i.test(String(color || '')) ? color : '#3b82f6';
   }
+
+  // The same color as it is shown: in the dark theme a dark one is lifted to a light that stands
+  // out on the dark page, its hue and strength kept (CSS picks the side, so a theme change needs
+  // no redraw)
+  toneColor(color) {
+    const safe = this.safeColor(color);
+    return `light-dark(${safe}, oklch(from ${safe} max(l, 0.69) c h))`;
+  }
 }

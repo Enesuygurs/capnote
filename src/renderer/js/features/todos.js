@@ -103,9 +103,12 @@ export class TodosFeature {
     box.querySelector('[data-act="note"] span').textContent = i18n.t('todos.emptyAddNote');
     box.querySelector('[data-act="task"]').addEventListener('click', () => this.openTaskDraft());
     box.querySelector('[data-act="note"]').addEventListener('click', () => {
-      this.createNewNote();
-      this.richEditor?.focus();
-      this.insertChecklist?.();
+      this.askNewNote({
+        onCreate: () => {
+          this.richEditor?.focus();
+          this.insertChecklist?.();
+        },
+      });
     });
     return box;
   }
@@ -261,7 +264,7 @@ export class TodosFeature {
           place: folder
             ? this.folderDisplayName?.(folder) || folder.name
             : i18n.t('dashboard.weekNoFolder'),
-          placeTone: folder?.color ? this.safeColor(folder.color) : PLAIN_TONE,
+          placeTone: folder?.color ? this.toneColor(folder.color) : PLAIN_TONE,
           tone: this.noteTone(note) || PLAIN_TONE,
           tasks: this.tasksOfNote(note)
             .filter((t) => t.text || !t.done)

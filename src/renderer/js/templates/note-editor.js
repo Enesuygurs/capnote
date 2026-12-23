@@ -10,44 +10,88 @@ export const NOTE_EDITOR = /* HTML */ `
     <div class="editor-bar">
       <div class="formatting-toolbar">
         <!-- The six heading levels of Markdown: a click makes the line that heading, a click on the
-           level it already is makes it text again -->
+           level it already is makes it text again. In a narrow bar they wait in a menu -->
         <div class="format-group heading-group">
-          <button class="format-btn heading-btn" data-heading="h1" data-i18n-title="blockStyle.h1">
-            H1
-          </button>
-          <button class="format-btn heading-btn" data-heading="h2" data-i18n-title="blockStyle.h2">
-            H2
-          </button>
-          <button class="format-btn heading-btn" data-heading="h3" data-i18n-title="blockStyle.h3">
-            H3
-          </button>
-          <button class="format-btn heading-btn" data-heading="h4" data-i18n-title="blockStyle.h4">
-            H4
-          </button>
-          <button class="format-btn heading-btn" data-heading="h5" data-i18n-title="blockStyle.h5">
-            H5
-          </button>
-          <button class="format-btn heading-btn" data-heading="h6" data-i18n-title="blockStyle.h6">
-            H6
-          </button>
+          <div class="toolbar-menu tool-fold" id="headingMenu">
+            <button
+              type="button"
+              class="format-btn toolbar-menu-trigger"
+              data-i18n-title="toolbar.headings"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <span class="heading-now">H</span>
+              <i class="tool-icon tool-down toolbar-caret"></i>
+            </button>
+            <div class="toolbar-popover menu toolbar-popover-list hidden">
+              <button
+                class="format-btn heading-btn"
+                data-heading="h1"
+                data-i18n-title="blockStyle.h1"
+              >
+                <b>H1</b>
+                <span class="tool-name" data-i18n="blockStyle.h1">Başlık 1</span>
+              </button>
+              <button
+                class="format-btn heading-btn"
+                data-heading="h2"
+                data-i18n-title="blockStyle.h2"
+              >
+                <b>H2</b>
+                <span class="tool-name" data-i18n="blockStyle.h2">Başlık 2</span>
+              </button>
+              <button
+                class="format-btn heading-btn"
+                data-heading="h3"
+                data-i18n-title="blockStyle.h3"
+              >
+                <b>H3</b>
+                <span class="tool-name" data-i18n="blockStyle.h3">Başlık 3</span>
+              </button>
+              <button
+                class="format-btn heading-btn"
+                data-heading="h4"
+                data-i18n-title="blockStyle.h4"
+              >
+                <b>H4</b>
+                <span class="tool-name" data-i18n="blockStyle.h4">Başlık 4</span>
+              </button>
+              <button
+                class="format-btn heading-btn"
+                data-heading="h5"
+                data-i18n-title="blockStyle.h5"
+              >
+                <b>H5</b>
+                <span class="tool-name" data-i18n="blockStyle.h5">Başlık 5</span>
+              </button>
+              <button
+                class="format-btn heading-btn"
+                data-heading="h6"
+                data-i18n-title="blockStyle.h6"
+              >
+                <b>H6</b>
+                <span class="tool-name" data-i18n="blockStyle.h6">Başlık 6</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="format-group">
           <button class="format-btn" data-format="bold" data-i18n-title="titles.bold">
-            <i class="fas fa-bold"></i>
+            <span class="tool-letter">B</span>
           </button>
           <button class="format-btn" data-format="italic" data-i18n-title="titles.italic">
-            <i class="fas fa-italic"></i>
+            <span class="tool-letter is-italic">I</span>
           </button>
           <button class="format-btn" data-format="underline" data-i18n-title="titles.underline">
-            <i class="fas fa-underline"></i>
+            <span class="tool-letter is-underlined">U</span>
           </button>
           <button
             class="format-btn"
             data-format="strikeThrough"
             data-i18n-title="titles.strikethrough"
           >
-            <i class="fas fa-strikethrough"></i>
+            <span class="tool-letter is-struck">S</span>
           </button>
         </div>
 
@@ -61,8 +105,8 @@ export const NOTE_EDITOR = /* HTML */ `
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <span class="format-ink"><i class="fas fa-font"></i><u></u></span>
-              <i class="fas fa-chevron-down toolbar-caret"></i>
+              <span class="format-ink"><b>A</b><u></u></span>
+              <i class="tool-icon tool-down toolbar-caret"></i>
             </button>
             <div class="toolbar-popover menu color-popover hidden">
               <input
@@ -82,8 +126,8 @@ export const NOTE_EDITOR = /* HTML */ `
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <span class="format-ink"><i class="fas fa-highlighter"></i><u></u></span>
-              <i class="fas fa-chevron-down toolbar-caret"></i>
+              <span class="format-ink"><i class="tool-icon tool-marker"></i><u></u></span>
+              <i class="tool-icon tool-down toolbar-caret"></i>
             </button>
             <div class="toolbar-popover menu color-popover hidden">
               <input
@@ -106,49 +150,70 @@ export const NOTE_EDITOR = /* HTML */ `
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <i class="fas fa-align-left align-icon"></i>
-              <i class="fas fa-chevron-down toolbar-caret"></i>
+              <i class="tool-icon tool-left align-icon"></i>
+              <i class="tool-icon tool-down toolbar-caret"></i>
             </button>
             <div class="toolbar-popover menu toolbar-popover-list hidden">
               <button class="format-btn" data-align="left" data-i18n-title="titles.alignLeft">
-                <i class="fas fa-align-left"></i>
+                <i class="tool-icon tool-left"></i>
                 <span data-i18n="titles.alignLeft"></span>
               </button>
               <button class="format-btn" data-align="center" data-i18n-title="titles.alignCenter">
-                <i class="fas fa-align-center"></i>
+                <i class="tool-icon tool-center"></i>
                 <span data-i18n="titles.alignCenter"></span>
               </button>
               <button class="format-btn" data-align="right" data-i18n-title="titles.alignRight">
-                <i class="fas fa-align-right"></i>
+                <i class="tool-icon tool-right"></i>
                 <span data-i18n="titles.alignRight"></span>
               </button>
               <button class="format-btn" data-align="justify" data-i18n-title="titles.alignJustify">
-                <i class="fas fa-align-justify"></i>
+                <i class="tool-icon tool-justify"></i>
                 <span data-i18n="titles.alignJustify"></span>
               </button>
             </div>
           </div>
-          <button class="format-btn" id="insertList" data-i18n-title="titles.bulletList">
-            <i class="fas fa-list-ul"></i>
-          </button>
-          <button class="format-btn" id="insertNumberedList" data-i18n-title="titles.numberedList">
-            <i class="fas fa-list-ol"></i>
-          </button>
-          <button class="format-btn" id="insertChecklist" data-i18n-title="titles.taskList">
-            <i class="fas fa-square-check"></i>
-          </button>
+          <div class="toolbar-menu tool-fold" id="listMenu">
+            <button
+              type="button"
+              class="format-btn toolbar-menu-trigger"
+              data-i18n-title="toolbar.lists"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <i class="tool-icon tool-ul"></i>
+              <i class="tool-icon tool-down toolbar-caret"></i>
+            </button>
+            <div class="toolbar-popover menu toolbar-popover-list hidden">
+              <button class="format-btn" id="insertList" data-i18n-title="titles.bulletList">
+                <i class="tool-icon tool-ul"></i>
+                <span class="tool-name" data-i18n="toolbar.bulletList">Madde listesi</span>
+              </button>
+              <button
+                class="format-btn"
+                id="insertNumberedList"
+                data-i18n-title="titles.numberedList"
+              >
+                <i class="tool-icon tool-ol"></i>
+                <span class="tool-name" data-i18n="toolbar.numberedList">Numaralı liste</span>
+              </button>
+              <button class="format-btn" id="insertChecklist" data-i18n-title="titles.taskList">
+                <i class="tool-icon tool-task"></i>
+                <span class="tool-name" data-i18n="toolbar.taskList">Görev listesi</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="format-group">
-          <button class="format-btn" id="browseImageBtn" data-i18n-title="toolbar.image">
-            <i class="fas fa-image"></i>
+          <button class="format-btn tool-wide" id="browseImageBtn" data-i18n-title="toolbar.image">
+            <i class="tool-icon tool-image"></i>
           </button>
           <input id="browseImageInput" class="hidden" type="file" accept="image/*" />
-          <button class="format-btn" id="addNoteFileBtn" data-i18n-title="noteFiles.add">
-            <i class="fas fa-paperclip"></i>
+          <button class="format-btn tool-wide" id="addNoteFileBtn" data-i18n-title="noteFiles.add">
+            <i class="tool-icon tool-clip"></i>
           </button>
-          <button class="format-btn" id="insertLinkBtn" data-i18n-title="titles.link">
-            <i class="fas fa-link"></i>
+          <button class="format-btn tool-wide" id="insertLinkBtn" data-i18n-title="titles.link">
+            <i class="tool-icon tool-link"></i>
           </button>
           <div class="toolbar-menu" id="insertMenu">
             <button
@@ -158,41 +223,65 @@ export const NOTE_EDITOR = /* HTML */ `
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <i class="fas fa-plus"></i>
+              <i class="tool-icon tool-plus"></i>
               <span class="toolbar-word" data-i18n="toolbar.insert">Ekle</span>
-              <i class="fas fa-chevron-down toolbar-caret"></i>
+              <i class="tool-icon tool-down toolbar-caret"></i>
             </button>
             <div class="toolbar-popover menu toolbar-popover-list hidden">
+              <button
+                class="format-btn tool-narrow"
+                data-press="browseImageBtn"
+                data-i18n-title="toolbar.image"
+              >
+                <i class="tool-icon tool-image"></i>
+                <span data-i18n="toolbar.image">Görsel</span>
+              </button>
+              <button
+                class="format-btn tool-narrow"
+                data-press="addNoteFileBtn"
+                data-i18n-title="toolbar.file"
+              >
+                <i class="tool-icon tool-clip"></i>
+                <span data-i18n="toolbar.file">Dosya</span>
+              </button>
+              <button
+                class="format-btn tool-narrow"
+                data-press="insertLinkBtn"
+                data-i18n-title="toolbar.link"
+              >
+                <i class="tool-icon tool-link"></i>
+                <span data-i18n="toolbar.link">Bağlantı</span>
+              </button>
               <button class="format-btn" id="insertQuoteBtn" data-i18n-title="toolbar.quote">
-                <i class="fas fa-quote-right"></i>
+                <i class="tool-icon tool-quote"></i>
                 <span data-i18n="toolbar.quote">Alıntı</span>
               </button>
               <button class="format-btn" id="insertHandNoteBtn" data-i18n-title="toolbar.handNote">
-                <i class="fas fa-pen-nib"></i>
+                <i class="tool-icon tool-nib"></i>
                 <span data-i18n="toolbar.handNote">Kenar notu</span>
               </button>
               <button class="format-btn" id="handTextBtn" data-i18n-title="toolbar.handText">
-                <i class="fas fa-signature"></i>
+                <i class="tool-icon tool-sign"></i>
                 <span data-i18n="toolbar.handText">El yazısı</span>
               </button>
               <button class="format-btn" id="handMarkBtn" data-i18n-title="toolbar.handMark">
-                <i class="fas fa-highlighter"></i>
+                <i class="tool-icon tool-marker"></i>
                 <span data-i18n="toolbar.handMark">Fosforlu kalem</span>
               </button>
               <button class="format-btn" id="handRingBtn" data-i18n-title="toolbar.handRing">
-                <i class="far fa-circle"></i>
+                <i class="tool-icon tool-ring"></i>
                 <span data-i18n="toolbar.handRing">Yuvarlak içine al</span>
               </button>
               <button class="format-btn" id="handNumberBtn" data-i18n-title="toolbar.handNumber">
-                <i class="fas fa-1"></i>
+                <i class="tool-icon tool-one"></i>
                 <span data-i18n="toolbar.handNumber">Numaralı başlık</span>
               </button>
               <button class="format-btn" id="insertDividerBtn" data-i18n-title="toolbar.divider">
-                <i class="fas fa-minus"></i>
+                <i class="tool-icon tool-rule"></i>
                 <span data-i18n="toolbar.divider">Ayırıcı çizgi</span>
               </button>
               <button class="format-btn" id="insertTableBtn" data-i18n-title="toolbar.table">
-                <i class="fas fa-table"></i>
+                <i class="tool-icon tool-table"></i>
                 <span data-i18n="toolbar.table">Tablo</span>
               </button>
               <button
@@ -200,15 +289,15 @@ export const NOTE_EDITOR = /* HTML */ `
                 id="insertCodeBlockBtn"
                 data-i18n-title="toolbar.codeBlock"
               >
-                <i class="fas fa-laptop-code"></i>
+                <i class="tool-icon tool-code"></i>
                 <span data-i18n="toolbar.codeBlock">Kod bloğu</span>
               </button>
               <button class="format-btn" id="insertDate" data-i18n-title="toolbar.date">
-                <i class="fas fa-calendar-plus"></i>
+                <i class="tool-icon tool-date"></i>
                 <span data-i18n="toolbar.date">Tarih</span>
               </button>
               <button class="format-btn" id="insertTime" data-i18n-title="toolbar.time">
-                <i class="fas fa-clock"></i>
+                <i class="tool-icon tool-time"></i>
                 <span data-i18n="toolbar.time">Saat</span>
               </button>
             </div>

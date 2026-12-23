@@ -48,7 +48,7 @@
 }
 
 .hand-mark {
-  --pen: color-mix(in srgb, var(--accent-color) 30%, transparent);
+  --pen: color-mix(in srgb, var(--accent-color) calc(30% + var(--tint-lift)), transparent);
   padding: 2px 5px;
   border-radius: 0;
   background: paint(pen-marker);
@@ -139,7 +139,7 @@
 
 :is(.checklist .checklist-item, .task-group-list .task-row, [class].agenda-task, .task-list-item)
   input[type='checkbox']:is(:checked, :checked:hover) {
-  background: color-mix(in srgb, var(--tick) 17%, transparent);
+  background: color-mix(in srgb, var(--tick) calc(17% + var(--tint-lift)), transparent);
 }
 
 :is(.checklist .checklist-item, .task-group-list .task-row, [class].agenda-task, .task-list-item)

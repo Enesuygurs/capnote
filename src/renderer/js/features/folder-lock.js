@@ -140,8 +140,13 @@ export class FolderLockFeature {
   // Lock a folder with a new password
   async lockFolder(folder) {
     if (!folder || folder.isLocked) return;
-    const password = await this.showPasswordModal(i18n.t('folderLock.setPassword'));
-    if (!password) return;
+    const chosen = await this.askNewPassword({
+      kind: 'folder',
+      name: this.folderDisplayName(folder),
+      tone: this.toneColor(folder.color),
+    });
+    if (!chosen) return;
+    const { password, hint } = chosen;
     // The open note's edits are kept before it is encrypted
     if (this.isEditorOpen() && this.currentNote?.folderId) this.saveNote(true);
     const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
@@ -168,6 +173,7 @@ export class FolderLockFeature {
     folder.lockCheck = await encrypt(LOCK_CHECK, password);
     await this.sealFolderName(folder, password);
     folder.isLocked = true;
+    if (hint) folder.lockHint = hint;
     sealed.forEach(({ note, encrypted }) => {
       note.attachments = this.extractUploadNames(note.content);
       note.encrypted = encrypted;
@@ -267,7 +273,13 @@ export class FolderLockFeature {
   // Take the lock off a folder (its password is asked)
   async removeFolderLock(folder) {
     if (!folder?.isLocked) return;
-    const password = await this.showPasswordModal(i18n.t('folderLock.passwordToRemove'));
+    const password = await this.showPasswordModal(i18n.t('folderLock.passwordToRemove'), {
+      kind: 'folder',
+      name: this.folderDisplayName(folder),
+      tone: folder.color,
+      hint: folder.lockHint,
+      check: (typed) => this.checkFolderPassword(folder, typed),
+    });
     if (password === null) return;
     if (!(await this.checkFolderPassword(folder, password))) {
       this.showNotification(i18n.t('messages.wrongPassword'), 'error');
@@ -278,6 +290,7 @@ export class FolderLockFeature {
     folder.isLocked = false;
     delete folder.lockCheck;
     delete folder.sealedName;
+    delete folder.lockHint;
     // Its notes take the lock of a locked folder above it, or none (only those that opened)
     this.notes.forEach((note) => {
       if (note.lockedByFolder !== folder.id || !this.unlockedNotes.has(String(note.id))) return;
@@ -311,24 +324,32 @@ export class FolderLockFeature {
     }
   }
 
-  // A locked folder's page: its name and color at the top, its password in the middle
+  // A locked folder's page: its name and under it the line for its password, all in the middle,
+  // under a light of its color. Opened, the folder's own page shows and the name goes to its place.
   showFolderLockPage(folder) {
     if (!this.folderLockScreen) return;
     // The open note's edits are kept as when another note opens
     this.leaveCurrentNote?.();
     this.lockedFolderOnPage = folder.id;
-    this.folderLockTitle.textContent = this.folderDisplayName(folder);
-    // Its icon in the folder's color, on a soft tint of it
-    this.folderLockIcon.style.setProperty('--tone', this.safeColor(folder.color));
-    this.folderLockBody.innerHTML = this.lockedNotePageHtml('folderLock.isLocked');
+    const name = this.folderDisplayName(folder);
+    this.folderLockScreen.querySelector('.viewer-crumb-folder span').textContent = name;
+    this.folderLockScreen.style.setProperty('--glow-tone', this.toneColor(folder.color));
+    this.folderLockBody.innerHTML = this.lockedPageHtml('folder', name);
     this.showScreen('folderLock');
-    this.wireLockPage(this.folderLockBody, async (password) => {
+    const unlock = async (password) => {
+      const from = this.lockedTitlePlace(this.folderLockBody);
       const opened = await this.unlockFolder(folder, password);
       if (opened && this.currentScreen === 'folderLock') {
         this.lockedFolderOnPage = null;
-        this.showWelcome();
+        this.showFolderPage(folder);
+        this.landLockedTitle(from, this.folderScreen.querySelector('.page-title'));
       }
       return opened;
+    };
+    this.wireLockPage(this.folderLockBody, unlock, {
+      hint: folder.lockHint,
+      marks: (count) => this.folderNoteMarks(folder, count),
+      page: this.folderScreen?.querySelector('.page-body'),
     });
   }
 

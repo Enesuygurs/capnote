@@ -226,46 +226,30 @@ export class SelectionFeature {
     )
       return;
 
-    const message = folderIds.size
-      ? i18n.t('selection.confirmDeleteWithFolders', {
-          notes: this.selectedNoteIds.size,
-          folders: folderIds.size,
-        })
-      : i18n.t('selection.confirmDeleteNotes', { count: noteIds.size });
-
     // File notes among them can take their files with them (to the Recycle Bin); file notes cannot
-    // be locked, so all of them are deleted
-    const fileNotes = this.notes.filter((n) => noteIds.has(n.id) && this.isFileNote(n));
-    const fileOption = fileNotes.length
-      ? i18n.t(fileNotes.length === 1 ? 'files.deleteFileToo' : 'files.deleteFilesToo')
-      : undefined;
-    // The other notes go to the deleted notes, unless they are deleted for good
-    const otherNotes = noteIds.size - fileNotes.length;
-    const permanentOption = otherNotes ? i18n.t('trash.deleteForGoodOption') : undefined;
-
-    this.showConfirm(
-      otherNotes ? `${message} ${i18n.t('trash.selectionHint')}` : message,
-      (first, second) => {
-        // The choices in the order they show: the deleted-notes one first when both are there
-        const forGood = permanentOption ? first : false;
-        const filesToo = fileOption ? (permanentOption ? second : first) : false;
-        const { deleted, kept, blocked } = this.removeNotesAndFolders(
-          [...noteIds],
-          [...folderIds],
-          { permanent: forGood }
-        );
-        if (!kept && !blocked)
-          this.showNotification(i18n.t('selection.deleted', { count: deleted }), 'success');
-        if (filesToo) this.trashNoteFiles(fileNotes);
-      },
-      {
-        ...(permanentOption
-          ? { option: permanentOption, option2: fileOption }
-          : { option: fileOption }),
-        title: i18n.t('trash.deleteTitle'),
-        confirmLabel: i18n.t('buttons.delete'),
-      }
+    // be locked, so all of them are deleted. A locked note that is not open stays. The other notes
+    // go to the deleted notes, unless they are deleted for good.
+    const all = this.notes.filter((n) => noteIds.has(n.id));
+    const fileNotes = all.filter((n) => this.isFileNote(n));
+    const locked = all.filter((n) => this.isNoteLockedForView(n)).length;
+    const plain = all.length - fileNotes.length - locked;
+    const asked = this.selectionQuestion(
+      this.notes.filter((n) => this.selectedNoteIds.has(n.id)),
+      this.folders.filter((f) => folderIds.has(f.id)),
+      { plain, files: fileNotes.length, locked, folderCount: inside.size }
     );
+
+    this.showConfirm(asked, (first, second) => {
+      // The choices in the order they show: the deleted-notes one first when both are there
+      const forGood = plain ? first : false;
+      const filesToo = fileNotes.length ? (plain ? second : first) : false;
+      const { deleted, kept, blocked } = this.removeNotesAndFolders([...noteIds], [...folderIds], {
+        permanent: forGood,
+      });
+      if (!kept && !blocked)
+        this.showNotification(i18n.t('selection.deleted', { count: deleted }), 'success');
+      if (filesToo) this.trashNoteFiles(fileNotes);
+    });
   }
 
   // Double-click on a note row: edit its title right there. Enter or leaving the field saves,

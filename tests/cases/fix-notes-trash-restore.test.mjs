@@ -8,6 +8,12 @@ export async function run() {
   const r = {};
   const answer = (pw) =>
     setTimeout(() => {
+      if (!a.lockModal.classList.contains('hidden')) {
+        a.lockPassword.value = pw;
+        a.lockPasswordAgain.value = pw;
+        a.confirmNewPassword();
+        return;
+      }
       a.passwordInput.value = pw;
       a.handlePasswordConfirm();
     }, 30);

@@ -104,8 +104,7 @@ export class CalendarPageFeature {
       if (inRange(at)) day(this.dayKey(at)).reminders.push({ reminder: r, at });
     });
     (this.routines || []).forEach((r) => {
-      (r.done || []).forEach((iso) => {
-        const at = new Date(iso);
+      this.routineDoneTimes(r).forEach((at) => {
         if (inRange(at)) day(this.dayKey(at)).routines.push({ routine: r, at });
       });
     });
@@ -426,7 +425,7 @@ export class CalendarPageFeature {
     const time = (d) => d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
     const isToday = this.dayKey(date) === this.dayKey(this.dashboardNow());
     panel.innerHTML =
-      '<div class="cal-day-head"><span class="cal-day-num"></span><span class="cal-day-name"><b></b><span></span></span></div><div class="cal-day-tones"></div><div class="cal-day-facts"></div><div class="cal-day-sections"></div>';
+      '<div class="cal-day-head"><span class="cal-day-num"></span><span class="cal-day-name"><b></b><span></span></span></div><div class="cal-day-tones"></div><p class="cal-day-facts"></p><div class="cal-day-sections"></div>';
     panel.querySelector('.cal-day-num').textContent = date.getDate();
     panel.querySelector('.cal-day-name b').textContent = date.toLocaleDateString(locale, {
       weekday: 'long',
@@ -450,23 +449,29 @@ export class CalendarPageFeature {
     }
     if (!tones.children.length) tones.remove();
 
+    // The day in a sentence: what was written and done, only what there was
     const facts = panel.querySelector('.cal-day-facts');
-    const counts = entry
-      ? [
-          ['fa-file-lines', 'calendarPage.factNotes', entry.notes.length + entry.edited.length],
-          ['fa-pen-nib', 'calendarPage.factWords', entry.words],
-          ['fa-rotate', 'calendarPage.factRoutines', entry.routines.length],
-        ]
-      : [];
-    counts.forEach(([icon, key, count]) => {
-      const fact = document.createElement('span');
-      fact.className = 'cal-day-fact';
-      fact.innerHTML = `<i class="fas ${icon}"></i><b></b><span></span>`;
-      fact.querySelector('b').textContent = count.toLocaleString(locale);
-      fact.querySelector('span').textContent = i18n.t(key);
-      facts.appendChild(fact);
-    });
-    if (!facts.children.length) facts.remove();
+    const told = [
+      ['notes', entry ? entry.notes.length + entry.edited.length : 0],
+      ['words', entry?.words || 0],
+      ['routines', entry?.routines.length || 0],
+    ].filter(([, count]) => count > 0);
+    if (told.length) {
+      const clauses = told.map(([kind]) => i18n.t(`calendarPage.told_${kind}`));
+      const list = new Intl.ListFormat(locale, { type: 'conjunction' }).format(clauses);
+      fillHandLine(
+        facts,
+        i18n.t('calendarPage.told').replace('{list}', () => list),
+        Object.fromEntries(
+          told.map(([kind, count]) => [
+            kind,
+            i18n.t(`calendarPage.count_${kind}${count === 1 ? 'One' : ''}`, {
+              count: count.toLocaleString(locale),
+            }),
+          ])
+        )
+      );
+    } else facts.remove();
 
     const sections = panel.querySelector('.cal-day-sections');
     const section = (key, rows) => {

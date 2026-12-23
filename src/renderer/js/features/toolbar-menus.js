@@ -1,6 +1,7 @@
-// The formatting toolbar in one row: the rarer tools sit in small menus (font and size, lists,
-// insert) that open under their button. The tools inside are the usual ones
-// with their own handlers; a menu only shows and hides them.
+// The formatting toolbar in one row: the rarer tools sit in small menus (colors, alignment, insert)
+// that open under their button; in a narrow bar the headings and the lists do too (`.tool-fold`, laid
+// open by the stylesheet in a wide one). The tools inside are the usual ones with their own handlers;
+// a menu only shows and hides them.
 
 export class ToolbarMenusFeature {
   closeToolbarMenus(except = null) {
@@ -48,7 +49,11 @@ export class ToolbarMenusFeature {
       });
       // A tool runs (its own handler first), then the menu closes
       popover.addEventListener('click', (e) => {
-        if (e.target.closest('.format-btn')) this.closeToolbarMenus();
+        const tool = e.target.closest('.format-btn');
+        if (!tool) return;
+        this.closeToolbarMenus();
+        // A tool that stands for a button of the wide bar
+        if (tool.dataset.press) document.getElementById(tool.dataset.press)?.click();
       });
     });
     // A click anywhere else closes them; inside a menu (a field, a color) it stays open

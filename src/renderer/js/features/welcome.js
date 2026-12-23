@@ -1,5 +1,5 @@
-// The first start: the app speaks the computer's language (Turkish, else English) and opens on a
-// short welcome note that shows the main things to know, with a few tasks to try. It is an
+// The first start: the app speaks the computer's language (Turkish, else English) and has a
+// short welcome note in the list that shows the main things to know, with a few tasks to try. It is an
 // ordinary note: it can be edited or deleted like any other. Only a truly new install gets it
 // (not an upgrade from the older storage, and not the app tests).
 
@@ -26,7 +26,7 @@ export class WelcomeFeature {
     );
   }
 
-  // The welcome note, saved and opened (only when there are no notes yet)
+  // The welcome note, saved (only when there are no notes yet)
   async addWelcomeNote() {
     if (this.notes.length) return null;
     const now = new Date().toISOString();
@@ -44,11 +44,22 @@ export class WelcomeFeature {
       folderId: null,
       history: [{ type: 'created', ts: now }],
     };
+    this.welcomeNoteId = note.id;
     this.notes.unshift(note);
     await this.saveNotes();
     this.updateNotesList();
     this.updateStats();
-    this.selectNote(note);
+    this.showWelcome();
     return note;
+  }
+
+  // Another language chosen on the first start: the welcome note speaks it too
+  async relabelWelcomeNote() {
+    const note = this.notes.find((n) => n.id === this.welcomeNoteId);
+    if (!note) return;
+    note.title = i18n.t('welcome.title');
+    note.content = this.welcomeNoteHtml();
+    await this.saveNotes();
+    this.updateNotesList();
   }
 }

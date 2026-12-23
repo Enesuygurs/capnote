@@ -95,6 +95,7 @@ export async function run() {
   a.updateFoldersList();
   a.showFolderContextMenu(10, 10, 'box');
   document.getElementById('newNoteInFolderMenuItem').click();
+  a.createFolderBtn.click();
   await new Promise((resolve) => setTimeout(resolve, 50));
   r.folderNote = {
     folder: a.currentNote.folderId,

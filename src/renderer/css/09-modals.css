@@ -95,19 +95,8 @@ body.no-gpu .modal {
 .form-group + .form-group,
 .form-row + .form-group,
 .form-row + .form-check,
-.form-group + .form-check,
-.form-message + .form-group {
+.form-group + .form-check {
   margin-top: var(--space-4);
-}
-
-/* A hidden message takes no room: the field sits right under the title */
-.form-message[hidden] + .form-group {
-  margin-top: 0;
-}
-
-/* The password dialog: the field close under its title */
-#passwordModal .modal-body {
-  padding-top: var(--space-4);
 }
 
 .form-group label {
@@ -137,24 +126,6 @@ body.no-gpu .modal {
   cursor: pointer;
 }
 
-/* The confirm dialog's extra choice, set apart from the question */
-.confirm-option {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--field);
-  color: var(--text-secondary);
-  font-size: var(--fs-sm);
-  cursor: pointer;
-}
-
-.confirm-option + .confirm-option {
-  margin-top: var(--space-2);
-}
-
 .form-check input[type='checkbox'],
 .form-checkbox {
   width: 16px;
@@ -165,62 +136,6 @@ body.no-gpu .modal {
 
 .form-check label {
   cursor: pointer;
-}
-
-/* ============ Welcome (first start) ============
-   The app's mark, a greeting, the photo (a click chooses one), the name and Get started */
-.modal-content.onboarding {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-8) var(--space-6) var(--space-6);
-  text-align: center;
-}
-
-.onboarding-mark {
-  width: 40px;
-  height: 40px;
-}
-
-.onboarding-title {
-  margin: 0;
-  color: var(--text-strong);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-}
-
-.onboarding-text {
-  margin: 0 0 var(--space-2);
-  max-width: 300px;
-  color: var(--text-secondary);
-  font-size: var(--fs-md);
-  line-height: 1.5;
-}
-
-.onboarding-photo-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.onboarding-hint {
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-}
-
-.onboarding-name {
-  width: 100%;
-  margin-top: var(--space-2);
-  text-align: center;
-}
-
-.onboarding-start {
-  width: 100%;
-}
-
-.onboarding-start:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /* The profile row in the settings: the photo, its words, its buttons */

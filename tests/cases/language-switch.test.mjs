@@ -8,14 +8,14 @@ export async function run() {
   a.noteTitle.value = 'Lang';
   a.richEditor.innerHTML = '<p>hello world</p>';
   a.saveNote();
-  const before = a.lastModified.textContent;
+  const before = a.viewerDate.textContent;
   a.languageSelect.value = 'en';
   a.languageSelect.dispatchEvent(new Event('change'));
   await new Promise((r) => setTimeout(r, 50));
   return {
     errors,
     before,
-    after: a.lastModified.textContent,
+    after: a.viewerDate.textContent,
     words: a.viewerWordCount.textContent,
     menuLabel: (() => {
       a.showNoteContextMenu(10, 10, a.currentNote.id);
@@ -30,8 +30,8 @@ export async function run() {
 
 export const expected = {
   errors: [],
-  before: /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/,
-  after: /^\d{1,2}\/\d{1,2}\/\d{4}, \d{1,2}:\d{2} [AP]M$/,
+  before: /^\d{1,2} \S+ \d{4} \S+ \d{2}:\d{2}$/,
+  after: /^\w+, \w+ \d{1,2}, \d{4}(,| at) \d{2}:\d{2} [AP]M$/,
   words: '2 words',
   menuLabel: 'Add to favorites',
 };

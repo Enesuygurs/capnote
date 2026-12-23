@@ -54,12 +54,6 @@
   transition: background var(--transition-fast);
 }
 
-/* "Hide note icons" in the settings: the notes in the list (and in folders) without their icons;
-   a lock (shut or open) and a pin still show, they tell the note's state */
-.hide-note-icons .note-item > .nav-icon:not(.fa-lock, .fa-lock-open) {
-  display: none;
-}
-
 .nav-item:hover,
 .note-item:hover {
   background: var(--tint-hover);
@@ -131,11 +125,12 @@
 
 /* A note with a color, its own or its folder's: the field is in it */
 .note-item.is-renaming[style*='--rename-tone'] {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rename-tone) 25%, transparent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--rename-tone) calc(25% + var(--tint-lift)), transparent);
 }
 
 .note-item.is-renaming[style*='--rename-tone'] .note-rename-input::selection {
-  background: color-mix(in srgb, var(--rename-tone) 35%, transparent);
+  background: color-mix(in srgb, var(--rename-tone) calc(35% + var(--tint-lift)), transparent);
   color: var(--text-strong);
 }
 
@@ -164,9 +159,9 @@
 }
 
 /* ============ Search results ============
-   While searching, the list makes way for the notes found: a count, then the ones found by title
-   and the ones found in their text, each with its folder's color, its title and two lines of its
-   text around the search; the search is marked in the accent */
+   While searching, the list makes way for the notes found: their count, then each with its icon in
+   its color, its title and date, and a map: a line for every block of the note, notched where the
+   search is, with the number of places at its end */
 .search-results {
   display: flex;
   flex-direction: column;
@@ -199,13 +194,14 @@
 
 .search-result {
   --row-tone: var(--text-muted);
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
   width: 100%;
-  padding: 6px 8px 7px 32px;
+  padding: 8px 10px;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -214,17 +210,14 @@
 }
 
 .search-result:hover {
-  background: color-mix(in srgb, var(--row-tone) 10%, transparent);
+  background: color-mix(in srgb, var(--row-tone) calc(10% + var(--tint-lift)), transparent);
 }
 
 .search-result.active {
-  background: color-mix(in srgb, var(--row-tone) 20%, transparent);
+  background: color-mix(in srgb, var(--row-tone) calc(20% + var(--tint-lift)), transparent);
 }
 
 .search-result-icon {
-  position: absolute;
-  left: 8px;
-  top: 10px;
   width: 16px;
   color: var(--row-tone);
   font-size: 12px;
@@ -240,45 +233,57 @@
   opacity: 0.4;
 }
 
-.search-result-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  line-height: 20px;
-}
-
 .search-result-title {
-  flex: 1;
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-strong);
   font-size: 13px;
   font-weight: 500;
+  line-height: 18px;
 }
 
 .search-result-date {
-  flex: none;
+  justify-self: end;
   color: var(--text-muted);
   font-size: 11px;
 }
 
-.search-result-text {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  color: var(--text-secondary);
-  font-size: 11.5px;
-  line-height: 16px;
-  overflow-wrap: anywhere;
+.search-map {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 9px;
+  margin-top: 6px;
 }
 
-.search-result mark {
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--accent-color) 28%, transparent);
-  color: var(--text-strong);
+.search-map span {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-strong) 15%, transparent);
+}
+
+.search-map i {
+  position: absolute;
+  top: -3px;
+  width: 5px;
+  height: 9px;
+  margin-left: -2px;
+  border-radius: 2.5px;
+  background: var(--row-tone);
+}
+
+.search-result-count {
+  justify-self: end;
+  margin-top: 6px;
+  color: var(--row-tone);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 9px;
 }
 
 /* Nothing found: a small drawing, a word close to the search and a new note of that name */
@@ -296,7 +301,7 @@
 }
 
 .search-none-paper {
-  fill: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  fill: color-mix(in srgb, var(--accent-color) calc(12% + var(--tint-lift)), transparent);
   stroke: var(--accent-color);
 }
 

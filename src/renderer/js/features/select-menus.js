@@ -96,6 +96,9 @@ export class SelectMenusFeature {
     const rect = trigger.getBoundingClientRect();
     menu.style.minWidth = `${Math.round(rect.width)}px`;
     this.positionMenu(menu, rect.left, rect.bottom + 4);
+    // On the settings page the choices stand at the right edge: the menu ends where they do
+    if (trigger.closest('#settingsModal'))
+      this.positionMenu(menu, rect.right - menu.offsetWidth, rect.bottom + 6);
     this.openSelect = select;
     trigger.setAttribute('aria-expanded', 'true');
     trigger.classList.add('open');

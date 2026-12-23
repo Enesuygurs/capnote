@@ -1,4 +1,5 @@
-// Changing a folder color from its context menu saves it; clicking the folder header collapses it
+// The folder color window, from the context menu: a color is tried at once and kept only when saved;
+// clicking the folder header collapses the folder
 
 export async function run() {
   const a = window.app;

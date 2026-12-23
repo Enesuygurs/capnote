@@ -10,11 +10,27 @@
    not count: the same room is left free at both sides */
 .editor-bar {
   --view-tools: 52px;
+  /* What the caret has is marked in the note's color, without one in the accent */
+  --tool-ink: color-mix(in srgb, var(--tool-tone, var(--accent-color)) 72%, var(--text-strong));
   position: relative;
+  z-index: 2;
+  container: editor-bar / inline-size;
   flex: none;
   display: flex;
   min-height: 48px;
   border-bottom: 1px solid var(--divider);
+}
+
+/* The light of the note's color, only as deep as the bar */
+.has-tool-tone .editor-bar {
+  background: linear-gradient(
+    color-mix(in srgb, var(--tool-tone) calc(22% + var(--tint-lift)), transparent),
+    transparent
+  );
+}
+
+body.no-folder-glow .editor-bar {
+  background: none;
 }
 
 .is-markdown-note:not(.is-file-note) .editor-bar {
@@ -58,6 +74,7 @@
     #alignMenu,
     .color-menu,
     #addNoteFileBtn,
+    [data-press='addNoteFileBtn'],
     #insertDate,
     #insertTime
   ) {
@@ -93,24 +110,14 @@
 
 /* The groups, a thin line between them */
 .format-group {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 1px;
 }
 
 .format-group + .format-group {
-  margin-left: 9px;
+  margin-left: 8px;
   padding-left: 9px;
-}
-
-.format-group + .format-group::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 7px;
-  height: 18px;
-  border-left: 1px solid var(--divider);
+  background: linear-gradient(var(--divider), var(--divider)) 0 50% / 1px 18px no-repeat;
 }
 
 .format-btn {
@@ -186,7 +193,7 @@
 }
 
 #bgColorMenu .format-ink u {
-  background: color-mix(in srgb, var(--accent-color) 60%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(60% + var(--tint-lift)), transparent);
 }
 
 .menu.toolbar-popover {
@@ -227,24 +234,218 @@
   text-align: center;
 }
 
-/* A narrow window: the tools take two lines, the groups apart without a line between them */
-@media (max-width: 1190px) {
-  .formatting-toolbar {
-    column-gap: 14px;
+/* The editor's own bar: quiet tools side by side, a neutral tint under the pointer, and under what
+   the caret has a line drawn with the pen in the note's color */
+.editor-bar .formatting-toolbar .format-btn:where(:not(.color-popover *)) {
+  position: relative;
+  width: auto;
+  min-width: 28px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.editor-bar .formatting-toolbar .format-btn:where(:not(.color-popover *)):hover,
+.editor-bar .toolbar-menu.open > .toolbar-menu-trigger {
+  background: var(--field-hover);
+  color: var(--text-strong);
+}
+
+.editor-bar .formatting-toolbar .format-btn:where(:not(.color-popover *)).active {
+  background: transparent;
+  color: var(--tool-ink);
+}
+
+.editor-bar .formatting-toolbar .format-btn:where(:not(.color-popover *)).active:hover {
+  background: var(--field-hover);
+}
+
+.editor-bar .formatting-toolbar .format-btn:where(:not(.color-popover *)).active::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  bottom: 1px;
+  left: 5px;
+  height: 6px;
+  background: var(--tool-tone, var(--accent-color));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 6' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 3.3C40 1.8 88 3.9 124 2.8S164 2.2 178 3.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  animation: tool-line 0.2s ease-out;
+}
+
+@keyframes tool-line {
+  from {
+    clip-path: inset(-2px 100% -2px 0);
+  }
+  to {
+    clip-path: inset(-2px 0);
+  }
+}
+
+.editor-bar .toolbar-menu-trigger {
+  gap: 4px;
+}
+
+.editor-bar #insertMenu .toolbar-menu-trigger {
+  gap: 6px;
+}
+
+.editor-bar .toolbar-menu-trigger .toolbar-caret {
+  font-size: 9px;
+}
+
+.editor-bar :is(.tool-plus, .format-ink .tool-icon) {
+  font-size: 14px;
+}
+
+.heading-now {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Its menus */
+.editor-bar .menu.toolbar-popover {
+  top: calc(100% + 6px);
+  border-radius: 12px;
+}
+
+.editor-bar .menu.toolbar-popover-list {
+  min-width: 202px;
+  gap: 0;
+  padding: 6px;
+}
+
+.editor-bar .toolbar-popover-list .format-btn {
+  width: 100%;
+  gap: 12px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.editor-bar .toolbar-popover-list .format-btn > :is(i, b) {
+  flex: none;
+  width: 17px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.editor-bar .toolbar-popover-list .format-btn > i {
+  font-size: 16px;
+}
+
+.editor-bar .toolbar-popover-list .format-btn.active {
+  font-weight: 600;
+}
+
+.editor-bar .toolbar-popover-list .format-btn.active > :is(i, b) {
+  color: inherit;
+}
+
+.editor-bar .toolbar-popover-list .format-btn.active::after {
+  content: none;
+}
+
+/* A wide bar lays the headings and the lists open, side by side; a narrow one keeps them in their
+   menus, and the image, the file and the link in the insert menu, so the tools stay on one line */
+@container editor-bar (min-width: 906px) {
+  .editor-bar #headingMenu,
+  .editor-bar #headingMenu > .menu.toolbar-popover {
+    display: contents !important;
   }
 
-  .format-group + .format-group {
-    margin-left: 0;
-    padding-left: 0;
+  .editor-bar #headingMenu :is(.toolbar-menu-trigger, .tool-name) {
+    display: none;
   }
 
-  .format-group + .format-group::before {
-    content: none;
+  .editor-bar #headingMenu .toolbar-popover .format-btn {
+    width: auto;
+    justify-content: center;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--text-secondary);
+  }
+
+  .editor-bar #headingMenu .toolbar-popover .format-btn > :is(i, b) {
+    width: auto;
+    color: inherit;
+  }
+
+  .editor-bar #headingMenu .toolbar-popover .format-btn > i {
+    width: 1em;
+  }
+
+  .editor-bar #headingMenu .toolbar-popover .format-btn:hover {
+    color: var(--text-strong);
+  }
+
+  .editor-bar #headingMenu .toolbar-popover .format-btn.active {
+    color: var(--tool-ink);
+  }
+
+  .editor-bar #headingMenu .toolbar-popover .format-btn.active::after {
+    content: '';
+  }
+}
+
+@container editor-bar (min-width: 801px) {
+  .editor-bar #listMenu,
+  .editor-bar #listMenu > .menu.toolbar-popover {
+    display: contents !important;
+  }
+
+  .editor-bar #listMenu :is(.toolbar-menu-trigger, .tool-name) {
+    display: none;
+  }
+
+  .editor-bar #listMenu .toolbar-popover .format-btn {
+    width: auto;
+    justify-content: center;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--text-secondary);
+  }
+
+  .editor-bar #listMenu .toolbar-popover .format-btn > :is(i, b) {
+    width: auto;
+    color: inherit;
+  }
+
+  .editor-bar #listMenu .toolbar-popover .format-btn > i {
+    width: 1em;
+  }
+
+  .editor-bar #listMenu .toolbar-popover .format-btn:hover {
+    color: var(--text-strong);
+  }
+
+  .editor-bar #listMenu .toolbar-popover .format-btn.active {
+    color: var(--tool-ink);
+  }
+
+  .editor-bar #listMenu .toolbar-popover .format-btn.active::after {
+    content: '';
+  }
+}
+
+@container editor-bar (min-width: 801px) {
+  .editor-bar .toolbar-popover-list .tool-narrow {
+    display: none;
+  }
+}
+
+@container editor-bar (max-width: 800px) {
+  .editor-bar .tool-wide {
+    display: none;
   }
 }
 
 /* The heading levels, "H1" to "H6", each a little smaller than the one before */
-.heading-btn {
+.heading-btn b {
   font-size: calc(16.4px - 0.92px * var(--level, 1));
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -329,7 +530,7 @@
 /* Behind the text: a letter gone over with the color */
 .menu.is-highlight .color-swatch,
 .menu.is-highlight .color-swatch:hover {
-  background: color-mix(in srgb, var(--swatch) 26%, transparent);
+  background: color-mix(in srgb, var(--swatch) calc(26% + var(--tint-lift)), transparent);
   color: var(--text-strong);
   font-size: 13px;
   font-weight: 600;
@@ -532,12 +733,12 @@
 
 /* A chosen mood or weather: a light wash of its own color */
 .prop-chip[data-tone] {
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
 }
 
 .prop-chip[data-tone]:hover,
 .prop-chip[data-tone].is-open {
-  background: color-mix(in srgb, var(--tone) 22%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(22% + var(--tint-lift)), transparent);
 }
 
 .prop-chip.is-set {
@@ -686,7 +887,7 @@
 .weather-btn {
   height: var(--control-md);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(9% + var(--tint-lift)), transparent);
   color: var(--tone);
   font-size: var(--fs-lg);
   cursor: pointer;
@@ -698,13 +899,13 @@
 
 .mood-btn:hover,
 .weather-btn:hover {
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
 }
 
 /* The chosen one: a stronger tint of its color */
 .mood-btn.active,
 .weather-btn.active {
-  background: color-mix(in srgb, var(--tone) 26%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(26% + var(--tint-lift)), transparent);
 }
 
 .tags-container,
@@ -769,7 +970,8 @@
 
 .rem-summary.is-set {
   background: var(--accent-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 30%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--accent-color) calc(30% + var(--tint-lift)), transparent);
 }
 
 .rem-summary-main {
@@ -1155,7 +1357,8 @@
 /* A part still to choose when the reminder is set: a red ring for a moment */
 .reminder-when-btn.is-missing {
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--error-color) 60%, transparent);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--error-color) calc(60% + var(--tint-lift)), transparent);
   animation: row-shake 0.4s ease;
 }
 

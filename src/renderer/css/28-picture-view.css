@@ -1,0 +1,297 @@
+/* ============ A picture shown large ============
+   js/features/picture-view.js. The page behind grows pale and --tone, the note's color, falls from
+   the top; the picture stands in the middle, its note's title with a pen line under it. */
+#viewerText img {
+  cursor: zoom-in;
+}
+
+/* Its place on the page is empty while the picture is large */
+.is-pictured {
+  visibility: hidden;
+}
+
+.picture-view {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: clip;
+  outline: none;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+
+.pv-ground,
+.pv-glow,
+.pv-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.pv-ground {
+  background: color-mix(in srgb, var(--chrome) 92%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+/* Without the graphics card the blur is slow to draw: a fuller ground instead */
+body.no-gpu .pv-ground {
+  background: var(--chrome);
+  backdrop-filter: none;
+}
+
+.pv-glow {
+  bottom: auto;
+  height: min(460px, 72%);
+  background: radial-gradient(
+    72% 100% at 50% 0,
+    color-mix(in srgb, var(--tone) calc(52% + var(--tint-lift)), transparent),
+    color-mix(in srgb, var(--tone) calc(20% + var(--tint-lift)), transparent) 52%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.pv-ground,
+.pv-glow,
+.pv-fades {
+  animation: pv-fade 0.26s ease-out;
+}
+
+@keyframes pv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.pv-stage {
+  overflow: clip;
+  touch-action: none;
+}
+
+.pv-picture {
+  position: absolute;
+  max-width: none;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(28, 25, 23, 0.08),
+    0 6px 16px rgba(28, 25, 23, 0.12),
+    0 26px 64px rgba(28, 25, 23, 0.28);
+  cursor: zoom-in;
+  -webkit-user-drag: none;
+}
+
+.is-zoomed .pv-picture {
+  cursor: grab;
+}
+
+.is-zoomed.is-held .pv-picture {
+  cursor: grabbing;
+}
+
+.pv-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.pv-btn:hover,
+.pv-share:hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
+}
+
+.pv-btn[aria-disabled='true'],
+.pv-btn[aria-disabled='true']:hover {
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0.28;
+  cursor: default;
+}
+
+.pv-btn .fa-check {
+  color: var(--success-color);
+}
+
+.pv-close {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.pv-arrow {
+  position: absolute;
+  top: calc((100% - 78px) / 2 - 24px);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 19px;
+}
+
+.pv-arrow[data-act='prev'] {
+  left: 20px;
+}
+
+.pv-arrow[data-act='next'] {
+  right: 20px;
+}
+
+/* Over a zoomed picture the controls have a ground of their own */
+.is-zoomed :is(.pv-close, .pv-arrow, .pv-foot) {
+  background: color-mix(in srgb, var(--surface-raised) 93%, transparent);
+  box-shadow: var(--shadow-popover);
+}
+
+.is-zoomed :is(.pv-close, .pv-arrow):not([aria-disabled='true']):hover {
+  background: var(--surface-raised);
+}
+
+.pv-foot {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: grid;
+  grid-template-columns: 134px minmax(0, 1fr) 134px;
+  align-items: center;
+  width: min(860px, calc(100% - 32px));
+  height: 80px;
+  padding: 0 14px;
+  border-radius: 18px;
+  translate: -50%;
+}
+
+.pv-fades {
+  transition:
+    opacity 0.35s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.is-zoomed.is-idle .pv-fades {
+  opacity: 0;
+}
+
+.pv-set {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pv-end {
+  justify-content: flex-end;
+}
+
+.pv-share {
+  min-width: 54px;
+  height: 34px;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-secondary);
+  font: 500 12.5px/34px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.pv-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.pv-name button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 0 2px 9px;
+  background: none;
+  color: var(--text-strong);
+  font: 650 20px/26px var(--font-sans);
+  letter-spacing: -0.022em;
+  cursor: pointer;
+}
+
+.pv-name button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  background: var(--accent-color);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 6C80 2 170 4 260 5S360 3 398 6' stroke-width='2.4'/%3E%3Cpath d='M30 8.5C120 6 220 7 330 8' stroke-opacity='.45' stroke-width='1.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+.pv-name button.is-new::after {
+  animation: lock-line 0.42s 0.16s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.pv-name button span,
+.pv-name p {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pv-name button i {
+  color: var(--text-muted);
+  font-size: 14px;
+  transition: translate 0.15s;
+}
+
+.pv-name button:hover i {
+  translate: 3px;
+}
+
+.pv-name p {
+  max-width: 100%;
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.picture-view button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--tone) 70%, var(--text-muted));
+  outline-offset: 2px;
+}
+
+.pv-tell {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Closing: only the picture is left, on its way back to its place */
+.picture-view.is-leaving {
+  pointer-events: none;
+}
+
+.is-leaving :is(.pv-ground, .pv-glow, .pv-fades) {
+  opacity: 0;
+  transition: opacity 0.2s;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture-view *,
+  .pv-name button.is-new::after {
+    transition: none;
+    animation: none;
+  }
+}

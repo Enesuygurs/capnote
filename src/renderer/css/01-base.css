@@ -61,10 +61,16 @@ body.resizing .modal {
   --accent-color: #f59e0b;
   --primary-color: var(--accent-color);
   /* Accent backgrounds for active and selected things, and accent text that reads on them */
-  --accent-tint: color-mix(in srgb, var(--accent-color) 14%, transparent);
-  --accent-tint-strong: color-mix(in srgb, var(--accent-color) 22%, transparent);
+  --accent-tint: color-mix(in srgb, var(--accent-color) calc(14% + var(--tint-lift)), transparent);
+  --accent-tint-strong: color-mix(
+    in srgb,
+    var(--accent-color) calc(22% + var(--tint-lift)),
+    transparent
+  );
   --accent-text: color-mix(in srgb, var(--accent-color) 86%, black);
   --text-on-accent: #ffffff;
+  /* Added to every colored tint: a color that shows at 14% on white is lost on a dark page */
+  --tint-lift: 0%;
 
   /* Text: neutral dark grays, close to black but not black */
   /* A warm stone palette: warm near-black text, warm grays */
@@ -97,21 +103,26 @@ body.resizing .modal {
   --tint-strong: rgba(28, 25, 23, 0.085);
   /* The only lines: dividers between regions and inside note content */
   --divider: rgba(28, 25, 23, 0.085);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent-color) 25%, transparent);
+  --focus-ring: 0 0 0 3px
+    color-mix(in srgb, var(--accent-color) calc(25% + var(--tint-lift)), transparent);
   --swatch-ring: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--accent-color);
 
   /* Status colors (toasts, destructive actions) */
   --success-color: #16a34a;
   --warning-color: #d97706;
   --error-color: #dc2626;
-  --danger-tint: color-mix(in srgb, var(--error-color) 12%, transparent);
-  --danger-tint-strong: color-mix(in srgb, var(--error-color) 20%, transparent);
+  --danger-tint: color-mix(in srgb, var(--error-color) calc(12% + var(--tint-lift)), transparent);
+  --danger-tint-strong: color-mix(
+    in srgb,
+    var(--error-color) calc(20% + var(--tint-lift)),
+    transparent
+  );
 
   /* Tones: each kind of thing keeps its own icon color (favorite, pin, lock, the tools, moods).
      An element picks one with a .tone-* class, which sets --tone */
   --tone-rose: #e11d48;
-  /* The favorite heart: a blood red */
-  --tone-heart: #e11d48;
+  /* The favorite heart: a vivid red, in both themes */
+  --tone-heart: #f5102e;
   --tone-red: #dc2626;
   --tone-amber: #d97706;
   /* Pins: the yellow of the default accent */
@@ -223,16 +234,17 @@ body.resizing .modal {
 }
 
 [data-theme='dark'] {
+  --tint-lift: 8%;
   --accent-text: color-mix(in srgb, var(--accent-color) 85%, white);
-  --text-primary: #e4e4e7;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --text-strong: #ececee;
+  --text-primary: #ececef;
+  --text-secondary: #b4b4bd;
+  --text-muted: #858590;
+  --text-strong: #f5f5f7;
 
   --chrome: #101012;
   --panel-bg: #17171a;
   --chrome-line: #1f1f23;
-  --rail-icon: #8b8b93;
+  --rail-icon: #9d9da7;
   --surface: #1b1b1f;
   --surface-raised: #232327;
   /* The panel is darker than the page, so the note's header is a shade lighter */
@@ -254,16 +266,16 @@ body.resizing .modal {
   --warning-color: #f59e0b;
   --error-color: #ef4444;
 
-  --tone-rose: #fb7185;
-  --tone-heart: #fb7185;
-  --tone-red: #f87171;
+  --tone-rose: #ff4f74;
+  --tone-heart: #ff2b45;
+  --tone-red: #ff5a5a;
   --tone-amber: #fbbf24;
   --tone-gold: #f59e0b;
-  --tone-green: #4ade80;
-  --tone-teal: #2dd4bf;
-  --tone-sky: #38bdf8;
-  --tone-blue: #60a5fa;
-  --tone-violet: #a78bfa;
+  --tone-green: #2fdd74;
+  --tone-teal: #19dcc4;
+  --tone-sky: #22b8ff;
+  --tone-blue: #4c9bff;
+  --tone-violet: #a078ff;
   --tone-slate: #94a3b8;
   /* Moods and weather: one distinct color each (no two alike, checked for color blindness) */
   --mood-happy: #f5c242;
@@ -334,6 +346,29 @@ body {
   :root {
     --gutter: var(--space-5);
   }
+}
+
+/* A note with its own accent (a setting): what the root derives from the accent, derived again from
+   the --accent-color set on the note */
+.has-note-accent {
+  --primary-color: var(--accent-color);
+  --pen: var(--accent-color);
+  --accent-tint: color-mix(in srgb, var(--accent-color) calc(14% + var(--tint-lift)), transparent);
+  --accent-tint-strong: color-mix(
+    in srgb,
+    var(--accent-color) calc(22% + var(--tint-lift)),
+    transparent
+  );
+  --accent-text: color-mix(in srgb, var(--accent-color) 86%, black);
+  --focus-ring: 0 0 0 3px
+    color-mix(in srgb, var(--accent-color) calc(25% + var(--tint-lift)), transparent);
+  --swatch-ring: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--accent-color);
+  --link-color: color-mix(in srgb, var(--accent-color) 65%, black);
+}
+
+[data-theme='dark'] .has-note-accent {
+  --accent-text: color-mix(in srgb, var(--accent-color) 85%, white);
+  --link-color: color-mix(in srgb, var(--accent-color) 75%, white);
 }
 
 /* Tone classes: set the --tone an element (or its icon rules) colors with */
@@ -464,7 +499,7 @@ body {
   pointer-events: none;
 }
 
-.titlebar-crumb span,
+.titlebar-crumb button,
 .titlebar-crumb b {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -473,6 +508,24 @@ body {
 .titlebar-crumb b {
   color: var(--text-secondary);
   font-weight: 500;
+}
+
+.titlebar-crumb button {
+  margin: 0 -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-crumb button:hover {
+  background: var(--tint-hover);
+  color: var(--text-strong);
 }
 
 .titlebar-crumb i {

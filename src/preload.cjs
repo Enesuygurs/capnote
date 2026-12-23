@@ -92,6 +92,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveFile: (payload) => ipcRenderer.invoke('save-file', payload),
   // A part of the window as a PNG (base64), and a PNG saved where the user picks
   captureArea: (rect) => ipcRenderer.invoke('capture-area', rect),
+  // The picture at a point of the window to the clipboard; a picture as a file where the user picks
+  copyPicture: (point) => ipcRenderer.invoke('copy-picture', point),
+  savePicture: (payload) => ipcRenderer.invoke('save-picture', payload),
   savePng: (payload) => ipcRenderer.invoke('save-png', payload),
   // Export: choose where and as what (backup or Markdown), then write it; import: backups and
   // Markdown files the user picks

@@ -12,12 +12,13 @@ export class ViewerFeature {
   }
 
   fitTitleLine() {
+    const title = this.viewerTitle;
     const range = document.createRange();
-    range.selectNodeContents(this.viewerTitle);
+    range.selectNodeContents(title);
     const last = [...range.getClientRects()].pop();
     if (!last) return;
-    const width = last.right - this.viewerTitle.getBoundingClientRect().left;
-    this.viewerTitle.style.setProperty('--title-line', `${Math.round(width)}px`);
+    const width = last.right - title.getBoundingClientRect().left;
+    title.style.setProperty('--title-line', `${Math.round(width)}px`);
   }
 
   // The nodes of the line that says who said a quote (its last line, "— Name, role"), or null
@@ -107,11 +108,13 @@ export class ViewerFeature {
 
     // A locked note shows only its lock page: none of the note's actions until it is opened
     this.noteViewer?.classList.toggle('is-locked', this.isNoteLockedForView(note));
+    // (locked or opened while on screen: the note map goes or comes back with its text)
+    this.refreshMinimap?.();
 
     // Check if note is locked and not temporarily unlocked
     if (this.isNoteLockedForView(note)) {
-      // The password is asked on the note's own page, under its lock
-      this.viewerText.innerHTML = this.lockedNotePageHtml();
+      // The password is asked on the note's own page, under its title
+      this.viewerText.innerHTML = this.lockedPageHtml('note', this.displayTitle(note));
       this.wireLockedNotePage(note);
     } else if (note.fileKind && this.fileNoteViewerHtml(note) !== null) {
       // A text or HTML file shows as the file would
@@ -208,15 +211,6 @@ export class ViewerFeature {
         this.readingTime.textContent = `~${minutes} ${i18n.t('stats.readingTime')}`;
       }
     }
-    // Show date + time for last modified (e.g. 12.10.2025 14:35)
-    const locale2 = this.getLocale();
-    this.lastModified.textContent = updatedDate.toLocaleString(locale2, {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
 
     this.updateFavoriteButtons();
     this.renderNoteSide?.(note);
@@ -483,7 +477,7 @@ export class ViewerFeature {
       const img = e.target.closest?.('img');
       if (!img || img.closest('a') || !img.src) return;
       e.preventDefault();
-      this.showImageSpotlight(img.src);
+      this.openNotePicture(img);
     });
 
     // Viewer: write only the toggled checkbox state back into the stored content.
@@ -591,7 +585,7 @@ export class ViewerFeature {
     if (!note || note.isVersionPreview || this.versionPreview || this.isNoteLockedForView(note)) {
       return;
     }
-    if (e.target.closest('a, input, button, textarea, .locked-note-message')) return;
+    if (e.target.closest('a, input, button, textarea, .locked-note-form')) return;
     const range = document.caretRangeFromPoint?.(e.clientX, e.clientY);
     const offset =
       range && this.viewerText.contains(range.startContainer)
@@ -605,44 +599,8 @@ export class ViewerFeature {
   }
 
   // Note history dialog
-  // An image shown large over a dimmed window; a click anywhere or Esc closes it
-  showImageSpotlight(src) {
-    document.querySelector('.image-spotlight')?.remove();
-    const box = document.createElement('div');
-    box.className = 'image-spotlight';
-    const img = document.createElement('img');
-    img.src = src;
-    img.alt = '';
-    // As large as the window allows, small images too
-    const fit = () => {
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
-      if (!w || !h) return;
-      const scale = Math.min((window.innerWidth - 64) / w, (window.innerHeight - 64) / h);
-      img.style.width = `${Math.round(w * scale)}px`;
-    };
-    if (img.complete) fit();
-    else img.addEventListener('load', fit, { once: true });
-    box.appendChild(img);
-    const close = () => {
-      box.classList.remove('open');
-      document.removeEventListener('keydown', onKey, true);
-      setTimeout(() => box.remove(), 160);
-    };
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      close();
-    };
-    box.addEventListener('click', close);
-    document.addEventListener('keydown', onKey, true);
-    document.body.appendChild(box);
-    requestAnimationFrame(() => box.classList.add('open'));
-  }
-
-  // The bar over the note: its folders, each a tag in its color (a note in no folder: "Notes"),
-  // then its title
+  // The bar over the note: its folders, each a tag in its color that opens the folder's page (a
+  // note in no folder: "Notes", to the overview), then its title
   renderViewerCrumb(note) {
     const crumb = document.getElementById('viewerCrumb');
     if (!crumb) return;
@@ -656,17 +614,21 @@ export class ViewerFeature {
     };
     if (parts.length) {
       parts.forEach((f) => {
-        const tag = document.createElement('span');
+        const tag = document.createElement('button');
+        tag.type = 'button';
         tag.className = 'viewer-crumb-folder';
-        tag.style.setProperty('--crumb-tone', this.safeColor(f.color));
+        tag.addEventListener('click', () => this.showFolderPage(f));
+        tag.style.setProperty('--crumb-tone', this.toneColor(f.color));
         const dot = document.createElement('i');
         dot.className = 'viewer-crumb-dot';
         tag.append(dot, this.folderDisplayName?.(f) || f.name);
         crumb.append(tag, chevron());
       });
     } else {
-      const tag = document.createElement('span');
+      const tag = document.createElement('button');
+      tag.type = 'button';
       tag.className = 'viewer-crumb-folder is-plain';
+      tag.addEventListener('click', () => this.showWelcome());
       tag.textContent = i18n.t('nav.notes');
       crumb.append(tag, chevron());
     }
@@ -691,6 +653,7 @@ export class ViewerFeature {
     viewer?.classList.toggle('has-glow', !!tone);
     if (tone) viewer?.style.setProperty('--glow-tone', tone);
     else viewer?.style.removeProperty('--glow-tone');
+    this.applyNoteAccent(note);
   }
 
   // Above the title: the note's folder (a small square in its color and its name) and when it was
@@ -707,9 +670,9 @@ export class ViewerFeature {
       if (name) {
         const dot = document.createElement('i');
         dot.className = 'viewer-folder-dot';
-        dot.style.background = this.safeColor(folder.color);
+        dot.style.background = this.toneColor(folder.color);
         place.append(dot, name);
-        viewer?.style.setProperty('--folder-tone', this.safeColor(folder.color));
+        viewer?.style.setProperty('--folder-tone', this.toneColor(folder.color));
       } else viewer?.style.removeProperty('--folder-tone');
     }
     this.renderViewerGlow(note);

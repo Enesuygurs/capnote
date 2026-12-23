@@ -53,7 +53,7 @@ export async function run() {
   a.isNoteHiddenByFolderLock = hidden;
   a.notes = a.notes.filter((n) => n.id !== secret.id);
 
-  // Search results: by title, then in the text, the search marked
+  // Search results: found by title first, then in the text; the places are notched in the maps
   a.selectNote(trip);
   a.searchInput.value = 'plan';
   a.searchNotes();
@@ -66,7 +66,10 @@ export async function run() {
         ? e.querySelector('.search-result-title').textContent
         : e.textContent
     ),
-    marks: [...box.querySelectorAll('mark')].map((m) => m.textContent),
+    places: [...box.querySelectorAll('.search-result')].map((row) => [
+      row.querySelectorAll('.search-map i').length,
+      row.querySelector('.search-result-count').textContent,
+    ]),
     active: box.querySelector('.search-result.active')?.textContent.startsWith('Tatil'),
   };
   box.querySelectorAll('.search-result')[1].click();
@@ -127,8 +130,11 @@ export const expected = {
   search: {
     shown: true,
     listHidden: true,
-    rows: ['Başlıkta1', 'Tatil planı', 'Metinde1', 'Yol haritası'],
-    marks: ['plan', 'plan'],
+    rows: ['Bulunan notlar2', 'Tatil planı', 'Yol haritası'],
+    places: [
+      [1, '1'],
+      [1, '1'],
+    ],
     active: true,
     opened: 'Yol haritası',
     back: true,

@@ -6,6 +6,8 @@ export class ScreensFeature {
     // Leaving the editor for another page keeps what was written (the automatic save waits for
     // the editor to be on screen, and quitting from the other page would lose it)
     if (name !== 'editor') this.keepEditorEdits?.();
+    // A large picture belongs to the page it was opened on (unless it is on its way to its note)
+    if (!this.pictureView?.moving) this.dropPictureView?.();
     this.placeTaskFlag?.(null);
     this.hideTaskPriorityMenu?.();
     this.hideNoteLinkMenu?.();

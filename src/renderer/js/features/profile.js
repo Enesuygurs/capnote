@@ -1,6 +1,6 @@
 // The user's profile: a name and a round photo, shown at the top left of the window instead of the
-// app's mark. Without a photo the first letter of the name stands in a colored circle. On the first
-// start (no name yet) a welcome dialog asks for them; the settings change them later.
+// app's mark. Without a photo the first letter of the name stands in a colored circle. The
+// first start's page asks for them (first-start.js); the settings change them later.
 
 import { i18n } from '../i18n.js';
 
@@ -99,66 +99,6 @@ export class ProfileFeature {
       });
       input.click();
     });
-  }
-
-  // ============ The welcome dialog (first start) ============
-
-  showOnboarding() {
-    const modal = document.getElementById('onboardingModal');
-    if (!modal) return;
-    const nameInput = document.getElementById('onboardingName');
-    const avatar = document.getElementById('onboardingAvatar');
-    const startBtn = document.getElementById('onboardingStart');
-    const removeBtn = document.getElementById('onboardingRemovePhoto');
-    let photo = null;
-    const render = () => {
-      this.fillAvatar(avatar, nameInput.value, photo);
-      startBtn.disabled = !nameInput.value.trim();
-      removeBtn.classList.toggle('hidden', !photo);
-    };
-    const choose = async () => {
-      const picked = await this.pickAvatar();
-      if (picked) {
-        photo = picked;
-        render();
-      }
-    };
-    nameInput.value = '';
-    nameInput.addEventListener('input', render);
-    avatar.addEventListener('click', choose);
-    document.getElementById('onboardingPhoto').addEventListener('click', choose);
-    removeBtn.addEventListener('click', () => {
-      photo = null;
-      render();
-    });
-    const finish = () => {
-      const name = nameInput.value.trim();
-      if (!name) {
-        nameInput.focus();
-        return;
-      }
-      this.settings.profileAvatar = photo;
-      this.setSetting('profileName', name);
-      this.renderProfile();
-      this.hideModal(modal);
-    };
-    startBtn.addEventListener('click', finish);
-    nameInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        finish();
-      }
-    });
-    // It is not closed without a name: Escape and a click beside it do nothing
-    modal.cancel = () => nameInput.focus();
-    render();
-    this.showModal(modal);
-    setTimeout(() => nameInput.focus(), 50);
-  }
-
-  // On a start with no name set yet
-  maybeShowOnboarding() {
-    if (!this.profileName()) this.showOnboarding();
   }
 
   // ============ Settings ============

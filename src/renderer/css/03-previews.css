@@ -435,8 +435,9 @@ ol[style*='text-align: right'] li {
   background: linear-gradient(
     100deg,
     transparent 0,
-    color-mix(in srgb, var(--accent-color) 32%, transparent) 3px,
-    color-mix(in srgb, var(--accent-color) 25%, transparent) calc(100% - 4px),
+    color-mix(in srgb, var(--accent-color) calc(32% + var(--tint-lift)), transparent) 3px,
+    color-mix(in srgb, var(--accent-color) calc(25% + var(--tint-lift)), transparent)
+      calc(100% - 4px),
     transparent 100%
   );
   box-decoration-break: clone;
@@ -623,9 +624,17 @@ ol[style*='text-align: right'] li {
   initial-value: 0px;
 }
 
+/* From a heading's baseline up to the middle of its letters, between capitals and small ones */
+@property --fold-middle {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .foldable {
   position: relative;
   --fold-line: 1lh;
+  --fold-middle: calc((1cap + 1ex) / 4);
 }
 
 .fold-toggle {
@@ -652,6 +661,37 @@ ol[style*='text-align: right'] li {
 /* The chevron sits a little low in its box: up to the middle of the capitals beside it */
 .fold-toggle i {
   margin-top: -2px;
+}
+
+/* A heading's arrow has no room of its own in the line: it stands on the baseline of the first row
+   and the chevron is placed from there, so it stays level with the letters whatever makes the row
+   taller (a handwritten number, a larger word, the count of the tasks left) */
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle {
+  position: static;
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle i {
+  position: absolute;
+  left: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: calc(-9px - var(--fold-middle));
+  border-radius: 4px;
+}
+
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle:hover {
+  background: none;
+}
+
+.foldable:is(h1, h2, h3, h4, h5, h6) > .fold-toggle:hover i {
+  background: var(--tint-hover);
 }
 
 /* Left of the bullet or number */
@@ -706,7 +746,7 @@ li.foldable.is-folded > ol,
 }
 
 :is(.checklist-item, .task-row)[data-priority] > input[type='checkbox'] {
-  background: color-mix(in srgb, var(--priority) 26%, transparent);
+  background: color-mix(in srgb, var(--priority) calc(26% + var(--tint-lift)), transparent);
   box-shadow: none;
 }
 
@@ -717,7 +757,7 @@ li.foldable.is-folded > ol,
 /* Under the pointer a flagged box keeps its priority's color, only a shade deeper (the app's
    own hover would turn it gray or to the accent) */
 :is(.checklist-item, .task-row)[data-priority] > input[type='checkbox']:not(:checked):hover {
-  background: color-mix(in srgb, var(--priority) 36%, transparent);
+  background: color-mix(in srgb, var(--priority) calc(36% + var(--tint-lift)), transparent);
 }
 
 :is(.checklist-item, .task-row)[data-priority] > input[type='checkbox']:checked:hover {
@@ -756,38 +796,4 @@ li.foldable.is-folded > ol,
 .task-priority-menu .menu-item.active {
   background: var(--tint-hover);
   font-weight: 600;
-}
-
-/* An image of the viewer shown large over the window */
-#viewerText img {
-  cursor: zoom-in;
-}
-.image-spotlight {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  background: rgba(0, 0, 0, 0.82);
-  cursor: zoom-out;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  -webkit-app-region: no-drag;
-}
-.image-spotlight.open {
-  opacity: 1;
-}
-.image-spotlight img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  border-radius: 8px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
-  transform: scale(0.96);
-  transition: transform 0.15s ease;
-}
-.image-spotlight.open img {
-  transform: scale(1);
 }

@@ -33,6 +33,13 @@
     <link rel="stylesheet" href="css/17-screens.css" />
     <link rel="stylesheet" href="css/21-folder-page.css" />
     <link rel="stylesheet" href="css/22-pen.css" />
+    <link rel="stylesheet" href="css/23-pencil-box.css" />
+    <link rel="stylesheet" href="css/24-lock-page.css" />
+    <link rel="stylesheet" href="css/25-first-start.css" />
+    <link rel="stylesheet" href="css/26-confirm.css" />
+    <link rel="stylesheet" href="css/27-folder-color.css" />
+    <link rel="stylesheet" href="css/28-picture-view.css" />
+    <link rel="stylesheet" href="css/29-tool-icons.css" />
     <link rel="stylesheet" href="css/19-find.css" />
     <link rel="stylesheet" href="css/20-minimap.css" />
     <link rel="stylesheet" href="css/18-dark-theme.css" />
@@ -595,16 +602,14 @@
           </div>
         </div>
 
-        <!-- A locked folder: its name, and its password asked in the middle -->
+        <!-- A locked folder: its name and its password asked right under it, in the middle -->
         <div id="folderLockScreen" class="screen folder-lock-screen hidden">
-          <div class="page-header">
-            <span class="page-icon" id="folderLockIcon"><i class="fas fa-folder"></i></span>
-            <div class="page-heading">
-              <h2 class="page-title" id="folderLockTitle"></h2>
-              <p class="page-subtitle" data-i18n="folderLock.subtitle">Kilitli klasör</p>
-            </div>
+          <div class="viewer-bar">
+            <nav class="viewer-crumb">
+              <span class="viewer-crumb-folder"><i class="viewer-crumb-dot"></i><span></span></span>
+            </nav>
           </div>
-          <div class="page-body formatted-content folder-lock-body" id="folderLockBody"></div>
+          <div id="folderLockBody"></div>
         </div>
 
         <!-- Archive: notes kept out of the list without deleting them -->
@@ -927,10 +932,6 @@
                   <span id="readingTime"
                     >~0 <span data-i18n="stats.readingTime">dk okuma</span></span
                   >
-                </div>
-                <div class="stat">
-                  <i class="fas fa-calendar"></i>
-                  <span id="lastModified"></span>
                 </div>
               </div>
             </div>

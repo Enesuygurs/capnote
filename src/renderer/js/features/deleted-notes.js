@@ -139,34 +139,40 @@ export class DeletedNotesFeature {
   }
 
   deleteFromTrash(entry) {
-    const forGood = {
-      title: i18n.t('trash.deleteForGood'),
-      confirmLabel: i18n.t('buttons.delete'),
+    const { note } = entry;
+    const hidden = note.isLocked && this.settings?.hideLockedTitles;
+    const asked = {
+      name: hidden
+        ? i18n.t('lockedNote.hiddenTitle')
+        : note.title || i18n.t('messages.untitledNote'),
+      signs: [this.confirmSign(note)],
+      say: () => `${i18n.t('confirm.fromTrash')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('trash.deleteForGood'),
     };
-    this.showConfirm(
-      i18n.t('trash.confirmDeleteOne'),
-      async () => {
-        this.trash = this.trash.filter((e) => e !== entry);
-        await this.saveTrash();
-        this.renderTrashScreen();
-        this.showNotification(i18n.t('trash.deletedForGood'), 'success');
-      },
-      forGood
-    );
+    this.showConfirm(asked, async () => {
+      this.trash = this.trash.filter((e) => e !== entry);
+      await this.saveTrash();
+      this.renderTrashScreen();
+      this.showNotification(i18n.t('trash.deletedForGood'), 'success');
+    });
   }
 
   emptyTrash() {
     if (!this.trash?.length) return;
-    this.showConfirm(
-      i18n.t('trash.confirmEmpty', { count: this.trash.length }),
-      async () => {
-        this.trash = [];
-        await this.saveTrash();
-        this.renderTrashScreen();
-        this.showNotification(i18n.t('trash.emptied'), 'success');
-      },
-      { title: i18n.t('trash.emptyAll'), confirmLabel: i18n.t('buttons.delete') }
-    );
+    const asked = {
+      name: i18n.t('confirm.trashName', { count: this.trash.length }),
+      signs: this.trash.map(({ note }) => this.confirmSign(note)),
+      say: () => `${i18n.t('confirm.trash')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('confirm.goTrash'),
+    };
+    this.showConfirm(asked, async () => {
+      this.trash = [];
+      await this.saveTrash();
+      this.renderTrashScreen();
+      this.showNotification(i18n.t('trash.emptied'), 'success');
+    });
   }
 
   updateTrashCount() {

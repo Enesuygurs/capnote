@@ -66,6 +66,7 @@ export class SettingsFeature {
     this.refreshSelectTriggers?.();
     this.renderAutoBackups();
     this.updateIconSettingsState();
+    this.openSettingsPage();
   }
 
   loadSettings() {
@@ -90,10 +91,10 @@ export class SettingsFeature {
     // Ensure we apply or restore folder colors based on the stored preference.
     this.applyFolderAccentSync(settings.syncFolderAccent);
 
-    if (this.hideNoteIconsToggle) this.hideNoteIconsToggle.checked = settings.hideNoteIcons;
-    document.body.classList.toggle('hide-note-icons', !!settings.hideNoteIcons);
     if (this.folderGlowToggle) this.folderGlowToggle.checked = settings.folderGlow !== false;
     document.body.classList.toggle('no-folder-glow', settings.folderGlow === false);
+    if (this.noteAccentToggle) this.noteAccentToggle.checked = !!settings.noteAccent;
+    this.applyNoteAccent?.();
     // Drawn without the graphics card (the setting as it was when the app started): no blur
     // behind dialogs, which is slow to draw without it
     if (this.startedWithoutGpu === undefined) {
@@ -180,47 +181,24 @@ export class SettingsFeature {
     }
   }
 
-  // The compact list shows no icons: the folder color and note icon settings change nothing
-  // there, so they rest (greyed out, saying why) while it is on
+  // The compact list shows no icons: the folder color setting changes nothing there, so it rests
+  // (greyed out, saying why) while it is on
   updateIconSettingsState() {
+    const toggle = this.syncFolderAccentToggle;
+    if (!toggle) return;
     const compact = !!this.settings?.compactList;
-    [this.syncFolderAccentToggle, this.hideNoteIconsToggle].forEach((toggle) => {
-      if (!toggle) return;
-      toggle.disabled = compact;
-      const item = toggle.closest('.setting-item');
-      item?.classList.toggle('is-inactive', compact);
-      const desc = item?.querySelector('.setting-info small');
-      if (!desc) return;
-      if (!desc.dataset.i18nOwn) desc.dataset.i18nOwn = desc.dataset.i18n;
-      desc.dataset.i18n = compact ? 'settings.noIconsInCompact' : desc.dataset.i18nOwn;
-      desc.textContent = i18n.t(desc.dataset.i18n);
-    });
+    toggle.disabled = compact;
+    const item = toggle.closest('.setting-item');
+    item?.classList.toggle('is-inactive', compact);
+    const desc = item?.querySelector('.setting-info small');
+    if (!desc) return;
+    if (!desc.dataset.i18nOwn) desc.dataset.i18nOwn = desc.dataset.i18n;
+    desc.dataset.i18n = compact ? 'settings.noIconsInCompact' : desc.dataset.i18nOwn;
+    desc.textContent = i18n.t(desc.dataset.i18n);
   }
 
   setupSettingsEventListeners() {
-    // Settings tab switching
-    const settingsTabs = document.querySelectorAll('.settings-tab');
-    const settingsTabContents = document.querySelectorAll('.settings-tab-content');
-
-    settingsTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const targetTab = tab.dataset.tab;
-
-        // Remove active class from all tabs and contents
-        settingsTabs.forEach((t) => t.classList.remove('active'));
-        settingsTabContents.forEach((c) => c.classList.remove('active'));
-
-        // Add active class to clicked tab and corresponding content
-        tab.classList.add('active');
-        const targetContent = document.querySelector(
-          `.settings-tab-content[data-content="${targetTab}"]`
-        );
-        if (targetContent) {
-          targetContent.classList.add('active');
-        }
-      });
-    });
-
+    this.setupSettingsPage();
     // On note delete behavior change
     // The quick note shortcut; another app may already use the keys, then it stays off
     this.quickNoteShortcutToggle?.addEventListener('change', async (e) => {
@@ -351,13 +329,17 @@ export class SettingsFeature {
 
   // Light, dark or the system's: the settings keep whether the system is followed and, apart from
   // it, light or dark (so leaving "the system's" goes back to a fixed theme)
-  chooseTheme(choice) {
+  setTheme(choice) {
     if (choice === 'system') this.setSetting('followSystemTheme', true);
     else {
       this.setSetting('followSystemTheme', false);
       this.setSetting('darkMode', choice === 'dark');
     }
     this.applyChosenTheme();
+  }
+
+  chooseTheme(choice) {
+    this.setTheme(choice);
     const message = {
       light: 'messages.lightModeEnabled',
       dark: 'messages.darkModeEnabled',
@@ -454,13 +436,29 @@ export class SettingsFeature {
   }
 
   confirmClearAllData() {
-    this.showConfirm(i18n.t('messages.confirmDeleteAllContent'), async () => {
+    const asked = {
+      name: i18n.t('confirm.allName'),
+      signs: [{ icon: 'fas fa-layer-group', tone: 'var(--error-color)' }],
+      say: () => `${i18n.t('confirm.all')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('confirm.goAll'),
+      hold: true,
+    };
+    this.showConfirm(asked, async () => {
       await this.clearAllContent({ keepSettings: true });
     });
   }
 
   confirmClearAllContent() {
-    this.showConfirm(i18n.t('messages.confirmResetApp'), async () => {
+    const asked = {
+      name: 'Capnote',
+      signs: [{ icon: 'confirm-mark', tone: 'var(--error-color)' }],
+      say: () => `${i18n.t('confirm.reset')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('confirm.goReset'),
+      hold: true,
+    };
+    this.showConfirm(asked, async () => {
       await this.clearAllContent();
     });
   }
@@ -530,21 +528,23 @@ export class SettingsFeature {
     }
   }
 
+  useLanguage(lang) {
+    i18n.setLanguage(lang);
+    this.setSetting('language', lang);
+    if (this.languageSelect) this.languageSelect.value = lang;
+    window.electronAPI?.setLanguage?.(lang);
+    // What is written by the code, not by the data-i18n attributes
+    this.updateDynamicTranslations();
+    this.translateFindBar?.();
+  }
+
   // Controls in the settings dialog that apply immediately
   setupSettingsControls() {
     // Language selector
     if (this.languageSelect) {
       this.languageSelect.addEventListener('change', (e) => {
-        const lang = e.target.value;
-        if (i18n) {
-          i18n.setLanguage(lang);
-          this.setSetting('language', lang);
-          window.electronAPI?.setLanguage?.(lang);
-          this.showNotification(i18n.t('messages.languageChanged'), 'success');
-          // Update dynamic content that may not have data-i18n attributes
-          this.updateDynamicTranslations();
-          this.translateFindBar?.();
-        }
+        this.useLanguage(e.target.value);
+        this.showNotification(i18n.t('messages.languageChanged'), 'success');
       });
     }
 
@@ -576,16 +576,16 @@ export class SettingsFeature {
       this.updateFoldersList();
     });
 
-    // The icons at the left of the notes in the note list: shown, or hidden
-    this.hideNoteIconsToggle?.addEventListener('change', (e) => {
-      this.setSetting('hideNoteIcons', e.currentTarget.checked);
-      document.body.classList.toggle('hide-note-icons', e.currentTarget.checked);
-    });
-
     // The light in the folder's color at the top of a note: shown, or not
     this.folderGlowToggle?.addEventListener('change', (e) => {
       this.setSetting('folderGlow', e.currentTarget.checked);
       document.body.classList.toggle('no-folder-glow', !e.currentTarget.checked);
+    });
+
+    // The accent inside a note: the note's own color or its folder's, or the app's
+    this.noteAccentToggle?.addEventListener('change', (e) => {
+      this.setSetting('noteAccent', e.currentTarget.checked);
+      this.applyNoteAccent();
     });
 
     // The compact note list: smaller rows and a folder tree with arrows and lines
@@ -633,7 +633,8 @@ export class SettingsFeature {
 
     // "Edit with Capnote" in the right-click menu: Windows only, and only the installed app can add it
     const fileMenuItem = document.getElementById('fileContextMenuItem');
-    if (fileMenuItem && window.electronAPI?.platform !== 'win32') fileMenuItem.hidden = true;
+    if (fileMenuItem && window.electronAPI?.platform !== 'win32')
+      fileMenuItem.style.display = 'none';
     this.fileContextMenuToggle?.addEventListener('change', async (e) => {
       const enabled = e.target.checked;
       this.setSetting('fileContextMenu', enabled);
@@ -649,7 +650,14 @@ export class SettingsFeature {
     // Drawing with the graphics card can only change at startup: offer to restart now
     this.hardwareAccelerationToggle?.addEventListener('change', (e) => {
       this.setSetting('hardwareAcceleration', e.target.checked);
-      this.showConfirm(i18n.t('settings.hardwareAccelerationRestart'), async () => {
+      const asked = {
+        name: i18n.t('settings.hardwareAcceleration'),
+        signs: [{ icon: 'fas fa-rotate-right' }],
+        say: () => i18n.t('confirm.restart'),
+        go: () => i18n.t('confirm.goRestart'),
+        stay: i18n.t('confirm.later'),
+      };
+      this.showConfirm(asked, async () => {
         if (this.currentNote && this.isEditorOpen() && this.hasUnsavedChanges()) {
           this.saveNote(true);
         }

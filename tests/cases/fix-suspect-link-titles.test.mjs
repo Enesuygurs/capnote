@@ -45,6 +45,7 @@ export async function run() {
   note('kf', 'Kasadaki', '2026-01-01T00:00:00.000Z', { folderId: safe.id });
   await a.saveNotes();
   a.showPasswordModal = async () => 'pw';
+  a.askNewPassword = async () => ({ password: 'pw', hint: '' });
   await a.lockFolder(safe);
   a.settings.hideLockedTitles = true;
   const self = note('self', 'Kendi', '2026-01-01T00:00:00.000Z');

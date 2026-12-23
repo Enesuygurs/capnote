@@ -737,11 +737,19 @@ export class BackupFeature {
         .addEventListener('click', () => this.restoreAutoBackup(backup.id, title));
       list.appendChild(row);
     });
+    // A search on the settings page looks in the new rows too
+    this.filterSettings?.({ keepPlace: true });
   }
 
   // After confirming: the backup goes back in place and the app starts again on it
   restoreAutoBackup(id, title) {
-    this.showConfirm(i18n.t('autoBackup.confirm', { when: title }), async () => {
+    const asked = {
+      name: title,
+      signs: [{ icon: 'fas fa-clock-rotate-left', tone: 'var(--tone-sky)' }],
+      say: () => i18n.t('confirm.backup'),
+      go: () => i18n.t('confirm.goBackup'),
+    };
+    this.showConfirm(asked, async () => {
       this.cancelAutoSave?.();
       try {
         await window.electronAPI.backups.restore(id);

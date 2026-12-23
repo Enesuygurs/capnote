@@ -4,6 +4,10 @@ import { i18n } from '../i18n.js';
 import { MOOD_KEYWORDS, WEATHER_KEYWORDS } from '../data/moods.js';
 import { MAX_PINNED_NOTES } from '../constants.js';
 
+// The blocks a note's text is read in for the map of a search, and how many the map has room for
+const SEARCH_BLOCK = /^(P|DIV|H[1-6]|LI|TD|TH|PRE|BLOCKQUOTE|SUMMARY|DETAILS|FIGCAPTION|HR)$/;
+const SEARCH_MAP_BLOCKS = 13;
+
 export class NoteListFeature {
   updateNotesList() {
     // Skip rendering during window resize for better performance; redone when resizing ends
@@ -11,8 +15,13 @@ export class NoteListFeature {
       this.renderPendingAfterResize = true;
       return;
     }
+    // The open note may have another color or folder now
+    this.applyNoteAccent?.();
     // A folder's page on screen follows once the list is drawn
-    queueMicrotask(() => this.refreshFolderPage?.());
+    queueMicrotask(() => {
+      this.refreshFolderPage?.();
+      this.refreshNoteGraph?.();
+    });
 
     this.notesList.innerHTML = '';
     const pinnedList = document.getElementById('pinnedList');
@@ -88,9 +97,8 @@ export class NoteListFeature {
     }
   }
 
-  // While searching, the list makes way for the results: the notes found by their title first, then
-  // by a tag, then in their text (or mood, weather), newest first; each with its icon, its title,
-  // its date and a short piece of its text around the search, the search marked
+  // While searching, the list makes way for the notes found: those with the search in their title
+  // first, then by how often it is in them, then newest; each with a map of where it is
   renderSearchResults() {
     const box = document.getElementById('searchResults');
     const nav = document.querySelector('.sidebar-nav');
@@ -102,58 +110,29 @@ export class NoteListFeature {
       box.replaceChildren();
       return;
     }
-    // The words to mark: the search without its #tags
-    const text = term
-      .split(/\s+/)
-      .filter((w) => w && !w.startsWith('#'))
-      .join(' ');
-    const newest = (x, y) =>
-      new Date(y.updatedAt || y.createdAt) - new Date(x.updatedAt || x.createdAt);
-    const found = this.notes.filter((note) => this.matchesCurrentView(note, term)).sort(newest);
-    const inTitle = found.filter((n) => text && this.normalizeForSearch(n.title).includes(text));
-    // The words looked for among the tags: those written with a #, and the search itself
-    const tagWords = [
-      ...term
-        .split(/\s+/)
-        .filter((w) => w.startsWith('#') && w.length > 1)
-        .map((w) => w.slice(1)),
-      ...(text ? [text] : []),
-    ];
-    const tagsFound = (note) =>
-      (note.tags || []).filter((tag) =>
-        tagWords.some((w) => this.normalizeForSearch(tag).includes(w))
+    const found = this.notes
+      .filter((note) => this.matchesCurrentView(note, term))
+      .map((note) => ({ note, map: this.searchMap(note, term) }))
+      .sort(
+        (x, y) =>
+          y.map.weight - x.map.weight ||
+          new Date(y.note.updatedAt || y.note.createdAt) -
+            new Date(x.note.updatedAt || x.note.createdAt)
       );
-    const inTags = found.filter((n) => !inTitle.includes(n) && tagsFound(n).length);
-    const inText = found.filter((n) => !inTitle.includes(n) && !inTags.includes(n));
-
-    const parts = [];
-    const group = (key, notes) => {
-      if (!notes.length) return;
-      const title = document.createElement('div');
-      title.className = 'search-results-group';
-      title.innerHTML = '<b></b><span></span>';
-      title.querySelector('b').textContent = i18n.t(key);
-      title.querySelector('span').textContent = notes.length;
-      parts.push(
-        title,
-        ...notes.map((note) =>
-          this.searchResultRow(note, text, {
-            tags: notes === inTags ? tagsFound(note) : [],
-            tagWords,
-          })
-        )
-      );
-    };
-    group('search.inTitle', inTitle);
-    group('search.inTags', inTags);
-    group('search.inText', inText);
-    if (!found.length) parts.push(...this.nothingFound(term));
-    box.replaceChildren(...parts);
+    if (!found.length) {
+      box.replaceChildren(...this.nothingFound(term));
+      return;
+    }
+    const title = document.createElement('div');
+    title.className = 'search-results-group';
+    title.innerHTML = '<b></b><span></span>';
+    title.querySelector('b').textContent = i18n.t('search.found');
+    title.querySelector('span').textContent = found.length;
+    box.replaceChildren(title, ...found.map(({ note, map }) => this.searchResultRow(note, map)));
   }
 
-  // A note found: its icon, title and date, then a piece of its text (with the tags it was found
-  // by before it); a brief one has no text
-  searchResultRow(note, text, { tags = [], tagWords = [], brief = false } = {}) {
+  // A note found: its icon, title and date, and under them its map (none without one)
+  searchResultRow(note, map = null) {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'search-result';
@@ -163,41 +142,115 @@ export class NoteListFeature {
     const tone = this.noteTone(note);
     if (tone) row.style.setProperty('--row-tone', tone);
     row.innerHTML =
-      '<i class="search-result-icon" aria-hidden="true"></i><span class="search-result-head"><span class="search-result-title"></span><span class="search-result-date"></span></span><span class="search-result-text"></span>';
+      '<i class="search-result-icon" aria-hidden="true"></i><span class="search-result-title"></span><span class="search-result-date"></span>';
     const icon = row.querySelector('.search-result-icon');
     if (note.isLocked) icon.classList.add('fas', 'fa-lock');
     else if (note.filePath) icon.className += ` ${this.fileNoteIcon(note)}`;
     else icon.className += ` ${this.noteIconClass(note)}`;
-    row.querySelector('.search-result-title').innerHTML = this.markSearch(
-      this.displayTitle(note),
-      text
-    );
+    row.querySelector('.search-result-title').textContent = this.displayTitle(note);
     row.querySelector('.search-result-date').textContent = this.noteListDate(
       note.updatedAt || note.createdAt
     );
-    const snippet = brief ? '' : this.searchSnippet(note, text);
-    const found = tags.map((tag) => {
-      const word = tagWords.find((w) => this.normalizeForSearch(tag).includes(w));
-      return `#${this.markSearch(tag, word)}`;
-    });
-    const textEl = row.querySelector('.search-result-text');
-    const html = [found.join(' '), snippet && this.markSearch(snippet, text)].filter(Boolean);
-    if (html.length) textEl.innerHTML = html.join(' · ');
-    else textEl.remove();
+    if (map) {
+      const line = document.createElement('span');
+      line.className = 'search-map';
+      line.setAttribute('aria-hidden', 'true');
+      line.append(
+        ...map.parts.map((part) => {
+          const piece = document.createElement('span');
+          piece.style.flexGrow = Math.max(part.length, 9);
+          // Places too close to tell apart share a notch
+          const places = new Set(
+            part.hits.map((at) =>
+              Math.min(94, Math.max(6, Math.round((at / part.length) * 25) * 4))
+            )
+          );
+          places.forEach((left) => {
+            const notch = document.createElement('i');
+            notch.style.left = `${left}%`;
+            piece.append(notch);
+          });
+          return piece;
+        })
+      );
+      row.append(line);
+      if (map.count) {
+        const count = document.createElement('span');
+        count.className = 'search-result-count';
+        count.textContent = map.count;
+        count.setAttribute('aria-label', i18n.t('search.places', { count: map.count }));
+        row.append(count);
+      }
+    }
     row.addEventListener('click', () => this.selectNote(note));
     return row;
   }
 
-  // A piece of a note's text around the first place the search is found (its start when the search
-  // is not in the text); nothing for a locked note
-  searchSnippet(note, text, before = 40, length = 140) {
-    if (note.isLocked) return '';
-    const plain = this.noteExcerpt(note, Infinity);
-    if (!plain) return '';
-    const at = text ? this.foldCase(plain).indexOf(text) : -1;
-    if (at < 0) return plain.slice(0, length);
-    const from = Math.max(0, at - before);
-    return `${from ? '…' : ''}${plain.slice(from, from + length)}`;
+  // Where the search is in a note: its title, the blocks of its text and the tags found, each with
+  // its length and the places; blocks beyond the map's room are drawn together
+  searchMap(note, term) {
+    const words = term.split(/\s+/).filter((w) => w.length > 1 && w.startsWith('#'));
+    const text = term
+      .split(/\s+/)
+      .filter((w) => w && !w.startsWith('#'))
+      .join(' ');
+    if (text) words.push(text);
+    const part = (value, wanted = words) => {
+      const hits = [];
+      wanted.forEach((word) => {
+        for (let at = value.indexOf(word); at >= 0; at = value.indexOf(word, at + word.length))
+          hits.push(at);
+      });
+      return { length: value.length, hits };
+    };
+    const title = part(this.foldCase(note.title));
+    const blocks = note.isLocked ? [] : this.searchBlocks(note).map((block) => part(block));
+    const size = Math.max(1, blocks.reduce((sum, b) => sum + b.length, 0) / SEARCH_MAP_BLOCKS);
+    const joined = [];
+    blocks.forEach((block) => {
+      const last = joined[joined.length - 1];
+      if (!last || blocks.length <= SEARCH_MAP_BLOCKS || last.length + block.length > size * 1.4)
+        joined.push(block);
+      else {
+        last.hits.push(...block.hits.map((at) => at + last.length));
+        last.length += block.length;
+      }
+    });
+    const tags = (note.tags || [])
+      .map((tag) =>
+        part(
+          this.foldCase(tag),
+          words.map((w) => w.replace(/^#/, ''))
+        )
+      )
+      .filter((tag) => tag.hits.length);
+    const parts = [title, ...joined, ...tags].filter((p) => p.length);
+    const count = parts.reduce((sum, p) => sum + p.hits.length, 0);
+    return { parts, count, weight: count + (title.hits.length ? 100 : 0) };
+  }
+
+  // A note's text in its blocks (paragraphs, headings, list items, table cells), folded for
+  // search; cached until the content changes
+  searchBlocks(note) {
+    const entry = this.cachedNoteText(note);
+    if (entry.blocks) return entry.blocks;
+    const blocks = [''];
+    if (note.isMarkdown) blocks.push(...String(note.content || '').split('\n'));
+    else {
+      const read = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) blocks[blocks.length - 1] += node.data;
+        else if (node.nodeName === 'BR') blocks.push('');
+        else {
+          const isBlock = SEARCH_BLOCK.test(node.nodeName);
+          if (isBlock) blocks.push('');
+          node.childNodes.forEach(read);
+          if (isBlock) blocks.push('');
+        }
+      };
+      read(this.parseInertHtml(note.content || ''));
+    }
+    entry.blocks = blocks.map((b) => this.foldCase(b).trim()).filter(Boolean);
+    return entry.blocks;
   }
 
   // Text as safe HTML with each place the search is found wrapped in <mark>
@@ -230,7 +283,7 @@ export class NoteListFeature {
         '<p></p><button type="button" class="btn-tinted btn-small"><i class="fas fa-pen"></i> <span></span></button>';
       empty.querySelector('p').textContent = i18n.t('noteList.empty');
       empty.querySelector('span').textContent = i18n.t('noteList.writeFirst');
-      empty.querySelector('button').addEventListener('click', () => this.createNewNote());
+      empty.querySelector('button').addEventListener('click', () => this.askNewNote());
     }
     this.notesList.appendChild(empty);
   }
@@ -1228,7 +1281,7 @@ export class NoteListFeature {
       if (!item) return;
       e.stopPropagation();
       this.hideListContextMenu();
-      if (item.dataset.action === 'newNote') this.createNewNote();
+      if (item.dataset.action === 'newNote') this.askNewNote();
       else if (item.dataset.action === 'newFolder') this.showFolderModal();
     });
     const closeListMenu = () => this.hideListContextMenu();

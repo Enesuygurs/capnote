@@ -99,7 +99,7 @@
 }
 
 .year-sentence.is-chosen .year-mark {
-  stroke: color-mix(in srgb, var(--accent-color) 26%, transparent);
+  stroke: color-mix(in srgb, var(--accent-color) calc(26% + var(--tint-lift)), transparent);
 }
 
 .year-sentence.is-chosen .year-words tspan {
@@ -132,7 +132,7 @@
 }
 
 .year-core {
-  fill: color-mix(in srgb, var(--accent-color) 13%, var(--surface));
+  fill: color-mix(in srgb, var(--accent-color) calc(13% + var(--tint-lift)), var(--surface));
 }
 
 .year-number,
@@ -166,7 +166,7 @@
 
 .year-story b {
   --pen: var(--accent-text);
-  border-bottom: 2px solid color-mix(in srgb, var(--pen) 45%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--pen) calc(45% + var(--tint-lift)), transparent);
   color: var(--pen);
   white-space: nowrap;
 }
@@ -283,12 +283,12 @@
   width: 14px;
   max-width: 80%;
   border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--accent-color) 28%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(28% + var(--tint-lift)), transparent);
   transition: background var(--transition-normal);
 }
 
 .year-months button:hover i {
-  background: color-mix(in srgb, var(--accent-color) 60%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(60% + var(--tint-lift)), transparent);
 }
 
 .year-months .is-on {
@@ -360,11 +360,11 @@
 }
 
 .heatmap-day[data-level='1'] {
-  background: color-mix(in srgb, var(--accent-color) 28%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(28% + var(--tint-lift)), transparent);
 }
 
 .heatmap-day[data-level='2'] {
-  background: color-mix(in srgb, var(--accent-color) 50%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(50% + var(--tint-lift)), transparent);
 }
 
 .heatmap-day[data-level='3'] {
@@ -570,9 +570,13 @@
   margin: 6px 0 0;
   color: var(--text-strong);
   font-size: 34px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.025em;
+}
+
+.dash-hello-title :is(b, .dash-hello-dot) {
+  font-weight: 800;
 }
 
 .dash-hello-dot {
@@ -634,7 +638,7 @@
 /* Each figure's small picture, in its color, under its label */
 .stat-cell {
   --viz: var(--tone, var(--accent-color));
-  --viz-empty: color-mix(in srgb, var(--viz) 14%, transparent);
+  --viz-empty: color-mix(in srgb, var(--viz) calc(14% + var(--tint-lift)), transparent);
 }
 
 .stat-cell.tone-red {
@@ -656,7 +660,7 @@
   width: 5px;
   min-height: 3px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--viz) 45%, transparent);
+  background: color-mix(in srgb, var(--viz) calc(45% + var(--tint-lift)), transparent);
 }
 
 .stat-viz.is-notes i.is-last,
@@ -709,7 +713,7 @@
 .stat-viz.is-streak i.is-today {
   width: 9px;
   height: 9px;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz) 18%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz) calc(18% + var(--tint-lift)), transparent);
 }
 
 /* The share of the tasks that are done, its percentage at the end */
@@ -843,7 +847,7 @@
   background: linear-gradient(
     90deg,
     var(--accent-tint),
-    color-mix(in srgb, var(--accent-color) 5%, transparent)
+    color-mix(in srgb, var(--accent-color) calc(5% + var(--tint-lift)), transparent)
   );
 }
 
@@ -895,7 +899,8 @@
   flex: none;
   gap: 2px;
   padding: 3px;
-  border: 1px solid color-mix(in srgb, var(--accent-color) 16%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--accent-color) calc(16% + var(--tint-lift)), transparent);
   border-radius: 10px;
   background: color-mix(in srgb, var(--surface) 72%, transparent);
 }
@@ -965,7 +970,7 @@
 
 /* The comparison button while the comparison is shown */
 #versionDiffBtn.active {
-  background: color-mix(in srgb, var(--accent-color) 22%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(22% + var(--tint-lift)), transparent);
   color: var(--accent-text);
 }
 
@@ -990,11 +995,11 @@
 }
 
 .diff-row.is-added {
-  background: color-mix(in srgb, var(--tone-green) 16%, transparent);
+  background: color-mix(in srgb, var(--tone-green) calc(16% + var(--tint-lift)), transparent);
 }
 
 .diff-row.is-removed {
-  background: color-mix(in srgb, var(--tone-red) 12%, transparent);
+  background: color-mix(in srgb, var(--tone-red) calc(12% + var(--tint-lift)), transparent);
   color: var(--text-muted);
   text-decoration: line-through;
 }
@@ -1002,13 +1007,13 @@
 .diff-ins {
   text-decoration: none;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--tone-green) 24%, transparent);
+  background: color-mix(in srgb, var(--tone-green) calc(24% + var(--tint-lift)), transparent);
 }
 
 .diff-del {
   border-radius: 3px;
   color: var(--text-muted);
-  background: color-mix(in srgb, var(--tone-red) 16%, transparent);
+  background: color-mix(in srgb, var(--tone-red) calc(16% + var(--tint-lift)), transparent);
 }
 
 .diff-title {
@@ -1139,10 +1144,10 @@
 }
 
 /* A line under the title as if drawn with a pen, in the accent, as long as its last row of text */
-.note-viewer #viewerTitle::after {
+:is(.note-viewer #viewerTitle, .lock-title)::after {
   content: '';
   position: absolute;
-  left: 0;
+  left: var(--title-start, 0);
   width: var(--title-line, 0);
   bottom: 0;
   height: 10px;
@@ -1161,23 +1166,23 @@
   color: var(--text-secondary);
 }
 
-.note-viewer.has-glow {
+:is(.note-viewer.has-glow, .folder-lock-screen) {
   background-image: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--glow-tone) 10%, transparent) 0,
-    transparent 200px
+    color-mix(in srgb, var(--glow-tone) calc(22% + var(--tint-lift)), transparent) 0,
+    transparent 280px
   );
 }
 
 /* The setting "folder color glow" off: no light at the top of the note (the folder's tag stays) */
-body.no-folder-glow .note-viewer.has-glow {
+body.no-folder-glow :is(.note-viewer.has-glow, .folder-lock-screen) {
   background-image: none;
 }
 
 .has-folder-tone .viewer-folder:not(:empty) {
   padding: 2px 8px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--folder-tone) 18%, transparent);
+  background: color-mix(in srgb, var(--folder-tone) calc(18% + var(--tint-lift)), transparent);
   color: color-mix(in srgb, var(--folder-tone) 60%, var(--text-strong));
 }
 
@@ -1204,7 +1209,7 @@ body.no-folder-glow .note-viewer.has-glow {
 
 /* The bar over the note: where it is at the left (its folders as tags in their color, then its
    title) and its actions at the right, a line under it */
-.note-viewer .viewer-bar {
+:is(.note-viewer, .folder-lock-screen) .viewer-bar {
   flex: none;
   display: flex;
   align-items: center;
@@ -1232,14 +1237,24 @@ body.no-folder-glow .note-viewer.has-glow {
   gap: 6px;
   height: 22px;
   padding: 0 9px;
+  border: 0;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--crumb-tone) 14%, transparent);
+  background: color-mix(in srgb, var(--crumb-tone) calc(14% + var(--tint-lift)), transparent);
   color: color-mix(in srgb, var(--crumb-tone) 62%, var(--text-strong));
+  font: inherit;
   font-weight: 500;
+  transition: background var(--transition-fast);
+}
+
+button.viewer-crumb-folder {
+  cursor: pointer;
+}
+
+button.viewer-crumb-folder:hover {
+  background: color-mix(in srgb, var(--crumb-tone) calc(28% + var(--tint-lift)), transparent);
 }
 
 .viewer-crumb-folder.is-plain {
-  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
   color: var(--text-secondary);
 }
 
@@ -1436,11 +1451,11 @@ body.no-folder-glow .note-viewer.has-glow {
 }
 
 .year-card .heatmap-day[data-level='1'] {
-  background: color-mix(in srgb, var(--accent-color) 30%, var(--field));
+  background: color-mix(in srgb, var(--accent-color) calc(30% + var(--tint-lift)), var(--field));
 }
 
 .year-card .heatmap-day[data-level='2'] {
-  background: color-mix(in srgb, var(--accent-color) 60%, var(--field));
+  background: color-mix(in srgb, var(--accent-color) calc(60% + var(--tint-lift)), var(--field));
 }
 
 .year-card .heatmap-day[data-level='3'] {
@@ -1449,6 +1464,11 @@ body.no-folder-glow .note-viewer.has-glow {
 
 .year-card .heatmap-day[data-level='4'] {
   background: color-mix(in srgb, var(--accent-color) 78%, #000);
+}
+
+/* On a dark page the most is the lightest, not the darkest */
+[data-theme='dark'] .year-card .heatmap-day[data-level='4'] {
+  background: color-mix(in srgb, var(--accent-color) 72%, #fff);
 }
 
 /* Today: a ring around its square, apart from it */
@@ -1611,7 +1631,7 @@ body.no-folder-glow .note-viewer.has-glow {
 }
 
 .agenda-check:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
 }
 
 .agenda-routine.is-done .agenda-check {
@@ -1652,7 +1672,7 @@ body.no-folder-glow .note-viewer.has-glow {
 }
 
 .agenda-trail i.is-missed {
-  background: color-mix(in srgb, var(--tone) 24%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(24% + var(--tint-lift)), transparent);
 }
 
 .agenda-trail i.is-open {
@@ -1674,14 +1694,14 @@ body.no-folder-glow .note-viewer.has-glow {
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 8%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(8% + var(--tint-lift)), transparent);
   text-align: left;
   cursor: pointer;
   transition: var(--transition-fast);
 }
 
 .agenda-reminder:hover {
-  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(13% + var(--tint-lift)), transparent);
 }
 
 .agenda-reminder + .agenda-reminder {
@@ -1695,7 +1715,7 @@ body.no-folder-glow .note-viewer.has-glow {
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
   color: var(--tone);
   font-size: 12px;
 }
@@ -1807,7 +1827,7 @@ body.no-folder-glow .note-viewer.has-glow {
 }
 
 .week-change.is-up {
-  background: color-mix(in srgb, var(--tone-green) 12%, transparent);
+  background: color-mix(in srgb, var(--tone-green) calc(12% + var(--tint-lift)), transparent);
   color: var(--tone-green);
 }
 
@@ -1824,8 +1844,8 @@ body.no-folder-glow .note-viewer.has-glow {
   height: 150px;
   border-radius: 14px;
   background: linear-gradient(
-    color-mix(in oklab, var(--tone-sky) 14%, transparent),
-    color-mix(in oklab, var(--accent-color) 16%, transparent)
+    color-mix(in oklab, var(--tone-sky) calc(14% + var(--tint-lift)), transparent),
+    color-mix(in oklab, var(--accent-color) calc(16% + var(--tint-lift)), transparent)
   );
 }
 
@@ -1838,11 +1858,11 @@ body.no-folder-glow .note-viewer.has-glow {
 }
 
 .week-scene .is-far {
-  fill: color-mix(in oklab, var(--tone-violet) 30%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-violet) calc(30% + var(--tint-lift)), var(--surface));
 }
 
 .week-scene .is-mid {
-  fill: color-mix(in oklab, var(--tone-teal) 45%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-teal) calc(45% + var(--tint-lift)), var(--surface));
 }
 
 .week-scene .is-near {
@@ -1857,7 +1877,8 @@ body.no-folder-glow .note-viewer.has-glow {
   margin-left: -15px;
   border-radius: 50%;
   background: var(--accent-color);
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-color) 20%, transparent);
+  box-shadow: 0 0 0 8px
+    color-mix(in srgb, var(--accent-color) calc(20% + var(--tint-lift)), transparent);
 }
 
 .week-total {
@@ -1925,7 +1946,7 @@ body.no-folder-glow .note-viewer.has-glow {
   --pen: var(--tone-teal);
   background: linear-gradient(
     transparent 82%,
-    color-mix(in oklab, var(--pen) 48%, transparent) 82% 92%,
+    color-mix(in oklab, var(--pen) calc(48% + var(--tint-lift)), transparent) 82% 92%,
     transparent 92%
   );
   color: var(--pen);
@@ -1962,7 +1983,7 @@ body.no-folder-glow .note-viewer.has-glow {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
   color: color-mix(in srgb, var(--tone) 70%, var(--text-strong));
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -2299,13 +2320,17 @@ body.no-folder-glow .note-viewer.has-glow {
    folder and the hours under the title */
 .flow-item.is-write .flow-body {
   margin: 3px 0;
-  background: color-mix(in srgb, var(--flow-write) 9%, transparent);
+  background: color-mix(in srgb, var(--flow-write) calc(9% + var(--tint-lift)), transparent);
 }
 
 /* A routine done: on a soft tint of its own color */
 .flow-item.is-routine.is-done .flow-body {
   margin: 3px 0;
-  background: color-mix(in srgb, var(--tone, var(--flow-routine)) 10%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--tone, var(--flow-routine)) calc(10% + var(--tint-lift)),
+    transparent
+  );
 }
 
 .flow-item.is-link {
@@ -2313,11 +2338,11 @@ body.no-folder-glow .note-viewer.has-glow {
 }
 
 .flow-item.is-link:hover .flow-body {
-  background: color-mix(in srgb, var(--flow-write) 15%, transparent);
+  background: color-mix(in srgb, var(--flow-write) calc(15% + var(--tint-lift)), transparent);
 }
 
 .flow-item.is-reminder.is-link:hover .flow-body {
-  background: color-mix(in srgb, var(--flow-reminder) 10%, transparent);
+  background: color-mix(in srgb, var(--flow-reminder) calc(10% + var(--tint-lift)), transparent);
 }
 
 .flow-text {
@@ -2407,8 +2432,9 @@ body.no-folder-glow .note-viewer.has-glow {
 
 .flow-item.is-reminder.is-future .flow-body {
   margin: 3px 0;
-  border: 1px dashed color-mix(in srgb, var(--flow-reminder) 55%, transparent);
-  background: color-mix(in srgb, var(--flow-reminder) 5%, transparent);
+  border: 1px dashed
+    color-mix(in srgb, var(--flow-reminder) calc(55% + var(--tint-lift)), transparent);
+  background: color-mix(in srgb, var(--flow-reminder) calc(5% + var(--tint-lift)), transparent);
 }
 
 /* Now: its time in the accent, a line of the accent across the row */
@@ -2600,7 +2626,7 @@ body.no-folder-glow .note-viewer.has-glow {
   padding: 0 10px;
   overflow: hidden;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(12% + var(--tint-lift)), transparent);
   color: color-mix(in srgb, var(--accent-color) 70%, var(--text-strong));
   font-size: 12.5px;
   font-weight: 500;
@@ -2618,7 +2644,7 @@ body.no-folder-glow .note-viewer.has-glow {
 }
 
 .chip.note-side-tag:hover {
-  background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+  background: color-mix(in srgb, var(--accent-color) calc(20% + var(--tint-lift)), transparent);
   color: var(--text-strong);
 }
 
@@ -2729,7 +2755,7 @@ button.note-side-more:hover {
   padding: 9px 10px;
   border: 0;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--tone-rose) 7%, transparent);
+  background: color-mix(in srgb, var(--tone-rose) calc(7% + var(--tint-lift)), transparent);
   color: var(--text-primary);
   font: inherit;
   text-align: left;
@@ -2742,7 +2768,7 @@ button.note-side-more:hover {
 }
 
 .note-side-reminder:hover {
-  background: color-mix(in srgb, var(--tone-rose) 12%, transparent);
+  background: color-mix(in srgb, var(--tone-rose) calc(12% + var(--tint-lift)), transparent);
 }
 
 .note-side-ring {
@@ -2751,7 +2777,7 @@ button.note-side-more:hover {
   height: 30px;
   transform: rotate(-90deg);
   fill: none;
-  stroke: color-mix(in srgb, var(--tone-rose) 16%, transparent);
+  stroke: color-mix(in srgb, var(--tone-rose) calc(16% + var(--tint-lift)), transparent);
   stroke-width: 3;
 }
 
@@ -2877,7 +2903,7 @@ button.note-side-more:hover {
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--look) 16%, transparent);
+  background: color-mix(in srgb, var(--look) calc(16% + var(--tint-lift)), transparent);
   color: var(--look);
   font-size: 17px;
 }
@@ -2986,7 +3012,7 @@ button.note-side-more:hover {
 }
 
 .note-look-icon.active {
-  background: color-mix(in srgb, var(--look) 16%, transparent);
+  background: color-mix(in srgb, var(--look) calc(16% + var(--tint-lift)), transparent);
   color: var(--look);
 }
 

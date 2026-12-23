@@ -23,6 +23,7 @@ export class IdleLockFeature {
   // the note on screen shows its lock page
   lockEverythingNow() {
     if (!this.hasOpenLocks()) return false;
+    this.dropPictureView();
     const current = this.currentNote;
     if (current?.isLocked && !current.lockedByFolder && !this.isNoteLockedForView(current)) {
       this.relockNote(current);

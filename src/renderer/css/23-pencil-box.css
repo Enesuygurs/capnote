@@ -1,0 +1,330 @@
+/* ============ The pencil box ============
+   The window for a new folder or note and for a folder's look (js/features/pencil-box.js): the name
+   with the line the chosen pencil draws under it, a row of pencils for the color and the icons.
+   --look is the chosen color */
+.look-box {
+  width: 580px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--look) 15%, transparent), transparent 176px),
+    var(--surface-raised);
+}
+
+.look-box.is-toneless {
+  background: var(--surface-raised);
+}
+
+.look-box .modal-header {
+  position: relative;
+  z-index: 1;
+  padding-top: var(--space-3);
+}
+
+.look-box .modal-header h3 {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.look-box .modal-body {
+  /* Up behind the title: the held pencil reaches there */
+  margin-top: -40px;
+  padding-top: 48px;
+  padding-bottom: var(--space-4);
+  overflow-x: hidden;
+}
+
+.look-name {
+  --line: 0px;
+  position: relative;
+  height: 66px;
+}
+
+.look-badge {
+  position: absolute;
+  left: 0;
+  top: 3px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--look) 16%, transparent);
+  color: var(--look);
+  font-size: 23px;
+}
+
+.look-badge .note-dot {
+  font-size: 14px;
+}
+
+.look-name input,
+.look-measure {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 44px;
+  letter-spacing: -0.6px;
+}
+
+.look-name input {
+  position: absolute;
+  left: 68px;
+  top: 4px;
+  width: 384px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--text-strong);
+  caret-color: var(--look);
+  text-overflow: ellipsis;
+}
+
+.look-name input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.look-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.look-line {
+  position: absolute;
+  left: 68px;
+  top: 49px;
+  width: var(--line);
+  height: 10px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--look);
+  stroke-linecap: round;
+}
+
+.look-line path {
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.look-line path + path {
+  stroke-width: 1.5;
+  opacity: 0.5;
+}
+
+.look-held {
+  position: absolute;
+  left: calc(68px + var(--line));
+  top: 53px;
+  pointer-events: none;
+}
+
+.look-held .pencil {
+  position: absolute;
+  left: -16px;
+  top: 0;
+  transform: rotate(-138deg) scale(0.82);
+  transform-origin: 16px 0;
+}
+
+/* The pencil itself */
+.pencil {
+  display: block;
+  width: 32px;
+  height: 100px;
+  overflow: visible;
+}
+
+.pencil-tip {
+  fill: var(--look);
+}
+
+.pencil-wood {
+  fill: color-mix(in srgb, var(--look) 48%, var(--surface-raised));
+}
+
+.pencil-body {
+  fill: color-mix(in srgb, var(--look) 22%, var(--surface-raised));
+}
+
+.pencil-line {
+  fill: none;
+}
+
+[data-theme='dark'] .pencil-wood {
+  fill: color-mix(in srgb, var(--look) 58%, var(--surface-raised));
+}
+
+[data-theme='dark'] .pencil-body {
+  fill: color-mix(in srgb, var(--look) 32%, var(--surface-raised));
+}
+
+.look-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: 18px;
+  line-height: 18px;
+}
+
+.look-head b {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.look-head span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.look-head button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.look-pencils {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  margin: 10px -10px 0;
+}
+
+.look-pencil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 124px;
+  padding: 5px 0 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.look-pencil-body {
+  position: relative;
+  transition: transform 0.16s ease-out;
+}
+
+.look-pencil:not(.active):is(:hover, :focus-visible) .look-pencil-body {
+  transform: translateY(-5px);
+}
+
+.look-pencil small {
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.look-pencil.active small {
+  color: var(--look);
+  font-weight: 600;
+}
+
+/* The chosen pencil is in use under the name: only its place is left in the row */
+.look-pencil.active .pencil path {
+  fill: none;
+}
+
+.look-pencil.active .pencil-line {
+  stroke: color-mix(in srgb, var(--look) 55%, transparent);
+  stroke-width: 1.4;
+}
+
+/* The name of a folder of that color, along the pencil */
+.look-pencil em {
+  position: absolute;
+  left: 0;
+  top: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 64px;
+  color: var(--text-strong);
+  font: 700 19px/32px var(--font-hand);
+}
+
+.look-pencil em span {
+  max-height: 64px;
+  padding: 4px 0;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.look-pencil.active em {
+  color: var(--text-muted);
+}
+
+.look-icons {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin: 6px -10px 0;
+}
+
+.look-icon {
+  position: relative;
+  height: 38px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  transition: color 0.12s;
+}
+
+.look-icon .note-dot {
+  font-size: 9px;
+}
+
+.look-icon.is-fitting {
+  color: var(--text-strong);
+}
+
+.look-icon:is(:hover, :focus-visible, .active) {
+  color: var(--look);
+}
+
+/* The chosen icon, circled by hand */
+.look-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42px;
+  height: 36px;
+  margin: -18px 0 0 -21px;
+  fill: none;
+  stroke: var(--look);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.look-icon:focus-visible,
+.look-pencil:focus-visible {
+  border-radius: 8px;
+}
+
+/* The row being made, lit in the list behind the window */
+.is-pencil-row,
+.is-pencil-row .folder-item {
+  scroll-margin: 10px;
+}
+
+.pencil-box-open .sidebar {
+  pointer-events: none;
+}

@@ -29,24 +29,6 @@
   color: var(--text-muted);
 }
 
-/* Color input: a swatch in a field-sized box */
-.form-input.form-color {
-  width: 64px;
-  padding: var(--space-1);
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.form-color::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.form-color::-webkit-color-swatch {
-  border: 0;
-  border-radius: var(--radius-sm);
-}
-
 /* A field and its button on one row */
 .input-row {
   display: flex;

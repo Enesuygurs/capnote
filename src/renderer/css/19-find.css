@@ -122,7 +122,11 @@
 
 /* Every match a soft tint of the accent; the current one the accent itself */
 ::highlight(find-match) {
-  background-color: color-mix(in srgb, var(--accent-color) 30%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--accent-color) calc(30% + var(--tint-lift)),
+    transparent
+  );
 }
 
 ::highlight(find-current) {

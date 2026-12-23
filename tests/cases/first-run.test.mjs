@@ -1,5 +1,5 @@
-// A new install starts in the system's language and opens on a welcome note (an ordinary note,
-// with tasks to try); the next start keeps it and adds no other
+// A new install starts in the system's language on the overview, with a welcome note in the list (an
+// ordinary note, with tasks to try); the next start keeps it and adds no other
 
 export const firstRun = true;
 

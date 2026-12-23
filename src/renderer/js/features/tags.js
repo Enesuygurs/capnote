@@ -221,9 +221,12 @@ export class TagsFeature {
     else {
       add.querySelector('span').textContent = i18n.t('tags.newNote');
       add.addEventListener('click', () => {
-        this.createNewNote();
-        this.tags = [chosen.name];
-        this.updateTagsDisplay();
+        this.askNewNote({
+          onCreate: () => {
+            this.tags = [chosen.name];
+            this.updateTagsDisplay();
+          },
+        });
       });
     }
 
@@ -274,7 +277,7 @@ export class TagsFeature {
   }
 
   // The beginning of a note on one line, its paragraphs and list items a space apart
-  tagNotePreview(note) {
+  tagNotePreview(note, length = 140) {
     const text = note.isMarkdown
       ? note.content || ''
       : this.getPlainText(
@@ -283,7 +286,7 @@ export class TagsFeature {
             '$& '
           )
         );
-    return text.replace(/\s+/g, ' ').trim().slice(0, 140);
+    return text.replace(/\s+/g, ' ').trim().slice(0, length);
   }
 
   // Beside the notes: the last twelve months (a dot a note), what the tag is used with, by hand
@@ -401,7 +404,7 @@ export class TagsFeature {
         name.querySelector('small').textContent = count;
         if (folder?.color)
           [part, name].forEach((el) =>
-            el.style.setProperty('--part', this.safeColor(folder.color))
+            el.style.setProperty('--part', this.toneColor(folder.color))
           );
         bar.appendChild(part);
         names.appendChild(name);

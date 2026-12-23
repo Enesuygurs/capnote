@@ -128,8 +128,9 @@ export class NotesFeature {
     this.revealNoteInList(note);
   }
 
-  // folderId: the folder the new note goes into (it opens, with the folders it is in)
-  createNewNote({ folderId = null } = {}) {
+  // folderId: the folder the new note goes into (it opens, with the folders it is in); title,
+  // icon and color as given in the window that asks for them (pencil-box.js)
+  createNewNote({ folderId = null, title = '', icon = null, color = null } = {}) {
     this.leaveCurrentNote();
     // A search would hide the new note from the list: it is cleared
     if (this.searchInput?.value) {
@@ -142,7 +143,7 @@ export class NotesFeature {
       this.currentNote && this.notes.includes(this.currentNote) ? this.currentNote : null;
     this.currentNote = {
       id: this.newId(),
-      title: '',
+      title,
       content: '',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -155,6 +156,8 @@ export class NotesFeature {
       isLocked: false,
       folderId: null,
     };
+    if (icon) this.currentNote.icon = icon;
+    if (color) this.currentNote.color = color;
     const folder = folderId && this.folders.find((f) => f.id === folderId);
     if (folder) {
       this.currentNote.folderId = folder.id;
@@ -187,7 +190,12 @@ export class NotesFeature {
     this.clearEditor();
     this.resetEditorHistory?.();
     this.updateCurrentDate();
-    this.noteTitle.focus();
+    this.noteTitle.value = title;
+    // A note with its title given goes on with its text
+    if (title) {
+      this.noteTitle.dispatchEvent(new Event('input', { bubbles: true }));
+      this.richEditor?.focus();
+    } else this.noteTitle.focus();
 
     // Reset save button state for new note
     this.editorNoteId = this.currentNote.id;
@@ -492,6 +500,7 @@ export class NotesFeature {
     // encrypted again by that folder)
     delete duplicate.lockedByFolder;
     delete duplicate.sealedMeta;
+    delete duplicate.lockHint;
     delete duplicate.order;
     // A copy of a file note is a note of its own, not linked to the file
     delete duplicate.filePath;
@@ -665,15 +674,10 @@ export class NotesFeature {
     // A file note can take its file with it (to the Recycle Bin); by default the file stays. Any
     // other note goes to the deleted notes for 14 days, unless it is deleted for good.
     const isFile = this.isFileNote(note);
-    const option = isFile ? i18n.t('files.deleteFileToo') : i18n.t('trash.deleteForGoodOption');
-    this.showConfirm(
-      `"${this.displayTitle(note)}" ${i18n.t(isFile ? 'messages.confirmDelete' : 'trash.confirmDelete')}`,
-      (ticked) => {
-        this.performNoteDeletion(note, { permanent: isFile || ticked });
-        if (ticked && isFile) this.trashNoteFiles([note]);
-      },
-      { option, title: i18n.t('trash.deleteTitle'), confirmLabel: i18n.t('buttons.delete') }
-    );
+    this.showConfirm(this.noteQuestion(note), (ticked) => {
+      this.performNoteDeletion(note, { permanent: isFile || ticked });
+      if (ticked && isFile) this.trashNoteFiles([note]);
+    });
   }
 
   performNoteDeletion(note, { permanent = false } = {}) {

@@ -42,11 +42,11 @@ export class EditorFormattingFeature {
         </div>
         <div class="color-actions">
           <button type="button" class="format-btn color-plain">
-            <i class="fas fa-${command === 'color' ? 'rotate-left' : 'eraser'}"></i>
+            <i class="tool-icon tool-none"></i>
             <span data-i18n="toolbar.${plain}"></span>
           </button>
           <label class="color-other">
-            <i class="fas fa-eye-dropper"></i>
+            <i class="tool-icon tool-drop"></i>
             <span data-i18n="toolbar.otherColor"></span>
           </label>
         </div>`;
@@ -200,7 +200,7 @@ export class EditorFormattingFeature {
   showAlignment() {
     const icon = document.querySelector('#alignMenu .align-icon');
     const align = document.querySelector('.format-btn[data-align].active')?.dataset.align;
-    if (icon) icon.className = `fas fa-align-${align || 'left'} align-icon`;
+    if (icon) icon.className = `tool-icon tool-${align || 'left'} align-icon`;
   }
 
   setupFormattingToolbar() {
@@ -498,7 +498,7 @@ export class EditorFormattingFeature {
     document.querySelectorAll('.format-btn[data-align]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.align === 'left');
     });
-    document.querySelectorAll('.heading-btn').forEach((btn) => btn.classList.remove('active'));
+    this.showLineTools?.({});
     if (this.textColor) this.textColor.value = '#363636';
     if (this.bgColor) this.bgColor.value = '#ffffff';
     this._colorCleared = false;
@@ -511,13 +511,20 @@ export class EditorFormattingFeature {
     document.querySelectorAll('.format-btn').forEach((btn) => {
       const format = btn.dataset.format;
       if (format) {
-        const isActive = document.queryCommandState(format);
+        let isActive = document.queryCommandState(format);
+        // A heading is bold by itself: only what was made bold in it counts
+        if (format === 'bold' && isActive && this.caretHeading?.()) {
+          const at = this.caretRange()?.startContainer;
+          const el = at?.nodeType === Node.ELEMENT_NODE ? at : at?.parentElement;
+          isActive = !!el?.closest('b, strong');
+        }
         btn.classList.toggle('active', isActive);
       }
     });
   }
 
   updateFormatPanelFromSelection() {
+    this.updateLineTools?.();
     // Leave the inputs alone while the editor is empty
     if (!this.richEditor || !this.richEditor.innerText.trim()) return;
     const selection = window.getSelection();

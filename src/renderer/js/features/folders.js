@@ -93,37 +93,23 @@ export class FoldersFeature {
     this._renamingFolderId = null;
     // A new folder goes into this one (null: the top of the list)
     this._newFolderParentId = parentId;
-    // Ensure modal title/button show create mode
-    const titleEl = this.folderModal.querySelector('.modal-title h3');
-    const createBtn = document.getElementById('createFolderBtn');
-    if (titleEl)
-      titleEl.textContent = i18n.t(parentId ? 'folders.newSubfolder' : 'messages.newFolder');
-    if (createBtn) createBtn.textContent = i18n.t('buttons.create');
-    this.folderNameInput.value = '';
-    this.showModal(this.folderModal);
-    this.folderNameInput.focus();
+    this.openPencilBox('folder', { parentId });
   }
 
   hideFolderModal() {
     this.hideModal(this.folderModal);
+    if (this.lookDraft) this.leavePencilBox();
   }
 
+  // The window for the folder's name, color and icon
   renameSelectedFolder() {
     if (!this.selectedFolderId) return;
     const folder = this.folders.find((f) => f.id === this.selectedFolderId);
     if (!folder) return;
     // A hidden name is not shown to be changed: the folder is opened first
     if (this.isFolderNameHidden(folder) && this.blockedByFolderLock(folder.id)) return;
-    // Pre-fill folder modal and set renaming flag
-    this.folderNameInput.value = folder.name;
     this._renamingFolderId = folder.id;
-    // Update modal to show rename mode
-    const titleEl = this.folderModal.querySelector('.modal-title h3');
-    const createBtn = document.getElementById('createFolderBtn');
-    if (titleEl) titleEl.textContent = i18n.t('messages.renameFolder');
-    if (createBtn) createBtn.textContent = i18n.t('buttons.save');
-    this.showModal(this.folderModal);
-    this.folderNameInput.focus();
+    this.openPencilBox('editFolder', { folder });
   }
 
   async createFolder() {
@@ -153,16 +139,36 @@ export class FoldersFeature {
       return;
     }
 
+    // The color and icon chosen in the window (a folder made without it gets the next color)
+    const look = this.lookDraft;
+
     // If we're in rename mode, update the existing folder
     if (this._renamingFolderId) {
       const folder = this.folders.find((f) => f.id === this._renamingFolderId);
       if (folder) {
+        const renamed = folder.name !== name;
         folder.name = name;
+        if (look) {
+          folder.color = look.color;
+          if (look.icon) folder.icon = look.icon;
+          else delete folder.icon;
+        }
         await this.resealFolderName(folder);
         await this.saveFolders();
-        this.updateFoldersList();
         this.hideFolderModal();
-        this.showNotification(i18n.t('messages.folderRenamed', { name }), 'success');
+        this.updateFoldersList();
+        // The open note's folder tag and the folder's page follow
+        const note = this.currentNote;
+        if (note?.folderId === folder.id && this.isViewerOpen?.())
+          this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
+        this.refreshFolderPage();
+        this.refreshNoteGraph();
+        this.showNotification(
+          renamed
+            ? i18n.t('messages.folderRenamed', { name })
+            : i18n.t('pencilBox.folderSaved', { name }),
+          'success'
+        );
       }
       this._renamingFolderId = null;
       return;
@@ -172,9 +178,10 @@ export class FoldersFeature {
       id: this.newId(),
       name: name,
       createdAt: new Date().toISOString(),
-      color: this.getNewFolderColor(),
+      color: look?.color || this.getNewFolderColor(),
       expanded: true,
     };
+    if (look?.icon) folder.icon = look.icon;
     if (parentId) {
       folder.parentId = parentId;
       // The folder it goes into opens, so the new one shows
@@ -185,8 +192,8 @@ export class FoldersFeature {
 
     this.folders.push(folder);
     await this.saveFolders();
-    this.updateFoldersList();
     this.hideFolderModal();
+    this.updateFoldersList();
     this.showNotification(i18n.t('messages.folderCreated', { name }), 'success');
     if (this.currentFilter === 'favorites') this.updateNotesList();
   }
@@ -397,7 +404,7 @@ export class FoldersFeature {
     const container = document.createElement('div');
     container.className = 'folder-container';
     // The folder's color: its name's underline, its line and the dots of its notes
-    container.style.setProperty('--folder-tone', this.safeColor(folder.color));
+    container.style.setProperty('--folder-tone', this.toneColor(folder.color));
 
     const folderHeader = document.createElement('div');
     folderHeader.className = 'nav-item folder-item nav-expandable expanded';
@@ -413,7 +420,7 @@ export class FoldersFeature {
             ${
               lockedNow
                 ? '<i class="fas fa-lock nav-icon tone-lock" aria-hidden="true"></i>'
-                : `<i class="fas fa-folder nav-icon" style="color: ${this.safeColor(folder.color)}"></i>`
+                : `<i class="${this.folderIconClass(folder)} nav-icon" style="color: ${this.toneColor(folder.color)}"></i>`
             }
             <span class="nav-text">${this.escapeHtml(this.folderDisplayName(folder))}</span>
             ${folder.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}
@@ -980,99 +987,29 @@ export class FoldersFeature {
     // note that is not open is not deleted: it stays, in the root list
     const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
     const notesInFolder = this.notes.filter((note) => note.folderId && inside.has(note.folderId));
-    const lockedCount = notesInFolder.filter((note) => this.isNoteLockedForView(note)).length;
-    const noteCount = notesInFolder.length - lockedCount;
-
-    const message = [
-      `"${folder.name}" ${
-        noteCount > 0
-          ? i18n.t('messages.confirmDeleteFolderWithNotes', { count: noteCount })
-          : i18n.t('messages.confirmDeleteFolder')
-      }`,
-      noteCount > 0 ? i18n.t('trash.selectionHint') : null,
-      lockedCount > 0 ? i18n.t('messages.folderLockedNotesKept', { count: lockedCount }) : null,
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const staying = notesInFolder.filter((note) => this.isNoteLockedForView(note));
+    const going = notesInFolder.filter((note) => !staying.includes(note));
+    const files = going.filter((note) => this.isFileNote(note)).length;
+    const asked = this.folderQuestion(folder, {
+      inside: inside.size - 1,
+      plain: going.length - files,
+      files,
+      locked: staying.length,
+    });
 
     // Store folderId locally before hiding context menu
     const folderIdToDelete = this.selectedFolderId;
 
     this.hideContextMenu();
     // Its notes go to the deleted notes, unless they are deleted for good
-    this.showConfirm(
-      message,
-      (forGood) => {
-        // Locked notes of the folder stay, in the root list
-        const { kept, blocked } = this.removeNotesAndFolders([], [folderIdToDelete], {
-          permanent: forGood,
-        });
-        if (kept || blocked) return;
-        this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
-      },
-      {
-        option: noteCount > 0 ? i18n.t('trash.deleteForGoodOption') : undefined,
-        title: i18n.t('trash.deleteFolderTitle'),
-        confirmLabel: i18n.t('buttons.delete'),
-      }
-    );
-  }
-
-  openFolderColorModal() {
-    if (!this.selectedFolderId) return;
-    const folder = this.folders.find((f) => f.id === this.selectedFolderId);
-    if (!folder) return;
-    // Prefill modal input with current folder color
-    if (this.folderColorInput) this.folderColorInput.value = folder.color || '#3B82F6';
-    // Remember the target folder; the context menu clears selectedFolderId when it closes
-    this.colorModalFolderId = folder.id;
-    this.showModal(this.folderColorModal);
-  }
-
-  applySelectedFolderColor(color) {
-    const folderId = this.colorModalFolderId || this.selectedFolderId;
-    if (!folderId) return;
-    const folder = this.folders.find((f) => f.id === folderId);
-    if (!folder) return;
-    folder.color = color;
-    // Persist the color change
-    this.saveFolders();
-    // Update only the folder header icon in the DOM to avoid re-rendering the entire notes list
-    this.updateFolderColorInDOM(folderId, color);
-    // The open note in this folder takes the new color at once (its folder tag and its top)
-    const note = this.currentNote;
-    if (note && note.folderId === folderId && this.isViewerOpen?.()) {
-      this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
-    }
-    this.refreshFolderPage();
-    this.showNotification(i18n.t('messages.folderColorUpdated'), 'success');
-    this.colorModalFolderId = null;
-  }
-
-  updateFolderColorInDOM(folderId, color) {
-    try {
-      // Update all folder header icons for this folder id (force priority to override CSS rules)
-      const headers = document.querySelectorAll(`.folder-item[data-folder-id="${folderId}"]`);
-      headers.forEach((header) => {
-        // Its line, its name's underline and the dots of its notes follow it
-        header.closest('.folder-container')?.style.setProperty('--folder-tone', color);
-        // A locked folder shows its lock in the lock color, not its own color
-        const icons = header.querySelectorAll('.nav-icon:not(.fa-lock)');
-        icons.forEach((icon) => {
-          try {
-            // set with priority to override any stylesheet rules
-            icon.style.setProperty('color', color, 'important');
-            icon.style.opacity = '';
-          } catch (e) {
-            icon.style.color = color;
-          }
-        });
+    this.showConfirm(asked, (forGood) => {
+      // Locked notes of the folder stay, in the root list
+      const { kept, blocked } = this.removeNotesAndFolders([], [folderIdToDelete], {
+        permanent: !!forGood,
       });
-    } catch (e) {
-      // fallback: if DOM update fails, do full refresh
-      this.updateFoldersList();
-      this.updateFolderNotes();
-    }
+      if (kept || blocked) return;
+      this.showNotification(i18n.t('messages.folderDeleted', { name: folder.name }), 'success');
+    });
   }
 
   // Folder dialogs, the folder context menu and dropping notes back to the root list
@@ -1080,17 +1017,21 @@ export class FoldersFeature {
     // Folder control buttons
     this.addFolderBtn?.addEventListener('click', () => this.showFolderModal());
 
-    this.createFolderBtn?.addEventListener('click', () => this.createFolder());
+    this.createFolderBtn?.addEventListener('click', () => this.acceptPencilBox());
 
     this.cancelFolderBtn?.addEventListener('click', () => this.hideFolderModal());
 
     // Context menu
-    this.changeFolderColorMenuItem?.addEventListener('click', () => this.openFolderColorModal());
+    this.changeFolderColorMenuItem?.addEventListener('click', () => {
+      const folder = this.folders.find((f) => f.id === this.selectedFolderId);
+      this.hideContextMenu();
+      if (folder) this.openFolderColor(folder);
+    });
 
     this.renameFolderMenuItem?.addEventListener('click', () => this.renameSelectedFolder());
 
     this.newNoteInFolderMenuItem?.addEventListener('click', () => {
-      if (this.selectedFolderId) this.createNewNote({ folderId: this.selectedFolderId });
+      if (this.selectedFolderId) this.askNewNote({ folderId: this.selectedFolderId });
     });
 
     this.newSubfolderMenuItem?.addEventListener('click', () => {
@@ -1108,21 +1049,6 @@ export class FoldersFeature {
     });
 
     this.deleteFolderMenuItem?.addEventListener('click', () => this.deleteSelectedFolder());
-
-    // Folder color modal handlers
-    this.saveFolderColorBtn?.addEventListener('click', () => {
-      const color = this.folderColorInput.value;
-      this.applySelectedFolderColor(color);
-      this.hideModal(this.folderColorModal);
-    });
-
-    this.cancelFolderColorBtn?.addEventListener('click', () => {
-      this.hideModal(this.folderColorModal);
-    });
-
-    this.closeFolderColorModal?.addEventListener('click', () => {
-      this.hideModal(this.folderColorModal);
-    });
 
     // Hide context menu when clicking elsewhere
     document.addEventListener('click', () => this.hideContextMenu());

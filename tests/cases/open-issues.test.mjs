@@ -47,6 +47,12 @@ export async function run() {
   // A locked note: deleting it asks for the password; a wrong one keeps it
   const answer = (value) => {
     setTimeout(() => {
+      if (!a.lockModal.classList.contains('hidden')) {
+        a.lockPassword.value = value;
+        a.lockPasswordAgain.value = value;
+        a.confirmNewPassword();
+        return;
+      }
       a.passwordInput.value = value;
       a.handlePasswordConfirm();
     }, 100);
@@ -64,8 +70,12 @@ export async function run() {
     return note;
   };
   const locked = await makeLocked('Secret');
+  // The window stays with the wrong one struck out, until it is closed
   answer('wrong');
-  await a.deleteNoteById(locked.id);
+  const refused = a.deleteNoteById(locked.id);
+  for (let i = 0; i < 100 && !a.passwordModal.querySelector('.is-wrong'); i++) await wait(50);
+  a.hidePasswordModal();
+  await refused;
   r.wrongPasswordKeeps = a.notes.includes(locked);
   answer('pw');
   const deleting = a.deleteNoteById(locked.id);

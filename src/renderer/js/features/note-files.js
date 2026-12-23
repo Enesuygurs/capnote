@@ -145,7 +145,14 @@ export class NoteFilesFeature {
   }
 
   removeNoteFile(note, file) {
-    this.showConfirm(i18n.t('noteFiles.removeConfirm', { name: file.title }), () => {
+    const asked = {
+      name: file.title,
+      signs: [{ icon: 'fas fa-paperclip', tone: this.noteTone(note) }],
+      say: () => `${i18n.t('confirm.attached')} ${i18n.t('confirm.noUndo')}`,
+      hard: () => true,
+      go: () => i18n.t('confirm.goAttached'),
+    };
+    this.showConfirm(asked, () => {
       note.attachedFiles = this.noteFiles(note).filter((f) => f.name !== file.name);
       this.storeNoteFiles(note);
       this.showNotification(i18n.t('noteFiles.removed'), 'success');

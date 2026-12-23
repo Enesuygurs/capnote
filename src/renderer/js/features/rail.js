@@ -19,8 +19,8 @@ export class RailFeature {
 
   // ============ Where the note is, in the title bar ============
 
-  // The note being edited: its folders and its title ("Work › Meeting notes"), at the left edge of
-  // the page; only for a note in a folder
+  // The note being edited: its folders, each opening its page, and its title ("Work › Meeting
+  // notes"), at the left edge of the page; only for a note in a folder
   updateTitlebarCrumb() {
     const crumb = document.getElementById('titlebarCrumb');
     if (!crumb) return;
@@ -34,11 +34,13 @@ export class RailFeature {
     // A note in no folder needs no path: its title is on the page already
     if (!folders.some((f) => f.name)) return;
     folders
-      .map((f) => f.name)
-      .filter(Boolean)
-      .forEach((name) => {
-        const part = document.createElement('span');
-        part.textContent = name;
+      .filter((f) => f.name)
+      .forEach((f) => {
+        const part = document.createElement('button');
+        part.type = 'button';
+        part.tabIndex = -1;
+        part.textContent = f.name;
+        part.addEventListener('click', () => this.showFolderPage(f));
         const sep = document.createElement('i');
         sep.className = 'fas fa-chevron-right';
         crumb.append(part, sep);

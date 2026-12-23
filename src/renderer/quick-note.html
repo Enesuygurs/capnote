@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Capnote</title>
     <link rel="stylesheet" href="fonts.css" />
@@ -14,39 +14,148 @@
       href="../../node_modules/@fortawesome/fontawesome-free/css/all.min.css"
     />
     <link rel="stylesheet" href="css/01-base.css" />
+    <link rel="stylesheet" href="css/03-previews.css" />
+    <link rel="stylesheet" href="css/05-editor.css" />
+    <link rel="stylesheet" href="css/07-note-screens.css" />
     <link rel="stylesheet" href="css/08-buttons.css" />
+    <link rel="stylesheet" href="css/11-utilities.css" />
+    <link rel="stylesheet" href="css/12-controls.css" />
+    <link rel="stylesheet" href="css/22-pen.css" />
+    <link rel="stylesheet" href="css/29-tool-icons.css" />
     <link rel="stylesheet" href="css/quick-note.css" />
   </head>
-  <body class="quick-note">
+  <body class="quick-note is-empty">
     <header class="qn-bar">
-      <img class="qn-brand" src="../../assets/icons/source/capnote.svg" alt="" />
-      <span class="qn-name" data-i18n="quickNote.title">Hızlı not</span>
-      <button class="btn-icon btn-icon-xs" id="qnExpand" data-i18n-title="quickNote.expand">
+      <time id="qnDate"></time>
+      <button id="qnExpand" data-i18n-title="quickNote.expand">
         <i class="fas fa-up-right-from-square"></i>
       </button>
-      <button class="btn-icon btn-icon-xs" id="qnClose" data-i18n-title="quickNote.close">
-        <i class="fas fa-xmark"></i>
-      </button>
+      <button id="qnClose" data-i18n-title="quickNote.close"><i class="fas fa-xmark"></i></button>
     </header>
-    <input
-      class="qn-title"
-      id="qnTitle"
-      maxlength="500"
-      data-i18n-placeholder="quickNote.titlePlaceholder"
-      placeholder="Başlık"
-    />
-    <textarea
-      class="qn-text"
-      id="qnText"
-      data-i18n-placeholder="quickNote.textPlaceholder"
-      placeholder="Aklındakini yaz…"
-    ></textarea>
+    <div class="qn-title-box">
+      <textarea
+        class="qn-title"
+        id="qnTitle"
+        rows="1"
+        maxlength="500"
+        data-i18n-placeholder="quickNote.titlePlaceholder"
+        placeholder="Başlık"
+      ></textarea>
+      <div class="qn-title qn-title-copy" id="qnTitleCopy" aria-hidden="true"></div>
+      <svg id="qnTitleLine" viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M.6 5.6C22 2.6 58 2.2 99.4 4.6" />
+      </svg>
+    </div>
+    <div class="qn-text" id="qnText">
+      <div id="noteContentEditable" class="rich-editor" contenteditable="true"></div>
+    </div>
+    <!-- When it is reminded of, once asked for: a sentence with words to choose -->
+    <div class="qn-sentence" id="qnSentence"></div>
     <footer class="qn-footer">
-      <span class="qn-hint" id="qnHint"></span>
-      <button class="btn-primary btn-small" id="qnSave" disabled>
-        <span data-i18n="quickNote.save">Kaydet</span>
+      <button class="qn-folder" id="qnFolder" aria-haspopup="listbox" aria-expanded="false">
+        <span
+          ><b></b
+          ><svg viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M.5 4.5C25 1.5 60 1.5 99 4" /></svg
+        ></span>
+        <i class="fas fa-chevron-down"></i>
       </button>
+      <button class="qn-add" id="qnAdd"><i class="fas fa-plus"></i></button>
+      <!-- The way from the folder to the send button -->
+      <svg class="qn-route" aria-hidden="true">
+        <mask id="qnRouteMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <path />
+        </mask>
+        <path id="qnRoutePath" mask="url(#qnRouteMask)" />
+        <g id="qnPlane">
+          <path d="M13 0L-10 9.5L-5 0L-10 -9.5Z" />
+          <path d="M13 0H-5L-10 9.5Z" />
+        </g>
+      </svg>
+      <span class="qn-error" id="qnError" role="alert"></span>
+      <button class="qn-send" id="qnSave" disabled><i class="fas fa-paper-plane"></i></button>
     </footer>
+
+    <div class="qn-pick menu hidden" id="qnPick" role="listbox"></div>
+    <!-- Over selected words: how they are written -->
+    <div class="qn-tools menu hidden" id="qnTools" role="toolbar">
+      <button type="button" class="format-btn" data-format="bold" data-i18n-title="titles.bold">
+        <span class="tool-letter">B</span>
+      </button>
+      <button type="button" class="format-btn" data-format="italic" data-i18n-title="titles.italic">
+        <span class="tool-letter is-italic">I</span>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-format="underline"
+        data-i18n-title="titles.underline"
+      >
+        <span class="tool-letter is-underlined">U</span>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-format="strikeThrough"
+        data-i18n-title="titles.strikethrough"
+      >
+        <span class="tool-letter is-struck">S</span>
+      </button>
+      <div class="toolbar-menu color-menu" id="textColorMenu">
+        <button
+          type="button"
+          class="format-btn toolbar-menu-trigger"
+          data-i18n-title="titles.textColor"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          <span class="format-ink"><b>A</b><u></u></span>
+        </button>
+        <div class="toolbar-popover menu color-popover hidden">
+          <input type="color" id="textColor" class="color-picker" value="#363636" />
+        </div>
+      </div>
+      <div class="toolbar-menu color-menu" id="bgColorMenu">
+        <button
+          type="button"
+          class="format-btn toolbar-menu-trigger"
+          data-i18n-title="titles.bgColor"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          <span class="format-ink"><i class="tool-icon tool-drop"></i><u></u></span>
+        </button>
+        <div class="toolbar-popover menu color-popover hidden">
+          <input type="color" id="bgColor" class="color-picker" value="#ffffff" />
+        </div>
+      </div>
+      <button
+        type="button"
+        class="format-btn"
+        data-hand="hand-text"
+        data-i18n-title="toolbar.handText"
+      >
+        <i class="tool-icon tool-sign"></i>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-hand="hand-mark"
+        data-i18n-title="toolbar.handMark"
+      >
+        <i class="tool-icon tool-marker"></i>
+      </button>
+      <button
+        type="button"
+        class="format-btn"
+        data-hand="hand-ring"
+        data-i18n-title="toolbar.handRing"
+      >
+        <i class="tool-icon tool-ring"></i>
+      </button>
+    </div>
+    <div id="slashMenu" class="context-menu menu slash-menu hidden" role="listbox"></div>
+    <script src="../../node_modules/dompurify/dist/purify.min.js"></script>
     <script type="module" src="js/quick-note.js"></script>
   </body>
 </html>

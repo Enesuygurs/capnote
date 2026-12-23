@@ -32,7 +32,7 @@ export class NoteShelfFeature {
       note,
       title: this.displayTitle(note),
       place: folder ? this.folderDisplayName(folder) : extra.place || '',
-      tone: folder?.color ? this.safeColor(folder.color) : PLAIN_TONE,
+      tone: folder?.color ? this.toneColor(folder.color) : PLAIN_TONE,
       words: note.wordCount || 0,
       edited: note.updatedAt || note.createdAt,
       tags: note.tags || [],
@@ -311,7 +311,7 @@ export class NoteShelfFeature {
   }
 
   paintShelfIcon(icon, item) {
-    if (item.folder) icon.className = 'fas fa-folder';
+    if (item.folder) icon.className = this.folderIconClass(item.folder);
     else if (item.note.isLocked) icon.className = 'fas fa-lock';
     else this.paintNoteIcon(icon, item.note);
   }

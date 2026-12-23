@@ -1,0 +1,307 @@
+/* ============ A folder's color and icon ============
+   js/features/folder-color.js. A sibling of the confirmation (26-confirm.css): the same box, light,
+   icon, name with a pen line, wide button and way out. --tone is the color chosen now, --ink the
+   same one dark enough for white words. */
+.folder-color {
+  --pen: var(--tone);
+  padding: 26px 40px 12px;
+}
+
+.folder-color .confirm-light {
+  height: 250px;
+  background: radial-gradient(
+    78% 100% at 50% 0,
+    color-mix(in srgb, var(--tone) calc(40% + var(--tint-lift)), transparent),
+    color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent) 53%,
+    transparent
+  );
+}
+
+.folder-color .confirm-signs i,
+[data-theme='dark'] .folder-color .confirm-signs i {
+  color: var(--own);
+  font-size: 36px;
+}
+
+.folder-color h3 {
+  margin-top: 10px;
+}
+
+.folder-color h3.is-redrawn::after {
+  animation: none;
+}
+
+.folder-color-say {
+  width: 100%;
+  margin: 10px 0 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Three words: the colors, any other color, the icons */
+.folder-color-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.folder-color-tabs button {
+  position: relative;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  font: 600 13.5px/34px var(--font-sans);
+  cursor: pointer;
+}
+
+.folder-color-tabs button:is(:hover, [aria-selected='true']) {
+  color: var(--text-strong);
+}
+
+.folder-color-tabs button::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: 2px;
+  left: 8px;
+  height: 6px;
+  background: var(--tone);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 6' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 3.3C40 1.8 88 3.9 124 2.8S164 2.2 178 3.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  clip-path: inset(-3px 100% -3px 0);
+}
+
+.folder-color-tabs [aria-selected='true']::after {
+  clip-path: inset(-3px 0);
+  transition: clip-path 0.22s ease-out;
+}
+
+/* All three parts are as high as one another: the window keeps its size */
+.folder-color-pane {
+  display: grid;
+  width: 100%;
+  height: 164px;
+  margin-top: 10px;
+}
+
+.folder-color-pane[hidden] {
+  display: none;
+}
+
+.folder-color-pane .look-ring {
+  stroke-width: 1.4;
+  stroke-dasharray: 130;
+  animation: folder-color-ring 0.32s ease-out;
+}
+
+@keyframes folder-color-ring {
+  from {
+    stroke-dashoffset: 130;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.folder-color-dabs {
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 82px;
+}
+
+.folder-color-dabs button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 0 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.folder-color-dabs i {
+  width: 40px;
+  height: 40px;
+  border-radius: 47% 53% 51% 49% / 54% 48% 52% 46%;
+  background: var(--look);
+  transition: scale 0.15s;
+}
+
+.folder-color-dabs button:not([aria-checked='true']):hover i {
+  scale: 1.08;
+}
+
+.folder-color-dabs .look-ring {
+  top: 26px;
+  width: 62px;
+  height: 54px;
+  margin: -27px 0 0 -31px;
+}
+
+.folder-color-dabs small {
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 0 3px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-color-dabs small.is-used {
+  color: var(--text-strong);
+  font: 600 18px/20px var(--font-hand);
+}
+
+/* Any other color: a field of one hue, the hues, the code */
+.folder-color-own {
+  align-content: start;
+  gap: 12px;
+  text-align: left;
+}
+
+.color-field,
+.color-hue {
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-field {
+  height: 92px;
+  border-radius: 10px;
+  background:
+    linear-gradient(transparent, #000), linear-gradient(90deg, #fff, hsl(var(--hue) 100% 50%));
+}
+
+.color-hue {
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, red, #ff0, lime, cyan, blue, #f0f, red);
+  cursor: pointer;
+}
+
+.color-field i,
+.color-hue i {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--now);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.color-hue i {
+  top: 50%;
+  background: hsl(var(--hue) 100% 50%);
+}
+
+.color-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.color-code input {
+  width: 104px;
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  background: var(--field);
+  color: var(--text-strong);
+  font: 500 13px/34px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.color-code input:hover {
+  background: var(--field-hover);
+}
+
+.color-code em {
+  color: var(--error-color);
+  font-size: 12px;
+  font-style: normal;
+  visibility: hidden;
+}
+
+.color-code.is-bad em {
+  visibility: visible;
+}
+
+.folder-color-icons {
+  --look: var(--tone);
+  grid-template-columns: repeat(9, 1fr);
+  grid-auto-rows: 41px;
+}
+
+.folder-color-icons button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.folder-color-icons button:is(:hover, [aria-checked='true']) {
+  color: var(--tone);
+}
+
+.folder-color .confirm-go {
+  height: 46px;
+  margin-top: 18px;
+  line-height: 46px;
+}
+
+.folder-color .confirm-stay {
+  margin-top: 6px;
+}
+
+.folder-color :is([tabindex], input):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ink) 70%, var(--text-muted));
+  outline-offset: 2px;
+}
+
+.folder-color :is([role='radio'], [role='tab']):focus-visible {
+  outline-offset: -2px;
+}
+
+/* Beside the notes list, so that the folder's rows stay in sight */
+@media (max-width: 1130px) {
+  #folderColorModal {
+    padding-left: 336px;
+  }
+}
+
+@media (max-width: 800px) {
+  #folderColorModal {
+    padding-left: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-color-pane .look-ring {
+    animation: none;
+  }
+}

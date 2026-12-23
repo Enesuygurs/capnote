@@ -37,7 +37,7 @@ export class FolderPageFeature {
     this.folderPageAddBtn = document.getElementById('folderPageAddBtn');
     this.folderPageMoreBtn = document.getElementById('folderPageMoreBtn');
     this.folderPageAddBtn?.addEventListener('click', () => {
-      if (this.folderPageId) this.createNewNote({ folderId: this.folderPageId });
+      if (this.folderPageId) this.askNewNote({ folderId: this.folderPageId });
     });
     this.folderPageMoreBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -169,7 +169,7 @@ export class FolderPageFeature {
     if (!folder || !this.folderScreen) return;
     this.markFolderPageRow();
     const screen = this.folderScreen;
-    const tone = this.safeColor(folder.color);
+    const tone = this.toneColor(folder.color);
     screen.style.setProperty('--folder', tone);
     const title = screen.querySelector('.page-title');
     title.textContent = this.folderDisplayName(folder);
@@ -232,8 +232,8 @@ export class FolderPageFeature {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'folder-sub';
-        chip.style.setProperty('--folder', this.safeColor(child.color));
-        chip.innerHTML = `<i class="fas ${locked ? 'fa-lock' : 'fa-folder'}"></i><span></span>`;
+        chip.style.setProperty('--folder', this.toneColor(child.color));
+        chip.innerHTML = `<i class="${locked ? 'fas fa-lock' : this.folderIconClass(child)}"></i><span></span>`;
         chip.querySelector('span').textContent = this.folderDisplayName(child);
         if (!locked) chip.append(String(this.folderPageNotes(child.id).length));
         chip.addEventListener('click', () => this.showFolderPage(child));

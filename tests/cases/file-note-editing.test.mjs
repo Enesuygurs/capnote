@@ -132,12 +132,10 @@ export async function run() {
   r.dragOver = { marked: list.classList.contains('drag-over'), label: list.dataset.dropLabel };
   list.classList.remove('drag-over');
 
-  // Deleting: a file note offers its file (unticked); an ordinary note does not
+  // Deleting: a file note offers its file, an ordinary note its deletion for good (neither chosen)
   const option = () => {
-    const row = a.confirmModal.querySelector('.confirm-option');
-    return row.classList.contains('hidden')
-      ? null
-      : { label: row.textContent.trim(), ticked: row.querySelector('input').checked };
+    const [stays, goes] = a.confirmModal.querySelectorAll('.confirm-pick button');
+    return { label: goes.textContent, ticked: stays.getAttribute('aria-checked') !== 'true' };
   };
   await a.deleteNoteById(htmlNote.id);
   r.deleteFileNote = option();

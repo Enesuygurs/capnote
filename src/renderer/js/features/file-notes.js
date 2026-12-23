@@ -153,7 +153,16 @@ export class FileNotesFeature {
     if (!file?.ok) {
       // The file is gone: ask whether the note goes too (one question at a time)
       if (file?.error === 'missing' && this.confirmModal.classList.contains('hidden')) {
-        this.showConfirm(i18n.t('files.missing', { name: this.fileName(note) }), () => {
+        const asked = {
+          name: this.fileName(note),
+          signs: [this.confirmSign(note)],
+          say: () => i18n.t('confirm.missing'),
+          hard: () => true,
+          go: () => i18n.t('confirm.goNote'),
+          stay: i18n.t('confirm.keepNote'),
+          rows: () => [this.noteRow(note)],
+        };
+        this.showConfirm(asked, () => {
           if (this.notes.includes(note)) this.performNoteDeletion(note);
         });
       }
@@ -186,7 +195,14 @@ export class FileNotesFeature {
     if (result?.conflict) {
       // One question at a time: automatic saves meanwhile do not ask again
       if (!this.confirmModal.classList.contains('hidden')) return;
-      this.showConfirm(i18n.t('files.conflict', { name }), () => this.writeFileNote(note, true));
+      const asked = {
+        name,
+        signs: [this.confirmSign(note)],
+        say: () => i18n.t('confirm.conflict'),
+        hard: () => true,
+        go: () => i18n.t('confirm.goOverwrite'),
+      };
+      this.showConfirm(asked, () => this.writeFileNote(note, true));
       return;
     }
     this.showNotification(i18n.t('files.saveFailed', { name }), 'error');

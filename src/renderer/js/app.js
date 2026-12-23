@@ -4,7 +4,10 @@ import { applyFeatures } from './mixin.js';
 import { HtmlFeature } from './features/html.js';
 import { StorageFeature } from './features/storage.js';
 import { SettingsFeature } from './features/settings.js';
+import { SettingsPageFeature } from './features/settings-page.js';
 import { LockFeature } from './features/lock.js';
+import { LockPageFeature } from './features/lock-page.js';
+import { ConfirmFeature } from './features/confirm.js';
 import { NotesFeature } from './features/notes.js';
 import { ScreensFeature } from './features/screens.js';
 import { ViewerFeature } from './features/viewer.js';
@@ -64,6 +67,7 @@ import { TemplatesFeature } from './features/templates.js';
 import { SelectMenusFeature } from './features/select-menus.js';
 import { WindowDragFeature } from './features/window-drag.js';
 import { WelcomeFeature } from './features/welcome.js';
+import { FirstStartFeature } from './features/first-start.js';
 import { MarkdownIoFeature } from './features/markdown-io.js';
 import { FoldingFeature } from './features/folding.js';
 import { TraySyncFeature } from './features/tray-sync.js';
@@ -71,6 +75,9 @@ import { FindReplaceFeature } from './features/find-replace.js';
 import { NoteMinimapFeature } from './features/note-minimap.js';
 import { NoteSideFeature } from './features/note-side.js';
 import { NoteLookFeature } from './features/note-look.js';
+import { PencilBoxFeature } from './features/pencil-box.js';
+import { FolderColorFeature } from './features/folder-color.js';
+import { PictureViewFeature } from './features/picture-view.js';
 import { i18n } from './i18n.js';
 
 export class CapnoteApp {
@@ -139,6 +146,8 @@ export class CapnoteApp {
     this.setupNoteSide();
     this.setupTitleLine();
     this.setupNoteLook();
+    this.setupPencilBox();
+    this.setupFolderColor();
     this.setupSettingsEventListeners();
     // The settings' drop-down lists in the app's own look
     this.enhanceSelects(this.settingsModal);
@@ -174,7 +183,7 @@ export class CapnoteApp {
 
     // The page chosen in the settings: the last note, home, a new note, to-dos or notifications
     this.openStartupPage();
-    // The first start opens on the welcome note
+    // A new install has a welcome note in the list
     if (this.isFirstRun) await this.addWelcomeNote();
     // A file Capnote was started on opens over it
     this.setupFileNotes();
@@ -182,8 +191,8 @@ export class CapnoteApp {
     this.setupTraySync();
     // A note dragged onto the pinned section is pinned
     this.setupPinnedSectionDrop();
-    // The first start asks for the user's name and photo
-    this.maybeShowOnboarding();
+    // The first start's page asks for the name, and lets the look be chosen
+    this.maybeShowFirstStart();
   }
 
   initializeElements() {
@@ -268,7 +277,6 @@ export class CapnoteApp {
 
     this.viewerCharCount = document.getElementById('viewerCharCount');
     this.readingTime = document.getElementById('readingTime');
-    this.lastModified = document.getElementById('lastModified');
     this.noteHistoryModal = document.getElementById('noteHistoryModal');
     this.historyBody = document.getElementById('historyBody');
     this.versionBanner = document.getElementById('versionBanner');
@@ -313,8 +321,8 @@ export class CapnoteApp {
     this.accentPurpleBtn = document.getElementById('accentPurple');
     this.accentBlueBtn = document.getElementById('accentBlue');
     this.syncFolderAccentToggle = document.getElementById('syncFolderAccentToggle');
-    this.hideNoteIconsToggle = document.getElementById('hideNoteIconsToggle');
     this.folderGlowToggle = document.getElementById('folderGlowToggle');
+    this.noteAccentToggle = document.getElementById('noteAccentToggle');
     this.noteMinimapToggle = document.getElementById('noteMinimapToggle');
     this.compactListToggle = document.getElementById('compactListToggle');
     // System settings toggles
@@ -367,8 +375,6 @@ export class CapnoteApp {
     this.tagsNavBtn = document.getElementById('tagsNavBtn');
     this.archiveScreen = document.getElementById('archiveScreen');
     this.folderLockScreen = document.getElementById('folderLockScreen');
-    this.folderLockTitle = document.getElementById('folderLockTitle');
-    this.folderLockIcon = document.getElementById('folderLockIcon');
     this.folderLockBody = document.getElementById('folderLockBody');
     this.graphScreen = document.getElementById('graphScreen');
     this.graphCanvas = document.getElementById('graphCanvas');
@@ -425,10 +431,6 @@ export class CapnoteApp {
     this.relockFolderMenuItem = document.getElementById('relockFolderMenuItem');
     this.newNoteInFolderMenuItem = document.getElementById('newNoteInFolderMenuItem');
     this.folderColorModal = document.getElementById('folderColorModal');
-    this.folderColorInput = document.getElementById('folderColorInput');
-    this.saveFolderColorBtn = document.getElementById('saveFolderColorBtn');
-    this.cancelFolderColorBtn = document.getElementById('cancelFolderColorBtn');
-    this.closeFolderColorModal = document.getElementById('closeFolderColorModal');
 
     // Toast
     this.notification = document.getElementById('notification');
@@ -442,12 +444,6 @@ export class CapnoteApp {
     this.weatherBtns = document.querySelectorAll('.weather-btn');
     // Password Modal
     this.passwordModal = document.getElementById('passwordModal');
-    this.passwordInput = document.getElementById('passwordInput');
-    this.passwordModalTitle = document.getElementById('passwordModalTitle');
-    this.passwordMessage = document.getElementById('passwordMessage');
-    this.confirmPasswordBtn = document.getElementById('confirmPasswordBtn');
-    this.cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
-    this.closePasswordModal = document.getElementById('closePasswordModal');
 
     // Note state tracking
     this.currentNoteContent = '';
@@ -522,6 +518,7 @@ export class CapnoteApp {
     this.setupTaskPriority();
     this.setupAutoLinks();
     this.setupFolderLock();
+    this.setupLockWindow();
     this.setupIdleLock();
     this.setupTags();
     this.setupArchive();
@@ -623,11 +620,11 @@ export class CapnoteApp {
 
     // Tray context menu entries
     window.electronAPI.onOpenNotifications(() => this.showNotificationsScreen());
-    window.electronAPI.onNewNote(() => this.createNewNote());
+    window.electronAPI.onNewNote(() => this.askNewNote());
     window.electronAPI.onOpenSettings(() => this.showSettingsModal());
 
     // New note navigation item
-    document.getElementById('newNoteNav')?.addEventListener('click', () => this.createNewNote());
+    document.getElementById('newNoteNav')?.addEventListener('click', () => this.askNewNote());
 
     // Listen for native notification clicks forwarded from the main process
     try {
@@ -833,7 +830,10 @@ applyFeatures(CapnoteApp, [
   HtmlFeature,
   StorageFeature,
   SettingsFeature,
+  SettingsPageFeature,
   LockFeature,
+  LockPageFeature,
+  ConfirmFeature,
   NotesFeature,
   ScreensFeature,
   ViewerFeature,
@@ -893,11 +893,15 @@ applyFeatures(CapnoteApp, [
   SelectMenusFeature,
   WindowDragFeature,
   WelcomeFeature,
+  FirstStartFeature,
   MarkdownIoFeature,
   TraySyncFeature,
   FindReplaceFeature,
   NoteMinimapFeature,
   NoteSideFeature,
   NoteLookFeature,
+  PencilBoxFeature,
+  FolderColorFeature,
+  PictureViewFeature,
   NoteInkFeature,
 ]);
