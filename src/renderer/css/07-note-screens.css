@@ -1144,10 +1144,10 @@
 }
 
 /* A line under the title as if drawn with a pen, in the accent, as long as its last row of text */
-:is(.note-viewer #viewerTitle, .folder-lock-head h2)::after {
+:is(.note-viewer #viewerTitle, .lock-title)::after {
   content: '';
   position: absolute;
-  left: 0;
+  left: var(--title-start, 0);
   width: var(--title-line, 0);
   bottom: 0;
   height: 10px;

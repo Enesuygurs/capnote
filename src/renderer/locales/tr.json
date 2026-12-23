@@ -624,6 +624,7 @@
   },
   "lockPage": {
     "folderKind": "Klasör",
+    "noteKind": "Not",
     "password": "Şifre",
     "write": "Şifrenizi yazın",
     "note": "Bu not kilitli.",

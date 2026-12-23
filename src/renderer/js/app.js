@@ -371,7 +371,6 @@ export class CapnoteApp {
     this.tagsNavBtn = document.getElementById('tagsNavBtn');
     this.archiveScreen = document.getElementById('archiveScreen');
     this.folderLockScreen = document.getElementById('folderLockScreen');
-    this.folderLockTitle = document.getElementById('folderLockTitle');
     this.folderLockBody = document.getElementById('folderLockBody');
     this.graphScreen = document.getElementById('graphScreen');
     this.graphCanvas = document.getElementById('graphCanvas');

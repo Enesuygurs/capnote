@@ -332,19 +332,12 @@ export class FolderLockFeature {
     this.leaveCurrentNote?.();
     this.lockedFolderOnPage = folder.id;
     const name = this.folderDisplayName(folder);
-    this.folderLockTitle.textContent = name;
     this.folderLockScreen.querySelector('.viewer-crumb-folder span').textContent = name;
     this.folderLockScreen.style.setProperty('--glow-tone', this.toneColor(folder.color));
-    this.folderLockBody.innerHTML = this.lockedNotePageHtml('folder');
+    this.folderLockBody.innerHTML = this.lockedPageHtml('folder', name);
     this.showScreen('folderLock');
-    const screen = this.folderLockScreen;
-    screen.classList.remove('is-arriving');
-    void screen.offsetWidth;
-    screen.classList.add('is-arriving');
-    clearTimeout(this.lockArrival);
-    this.lockArrival = setTimeout(() => screen.classList.remove('is-arriving'), 900);
     const unlock = async (password) => {
-      const from = this.folderLockTitle.getBoundingClientRect();
+      const from = this.lockedTitlePlace(this.folderLockBody);
       const opened = await this.unlockFolder(folder, password);
       if (opened && this.currentScreen === 'folderLock') {
         this.lockedFolderOnPage = null;

@@ -85,23 +85,54 @@ class PasswordLine {
 }
 
 export class LockPageFeature {
+  // The name of the note or folder and right under it the line for its password, all in the middle.
   // kind: 'note' or 'folder'
-  lockedNotePageHtml(kind = 'note') {
+  lockedPageHtml(kind, name) {
     const t = (key) => this.escapeHtml(i18n.t(key));
     return `
-      <form class="locked-note-form" data-kind="${kind}" autocomplete="off">
-        ${lineHtml(t('lockPage.password'), t('lockPage.write'))}
-        <button type="submit" class="pw-go" title="${t('lockedNote.unlock')}">
-          <i class="fas fa-arrow-right"></i>
-        </button>
-        <p class="pw-say" aria-live="polite"></p>
-        <p class="pw-hint"></p>
-      </form>
+      <div class="lock-middle is-arriving">
+        <div class="lock-head">
+          <span class="lock-kind">${t(`lockPage.${kind}Kind`)}</span>
+          <div class="lock-title" role="heading" aria-level="2">${this.escapeHtml(name)}</div>
+        </div>
+        <form class="locked-note-form" data-kind="${kind}" autocomplete="off">
+          ${lineHtml(t('lockPage.password'), t('lockPage.write'))}
+          <button type="submit" class="pw-go" title="${t('lockedNote.unlock')}">
+            <i class="fas fa-arrow-right"></i>
+          </button>
+          <p class="pw-say" aria-live="polite"></p>
+          <p class="pw-hint"></p>
+        </form>
+      </div>
     `;
   }
 
+  // A long name takes more lines: the pen line under it is as long as the last one
+  fitLockTitle(title) {
+    if (!title) return;
+    const fit = () => {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const last = [...range.getClientRects()].pop();
+      if (last) title.style.setProperty('--title-line', `${Math.round(last.width)}px`);
+    };
+    new ResizeObserver(fit).observe(title);
+  }
+
+  // Where the name stands on a lock page, for landLockedTitle()
+  lockedTitlePlace(root) {
+    return root.querySelector('.lock-title').getBoundingClientRect();
+  }
+
   wireLockedNotePage(note) {
-    this.wireLockPage(this.viewerText, (password) => this.unlockWithPassword(note, password), {
+    const unlock = async (password) => {
+      const from = this.lockedTitlePlace(this.viewerText);
+      const opened = await this.unlockWithPassword(note, password);
+      if (opened && this.currentNote === note && this.isViewerOpen())
+        this.landLockedTitle(from, this.viewerTitle);
+      return opened;
+    };
+    this.wireLockPage(this.viewerText, unlock, {
       hint: note.lockHint,
       marks: (count) => this.firstWords(this.viewerText, count),
       page: this.viewerText,
@@ -113,6 +144,9 @@ export class LockPageFeature {
   wireLockPage(root, unlock, { hint = '', marks, page } = {}) {
     const form = root.querySelector('.locked-note-form, .ask-form');
     if (!form) return;
+    this.fitLockTitle(root.querySelector('.lock-title'));
+    // Its coming in is over: the line's own movements (a wrong password's shake) are free again
+    setTimeout(() => form.closest('.lock-middle')?.classList.remove('is-arriving'), 900);
     const line = new PasswordLine(form.querySelector('.pw-line'));
     const go = form.querySelector('.pw-go');
     const say = form.querySelector('.pw-say');
@@ -276,29 +310,32 @@ export class LockPageFeature {
     });
   }
 
-  // An opened folder's name leaves the middle of its lock page for its place on the folder's page
+  // An opened note's or folder's name leaves the middle of its lock page for its place on the page
   landLockedTitle(from, title) {
     if (calm() || document.hidden || !title?.getClientRects().length) return;
     const to = title.getBoundingClientRect();
-    const { fontSize, color } = getComputedStyle(title);
+    const { fontSize, color, whiteSpace, paddingTop, paddingBottom } = getComputedStyle(title);
+    const scale = parseFloat(fontSize) / 30;
     const name = document.createElement('h2');
     name.className = 'lock-title-flying';
     name.textContent = title.textContent;
+    // In as many lines as it has there
+    name.style.whiteSpace = whiteSpace;
+    name.style.width = `${Math.ceil(to.width / scale) + 1}px`;
     document.body.append(name);
-    const width = name.offsetWidth;
-    const height = name.offsetHeight;
-    name.style.left = `${from.left + (from.width - width) / 2}px`;
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    name.style.left = `${from.left + (from.width - range.getBoundingClientRect().width) / 2}px`;
     name.style.top = `${from.top}px`;
     const start = name.getBoundingClientRect();
     const x = to.left - start.left;
-    const y = to.top + to.height / 2 - start.top - height / 2;
+    const top = to.top + parseFloat(paddingTop);
+    const bottom = to.bottom - parseFloat(paddingBottom);
+    const y = (top + bottom) / 2 - (start.top + start.bottom) / 2;
     title.style.visibility = 'hidden';
     name
       .animate(
-        [
-          { transform: 'none' },
-          { transform: `translate(${x}px, ${y}px) scale(${parseFloat(fontSize) / 30})`, color },
-        ],
+        [{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${scale})`, color }],
         { duration: 560, easing: 'cubic-bezier(0.5, 0, 0.15, 1)', fill: 'forwards' }
       )
       .finished.finally(() => {

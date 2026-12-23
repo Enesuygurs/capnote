@@ -11,7 +11,7 @@
   --lock-ink: color-mix(in srgb, var(--lock-tone) 68%, white);
 }
 
-/* The form is in the middle of the whole page, not of what is left under the title */
+/* The group is in the middle of the whole page: on a note's page too, whose own title is away */
 .note-viewer.is-locked,
 .folder-lock-screen {
   position: relative;
@@ -25,18 +25,19 @@
   visibility: hidden;
 }
 
+.note-viewer.is-locked .viewer-header {
+  display: none;
+}
+
 .locked-note-form {
   --lock-tone: var(--glow-tone, var(--accent-color));
-  position: absolute;
-  top: 50%;
-  left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(600px, calc(100% - 48px));
+  width: min(600px, 100%);
   /* The hint's row is always kept, so nothing moves when it shows */
   height: 216px;
-  transform: translate(-50%, -50%);
+  margin: 0 auto;
   text-align: center;
 }
 
@@ -309,8 +310,8 @@
   pointer-events: none;
 }
 
-/* ============ A locked folder's page ============
-   Its name right over the line, all in the middle of the page. It comes from the middle too: the
+/* ============ The name on a lock page ============
+   A note's or a folder's: right over the line, all in the middle of the page. It comes from the middle too: the
    name rises, its pen line is drawn to both sides, then the line to write on opens */
 .folder-lock-screen {
   background-color: var(--note-paper);
@@ -320,42 +321,36 @@
   --crumb-tone: var(--glow-tone);
 }
 
-.folder-lock-middle {
-  flex: 1;
-  min-height: 0;
+.lock-middle {
+  position: absolute;
+  /* Under the bar, and as much free below: the middle of the page with its bar */
+  inset: 48px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* The middle of the page with its bar, as on a note's lock page */
-  padding: 0 24px 48px;
+  padding: 0 24px;
   text-align: center;
 }
 
-.folder-lock-middle > * {
+.lock-middle > * {
   width: 100%;
 }
 
-.folder-lock-middle .locked-note-form {
-  position: static;
-  width: min(600px, 100%);
-  margin: 0 auto;
-  transform: none;
-}
-
-.folder-lock-head {
+.lock-head {
   margin-bottom: 18px;
 }
 
-.folder-lock-head p {
+.lock-kind {
+  display: block;
   margin: 0 0 4px;
   color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: 20px;
 }
 
-.folder-lock-head h2 {
-  --title-line: 100%;
+.lock-title {
+  --title-start: calc(50% - var(--title-line, 0px) / 2);
   position: relative;
   width: fit-content;
   max-width: min(600px, 100%);
@@ -370,23 +365,23 @@
   text-wrap: balance;
 }
 
-.folder-lock-screen.is-arriving :is(.folder-lock-head > *, .locked-note-form > *) {
+.lock-middle.is-arriving :is(.lock-head > *, .locked-note-form > *) {
   animation: lock-rise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-.folder-lock-screen.is-arriving .folder-lock-head h2::after {
+.lock-middle.is-arriving .lock-title::after {
   animation: lock-line 0.5s 0.18s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
 
-.folder-lock-screen.is-arriving .locked-note-form > .pw-line {
+.lock-middle.is-arriving .locked-note-form > .pw-line {
   animation: lock-open 0.4s 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-.folder-lock-screen.is-arriving .locked-note-form > .pw-go {
+.lock-middle.is-arriving .locked-note-form > .pw-go {
   animation: lock-grow 0.34s 0.34s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
 }
 
-.folder-lock-screen.is-arriving .locked-note-form > p {
+.lock-middle.is-arriving .locked-note-form > p {
   animation-delay: 0.4s;
 }
 
@@ -420,7 +415,7 @@
   }
 }
 
-/* The folder's name on its way to its place at the top of the folder's page */
+/* The name on its way to its place at the top of the page */
 .lock-title-flying {
   position: fixed;
   z-index: var(--z-modal);
@@ -612,8 +607,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .folder-lock-screen.is-arriving *,
-  .folder-lock-screen.is-arriving *::after,
+  .lock-middle.is-arriving *,
+  .lock-middle.is-arriving *::after,
   .pw-line,
   .pw-line *,
   .pw-hint,

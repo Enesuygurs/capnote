@@ -113,8 +113,8 @@ export class ViewerFeature {
 
     // Check if note is locked and not temporarily unlocked
     if (this.isNoteLockedForView(note)) {
-      // The password is asked on the note's own page, under its lock
-      this.viewerText.innerHTML = this.lockedNotePageHtml();
+      // The password is asked on the note's own page, under its title
+      this.viewerText.innerHTML = this.lockedPageHtml('note', this.displayTitle(note));
       this.wireLockedNotePage(note);
     } else if (note.fileKind && this.fileNoteViewerHtml(note) !== null) {
       // A text or HTML file shows as the file would

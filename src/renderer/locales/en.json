@@ -624,6 +624,7 @@
   },
   "lockPage": {
     "folderKind": "Folder",
+    "noteKind": "Note",
     "password": "Password",
     "write": "Type your password",
     "note": "This note is locked.",
