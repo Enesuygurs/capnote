@@ -1,0 +1,135 @@
+/* ============ The icons of the writing tools ============
+   Drawn with one thin round line, for the editor's toolbar, the "/" menu and the quick note's bar over
+   selected words: <i class="tool-icon tool-ul">. Each is a mask, so it takes the color of its text
+   and the size of its font. */
+.tool-icon {
+  flex: none;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: var(--tool) center / contain no-repeat;
+  mask: var(--tool) center / contain no-repeat;
+}
+
+/* Bold, italic, underline and strikethrough are letters written that way */
+.tool-letter {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tool-letter.is-italic {
+  font:
+    italic 700 16px/1 Georgia,
+    serif;
+}
+
+.tool-letter.is-underlined {
+  text-decoration: underline 1.5px;
+  text-underline-offset: 2px;
+}
+
+.tool-letter.is-struck {
+  text-decoration: line-through 1.5px;
+}
+
+.tool-left {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 11h10M4 16h16M4 21h10'/%3E%3C/svg%3E");
+}
+
+.tool-center {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M7 11h10M4 16h16M7 21h10'/%3E%3C/svg%3E");
+}
+
+.tool-right {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M10 11h10M4 16h16M10 21h10'/%3E%3C/svg%3E");
+}
+
+.tool-justify {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 11h16M4 16h16M4 21h16'/%3E%3C/svg%3E");
+}
+
+.tool-ul {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01'/%3E%3C/svg%3E");
+}
+
+.tool-ol {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6h10M10 12h10M10 18h10M3.800 4.500L5 4v4.500M3.500 13.500h2.700l-2.700 3.700h2.700'/%3E%3C/svg%3E");
+}
+
+.tool-task {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 12.200l3 3 5-6'/%3E%3C/svg%3E");
+}
+
+.tool-image {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3.500 17l5-5 4 4 3-3 5 4.500M15.500 8.500h.01'/%3E%3C/svg%3E");
+}
+
+.tool-clip {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11.500l-8.200 8.200a5 5 0 0 1-7.100-7.100l8.600-8.600a3.400 3.400 0 0 1 4.800 4.800l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400l7.700-7.700'/%3E%3C/svg%3E");
+}
+
+.tool-link {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.500 4.500 0 0 0 6.400 0l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.500 1.500M14 10a4.500 4.500 0 0 0-6.400 0l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.500-1.500'/%3E%3C/svg%3E");
+}
+
+.tool-plus {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+
+.tool-down {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+}
+
+.tool-quote {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill-rule='evenodd'%3E%3Cpath d='M4 6h6.500v6.500c0 3-1.600 5-4.700 5.700l-.6-1.900c1.500-.5 2.300-1.400 2.400-2.800H4zM13.500 6H20v6.500c0 3-1.600 5-4.700 5.700l-.6-1.900c1.500-.5 2.300-1.400 2.400-2.800h-3.600z'/%3E%3C/svg%3E");
+}
+
+.tool-nib {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.500-7L14 6l4 4-7 8.500zM4 20l6-6M14 6l2.500-2.500 4 4L18 10'/%3E%3C/svg%3E");
+}
+
+.tool-sign {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 16c3-9 6-13 7.500-11.500S8 15 6 17.500 9 12 11.500 12s-.5 5 1.500 5 2-3 3.500-3 .5 3 2 3 2-1 2.500-1.500M3 21h18'/%3E%3C/svg%3E");
+}
+
+.tool-marker {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 4.500l5 5-8.500 8H7.500L6 16v-3.500zM4 21h16M10 9l5 5'/%3E%3C/svg%3E");
+}
+
+.tool-ring {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5C8 4 3.500 7 3.500 12s4 7.500 9 7.500 8-3 8-7.500-4.500-7-10-6.500'/%3E%3C/svg%3E");
+}
+
+.tool-one {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7.500L12.500 5v14M8.500 19h8'/%3E%3C/svg%3E");
+}
+
+.tool-rule {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12.500c4-2 6 1.500 9 0s5-1.500 9 0'/%3E%3C/svg%3E");
+}
+
+.tool-table {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M12 10v10'/%3E%3C/svg%3E");
+}
+
+.tool-code {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14'/%3E%3C/svg%3E");
+}
+
+.tool-date {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill-rule='evenodd'%3E%3Cpath d='M7 2h2.500v2h5V2H17v2h2a2 2 0 0 1 2 2v2H3V6a2 2 0 0 1 2-2h2zM3 10h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
+}
+
+.tool-time {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 7.500V12l3 2'/%3E%3C/svg%3E");
+}
+
+.tool-none {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM6 6l12 12'/%3E%3C/svg%3E");
+}
+
+.tool-drop {
+  --tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.500c4 4.800 6 7.800 6 10.500a6 6 0 0 1-12 0c0-2.700 2-5.700 6-10.500z'/%3E%3C/svg%3E");
+}

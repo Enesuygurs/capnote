@@ -34,7 +34,7 @@ export class EditorToolsFeature {
     this.richEditor.focus();
     this.ensureEditorLine();
     if (!this.convertLines(tag)) return;
-    this.updateBlockStyleSelect();
+    this.updateLineTools();
   }
 
   // The heading of the line at the caret ('h1' to 'h6'), or null for any other line
@@ -50,12 +50,38 @@ export class EditorToolsFeature {
     this.applyBlockStyle(this.caretHeading() === tag ? 'p' : tag);
   }
 
-  // The heading buttons follow the caret: the line's level is marked
-  updateBlockStyleSelect() {
-    const tag = this.caretHeading();
-    document.querySelectorAll('.heading-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.heading === tag);
+  // The heading, list and link buttons follow the caret: what its line is stays marked
+  updateLineTools() {
+    const range = this.caretRange();
+    const at = range?.startContainer;
+    const el = at?.nodeType === Node.ELEMENT_NODE ? at : at?.parentElement;
+    const inside = (selector) => {
+      const found = el?.closest(selector);
+      return found && found !== this.richEditor && this.richEditor.contains(found) ? found : null;
+    };
+    const list = inside('.checklist-item, ul, ol');
+    this.showLineTools({
+      heading: this.caretHeading(),
+      list: list && (list.matches('ul') ? 'ul' : list.matches('ol') ? 'ol' : 'task'),
+      link: !!inside('a[href]'),
     });
+  }
+
+  showLineTools({ heading = null, list = null, link = false }) {
+    document.querySelectorAll('.heading-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.heading === heading);
+    });
+    const mark = (selector, on) =>
+      document.querySelector(selector)?.classList.toggle('active', !!on);
+    mark('#insertList', list === 'ul');
+    mark('#insertNumberedList', list === 'ol');
+    mark('#insertChecklist', list === 'task');
+    mark('#insertLinkBtn', link);
+    // Folded into menus, the menus' buttons say it
+    mark('#headingMenu .toolbar-menu-trigger', heading);
+    mark('#listMenu .toolbar-menu-trigger', list);
+    const now = document.querySelector('.heading-now');
+    if (now) now.textContent = heading?.toUpperCase() || 'H';
   }
 
   // ============ Quote ============
@@ -409,7 +435,7 @@ export class EditorToolsFeature {
       }
     });
     // The heading buttons follow the caret
-    this.richEditor.addEventListener('keyup', () => this.updateBlockStyleSelect());
-    this.richEditor.addEventListener('mouseup', () => this.updateBlockStyleSelect());
+    this.richEditor.addEventListener('keyup', () => this.updateLineTools());
+    this.richEditor.addEventListener('mouseup', () => this.updateLineTools());
   }
 }

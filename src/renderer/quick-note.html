@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="css/11-utilities.css" />
     <link rel="stylesheet" href="css/12-controls.css" />
     <link rel="stylesheet" href="css/22-pen.css" />
+    <link rel="stylesheet" href="css/29-tool-icons.css" />
     <link rel="stylesheet" href="css/quick-note.css" />
   </head>
   <body class="quick-note is-empty">
@@ -79,10 +80,10 @@
     <!-- Over selected words: how they are written -->
     <div class="qn-tools menu hidden" id="qnTools" role="toolbar">
       <button type="button" class="format-btn" data-format="bold" data-i18n-title="titles.bold">
-        <i class="fas fa-bold"></i>
+        <span class="tool-letter">B</span>
       </button>
       <button type="button" class="format-btn" data-format="italic" data-i18n-title="titles.italic">
-        <i class="fas fa-italic"></i>
+        <span class="tool-letter is-italic">I</span>
       </button>
       <button
         type="button"
@@ -90,7 +91,7 @@
         data-format="underline"
         data-i18n-title="titles.underline"
       >
-        <i class="fas fa-underline"></i>
+        <span class="tool-letter is-underlined">U</span>
       </button>
       <button
         type="button"
@@ -98,7 +99,7 @@
         data-format="strikeThrough"
         data-i18n-title="titles.strikethrough"
       >
-        <i class="fas fa-strikethrough"></i>
+        <span class="tool-letter is-struck">S</span>
       </button>
       <div class="toolbar-menu color-menu" id="textColorMenu">
         <button
@@ -108,7 +109,7 @@
           aria-haspopup="true"
           aria-expanded="false"
         >
-          <span class="format-ink"><i class="fas fa-font"></i><u></u></span>
+          <span class="format-ink"><b>A</b><u></u></span>
         </button>
         <div class="toolbar-popover menu color-popover hidden">
           <input type="color" id="textColor" class="color-picker" value="#363636" />
@@ -122,7 +123,7 @@
           aria-haspopup="true"
           aria-expanded="false"
         >
-          <span class="format-ink"><i class="fas fa-fill-drip"></i><u></u></span>
+          <span class="format-ink"><i class="tool-icon tool-drop"></i><u></u></span>
         </button>
         <div class="toolbar-popover menu color-popover hidden">
           <input type="color" id="bgColor" class="color-picker" value="#ffffff" />
@@ -134,7 +135,7 @@
         data-hand="hand-text"
         data-i18n-title="toolbar.handText"
       >
-        <i class="fas fa-signature"></i>
+        <i class="tool-icon tool-sign"></i>
       </button>
       <button
         type="button"
@@ -142,7 +143,7 @@
         data-hand="hand-mark"
         data-i18n-title="toolbar.handMark"
       >
-        <i class="fas fa-highlighter"></i>
+        <i class="tool-icon tool-marker"></i>
       </button>
       <button
         type="button"
@@ -150,7 +151,7 @@
         data-hand="hand-ring"
         data-i18n-title="toolbar.handRing"
       >
-        <i class="far fa-circle"></i>
+        <i class="tool-icon tool-ring"></i>
       </button>
     </div>
     <div id="slashMenu" class="context-menu menu slash-menu hidden" role="listbox"></div>

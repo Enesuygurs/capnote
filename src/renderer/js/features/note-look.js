@@ -85,6 +85,11 @@ export class NoteLookFeature {
   // With the setting on, the accent inside the open note (read or edited) is the note's tint; a
   // note without one keeps the app's accent
   applyNoteAccent(note = this.currentNote) {
+    // The editor's toolbar lies in the note's own light whatever the setting says
+    const light = note ? this.noteTone(note) : null;
+    this.noteEditor?.classList.toggle('has-tool-tone', !!light);
+    if (light) this.noteEditor?.style.setProperty('--tool-tone', light);
+    else this.noteEditor?.style.removeProperty('--tool-tone');
     const tone = this.settings?.noteAccent && note ? this.noteTone(note) : null;
     [this.noteViewer, this.noteEditor, this.minimap?.map].forEach((page) => {
       page?.classList.toggle('has-note-accent', !!tone);

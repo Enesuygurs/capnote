@@ -820,6 +820,13 @@
     "newFolder": "Create folder"
   },
   "toolbar": {
+    "headings": "Headings",
+    "lists": "Lists",
+    "bulletList": "Bullet list",
+    "numberedList": "Numbered list",
+    "taskList": "Task list",
+    "file": "File",
+    "link": "Link",
     "insert": "Insert",
     "quote": "Quote",
     "handNote": "Margin note",

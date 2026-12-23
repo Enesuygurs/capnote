@@ -23,49 +23,37 @@ export class SlashMenuFeature {
       ['h1', 'fa-heading', 'blockStyle.h1', 'h1 heading title', () => this.applyBlockStyle('h1')],
       ['h2', 'fa-heading', 'blockStyle.h2', 'h2 heading', () => this.applyBlockStyle('h2')],
       ['h3', 'fa-heading', 'blockStyle.h3', 'h3 heading', () => this.applyBlockStyle('h3')],
-      [
-        'task',
-        'fa-list-check',
-        'slashMenu.task',
-        'todo task checkbox',
-        () => this.insertChecklist(),
-      ],
-      ['bullets', 'fa-list-ul', 'slashMenu.bullets', 'bullet list ul', () => this.insertList('ul')],
-      [
-        'numbers',
-        'fa-list-ol',
-        'slashMenu.numbers',
-        'numbered list ol',
-        () => this.insertList('ol'),
-      ],
-      ['quote', 'fa-quote-right', 'toolbar.quote', 'quote', () => this.toggleQuote()],
+      ['task', 'tool-task', 'slashMenu.task', 'todo task checkbox', () => this.insertChecklist()],
+      ['bullets', 'tool-ul', 'slashMenu.bullets', 'bullet list ul', () => this.insertList('ul')],
+      ['numbers', 'tool-ol', 'slashMenu.numbers', 'numbered list ol', () => this.insertList('ol')],
+      ['quote', 'tool-quote', 'toolbar.quote', 'quote', () => this.toggleQuote()],
       [
         'handNote',
-        'fa-pen-nib',
+        'tool-nib',
         'toolbar.handNote',
         'hand handwriting margin remark el yazisi',
         () => this.toggleHandNote(),
       ],
       [
         'handNumber',
-        'fa-1',
+        'tool-one',
         'toolbar.handNumber',
         'numbered heading number',
         () => this.toggleHeadingNumber(),
       ],
-      ['divider', 'fa-minus', 'toolbar.divider', 'divider line hr', () => this.insertDivider()],
-      ['table', 'fa-table', 'toolbar.table', 'table grid', () => this.showModal(this.tableModal)],
-      ['code', 'fa-laptop-code', 'toolbar.codeBlock', 'code pre', () => this.insertCodeBlock()],
+      ['divider', 'tool-rule', 'toolbar.divider', 'divider line hr', () => this.insertDivider()],
+      ['table', 'tool-table', 'toolbar.table', 'table grid', () => this.showModal(this.tableModal)],
+      ['code', 'tool-code', 'toolbar.codeBlock', 'code pre', () => this.insertCodeBlock()],
       ['link', 'fa-file-lines', 'slashMenu.noteLink', 'note link wiki', () => this.startNoteLink()],
       [
         'image',
-        'fa-image',
+        'tool-image',
         'toolbar.image',
         'image picture photo',
         () => this.browseImageInput?.click(),
       ],
-      ['date', 'fa-calendar-plus', 'toolbar.date', 'date today', () => this.insertDateTime('date')],
-      ['time', 'fa-clock', 'toolbar.time', 'time now', () => this.insertDateTime('time')],
+      ['date', 'tool-date', 'toolbar.date', 'date today', () => this.insertDateTime('date')],
+      ['time', 'tool-time', 'toolbar.time', 'time now', () => this.insertDateTime('time')],
     ].map(([name, icon, label, words, run]) => ({ name, icon, label, words, run }));
   }
 
@@ -133,7 +121,8 @@ export class SlashMenuFeature {
       item.className = 'menu-item';
       item.dataset.command = command.name;
       item.classList.toggle('active', index === 0);
-      item.innerHTML = `<i class="fas ${command.icon}"></i><span></span>`;
+      const set = command.icon.startsWith('tool-') ? 'tool-icon' : 'fas';
+      item.innerHTML = `<i class="${set} ${command.icon}"></i><span></span>`;
       item.querySelector('span').textContent = i18n.t(command.label);
       // The caret stays in the note while choosing
       item.addEventListener('mousedown', (e) => e.preventDefault());
