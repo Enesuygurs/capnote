@@ -495,31 +495,46 @@ export const APP_DIALOGS = /* HTML */ `
     </div>
   </div>
 
-  <!-- Folder Color Modal (custom picker with Save) -->
+  <!-- A folder's color and icon (folder-color.js fills it) -->
   <div id="folderColorModal" class="modal hidden">
-    <div class="modal-content modal-sm">
-      <div class="modal-header">
-        <div class="modal-title">
-          <h3 data-i18n="modals.selectFolderColor">Klasör Rengi Seç</h3>
+    <div
+      class="modal-content confirm-box folder-color"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="folderColorName"
+      aria-describedby="folderColorSay"
+    >
+      <div class="confirm-light"></div>
+      <div class="confirm-signs" aria-hidden="true"><i></i></div>
+      <h3 id="folderColorName"><span></span></h3>
+      <p class="folder-color-say" id="folderColorSay" aria-live="polite"></p>
+      <div class="folder-color-tabs" role="tablist"></div>
+      <div
+        class="folder-color-pane folder-color-dabs"
+        id="folderColorPane-app"
+        role="radiogroup"
+      ></div>
+      <div class="folder-color-pane folder-color-own" id="folderColorPane-own">
+        <div class="color-field" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100">
+          <i></i>
         </div>
-        <button class="modal-close" id="closeFolderColorModal">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="folderColorInput" data-i18n="modals.color">Renk</label>
-          <input type="color" id="folderColorInput" class="form-input form-color" />
+        <div class="color-hue" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="359">
+          <i></i>
         </div>
+        <label class="color-code"
+          ><span></span><input maxlength="7" spellcheck="false" autocomplete="off" /><em
+            role="alert"
+          ></em
+        ></label>
       </div>
-      <div class="modal-footer">
-        <button id="cancelFolderColorBtn" class="btn btn-secondary" data-i18n="buttons.cancel">
-          İptal
-        </button>
-        <button id="saveFolderColorBtn" class="btn btn-primary" data-i18n="buttons.save">
-          Kaydet
-        </button>
-      </div>
+      <div
+        class="folder-color-pane folder-color-icons"
+        id="folderColorPane-icon"
+        role="radiogroup"
+      ></div>
+      <button type="button" class="confirm-go" data-act="save"><span></span></button>
+      <button type="button" class="confirm-stay" data-act="leave"></button>
+      <button type="button" class="modal-close"><i class="fas fa-times"></i></button>
     </div>
   </div>
 `;

@@ -259,6 +259,11 @@ export class NoteLookFeature {
       this.renderViewerCrumb?.(this.currentNote);
       this.renderViewerGlow?.(this.currentNote);
     }
+    this.redrawColoredScreen();
+  }
+
+  // The page on screen draws its notes' and folders' colors and icons again
+  redrawColoredScreen() {
     if (this.isViewerOpen?.()) this.refreshNoteLinks?.(this.viewerText);
     const redraw = {
       todos: () => this.renderTodosSections?.(),

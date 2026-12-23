@@ -1012,65 +1012,6 @@ export class FoldersFeature {
     });
   }
 
-  openFolderColorModal() {
-    if (!this.selectedFolderId) return;
-    const folder = this.folders.find((f) => f.id === this.selectedFolderId);
-    if (!folder) return;
-    // Prefill modal input with current folder color
-    if (this.folderColorInput) this.folderColorInput.value = folder.color || '#3B82F6';
-    // Remember the target folder; the context menu clears selectedFolderId when it closes
-    this.colorModalFolderId = folder.id;
-    this.showModal(this.folderColorModal);
-  }
-
-  applySelectedFolderColor(color) {
-    const folderId = this.colorModalFolderId || this.selectedFolderId;
-    if (!folderId) return;
-    const folder = this.folders.find((f) => f.id === folderId);
-    if (!folder) return;
-    folder.color = color;
-    // Persist the color change
-    this.saveFolders();
-    // Update only the folder header icon in the DOM to avoid re-rendering the entire notes list
-    this.updateFolderColorInDOM(folderId, color);
-    this.applyNoteAccent();
-    // The open note in this folder takes the new color at once (its folder tag and its top)
-    const note = this.currentNote;
-    if (note && note.folderId === folderId && this.isViewerOpen?.()) {
-      this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
-    }
-    this.refreshFolderPage();
-    this.refreshNoteGraph();
-    this.showNotification(i18n.t('messages.folderColorUpdated'), 'success');
-    this.colorModalFolderId = null;
-  }
-
-  updateFolderColorInDOM(folderId, color) {
-    try {
-      // Update all folder header icons for this folder id (force priority to override CSS rules)
-      const headers = document.querySelectorAll(`.folder-item[data-folder-id="${folderId}"]`);
-      headers.forEach((header) => {
-        // Its line, its name's underline and the dots of its notes follow it
-        header.closest('.folder-container')?.style.setProperty('--folder-tone', color);
-        // A locked folder shows its lock in the lock color, not its own color
-        const icons = header.querySelectorAll('.nav-icon:not(.fa-lock)');
-        icons.forEach((icon) => {
-          try {
-            // set with priority to override any stylesheet rules
-            icon.style.setProperty('color', color, 'important');
-            icon.style.opacity = '';
-          } catch (e) {
-            icon.style.color = color;
-          }
-        });
-      });
-    } catch (e) {
-      // fallback: if DOM update fails, do full refresh
-      this.updateFoldersList();
-      this.updateFolderNotes();
-    }
-  }
-
   // Folder dialogs, the folder context menu and dropping notes back to the root list
   setupFolderEvents() {
     // Folder control buttons
@@ -1081,7 +1022,11 @@ export class FoldersFeature {
     this.cancelFolderBtn?.addEventListener('click', () => this.hideFolderModal());
 
     // Context menu
-    this.changeFolderColorMenuItem?.addEventListener('click', () => this.openFolderColorModal());
+    this.changeFolderColorMenuItem?.addEventListener('click', () => {
+      const folder = this.folders.find((f) => f.id === this.selectedFolderId);
+      this.hideContextMenu();
+      if (folder) this.openFolderColor(folder);
+    });
 
     this.renameFolderMenuItem?.addEventListener('click', () => this.renameSelectedFolder());
 
@@ -1104,21 +1049,6 @@ export class FoldersFeature {
     });
 
     this.deleteFolderMenuItem?.addEventListener('click', () => this.deleteSelectedFolder());
-
-    // Folder color modal handlers
-    this.saveFolderColorBtn?.addEventListener('click', () => {
-      const color = this.folderColorInput.value;
-      this.applySelectedFolderColor(color);
-      this.hideModal(this.folderColorModal);
-    });
-
-    this.cancelFolderColorBtn?.addEventListener('click', () => {
-      this.hideModal(this.folderColorModal);
-    });
-
-    this.closeFolderColorModal?.addEventListener('click', () => {
-      this.hideModal(this.folderColorModal);
-    });
 
     // Hide context menu when clicking elsewhere
     document.addEventListener('click', () => this.hideContextMenu());

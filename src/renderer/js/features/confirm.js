@@ -4,6 +4,7 @@
 // button that names the act, and the way out. What cannot be undone is red and starts on the way out.
 
 import { i18n } from '../i18n.js';
+import { keepTabInside } from '../keep-focus.js';
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOLD = 1000;
@@ -55,10 +56,7 @@ export class ConfirmFeature {
         return;
       }
       if (e.key === 'Tab') {
-        const stops = [...box.querySelectorAll('button')].filter((b) => b.tabIndex === 0);
-        const next = stops.indexOf(at) + (e.shiftKey ? -1 : 1);
-        e.preventDefault();
-        stops[(next + stops.length) % stops.length].focus();
+        keepTabInside(e, box);
         return;
       }
       const picks = this.confirmPicks || [];

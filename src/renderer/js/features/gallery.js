@@ -45,6 +45,7 @@ export class GalleryFeature {
       grid.querySelector('p').textContent = i18n.t('gallery.empty');
       return;
     }
+    const shown = [];
     items.forEach(({ note, src }) => {
       const tile = document.createElement('figure');
       tile.className = 'gallery-tile';
@@ -68,7 +69,13 @@ export class GalleryFeature {
       });
       caption.appendChild(open);
       tile.append(img, caption);
-      tile.addEventListener('click', () => this.showImageSpotlight(src));
+      const item = { note, src, el: img };
+      shown.push(item);
+      tile.addEventListener('click', () => {
+        // Without those that could not be shown
+        const pictures = shown.filter(({ el }) => el.isConnected);
+        this.openPictureView(pictures, pictures.indexOf(item), { gallery: true });
+      });
       grid.appendChild(tile);
     });
   }

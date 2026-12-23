@@ -76,6 +76,8 @@ import { NoteMinimapFeature } from './features/note-minimap.js';
 import { NoteSideFeature } from './features/note-side.js';
 import { NoteLookFeature } from './features/note-look.js';
 import { PencilBoxFeature } from './features/pencil-box.js';
+import { FolderColorFeature } from './features/folder-color.js';
+import { PictureViewFeature } from './features/picture-view.js';
 import { i18n } from './i18n.js';
 
 export class CapnoteApp {
@@ -145,6 +147,7 @@ export class CapnoteApp {
     this.setupTitleLine();
     this.setupNoteLook();
     this.setupPencilBox();
+    this.setupFolderColor();
     this.setupSettingsEventListeners();
     // The settings' drop-down lists in the app's own look
     this.enhanceSelects(this.settingsModal);
@@ -428,10 +431,6 @@ export class CapnoteApp {
     this.relockFolderMenuItem = document.getElementById('relockFolderMenuItem');
     this.newNoteInFolderMenuItem = document.getElementById('newNoteInFolderMenuItem');
     this.folderColorModal = document.getElementById('folderColorModal');
-    this.folderColorInput = document.getElementById('folderColorInput');
-    this.saveFolderColorBtn = document.getElementById('saveFolderColorBtn');
-    this.cancelFolderColorBtn = document.getElementById('cancelFolderColorBtn');
-    this.closeFolderColorModal = document.getElementById('closeFolderColorModal');
 
     // Toast
     this.notification = document.getElementById('notification');
@@ -902,5 +901,7 @@ applyFeatures(CapnoteApp, [
   NoteSideFeature,
   NoteLookFeature,
   PencilBoxFeature,
+  FolderColorFeature,
+  PictureViewFeature,
   NoteInkFeature,
 ]);

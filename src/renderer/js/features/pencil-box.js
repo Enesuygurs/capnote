@@ -8,7 +8,7 @@ import { FOLDER_PALETTE, hueOf, nextFolderColor } from '../folder-palette.js';
 import { NOTE_ICONS } from './note-look.js';
 
 // The pencils: nine tones of the folders' palette and a gray one
-const PENCILS = [
+export const PENCILS = [
   ['blue', FOLDER_PALETTE[8]],
   ['sky', FOLDER_PALETTE[7]],
   ['teal', FOLDER_PALETTE[5]],
@@ -62,7 +62,7 @@ const ICON_WORDS = {
 
 const PENCIL =
   '<svg class="pencil" viewBox="0 0 32 100" aria-hidden="true"><path class="pencil-wood" d="M12 11H20L27 27H5Z"/><path class="pencil-tip" d="M14.500 1.500Q16 -.5 17.500 1.500L20 11H12Z"/><path class="pencil-body" d="M5 32H27V95Q27 100 22 100H10Q5 100 5 95Z"/><path class="pencil-tip" d="M5 27H27V33H5Z"/><path class="pencil-line" d="M14.500 1.500Q16 -.5 17.500 1.500L20 11L27 27V95Q27 100 22 100H10Q5 100 5 95V27L12 11Z"/></svg>';
-const RING =
+export const RING =
   '<svg class="look-ring" viewBox="0 0 42 36" aria-hidden="true"><path d="M27 3.500C15 .5 3 7 3 18.500C3 29 13 33.500 22 33C33 32.500 39.500 26 39 17C38.500 8 30 3 18 4.500"/></svg>';
 const PREVIEW_ID = 'pencil-box-preview';
 
@@ -375,27 +375,43 @@ export class PencilBoxFeature {
 
   // Cuts the row out of the window's shade
   lightPencilRow(row) {
-    const modal = this.folderModal;
+    this.lightRows(this.folderModal, row ? [row] : []);
+  }
+
+  // Cuts rows of the notes list (one under another) out of a window's shade, unless the window
+  // itself stands over them
+  lightRows(modal, rows) {
     const area = modal.getBoundingClientRect();
     const list = document.querySelector('.sidebar-content')?.getBoundingClientRect();
-    const at = row?.getBoundingClientRect();
-    const left = (area.width - modal.querySelector('.look-box').offsetWidth) / 2;
-    // The row as it is on the screen: inside the list, not in a closed folder
+    // The rows as they are on the screen: inside the list, not in a closed folder
     document.body.classList.remove('pencil-box-open');
-    const shown =
-      at?.width &&
-      at.top >= list.top - 1 &&
-      at.bottom <= list.bottom + 1 &&
-      document
-        .elementsFromPoint((at.left + at.right) / 2, (at.top + at.bottom) / 2)
-        .some((el) => row.contains(el));
-    // The lit row is only to be seen: nothing behind the window takes a click through it
+    const seen = rows
+      .map((row) => ({ row, at: row.getBoundingClientRect() }))
+      .filter(
+        ({ row, at }) =>
+          at.width &&
+          at.top >= list.top - 1 &&
+          at.bottom <= list.bottom + 1 &&
+          document
+            .elementsFromPoint((at.left + at.right) / 2, (at.top + at.bottom) / 2)
+            .some((el) => row.contains(el))
+      )
+      .map(({ at }) => at);
+    // The lit rows are only to be seen: nothing behind the window takes a click through them
     document.body.classList.add('pencil-box-open');
-    if (!shown || at.right + 8 > left) {
+    const box = modal.querySelector('.modal-content');
+    const right = Math.max(...seen.map((at) => at.right));
+    // Where the window comes to stand (it still grows as it opens)
+    const middle = box.getBoundingClientRect();
+    if (!seen.length || right + 8 > (middle.left + middle.right - box.offsetWidth) / 2) {
       modal.style.clipPath = '';
       return;
     }
-    const [l, t, r, b, k] = [at.left - 3, at.top - 3, at.right + 3, at.bottom + 3, 10];
+    const l = Math.min(...seen.map((at) => at.left)) - 3;
+    const t = Math.min(...seen.map((at) => at.top)) - 3;
+    const r = right + 3;
+    const b = Math.max(...seen.map((at) => at.bottom)) + 3;
+    const k = 10;
     modal.style.clipPath = `path(evenodd, "M0 0H${area.width}V${area.height}H0Z M${l + k} ${t}H${r - k}Q${r} ${t} ${r} ${t + k}V${b - k}Q${r} ${b} ${r - k} ${b}H${l + k}Q${l} ${b} ${l} ${b - k}V${t + k}Q${l} ${t} ${l + k} ${t}Z")`;
   }
 

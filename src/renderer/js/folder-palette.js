@@ -45,18 +45,84 @@ function toneHex(hue) {
   );
 }
 
+const HEX = /^#[0-9a-f]{6}$/i;
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+// A #rrggbb color in OKLab: [lightness, a, b]
+function labOf(hex) {
+  const [r, g, b] = channels(hex).map(toLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363083432 * g + 0.0514702862 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
 // The hue of a #rrggbb color, or null for a gray one (or one that is not a color)
 export function hueOf(hex) {
-  const m = /^#([0-9a-f]{6})$/i.exec(String(hex || '').trim());
-  if (!m) return null;
-  const [r, g, b] = [0, 2, 4].map((i) => toLinear(parseInt(m[1].slice(i, i + 2), 16) / 255));
-  const l = Math.cbrt(0.4122214708 * r + 0.5363083432 * g + 0.0514702862 * b);
-  const mm = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const a = 1.9779984951 * l - 2.428592205 * mm + 0.4505937099 * s;
-  const bb = 0.0259040371 * l + 0.7827717662 * mm - 0.808675766 * s;
-  if (Math.hypot(a, bb) < 0.03) return null;
-  return ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
+  const value = String(hex || '').trim();
+  if (!HEX.test(value)) return null;
+  const [, a, b] = labOf(value);
+  if (Math.hypot(a, b) < 0.03) return null;
+  return ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+}
+
+// Two #rrggbb colors one takes for the same
+export function sameColor(x, y) {
+  const a = labOf(x);
+  const b = labOf(y);
+  return Math.hypot(...a.map((v, i) => v - b[i])) < 0.04;
+}
+
+// "#53A3F2", "53a3f2" or "5af" (with an opacity or not) as #RRGGBB, else null
+export function readHex(text) {
+  const m = /^#?([0-9a-f]{3,8})$/i.exec(String(text || '').trim());
+  if (!m || m[1].length === 5 || m[1].length === 7) return null;
+  const long = m[1].length > 4 ? m[1] : [...m[1]].map((c) => c + c).join('');
+  return `#${long.slice(0, 6).toUpperCase()}`;
+}
+
+const hexOf = (rgb) =>
+  `#${rgb
+    .map((v) =>
+      Math.round(v * 255)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`.toUpperCase();
+
+// A color made dark enough for white words on it
+export function inkOf(hex) {
+  const rgb = channels(hex);
+  let ink = rgb;
+  for (let k = 1; k > 0; k -= 0.04) {
+    ink = rgb.map((v) => v * k);
+    const [r, g, b] = ink.map(toLinear);
+    if (1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 4.7) break;
+  }
+  return hexOf(ink);
+}
+
+// A #rrggbb color as hue (0-360), saturation and value (0-1), and back
+export function hsvOf(hex) {
+  const [r, g, b] = channels(hex);
+  const v = Math.max(r, g, b);
+  const d = v - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = v === r ? ((g - b) / d + 6) % 6 : v === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: v ? d / v : 0, v };
+}
+
+export function hsvHex({ h, s, v }) {
+  return hexOf(
+    [5, 3, 1].map((n) => {
+      const k = (n + h / 60) % 6;
+      return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+    })
+  );
 }
 
 export const FOLDER_PALETTE = Array.from({ length: STEPS }, (_, i) =>

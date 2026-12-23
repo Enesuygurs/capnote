@@ -74,8 +74,9 @@ export async function run() {
     history: [],
   });
   a.selectNote(a.notes.find((n) => n.id === 'nt'));
-  a.colorModalFolderId = 'ft';
-  a.applySelectedFolderColor('#ef4444');
+  a.openFolderColor(a.folders.find((f) => f.id === 'ft'));
+  a.setFolderColor('#EF4444');
+  await a.saveFolderColor();
   // (the color as it is, then its lighter side for the dark theme)
   result.tone = document
     .getElementById('noteViewer')
@@ -95,5 +96,5 @@ export const expected = {
     groups: ['Genel', 'Açık not', 'Editör', 'Her yerde'],
     palette: ['Ctrl', 'K'],
   },
-  tone: '#ef4444',
+  tone: '#EF4444',
 };
