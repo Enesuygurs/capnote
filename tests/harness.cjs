@@ -195,10 +195,7 @@ app.on('browser-window-created', (_event, win) => {
       await new Promise((r) => setTimeout(r, 300));
       // An empty data folder has no name yet, so the app asks for one first: the tests start
       // past that question (closed without a name, so the settings stay as they were)
-      await wc.executeJavaScript(
-        `(() => { const m = document.getElementById('onboardingModal');
-          if (m && !m.classList.contains('hidden')) window.app.hideModal(m); })()`
-      );
+      await wc.executeJavaScript('window.app.firstStart?.close(); 0');
       // Tests that build file paths by hand need to know where the data folder is
       await wc.executeJavaScript(
         `window.__testUserData = ${JSON.stringify(env.CAPNOTE_TEST_USERDATA)}`

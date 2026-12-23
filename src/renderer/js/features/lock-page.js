@@ -276,6 +276,37 @@ export class LockPageFeature {
     });
   }
 
+  // An opened folder's name leaves the middle of its lock page for its place on the folder's page
+  landLockedTitle(from, title) {
+    if (calm() || document.hidden || !title?.getClientRects().length) return;
+    const to = title.getBoundingClientRect();
+    const { fontSize, color } = getComputedStyle(title);
+    const name = document.createElement('h2');
+    name.className = 'lock-title-flying';
+    name.textContent = title.textContent;
+    document.body.append(name);
+    const width = name.offsetWidth;
+    const height = name.offsetHeight;
+    name.style.left = `${from.left + (from.width - width) / 2}px`;
+    name.style.top = `${from.top}px`;
+    const start = name.getBoundingClientRect();
+    const x = to.left - start.left;
+    const y = to.top + to.height / 2 - start.top - height / 2;
+    title.style.visibility = 'hidden';
+    name
+      .animate(
+        [
+          { transform: 'none' },
+          { transform: `translate(${x}px, ${y}px) scale(${parseFloat(fontSize) / 30})`, color },
+        ],
+        { duration: 560, easing: 'cubic-bezier(0.5, 0, 0.15, 1)', fill: 'forwards' }
+      )
+      .finished.finally(() => {
+        title.style.visibility = '';
+        name.remove();
+      });
+  }
+
   // ============ The window that asks a password ============
   setupPasswordWindow() {
     document

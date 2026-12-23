@@ -11,7 +11,8 @@ export class ViewerFeature {
     if (this.viewerTitle) new ResizeObserver(() => this.fitTitleLine()).observe(this.viewerTitle);
   }
 
-  fitTitleLine(title = this.viewerTitle) {
+  fitTitleLine() {
+    const title = this.viewerTitle;
     const range = document.createRange();
     range.selectNodeContents(title);
     const last = [...range.getClientRects()].pop();

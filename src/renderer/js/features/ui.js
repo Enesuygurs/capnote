@@ -382,6 +382,7 @@ export class UiFeature {
           active.blur();
           return;
         }
+        if (this.closeGraphNote()) return;
         if (this.isEditorOpen()) this.escapeEditor();
       }
     });

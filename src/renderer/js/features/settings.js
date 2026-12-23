@@ -329,13 +329,17 @@ export class SettingsFeature {
 
   // Light, dark or the system's: the settings keep whether the system is followed and, apart from
   // it, light or dark (so leaving "the system's" goes back to a fixed theme)
-  chooseTheme(choice) {
+  setTheme(choice) {
     if (choice === 'system') this.setSetting('followSystemTheme', true);
     else {
       this.setSetting('followSystemTheme', false);
       this.setSetting('darkMode', choice === 'dark');
     }
     this.applyChosenTheme();
+  }
+
+  chooseTheme(choice) {
+    this.setTheme(choice);
     const message = {
       light: 'messages.lightModeEnabled',
       dark: 'messages.darkModeEnabled',
@@ -508,21 +512,23 @@ export class SettingsFeature {
     }
   }
 
+  useLanguage(lang) {
+    i18n.setLanguage(lang);
+    this.setSetting('language', lang);
+    if (this.languageSelect) this.languageSelect.value = lang;
+    window.electronAPI?.setLanguage?.(lang);
+    // What is written by the code, not by the data-i18n attributes
+    this.updateDynamicTranslations();
+    this.translateFindBar?.();
+  }
+
   // Controls in the settings dialog that apply immediately
   setupSettingsControls() {
     // Language selector
     if (this.languageSelect) {
       this.languageSelect.addEventListener('change', (e) => {
-        const lang = e.target.value;
-        if (i18n) {
-          i18n.setLanguage(lang);
-          this.setSetting('language', lang);
-          window.electronAPI?.setLanguage?.(lang);
-          this.showNotification(i18n.t('messages.languageChanged'), 'success');
-          // Update dynamic content that may not have data-i18n attributes
-          this.updateDynamicTranslations();
-          this.translateFindBar?.();
-        }
+        this.useLanguage(e.target.value);
+        this.showNotification(i18n.t('messages.languageChanged'), 'success');
       });
     }
 

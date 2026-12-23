@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="css/22-pen.css" />
     <link rel="stylesheet" href="css/23-pencil-box.css" />
     <link rel="stylesheet" href="css/24-lock-page.css" />
+    <link rel="stylesheet" href="css/25-first-start.css" />
     <link rel="stylesheet" href="css/19-find.css" />
     <link rel="stylesheet" href="css/20-minimap.css" />
     <link rel="stylesheet" href="css/18-dark-theme.css" />
@@ -597,18 +598,20 @@
           </div>
         </div>
 
-        <!-- A locked folder: its name, and its password asked in the middle -->
+        <!-- A locked folder: its name and its password asked right under it, in the middle -->
         <div id="folderLockScreen" class="screen folder-lock-screen hidden">
           <div class="viewer-bar">
             <nav class="viewer-crumb">
               <span class="viewer-crumb-folder"><i class="viewer-crumb-dot"></i><span></span></span>
             </nav>
           </div>
-          <div class="folder-lock-head">
-            <p data-i18n="lockPage.folderKind">Klasör</p>
-            <h2 id="folderLockTitle"></h2>
+          <div class="folder-lock-middle">
+            <div class="folder-lock-head">
+              <p data-i18n="lockPage.folderKind">Klasör</p>
+              <h2 id="folderLockTitle"></h2>
+            </div>
+            <div id="folderLockBody"></div>
           </div>
-          <div id="folderLockBody"></div>
         </div>
 
         <!-- Archive: notes kept out of the list without deleting them -->

@@ -1,6 +1,7 @@
 // The note graph: notes and their links (each pair once, from either side; [[Title]] in Markdown
 // notes too), without archived notes and links to missing notes. Lone notes show with "All", a
-// note opens with a click, and with no links the page says how to make one.
+// click shows the note at the side and opens it from there, and with no links the page says how to
+// make one.
 
 export async function seed() {
   // The seed runs in the page on its own, so its helpers are inside it
@@ -73,11 +74,18 @@ export async function run() {
     .sort();
   dotOf('c').dispatchEvent(new PointerEvent('pointerout', { bubbles: true }));
 
-  // A click opens the note
+  // A click shows the note at the side with its linked notes; its button opens it
   const target = dotOf('b');
   const opts = { bubbles: true, button: 0, pointerId: 1, clientX: 10, clientY: 10 };
   target.dispatchEvent(new PointerEvent('pointerdown', opts));
   target.dispatchEvent(new PointerEvent('pointerup', opts));
+  const panel = a.graphCanvas.querySelector('.graph-note');
+  const chosen = {
+    screen: a.currentScreen,
+    title: panel.querySelector('h3').textContent,
+    linked: [...panel.querySelectorAll('.graph-row')].map((row) => row.dataset.noteId),
+  };
+  panel.querySelector('.graph-note-open').click();
   await wait(100);
   const opened = { screen: a.currentScreen, note: a.currentNote?.id };
 
@@ -89,7 +97,7 @@ export async function run() {
     text: a.graphCanvas.querySelector('.graph-empty')?.textContent.trim(),
     subtitle: a.graphSubtitle.textContent,
   };
-  return { data, screen, withAll, hover, opened, empty };
+  return { data, screen, withAll, hover, chosen, opened, empty };
 }
 
 export const expected = {
@@ -109,6 +117,7 @@ export const expected = {
   },
   withAll: { dots: 5, alone: 1 },
   hover: ['a', 'c'],
+  chosen: { screen: 'graph', title: 'Bütçe', linked: ['a'] },
   opened: { screen: 'viewer', note: 'b' },
   empty: { text: /henüz bağlantı yok/, subtitle: '0 not · 0 bağlantı' },
 };

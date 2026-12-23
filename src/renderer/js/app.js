@@ -66,6 +66,7 @@ import { TemplatesFeature } from './features/templates.js';
 import { SelectMenusFeature } from './features/select-menus.js';
 import { WindowDragFeature } from './features/window-drag.js';
 import { WelcomeFeature } from './features/welcome.js';
+import { FirstStartFeature } from './features/first-start.js';
 import { MarkdownIoFeature } from './features/markdown-io.js';
 import { FoldingFeature } from './features/folding.js';
 import { TraySyncFeature } from './features/tray-sync.js';
@@ -178,7 +179,7 @@ export class CapnoteApp {
 
     // The page chosen in the settings: the last note, home, a new note, to-dos or notifications
     this.openStartupPage();
-    // The first start opens on the welcome note
+    // A new install has a welcome note in the list
     if (this.isFirstRun) await this.addWelcomeNote();
     // A file Capnote was started on opens over it
     this.setupFileNotes();
@@ -186,8 +187,8 @@ export class CapnoteApp {
     this.setupTraySync();
     // A note dragged onto the pinned section is pinned
     this.setupPinnedSectionDrop();
-    // The first start asks for the user's name and photo
-    this.maybeShowOnboarding();
+    // The first start's page asks for the name, and lets the look be chosen
+    this.maybeShowFirstStart();
   }
 
   initializeElements() {
@@ -892,6 +893,7 @@ applyFeatures(CapnoteApp, [
   SelectMenusFeature,
   WindowDragFeature,
   WelcomeFeature,
+  FirstStartFeature,
   MarkdownIoFeature,
   TraySyncFeature,
   FindReplaceFeature,

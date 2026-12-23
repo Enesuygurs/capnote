@@ -18,7 +18,10 @@ export class NoteListFeature {
     // The open note may have another color or folder now
     this.applyNoteAccent?.();
     // A folder's page on screen follows once the list is drawn
-    queueMicrotask(() => this.refreshFolderPage?.());
+    queueMicrotask(() => {
+      this.refreshFolderPage?.();
+      this.refreshNoteGraph?.();
+    });
 
     this.notesList.innerHTML = '';
     const pinnedList = document.getElementById('pinnedList');

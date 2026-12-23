@@ -1,0 +1,650 @@
+/* ============ The first start ============
+   The page over the window (js/features/first-start.js): the name written on a line, then the look
+   of the app chosen beside the app itself, drawn small (body[data-first-start] is the step) */
+.first-start {
+  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 5C80 1 170 7 262 4S372 3 398 5' stroke-width='3'/%3E%3Cpath d='M26 10C120 7 230 11 330 9' stroke-opacity='.5' stroke-width='1.4'/%3E%3C/svg%3E");
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  overflow: hidden;
+  background: var(--note-paper);
+}
+
+/* The light of the accent, brighter once a name is on the line */
+.first-start::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(460px, 62vh);
+  background: linear-gradient(
+    color-mix(in srgb, var(--accent-color) 40%, transparent),
+    color-mix(in srgb, var(--accent-color) 13%, transparent) 46%,
+    transparent
+  );
+  opacity: 0.42;
+  transition: opacity 0.9s;
+}
+
+.first-start.is-lit::before {
+  opacity: 1;
+}
+
+[data-theme='dark'] .first-start.is-lit::before {
+  opacity: 0.7;
+}
+
+.first-start > section {
+  position: absolute;
+  inset: var(--titlebar-height) 0 0;
+}
+
+.first-start p,
+.first-start h1,
+.first-start h2,
+.first-start h3 {
+  margin: 0;
+}
+
+/* The title bar lets the page's light through, and has only the app's name and the window's
+   buttons */
+[data-first-start] .titlebar-crumb {
+  visibility: hidden;
+}
+
+/* ---- The name ---- */
+.first-name {
+  display: grid;
+  place-items: center;
+  cursor: text;
+}
+
+.first-name[hidden] {
+  display: none;
+}
+
+.first-name-column {
+  width: min(880px, 100vw - 128px);
+  margin-top: -14px;
+}
+
+.first-name-column > * {
+  animation: first-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.first-name-column > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.first-name-column > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.first-name-column > :nth-child(4) {
+  animation-delay: 0.28s;
+}
+
+.first-name-column > :nth-child(5) {
+  animation-delay: 0.36s;
+}
+
+@keyframes first-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.first-name h1 {
+  margin-bottom: 22px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.first-sentence {
+  display: flex;
+  gap: 0.28em;
+  color: var(--text-strong);
+  font-size: clamp(46px, 4.7vw, 70px);
+  line-height: 1.45em;
+  cursor: text;
+}
+
+.first-greeting {
+  flex: none;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.first-line {
+  --k: 1;
+  --dy: 0px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 1.45em;
+}
+
+.first-line::before {
+  content: '';
+  position: absolute;
+  top: 1.15em;
+  left: 0;
+  width: 100%;
+  height: 0.2em;
+  background: var(--accent-color);
+  mask: var(--stroke) center / 100% 100% no-repeat;
+  animation: first-draw 0.7s 0.35s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+
+@keyframes first-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.first-line :is(input, .first-ink, .first-ghost),
+.first-flying.is-ink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  font-family: var(--font-hand);
+  font-size: calc(1.15em * var(--k));
+  font-weight: 600;
+  line-height: calc(1.45em / 1.15 / var(--k));
+  letter-spacing: 0;
+  white-space: pre;
+  transform: translateY(var(--dy));
+}
+
+.first-line input {
+  width: 100%;
+  padding: 0;
+  outline: none;
+  background: none;
+  color: transparent;
+  caret-color: var(--accent-color);
+}
+
+.first-line input::selection {
+  background: color-mix(in srgb, var(--accent-color) 26%, transparent);
+  color: transparent;
+}
+
+.first-ink,
+.first-ghost {
+  display: flex;
+  pointer-events: none;
+}
+
+.first-ink i {
+  margin-left: 0.02em;
+  color: var(--accent-color);
+  font-style: normal;
+}
+
+.first-ghost {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.first-pen {
+  position: absolute;
+  top: 0.04em;
+  left: 0;
+  width: 1.06em;
+  height: 1.06em;
+  overflow: visible;
+  fill: var(--accent-color);
+  pointer-events: none;
+  transition: transform 0.18s ease-out;
+}
+
+.first-pen .is-dark {
+  fill: #292524;
+}
+
+[data-theme='dark'] .first-pen .is-dark {
+  fill: #6b6b75;
+}
+
+.first-pen .is-pale {
+  fill: color-mix(in srgb, var(--accent-color) 45%, white);
+}
+
+.first-pen .is-light {
+  fill: white;
+  opacity: 0.28;
+}
+
+.first-line.is-shaking {
+  animation: row-shake 280ms ease;
+}
+
+.first-say {
+  min-height: 32px;
+  padding-top: 14px;
+  color: var(--text-secondary);
+  font: 600 25px/32px var(--font-hand);
+}
+
+.first-say.is-missing {
+  color: var(--error-color);
+}
+
+.first-photo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 38px;
+  cursor: default;
+}
+
+.first-avatar,
+.first-flying.is-photo {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  font-size: 21px;
+}
+
+.first-avatar.is-blank {
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.first-link {
+  margin-right: 16px;
+  border-radius: 4px;
+  color: var(--accent-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.first-link.is-quiet {
+  color: var(--text-secondary);
+}
+
+.first-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.first-photo small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.first-key {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.first-photo .first-key {
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.first-photo:has(.is-ready) .first-key {
+  opacity: 1;
+}
+
+.first-key kbd {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--text-secondary);
+  font: 500 11.5px/20px var(--font-sans);
+}
+
+.first-next {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: 18px;
+  cursor: pointer;
+  transition:
+    background 0.22s,
+    color 0.22s,
+    scale 0.2s;
+}
+
+.first-next.is-ready {
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+}
+
+.first-next.is-ready:hover {
+  scale: 1.05;
+}
+
+.first-next.is-ready:active {
+  scale: 0.95;
+}
+
+.first-private {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 40px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: default;
+}
+
+.first-private i {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.first-start button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---- The choices, beside the app in small ---- */
+.first-choices {
+  display: grid;
+  grid-template-columns: minmax(310px, 372px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(34px, 4.6vw, 76px);
+  padding: 0 clamp(32px, 5.4vw, 104px);
+}
+
+.first-choices[hidden] {
+  display: none;
+}
+
+.first-slot {
+  height: calc(100% - 48px);
+}
+
+.is-arriving .first-pick > * {
+  animation: first-rise 0.5s 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.is-arriving .first-pick > :nth-child(2) {
+  animation-delay: 0.48s;
+}
+
+.is-arriving .first-pick > :nth-child(3) {
+  animation-delay: 0.54s;
+}
+
+.is-arriving .first-pick > :nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+.is-arriving .first-pick > :nth-child(5) {
+  animation-delay: 0.66s;
+}
+
+.first-pick h2 {
+  color: var(--text-strong);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 32px;
+}
+
+.first-pick p {
+  padding-top: 6px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 21px;
+}
+
+.first-pick h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 20px 0 8px;
+  color: var(--accent-text);
+  font: 600 23px/28px var(--font-hand);
+}
+
+.first-pick h3 em {
+  color: var(--text-muted);
+  font: 400 12.5px/20px var(--font-sans);
+}
+
+/* Five pens in a pocket; the chosen one is pulled out */
+.first-pens {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 82px;
+  padding: 0 10px;
+  overflow: hidden;
+}
+
+.first-pens::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  background: var(--accent-color);
+  mask: var(--stroke) center / 100% 100% no-repeat;
+}
+
+.first-pens button {
+  width: 48px;
+  height: 112px;
+  border-radius: 12px;
+  transform: translateY(20px);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.first-pens button:hover {
+  transform: translateY(13px);
+}
+
+.first-pens button.active {
+  transform: translateY(2px);
+}
+
+.first-pens .first-pen-body {
+  opacity: 0.34;
+  transition: opacity 0.25s;
+}
+
+.first-pens .active .first-pen-body {
+  opacity: 1;
+}
+
+.first-start .first-pens button:focus-visible {
+  background: var(--field-hover);
+  box-shadow: none;
+}
+
+.first-themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* The settings' pictures, smaller */
+.first-themes > button > .theme-preview {
+  zoom: 0.58;
+}
+
+.first-pick .theme-choice-name {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.first-pick .active .theme-choice-name {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.first-pick .active .theme-choice-name::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: var(--accent-color);
+  mask: var(--stroke) center / 100% 100% no-repeat;
+  animation: first-draw 0.3s ease-out;
+}
+
+.first-language {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 16px;
+}
+
+.first-language h3 {
+  padding: 0;
+}
+
+.first-languages {
+  display: flex;
+  gap: 22px;
+}
+
+.first-languages button {
+  padding: 0 3px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.first-languages .theme-choice-name {
+  margin: 4px 0 6px;
+  font-size: 14px;
+}
+
+.first-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.first-back {
+  color: var(--text-secondary);
+}
+
+.first-back:hover {
+  background: var(--field);
+}
+
+.first-foot .first-key {
+  margin-left: 10px;
+}
+
+/* ---- The app itself, small and over the page ---- */
+[data-first-start] .app {
+  --scrollbar: transparent;
+  position: absolute;
+  inset: var(--titlebar-height) 0 0;
+  height: auto;
+  padding-top: 0;
+  transform-origin: 0 0;
+}
+
+:is([data-first-start='choices'], [data-first-start='enter']) .app {
+  z-index: 510;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--chrome);
+  box-shadow:
+    0 0 0 1px var(--divider),
+    0 34px 100px rgba(28, 25, 23, 0.26);
+}
+
+[data-first-start='enter'] .titlebar {
+  background: var(--chrome);
+  transition: background 0.45s;
+}
+
+/* What flies from the line to the small app */
+.first-flying {
+  position: fixed;
+  z-index: 520;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.first-flying.is-text {
+  color: var(--text-strong);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  white-space: pre;
+}
+
+.first-flying.is-text :is(b, .dash-hello-dot) {
+  font-weight: 800;
+}
+
+.first-flying.is-ink {
+  position: fixed;
+  color: var(--text-strong);
+  transform: none;
+}
+
+.first-flying.is-photo {
+  transform-origin: 0 0;
+}
+
+/* Under the welcome note's row in the list, after the first start */
+.first-hint {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 210px;
+  margin: 0;
+  color: var(--accent-text);
+  font: 600 22px/26px var(--font-hand);
+  pointer-events: none;
+  animation: first-rise 0.4s 0.35s backwards;
+}
+
+.first-hint svg {
+  flex: none;
+  width: 30px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.first-hint span {
+  padding-top: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-start *,
+  .first-start *::before,
+  .first-start *::after,
+  .first-hint {
+    animation: none !important;
+    transition: none !important;
+  }
+}

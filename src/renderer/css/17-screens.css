@@ -1667,8 +1667,9 @@ button.tag-chip:hover {
 }
 
 /* ============ Note graph ============
-   The map fills the page under the header. Dots in the accent (a note without links in the muted
-   ink), lines in a light muted ink; hovering a note fades all but it, its neighbours and their links */
+   The map fills the page under the header: each folder's notes on a wash of its color, the links as
+   pen strokes, the folders' names by hand. --c is the folder's color on everything drawn for it.
+   Pointing at a note fades all but it, its linked notes and their links */
 .graph-canvas {
   position: relative;
   flex: 1;
@@ -1677,99 +1678,522 @@ button.tag-chip:hover {
 }
 
 .graph-svg {
+  position: absolute;
+  inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-.graph-svg.is-dragging {
-  cursor: grabbing;
-}
-
-.graph-link {
-  stroke: var(--text-muted);
-  stroke-opacity: 0.35;
-  stroke-width: 1.5;
-  transition: stroke-opacity 0.15s ease;
-}
-
-.graph-node {
-  cursor: pointer;
-  outline: none;
-  transition: opacity 0.15s ease;
-}
-
-.graph-node circle {
-  fill: var(--accent-color);
-  stroke: var(--surface);
-  stroke-width: 2;
-}
-
-.graph-node.is-alone circle {
-  fill: var(--text-muted);
-}
-
-.graph-node text {
-  fill: var(--text-secondary);
-  font-size: var(--fs-sm);
-  paint-order: stroke;
-  stroke: var(--surface);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-}
-
-.graph-node.is-quiet text {
+.graph-svg[hidden] {
   display: none;
 }
 
-.graph-node:hover circle,
-.graph-node:focus-visible circle {
-  stroke: color-mix(in srgb, var(--accent-color) calc(35% + var(--tint-lift)), transparent);
-  stroke-width: 6;
+.graph-svg.is-dragging,
+.graph-svg.is-dragging * {
+  cursor: grabbing;
 }
 
-.graph-svg.is-focusing .graph-node:not(.is-near) {
+.graph-wash {
+  transition: opacity 0.18s;
+}
+
+.graph-wash path {
+  fill: var(--c);
+  opacity: calc(0.09 + var(--wash-lift, 0));
+}
+
+[data-theme='dark'] .graph-wash {
+  --wash-lift: 0.03;
+}
+
+.graph-link {
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-opacity: 0.6;
+  transition:
+    stroke-opacity 0.18s,
+    stroke-width 0.18s;
+}
+
+.graph-node,
+.graph-folder {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.18s;
+}
+
+.graph-folder.is-loose {
+  cursor: grab;
+}
+
+.graph-node circle,
+.graph-folder rect {
+  fill: transparent;
+}
+
+.graph-dot {
+  fill: var(--c);
+}
+
+.graph-node.is-alone .graph-dot {
+  fill: color-mix(in srgb, var(--c) 52%, var(--surface));
+}
+
+/* A pen's turn around the note pointed at */
+.graph-ring {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1.05;
+  opacity: 0;
+}
+
+.graph-lock {
+  fill: var(--surface);
+  pointer-events: none;
+}
+
+.graph-node text,
+.graph-folder text {
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--c) calc(16% + var(--tint-lift)), var(--surface));
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.graph-node text {
+  fill: var(--text-primary);
+  stroke-width: 3.5px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+.graph-node.is-alone text {
+  fill: var(--text-secondary);
+  font-weight: 400;
+}
+
+.graph-folder text {
+  fill: color-mix(in srgb, var(--c) 78%, var(--text-strong));
+  stroke-width: 4px;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.graph-folder path {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.graph-folder:not(.is-loose):is(:hover, :focus-visible) path {
+  opacity: 1;
+}
+
+.graph-svg.is-focusing .graph-node:not(.is-near, .is-main) {
   opacity: 0.2;
 }
 
+.graph-svg.is-focusing .graph-folder:not(.is-near) {
+  opacity: 0.35;
+}
+
+.graph-svg.is-focusing .graph-wash:not(.is-near) {
+  opacity: 0.4;
+}
+
 .graph-svg.is-focusing .graph-link:not(.is-near) {
-  stroke-opacity: 0.08;
+  stroke-opacity: 0.1;
 }
 
-.graph-svg.is-focusing .graph-link.is-near {
-  stroke: var(--accent-color);
-  stroke-opacity: 0.8;
+.graph-link.is-near {
+  stroke-opacity: 1;
+  stroke-width: 2.6;
 }
 
-.graph-svg.is-focusing .graph-node.is-near text {
-  display: block;
+.graph-link.is-told {
+  stroke-width: 4.4;
+}
+
+.graph-node.is-near text {
   fill: var(--text-strong);
+}
+
+.graph-node.is-main text {
+  font-weight: 600;
+}
+
+.graph-node:is(.is-main, .is-told) .graph-ring {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.32s ease-out;
+}
+
+/* The map opens: the washes come up and the links are drawn one after another */
+.graph-svg.is-arriving .graph-link {
+  stroke-dasharray: 1;
+  animation: graph-draw 0.55s ease-out both;
+  animation-delay: calc(var(--n) * 24ms + 160ms);
+}
+
+.graph-svg.is-arriving :is(.graph-wash, .graph-folder) {
+  animation: graph-fade 0.5s ease-out both;
+}
+
+@keyframes graph-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes graph-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What the map says, by hand */
+.graph-say {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58px;
+  margin: 0;
+  padding: 14px var(--gutter) 0;
+  overflow: hidden;
+  background: linear-gradient(var(--surface) 55%, transparent);
+  color: var(--text-strong);
+  font: 600 25px/36px var(--font-hand);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.graph-canvas:has(.graph-note:not([hidden])) .graph-say {
+  right: var(--say-right);
+}
+
+.graph-say u {
+  position: relative;
+  display: inline-block;
+  max-width: 270px;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--c) 82%, var(--text-strong));
+  text-decoration: none;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.graph-say u::after,
+.graph-note h3 span::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 7px;
+  background: var(--c);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 6C80 2 170 4 260 5S360 3 398 6' stroke-width='2.4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+.graph-foot {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 8px;
+  left: var(--gutter);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  pointer-events: none;
+}
+
+.graph-foot span {
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.graph-foot[hidden],
+.graph-say[hidden] {
+  display: none;
+}
+
+/* The chosen note, at the right */
+.graph-note {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-width, 300px);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--c) calc(26% + var(--tint-lift) / 2), transparent),
+      transparent 170px
+    ),
+    var(--surface-raised);
+  box-shadow: var(--shadow-popover);
+  animation: graph-note-come 0.2s ease-out;
+}
+
+@keyframes graph-note-come {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+.graph-note-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 12px 12px 0 16px;
+}
+
+.graph-note-folder {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--c) calc(16% + var(--tint-lift)), transparent);
+  color: color-mix(in srgb, var(--c) 72%, var(--text-strong));
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+button.graph-note-folder {
+  cursor: pointer;
+}
+
+button.graph-note-folder:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--c) calc(26% + var(--tint-lift)), transparent);
+}
+
+.graph-note-folder span,
+.graph-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.graph-note-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 20px 16px;
+  overflow: hidden auto;
+}
+
+.graph-note h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.graph-note h3 span {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-bottom: 9px;
+}
+
+.graph-note p {
+  margin: 0;
+}
+
+.graph-note .graph-note-date {
+  margin-top: 7px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+}
+
+.graph-note .graph-note-text {
+  display: -webkit-box;
+  margin-top: 12px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.graph-note .graph-note-text.is-locked {
+  display: flex;
+  gap: 9px;
+}
+
+.graph-note-text.is-locked i {
+  margin-top: 4px;
+  color: var(--tone-lock);
+  font-size: 13px;
+}
+
+.graph-note h4 {
+  margin: 20px 0 4px;
+  color: color-mix(in srgb, var(--c) 80%, var(--text-strong));
+  font: 700 21px/26px var(--font-hand);
+}
+
+.graph-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  height: 34px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.graph-row:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--c) calc(13% + var(--tint-lift)), transparent);
+}
+
+.graph-row::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.graph-row span {
+  flex: 1;
+}
+
+.graph-row em {
+  flex: none;
+  max-width: 90px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.graph-note .graph-note-none {
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  line-height: 20px;
+}
+
+.graph-note-foot {
+  flex: none;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.graph-note-open {
+  width: 100%;
 }
 
 .graph-range {
   width: 180px;
 }
 
+/* No links yet: two folders' notes and the link to be made between them */
 .graph-empty {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  height: 100%;
-  padding: var(--gutter);
-  color: var(--text-muted);
+  gap: 14px;
+  padding: 24px var(--gutter) 40px;
   text-align: center;
 }
 
-.graph-empty i {
-  font-size: 44px;
-  opacity: 0.6;
+.graph-empty svg {
+  width: 320px;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.graph-empty-a {
+  fill: var(--tone-blue);
+}
+
+.graph-empty-b {
+  fill: var(--tone-green);
+}
+
+path:is(.graph-empty-a, .graph-empty-b) {
+  opacity: 0.16;
+}
+
+.graph-empty-line {
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+
+.graph-empty text {
+  fill: var(--accent-text);
+  font: 700 30px var(--font-hand);
+}
+
+.graph-empty h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font: 700 28px/34px var(--font-hand);
 }
 
 .graph-empty p {
-  max-width: 360px;
+  max-width: 400px;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-canvas * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* ============ The archive and the deleted notes ============

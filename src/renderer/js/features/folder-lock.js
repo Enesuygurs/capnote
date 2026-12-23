@@ -324,8 +324,8 @@ export class FolderLockFeature {
     }
   }
 
-  // A locked folder's page, as a note's: its name at the top under a light of its color, its
-  // password in the middle. Opened, the folder's own page shows.
+  // A locked folder's page: its name and under it the line for its password, all in the middle,
+  // under a light of its color. Opened, the folder's own page shows and the name goes to its place.
   showFolderLockPage(folder) {
     if (!this.folderLockScreen) return;
     // The open note's edits are kept as when another note opens
@@ -337,12 +337,19 @@ export class FolderLockFeature {
     this.folderLockScreen.style.setProperty('--glow-tone', this.toneColor(folder.color));
     this.folderLockBody.innerHTML = this.lockedNotePageHtml('folder');
     this.showScreen('folderLock');
-    this.fitTitleLine(this.folderLockTitle);
+    const screen = this.folderLockScreen;
+    screen.classList.remove('is-arriving');
+    void screen.offsetWidth;
+    screen.classList.add('is-arriving');
+    clearTimeout(this.lockArrival);
+    this.lockArrival = setTimeout(() => screen.classList.remove('is-arriving'), 900);
     const unlock = async (password) => {
+      const from = this.folderLockTitle.getBoundingClientRect();
       const opened = await this.unlockFolder(folder, password);
       if (opened && this.currentScreen === 'folderLock') {
         this.lockedFolderOnPage = null;
         this.showFolderPage(folder);
+        this.landLockedTitle(from, this.folderScreen.querySelector('.page-title'));
       }
       return opened;
     };

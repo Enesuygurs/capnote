@@ -277,7 +277,7 @@ export class TagsFeature {
   }
 
   // The beginning of a note on one line, its paragraphs and list items a space apart
-  tagNotePreview(note) {
+  tagNotePreview(note, length = 140) {
     const text = note.isMarkdown
       ? note.content || ''
       : this.getPlainText(
@@ -286,7 +286,7 @@ export class TagsFeature {
             '$& '
           )
         );
-    return text.replace(/\s+/g, ' ').trim().slice(0, 140);
+    return text.replace(/\s+/g, ' ').trim().slice(0, length);
   }
 
   // Beside the notes: the last twelve months (a dot a note), what the tag is used with, by hand

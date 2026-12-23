@@ -123,10 +123,8 @@ export class DashboardFeature {
     this.renderWeekCard();
   }
 
-  // The greeting for the time of day with the name in bold, a dot of the accent after it
-  renderDashHello() {
-    const title = document.getElementById('dashHelloTitle');
-    if (!title) return;
+  // The greeting for the time of day ("Good morning,")
+  dashGreeting() {
     const hour = this.dashboardNow().getHours();
     const part =
       hour >= 5 && hour < 12
@@ -136,7 +134,14 @@ export class DashboardFeature {
           : hour >= 18 && hour < 22
             ? 'evening'
             : 'night';
-    const greeting = i18n.t(`profile.greeting.${part}`);
+    return i18n.t(`profile.greeting.${part}`);
+  }
+
+  // The greeting with the name in bold, a dot of the accent after it
+  renderDashHello() {
+    const title = document.getElementById('dashHelloTitle');
+    if (!title) return;
+    const greeting = this.dashGreeting();
     const name = this.profileName?.() || '';
     const dot = document.createElement('span');
     dot.className = 'dash-hello-dot';

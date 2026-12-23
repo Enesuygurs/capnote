@@ -162,6 +162,7 @@ export class FoldersFeature {
         if (note?.folderId === folder.id && this.isViewerOpen?.())
           this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
         this.refreshFolderPage();
+        this.refreshNoteGraph();
         this.showNotification(
           renamed
             ? i18n.t('messages.folderRenamed', { name })
@@ -1052,6 +1053,7 @@ export class FoldersFeature {
       this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
     }
     this.refreshFolderPage();
+    this.refreshNoteGraph();
     this.showNotification(i18n.t('messages.folderColorUpdated'), 'success');
     this.colorModalFolderId = null;
   }
