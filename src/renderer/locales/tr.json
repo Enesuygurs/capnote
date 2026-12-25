@@ -316,9 +316,7 @@
     "shelfLine": "En son {last} silindi.",
     "search": "Silinenlerde ara...",
     "columnDeleted": "Silinme tarihi",
-    "columnGone": "Kalıcı silinme",
-    "basket": "Sepet",
-    "basketKept": "14 gün saklanır"
+    "columnGone": "Kalıcı silinme"
   },
   "gallery": {
     "title": "Galeri",
@@ -383,13 +381,11 @@
     "draftTask": "Görev",
     "addTasks": "Ekle",
     "openCount": "açık görev",
-    "tallySome": "{total} görevden {done} tamamladınız.",
-    "tallyDone": "{count} tanesini",
-    "tallyNone": "Tamamlanan her görevin\nçizgisi burada boyanır.",
-    "tallyAll": "Tüm görevlerinizi tamamladınız.",
-    "columnReminder": "Hatırlatıcı",
-    "columnProgress": "İlerleme",
-    "looseHint": "Herhangi bir nota bağlı değil"
+    "looseHint": "Herhangi bir nota bağlı değil",
+    "pencilSome": "{total} görevden {done} tamamladınız.",
+    "pencilDone": "{count} tanesini",
+    "pencilNone": "Tamamlanan her görevle çizgi uzar.",
+    "pencilAll": "Tüm görevlerinizi tamamladınız."
   },
   "tasks": {
     "priority1": "Öncelik 1 · Acil",

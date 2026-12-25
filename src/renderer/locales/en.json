@@ -316,9 +316,7 @@
     "shelfLine": "{last} was deleted last.",
     "search": "Search deleted notes...",
     "columnDeleted": "Deleted",
-    "columnGone": "Gone for good",
-    "basket": "Basket",
-    "basketKept": "kept for 14 days"
+    "columnGone": "Gone for good"
   },
   "gallery": {
     "title": "Gallery",
@@ -383,13 +381,11 @@
     "draftTask": "Task",
     "addTasks": "Add",
     "openCount": "open tasks",
-    "tallySome": "You finished {done} of {total} tasks.",
-    "tallyDone": "{count}",
-    "tallyNone": "The stroke of every task\nyou finish is inked here.",
-    "tallyAll": "You finished all your tasks.",
-    "columnReminder": "Reminder",
-    "columnProgress": "Progress",
-    "looseHint": "Not in any note"
+    "looseHint": "Not in any note",
+    "pencilSome": "You finished {done} of {total} tasks.",
+    "pencilDone": "{count}",
+    "pencilNone": "The line grows with every task you finish.",
+    "pencilAll": "You finished all your tasks."
   },
   "tasks": {
     "priority1": "Priority 1 · Urgent",

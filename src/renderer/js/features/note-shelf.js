@@ -1,19 +1,23 @@
-// The archive and the deleted notes, laid out as the routines page: at the top a band with a figure,
-// a line by hand and the page's own drawing (an archive box for each folder, or the deleted notes as
-// crumpled papers on their way to the basket), under it a card for each note with its columns and
-// what can be done with it. A click on a box shows only what is in it, a second one all again.
+// The archive and the deleted notes: at the top the page's own drawing (a drawer with a file for each
+// folder and its notes as cards in it, or the deleted notes as crumpled papers by a basket), under it
+// a card for each note with its columns and what can be done with it. A click on a file shows only
+// what is in it, a second one all again.
 
 import { i18n } from '../i18n.js';
 import { fillHandLine } from './dashboard.js';
-import { bandHead, bandLabel, bandScroll, columnHead } from './page-band.js';
+import { bandCount, bandLabel, bandScroll, columnHead } from './page-band.js';
 
 const PLAIN_TONE = 'var(--text-muted)';
-// The papers drawn on their way to the basket (as many as fit), the room of each and of the words
-// before them
+// The files in the archive's drawer and the cards standing in each
+const FILE_WIDTH = 136;
+const CARD_WIDTH = 34;
+const MAX_CARDS = 7;
+const CARD_TOPS = [14, 6, 18, 9, 3, 15, 8];
+// The papers beside the basket (as many as fit), where they begin and the room of each
 const MAX_PAPERS = 12;
-const PAPER_STEP = 92;
-const PAPERS_FROM = 254;
-const PAPER_Y = 50;
+const PAPER_STEP = 104;
+const PAPERS_FROM = 132;
+const PAPER_SIZES = [44, 36, 40, 33, 42];
 const PAPERS = [
   'M-9-13L-1-16 9-12 15-5 13 3 16 9 7 15-2 13-10 16-16 7-13 0-16-7ZM-9-13L-3-4 9-12M-3-4L-13 0M-3-4L4 4 13 3M4 4L-2 13M4 4L7 15',
   'M-12-11L-3-15 6-13 14-9 15 2 11 11 3 16-7 13-15 9-14-1ZM-12-11L-4-2 6-13M-4-2L-15 9M-4-2L6 3 15 2M6 3L3 16',
@@ -72,8 +76,9 @@ export class NoteShelfFeature {
     band.replaceChildren();
     if (items.length) {
       if (kind === 'trash') this.renderPapersBand(band, page);
-      else this.renderBoxesBand(band, page, state);
-      band.querySelector('.thread-scroll').scrollLeft = scrolled;
+      else this.renderDrawerBand(band, page, state);
+      const scroll = band.querySelector('.thread-scroll');
+      if (scroll) scroll.scrollLeft = scrolled;
     }
     this.renderShelfCards(page, state);
   }
@@ -106,19 +111,14 @@ export class NoteShelfFeature {
   }
 
   // ============ The band ============
-  // The archive: a box for each folder with archived notes and for each archived folder
-  renderBoxesBand(band, page, state) {
+  // The archive: a drawer of files, one for each folder with archived notes and for each archived
+  // folder. Its notes are the cards standing in it, each in its own color; a click on one opens it.
+  renderDrawerBand(band, page, state) {
     const { items } = page;
     const notes = items.filter((item) => !item.folder);
     const folders = items.length - notes.length;
-    const { head, line } = bandHead(
-      notes.length || folders,
-      !notes.length
-        ? i18n.t('archive.shelfFolders')
-        : folders
-          ? i18n.t('archive.shelfBoth', { count: folders })
-          : i18n.t('archive.shelfNotes')
-    );
+    const line = document.createElement('p');
+    line.className = 'thread-line';
     // By hand: the longest and the oldest archived note, each to open
     const named = {};
     if (notes.length) {
@@ -132,100 +132,122 @@ export class NoteShelfFeature {
         : named.long === named.old
           ? 'shelfSame'
           : 'shelfLine';
-    this.fillShelfLine(line, i18n.t(`archive.${key}`), named, page);
+    this.fillShelfLine(line, i18n.t(`archive.${key}`).replace(/\n/g, ' '), named, page);
 
-    const boxes = new Map();
+    const files = new Map();
     items.forEach((item) => {
-      const box = boxes.get(item.box) || {
+      const file = files.get(item.box) || {
         id: item.box,
         name: item.folder ? item.title : item.place || i18n.t('dashboard.weekNoFolder'),
         tone: item.boxTone,
         folder: !!item.folder,
-        count: 0,
+        notes: [],
       };
-      box.count += item.folder ? item.inside.length : 1;
-      boxes.set(item.box, box);
+      file.notes.push(...(item.folder ? item.inside : [item.note]));
+      files.set(item.box, file);
     });
     const lane = document.createElement('div');
-    lane.className = 'thread-lane shelf-lane';
-    [...boxes.values()]
-      .sort((a, b) => a.folder - b.folder || b.count - a.count)
-      .forEach((box) => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'shelf-box';
-        el.style.setProperty('--tone', box.tone);
-        el.classList.toggle('is-on', state.filter === box.id);
-        el.classList.toggle('is-dim', state.filter !== null && state.filter !== box.id);
-        el.setAttribute('aria-pressed', String(state.filter === box.id));
-        // A paper more looks out of it for each note, three at most
-        const papers = ['M15 21V9L31 7V21', 'M27 21L30 4 47 7 45 21', 'M40 21L45 9 56 13 53 21']
-          .slice(0, box.count)
-          .map((d) => `<path class="shelf-box-paper" d="${d}"/>`)
-          .join('');
-        el.innerHTML = `<svg width="68" height="66" aria-hidden="true">${papers}<path class="shelf-box-body" d="M8 31V57Q8 61 12 61H56Q60 61 60 57V31"/><path class="shelf-box-lid" d="M6 21H62Q64 21 64 23V29Q64 31 62 31H6Q4 31 4 29V23Q4 21 6 21Z"/><rect class="shelf-box-plate" x="22" y="38" width="24" height="15" rx="4"/><text x="34" y="49.500" text-anchor="middle">${box.count}</text></svg>`;
-        el.appendChild(
-          bandLabel(
-            box.name,
-            i18n.t(box.folder ? 'archive.archivedFolder' : 'archive.folderMeta', {
-              count: box.count,
-            })
-          )
+    lane.className = 'drawer-lane';
+    [...files.values()]
+      .sort((a, b) => a.folder - b.folder || b.notes.length - a.notes.length)
+      .forEach((file) => {
+        const el = document.createElement('div');
+        el.className = 'drawer-file';
+        el.style.setProperty('--tone', file.tone);
+        el.classList.toggle('is-on', state.filter === file.id);
+        el.classList.toggle('is-dim', state.filter !== null && state.filter !== file.id);
+        const cards = file.notes.slice(0, MAX_CARDS);
+        const step = cards.length > 1 ? (FILE_WIDTH - CARD_WIDTH - 12) / (cards.length - 1) : 0;
+        cards.forEach((note, i) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'drawer-card';
+          card.style.setProperty('--tone', this.noteTone(note) || file.tone);
+          card.style.left = `${6 + i * Math.min(step, CARD_WIDTH + 4)}px`;
+          card.style.top = `${CARD_TOPS[i % CARD_TOPS.length]}px`;
+          card.title = `${this.displayTitle(note)} · ${page.openLabel}`;
+          card.setAttribute('aria-label', card.title);
+          card.addEventListener('click', () => this.openNote(note));
+          el.appendChild(card);
+        });
+        const front = document.createElement('button');
+        front.type = 'button';
+        front.className = 'drawer-front';
+        front.innerHTML = '<b></b><span></span>';
+        front.querySelector('b').textContent = file.name;
+        front.querySelector('span').textContent = i18n.t(
+          file.folder ? 'archive.archivedFolder' : 'archive.folderMeta',
+          { count: file.notes.length }
         );
-        el.addEventListener('click', () => {
-          state.filter = state.filter === box.id ? null : box.id;
-          if (box.folder && state.filter) state.open.add(box.id);
+        front.title = file.name;
+        front.setAttribute('aria-pressed', String(state.filter === file.id));
+        front.addEventListener('click', () => {
+          state.filter = state.filter === file.id ? null : file.id;
+          if (file.folder && state.filter) state.open.add(file.id);
           this.renderNoteShelf(page);
         });
+        el.appendChild(front);
         lane.appendChild(el);
       });
-    band.append(head, bandScroll(lane));
+    const face = document.createElement('div');
+    face.className = 'drawer-face';
+    face.append(
+      bandCount(
+        notes.length || folders,
+        !notes.length
+          ? i18n.t('archive.shelfFolders')
+          : folders
+            ? i18n.t('archive.shelfBoth', { count: folders })
+            : i18n.t('archive.shelfNotes')
+      ),
+      line
+    );
+    face.insertAdjacentHTML('beforeend', '<i class="drawer-handle" aria-hidden="true"></i>');
+    band.append(bandScroll(lane), face);
   }
 
-  // The deleted notes: crumpled papers, the last one first, hopping to the basket
+  // The deleted notes: a full basket on a line for the floor, and beside it the last deleted ones
+  // as crumpled papers, each in its color
   renderPapersBand(band, page) {
     const { items } = page;
-    const { head, line } = bandHead(items.length, i18n.t('trash.shelfCount'));
+    const line = document.createElement('p');
+    line.className = 'thread-line';
     this.fillShelfLine(line, i18n.t('trash.shelfLine'), { last: items[0] }, page);
     const width = band.clientWidth;
     this._papersWidth = width;
-    const fit = width ? Math.floor((width - PAPERS_FROM) / PAPER_STEP) - 1 : MAX_PAPERS;
+    const fit = width ? Math.floor((width - PAPERS_FROM) / PAPER_STEP) : MAX_PAPERS;
     const papers = items.slice(0, Math.max(1, Math.min(MAX_PAPERS, fit)));
-    const x = (i) => PAPER_STEP / 2 + i * PAPER_STEP;
-    const end = x(papers.length);
-    let hops = '';
-    papers.forEach((item, i) => {
-      const last = i === papers.length - 1;
-      const from = x(i) + 17;
-      const to = last ? end - 4 : x(i + 1) - 17;
-      hops += `<path class="paper-hop" d="M${from} ${PAPER_Y - 12}Q${(from + to) / 2} ${last ? 0 : 14} ${to} ${last ? 26 : PAPER_Y - 12}"/>`;
-    });
-    const basket = `<g class="paper-basket" transform="translate(${end} 0)"><path d="M-20 34L-15 65Q-14.500 68-11 68H11Q14.500 68 15 65L20 34"/><path d="M-23 34H23"/><path class="is-thin" d="M-10 34L-7 68M0 34V68M10 34L7 68M-18 45H18M-16 56H16"/></g>`;
-    const lane = document.createElement('div');
-    lane.className = 'thread-lane paper-lane';
-    lane.style.width = `${end + PAPER_STEP / 2}px`;
-    lane.innerHTML = `<svg aria-hidden="true" width="100%" height="80">${hops}${basket}</svg>`;
-    const label = (i, name, text) => {
-      const el = bandLabel(name, text);
-      el.style.left = `${x(i)}px`;
-      lane.appendChild(el);
-    };
+    // The papers in the basket: the ones that lie on the floor no longer, else the oldest
+    const rest = items.slice(papers.length);
+    const heap = (rest.length ? rest : items.slice(-3)).slice(0, 3);
+    const inside = heap
+      .map(
+        (item, i) =>
+          `<g transform="translate(${[44, 70, 57][i]} ${[34, 33, 22][i]}) rotate(${i * 50})"><path class="basket-paper" style="--tone: ${item.tone}" d="${PAPERS[i]}"/></g>`
+      )
+      .join('');
+    band.innerHTML = `<svg class="basket" width="114" height="130" aria-hidden="true">${inside}<path class="basket-body" d="M20 40L30 112Q31 118 37 118H77Q83 118 84 112L94 40Z"/><path class="is-thin" d="M38 40L45 118M57 40V118M76 40L69 118M23 60H91M26 80H88M28 99H86"/><path d="M15 40H99"/></svg><svg class="floor" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q120 1 250 4T500 4T750 3.500T1000 4.500"/></svg>`;
+    const words = document.createElement('div');
+    words.className = 'basket-words';
+    words.append(bandCount(items.length, i18n.t('trash.shelfCount')), line);
+    band.appendChild(words);
     papers.forEach((item, i) => {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'paper-ball';
-      el.style.left = `${x(i)}px`;
+      el.style.left = `${PAPERS_FROM + i * PAPER_STEP}px`;
       el.style.setProperty('--tone', item.tone);
-      el.innerHTML = `<svg viewBox="-18 -18 36 36" width="36" height="36" aria-hidden="true"><path d="${PAPERS[i % PAPERS.length]}"/></svg>`;
+      const turn = (i * 67) % 360;
+      el.innerHTML = `<svg viewBox="-18 -18 36 36" aria-hidden="true"><path transform="rotate(${turn})" d="${PAPERS[i % PAPERS.length]}"/></svg>`;
+      const size = PAPER_SIZES[i % PAPER_SIZES.length];
+      el.style.setProperty('--size', `${size}px`);
+      el.appendChild(bandLabel(item.title, this.shelfDate(item.date)));
       el.disabled = item.hidden;
       el.title = item.hidden ? i18n.t('trash.lockedNoView') : `${item.title} · ${page.openLabel}`;
-      el.setAttribute('aria-label', `${item.title} · ${page.openLabel}`);
+      el.setAttribute('aria-label', el.title);
       el.addEventListener('click', () => page.open(item));
-      lane.appendChild(el);
-      label(i, item.title, this.shelfDate(item.date));
+      band.appendChild(el);
     });
-    label(papers.length, i18n.t('trash.basket'), i18n.t('trash.basketKept'));
-    band.append(head, bandScroll(lane));
   }
 
   // The line by hand; the notes named in it open with a click
