@@ -335,12 +335,6 @@
     "remindersSubtitle": "Zamanı gelen ve yaklaşan hatırlatmalar",
     "incoming": "Gelenler",
     "upcoming": "Yaklaşanlar",
-    "seaCount": "yaklaşan hatırlatma",
-    "seaNext": "En yakın hatırlatmanıza\n{time} kaldı.",
-    "seaNone": "Yaklaşan hatırlatmanız\nbulunmuyor.",
-    "sea_minutes": "{count} dakika",
-    "sea_hours": "{count} saat",
-    "sea_days": "{count} gün",
     "unit_minutes": "dk",
     "unit_hours": "sa",
     "unit_days": "gün",
@@ -356,7 +350,9 @@
     "routinesMissed": "{count} rutin kaçırıldı",
     "routinesDue": "{count} rutinin zamanı geldi",
     "routineDone": "Yapıldı",
-    "toRoutines": "Rutinlere git"
+    "toRoutines": "Rutinlere git",
+    "bellCount": "yaklaşan hatırlatma",
+    "bellNone": "Yaklaşan hatırlatmanız bulunmuyor."
   },
   "todos": {
     "todosSubtitle": "Notlarınızdaki ve notsuz tüm görevleriniz",

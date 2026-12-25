@@ -5,12 +5,10 @@
 import { i18n } from '../i18n.js';
 import { bandCount, columnHead } from './page-band.js';
 
-const PLAIN_TONE = 'var(--text-muted)';
+const PLAIN_TONE = 'var(--accent-color)';
 // The strokes under a folder's name and the names crossed out, at most
 const MAX_STROKES = 24;
 const MAX_CROSSED = 14;
-// A note without a color or a folder takes one of the app's own here, always the same one
-const OWN_TONES = ['sky', 'violet', 'teal', 'rose', 'blue', 'green'];
 
 export class NoteShelfFeature {
   // A note as these pages show it
@@ -31,12 +29,9 @@ export class NoteShelfFeature {
     };
   }
 
-  // A note's color on these pages: its own, its folder's, else one of the app's
+  // A note's color on these pages: its own, its folder's, else the accent
   shelfTone(note) {
-    const own = this.noteTone(note);
-    if (own) return own;
-    const sum = [...String(note.id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
-    return `var(--tone-${OWN_TONES[sum % OWN_TONES.length]})`;
+    return this.noteTone(note) || PLAIN_TONE;
   }
 
   // The beginning of a note's text in one line

@@ -166,7 +166,7 @@ export class RemindersFeature {
     }
     this.remindersList.replaceChildren(...active.map((r) => this.reminderRow(r)));
     this.paintReminderRings();
-    this.renderRemindersSea?.(active);
+    this.renderRemindersBell?.(active);
     this.refreshNoteRows?.();
   }
 
@@ -633,7 +633,7 @@ export class RemindersFeature {
 
   // Weekday picker for weekly reminders
   setupReminderEvents() {
-    this.setupRemindersSea?.();
+    this.setupRemindersBell?.();
     // Show/hide weekday selector when recurrence changes
     if (this.reminderRecurrence) {
       this.reminderRecurrence.addEventListener('change', (e) => {

@@ -335,12 +335,6 @@
     "remindersSubtitle": "Reminders that came due and those to come",
     "incoming": "Came due",
     "upcoming": "Upcoming",
-    "seaCount": "coming reminders",
-    "seaNext": "{time} left until\nyour next reminder.",
-    "seaNone": "You have no\ncoming reminders.",
-    "sea_minutes": "{count} minutes",
-    "sea_hours": "{count} hours",
-    "sea_days": "{count} days",
     "unit_minutes": "min",
     "unit_hours": "h",
     "unit_days": "days",
@@ -356,7 +350,9 @@
     "routinesMissed": "{count} routines missed",
     "routinesDue": "{count} routines due",
     "routineDone": "Done",
-    "toRoutines": "Go to routines"
+    "toRoutines": "Go to routines",
+    "bellCount": "coming reminders",
+    "bellNone": "You have no coming reminders."
   },
   "todos": {
     "todosSubtitle": "All your tasks, in notes or on their own",

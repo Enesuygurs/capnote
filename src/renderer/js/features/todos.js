@@ -126,11 +126,8 @@ export class TodosFeature {
         return { note, tasks: shown, all: tasks };
       })
       .filter((group) => group.tasks.length)
-      .sort(
-        (a, b) =>
-          new Date(b.note.updatedAt || b.note.createdAt) -
-          new Date(a.note.updatedAt || a.note.createdAt)
-      );
+      // The newest note first (a task ticked in an older one does not bring it up)
+      .sort((a, b) => new Date(b.note.createdAt) - new Date(a.note.createdAt));
     box.innerHTML = '';
     // Every task of the page, the done ones too
     const every = [
@@ -165,7 +162,6 @@ export class TodosFeature {
     grid.className = 'task-columns';
     grid.append(...columns.map(({ el }) => el));
     box.appendChild(grid);
-    if (hasLoose) place(this.looseTaskGroup(loose), loose.length + 1);
     groups.forEach(({ note, tasks, all }) => {
       const section = document.createElement('section');
       section.className = 'list-card task-group';
@@ -238,6 +234,7 @@ export class TodosFeature {
       });
       place(section, tasks.length);
     });
+    if (hasLoose) place(this.looseTaskGroup(loose), loose.length + 1);
   }
 
   taskColumnCount() {
