@@ -641,10 +641,10 @@ export class DashboardFeature {
         this.renderDayFlow();
       }, delay);
 
-    // The open tasks: the notes' (the latest edited note first), then those without a note
+    // The open tasks: the notes' (the newest note first), then those without a note
     const open = [];
     this.taskNotes()
-      .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .forEach((note) =>
         this.tasksOfNote(note)
           .filter((t) => !t.done && t.text)

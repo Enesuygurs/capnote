@@ -29,7 +29,7 @@ import { CalendarPageFeature } from './features/calendar-page.js';
 import { TaskPencilFeature } from './features/task-pencil.js';
 import { NoteShelfFeature } from './features/note-shelf.js';
 import { NoteRowsFeature } from './features/note-rows.js';
-import { RemindersSeaFeature } from './features/reminders-sea.js';
+import { RemindersBellFeature } from './features/reminders-bell.js';
 import { NotificationsFeature } from './features/notifications.js';
 import { TodosFeature } from './features/todos.js';
 import { RoutinesFeature } from './features/routines.js';
@@ -851,7 +851,7 @@ applyFeatures(CapnoteApp, [
   GalleryFeature,
   CalendarPageFeature,
   TaskPencilFeature,
-  RemindersSeaFeature,
+  RemindersBellFeature,
   NoteShelfFeature,
   NoteRowsFeature,
   NotificationsFeature,

@@ -97,142 +97,101 @@
 }
 
 /* ============ Reminders ============
-   The sea with a boat for each of the next reminders, then two columns: those to come, a row each
-   (its time left on a ring; the open one with its buttons), and those that came */
-.reminders-sea {
-  --sky-top: #e1eaf6;
-  --sky-low: #f6f0e6;
-  --water-far: #c3ded8;
-  --water-near: #a3cbc3;
-  --water-text: #123f39;
-  --shore: #7fb3a8;
-  --tower: #fffdfa;
-  --stripe: #e8798d;
-  --wood: #6b5a4e;
-  --cloud: #ffffff;
-  --beam: 0.5;
-  height: 208px;
-  margin-bottom: var(--space-4);
-  background: linear-gradient(var(--sky-top), var(--sky-low) 72%);
+   The bell with the next reminders, then two columns: those to come, a row each (its time left on a
+   ring; the open one with its buttons), and those that came */
+.bell-row {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--space-4);
+  min-height: 92px;
+  overflow: hidden;
 }
 
-[data-theme='dark'] .reminders-sea {
-  --sky-top: #1f4568;
-  --sky-low: #54402f;
-  --water-far: #23716a;
-  --water-near: #195a53;
-  --water-text: #d9efea;
-  --shore: #2f8a7b;
-  --tower: #d9d5cf;
-  --stripe: #e2526f;
-  --wood: #bd9472;
-  --cloud: #8ea0b3;
-  --beam: 0.38;
+.bell-row svg {
+  flex: none;
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.sea-cloud {
-  fill: var(--cloud);
-  opacity: 0.55;
+.bell {
+  transform-origin: 50% 8%;
+  animation: bell-swing 900ms ease-out;
 }
 
-.sea-hill {
-  fill: color-mix(in oklab, var(--tone-violet) 22%, var(--sky-top));
+.bell-body {
+  fill: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
 }
 
-.sea-far {
-  fill: var(--water-far);
-}
+@keyframes bell-swing {
+  15% {
+    transform: rotate(13deg);
+  }
 
-.sea-near {
-  fill: var(--water-near);
-  pointer-events: none;
-}
+  35% {
+    transform: rotate(-10deg);
+  }
 
-.sea-land {
-  fill: var(--shore);
-}
+  55% {
+    transform: rotate(6deg);
+  }
 
-.sea-tower {
-  fill: var(--tower);
-}
-
-.sea-stripe {
-  fill: var(--stripe);
-}
-
-.sea-wood {
-  fill: var(--wood);
-}
-
-.sea-lamp {
-  fill: #fbbf4d;
-}
-
-.sea-beam-near {
-  stop-color: #f9b233;
-  stop-opacity: var(--beam);
-}
-
-.sea-beam-far {
-  stop-color: #f9b233;
-  stop-opacity: 0;
-}
-
-.sea-boat {
-  cursor: pointer;
-}
-
-.sea-sail {
-  fill: var(--group-tone);
-  opacity: 0.72;
-}
-
-.sea-sail.is-jib {
-  opacity: 0.42;
-}
-
-.sea-bob {
-  animation: sea-bob 5s ease-in-out infinite;
-}
-
-@keyframes sea-bob {
-  50% {
-    transform: translateY(-2px) rotate(-1.2deg);
+  75% {
+    transform: rotate(-3deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sea-bob {
+  .bell {
     animation: none;
   }
 }
 
-/* A boat's note and the time left, on the water under it */
-.sea-label {
-  position: absolute;
-  top: 171px;
+.bell-echo {
+  flex: none;
   display: flex;
-  flex-direction: column;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--water-text);
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 15px;
-  text-align: center;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
   cursor: pointer;
 }
 
-.sea-label b {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-weight: 600;
+.bell-echo svg {
+  transition: transform var(--transition-fast);
 }
 
-.sea-label small {
-  font-size: inherit;
+.bell-echo:hover svg {
+  transform: translateX(4px);
+}
+
+.bell-echo span {
+  display: flex;
+  flex-direction: column;
+}
+
+.bell-echo b {
+  padding: 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--tone) 60%, var(--text-strong));
+  font-family: var(--font-hand);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bell-echo:hover b {
+  color: var(--tone);
+}
+
+.bell-echo small {
+  padding-left: 3px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .reminders-columns {
@@ -729,99 +688,6 @@
   font-size: var(--fs-xs);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-}
-
-/* ---- The reminders' sea and the figures over it ---- */
-.reminders-sea {
-  position: relative;
-  height: 204px;
-  margin-bottom: 14px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    color-mix(in oklab, var(--tone-sky) calc(15% + var(--tint-lift)), var(--surface)),
-    color-mix(in oklab, var(--accent-color) calc(12% + var(--tint-lift)), var(--surface))
-  );
-  overflow: hidden;
-}
-
-.reminders-sea svg {
-  display: block;
-}
-
-.garden-count {
-  position: absolute;
-  top: 16px;
-  left: 22px;
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  color: var(--text-secondary);
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.garden-count b {
-  color: var(--text-strong);
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 40px;
-}
-
-.garden-folders {
-  position: absolute;
-  top: 61px;
-  left: 22px;
-  width: 290px;
-  display: flex;
-  gap: 14px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.garden-folders > span {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.garden-folders span span {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.garden-folders i {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--group-tone);
-}
-
-.garden-folders b {
-  color: var(--text-strong);
-  font-weight: 600;
-}
-
-.garden-line.hand-line {
-  position: absolute;
-  top: 89px;
-  left: 22px;
-  color: var(--text-strong);
-  line-height: 1.2;
-  text-align: left;
-}
-
-.garden-line.hand-line b {
-  background: none;
-  color: var(--accent-text);
-}
-
-.garden-line.hand-line b.is-total {
-  color: inherit;
 }
 
 /* ---- The tasks page: a card for each note, its tasks under its name, the cards in two columns ---- */
@@ -3024,7 +2890,8 @@ path:is(.graph-empty-a, .graph-empty-b) {
   letter-spacing: 0;
 }
 
-#archiveBand {
+#archiveBand,
+#remindersBell {
   background: var(--light, none), linear-gradient(var(--card) 0 0);
 }
 

@@ -69,7 +69,7 @@ export class NotificationsFeature {
     this.updateRemindersEmptyState?.();
     const count = document.getElementById('notificationsCount');
     if (count) count.textContent = this.notifications.length || '';
-    this.renderRemindersSea?.(this.remindersToCome());
+    this.renderRemindersBell?.(this.remindersToCome());
     if (this.markAllReadBtn) this.markAllReadBtn.hidden = !this.notifications.some((n) => !n.read);
 
     if (this.notifications.length === 0) {
