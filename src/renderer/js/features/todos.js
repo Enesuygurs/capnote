@@ -6,7 +6,6 @@
 // The older to-do page kept its own sections; what was in them moves into a note on start.
 
 import { i18n } from '../i18n.js';
-import { columnHead } from './page-band.js';
 
 // The fold key of the group of tasks that belong to no note
 const LOOSE_GROUP = '__loose__';
@@ -14,6 +13,8 @@ const LOOSE_GROUP = '__loose__';
 // a color or a folder
 const LOOSE_TONE = 'var(--accent-color)';
 const PLAIN_TONE = 'var(--tone-violet)';
+// The page this wide lays the cards in two columns
+const TWO_COLUMNS = 600;
 // How full a group's reminder ring is: a day before it, whole
 const RING_MS = 24 * 60 * 60 * 1000;
 export class TodosFeature {
@@ -131,7 +132,14 @@ export class TodosFeature {
           new Date(a.note.updatedAt || a.note.createdAt)
       );
     box.innerHTML = '';
-    this.renderTaskTally(this.tallyGroups());
+    // Every task of the page, the done ones too
+    const every = [
+      ...(this.looseTasks || []),
+      ...this.taskNotes().flatMap((note) =>
+        this.tasksOfNote(note).filter((t) => t.text || !t.done)
+      ),
+    ];
+    this.renderTaskPencil(every.length, every.filter((t) => t.done).length);
     // Tasks being written stay above everything while the page is drawn again
     if (this._taskDraft) box.appendChild(this._taskDraft);
     const loose = (this.looseTasks || []).filter((t) => this.showDoneTasks || !t.done);
@@ -141,18 +149,23 @@ export class TodosFeature {
       if (!this._taskDraft) box.appendChild(this.tasksEmptyState());
       return;
     }
-    box.appendChild(
-      columnHead(
-        [
-          i18n.t('archive.columnNote'),
-          i18n.t('todos.columnReminder'),
-          i18n.t('todos.columnProgress'),
-          '',
-        ],
-        'task-head'
-      )
-    );
-    if (hasLoose) box.appendChild(this.looseTaskGroup(loose));
+    // Each card goes into the column with less in it so far
+    this._taskColumns = this.taskColumnCount();
+    const columns = Array.from({ length: this._taskColumns }, () => {
+      const el = document.createElement('div');
+      el.className = 'task-column';
+      return { el, rows: 0 };
+    });
+    const place = (section, rows) => {
+      const into = columns.reduce((a, b) => (b.rows < a.rows ? b : a));
+      into.el.appendChild(section);
+      into.rows += section.classList.contains('is-folded') ? 2 : rows + 3;
+    };
+    const grid = document.createElement('div');
+    grid.className = 'task-columns';
+    grid.append(...columns.map(({ el }) => el));
+    box.appendChild(grid);
+    if (hasLoose) place(this.looseTaskGroup(loose), loose.length + 1);
     groups.forEach(({ note, tasks, all }) => {
       const section = document.createElement('section');
       section.className = 'list-card task-group';
@@ -211,7 +224,6 @@ export class TodosFeature {
         row.classList.toggle('is-done', task.done);
         row.dataset.noteId = note.id;
         row.dataset.index = task.index;
-        row.dataset.task = `${note.id}:${task.index}`;
         if (task.priority) row.dataset.priority = task.priority;
         row.innerHTML = '<input type="checkbox"><span></span>';
         const box = row.querySelector('input');
@@ -220,61 +232,29 @@ export class TodosFeature {
         this.inkText(row.querySelector('span'));
         box.addEventListener('change', () => {
           row.classList.toggle('is-done', box.checked);
-          this.setTallyDone(row.dataset.task, box.checked);
           this.setTaskDone(note, task, box.checked);
         });
         list.appendChild(row);
       });
-      box.appendChild(section);
+      place(section, tasks.length);
     });
   }
 
-  // Every task of the page for its tally, done ones too, note by note (the newest note first, so
-  // a tick does not move the strokes)
-  tallyGroups() {
-    const groups = this.taskNotes()
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .map((note) => ({
-        title: this.displayTitle(note),
-        tone: this.noteTone(note) || PLAIN_TONE,
-        tasks: this.tasksOfNote(note)
-          .filter((t) => t.text || !t.done)
-          .map((task) => ({
-            key: `${note.id}:${task.index}`,
-            text: task.text,
-            done: task.done,
-            toggle: () => this.setTaskDone(note, task, !task.done),
-          })),
-      }));
-    groups.unshift({
-      title: i18n.t('todos.looseTitle'),
-      tone: LOOSE_TONE,
-      tasks: (this.looseTasks || []).map((task) => ({
-        key: `loose:${task.id}`,
-        text: task.text,
-        done: task.done,
-        toggle: () => this.setLooseTaskDone(task, !task.done),
-      })),
-    });
-    return groups.filter((g) => g.tasks.length);
+  taskColumnCount() {
+    const width = this.todosSectionsContainer?.clientWidth || 0;
+    return width && width < TWO_COLUMNS ? 1 : 2;
   }
 
-  // A group's card: its head like a routine's (icon, name with the folder under it, the reminder's
-  // time left, how far it is done, the arrow), then its tasks
+  // A group's card: its icon, name, folder and reminder, how many are done and the arrow; under
+  // them its tasks
   taskGroupHtml(nameTag) {
-    return `<div class="task-group-title"><span class="routine-icon"><i></i></span><span class="routine-main"><${nameTag} class="task-group-name routine-name"></${nameTag}><span class="task-group-folder"></span></span><span class="task-group-reminder"></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+    return `<div class="task-group-title"><span class="routine-icon"><i></i></span><span class="routine-main"><${nameTag} class="task-group-name routine-name"></${nameTag}><span class="routine-meta"><span class="task-group-folder"></span><span class="task-group-reminder"></span></span></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
   }
 
-  // A group's progress: "1/3" and its ring
+  // A group's progress: "1/3"
   setTaskGroupProgress(section, done, total) {
     const small = section.querySelector('.task-group-title small');
-    small.className = 'routine-rate';
-    small.innerHTML =
-      '<b></b><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5"/><circle cx="15" cy="15" r="12.5" pathLength="100"/></svg>';
-    small.querySelector('b').textContent = `${done}/${total}`;
-    small.querySelector('circle:last-child').style.strokeDasharray =
-      `${total ? (done / total) * 100 : 0} 100`;
-    small.classList.toggle('is-empty', !done);
+    small.textContent = `${done}/${total}`;
     small.title = i18n.t('todos.progress', { done, total });
   }
 
@@ -310,7 +290,6 @@ export class TodosFeature {
     tasks.forEach((task) => {
       const row = document.createElement('label');
       row.className = 'task-row';
-      row.dataset.task = `loose:${task.id}`;
       row.classList.toggle('is-done', task.done);
       row.innerHTML =
         '<input type="checkbox"><span></span><button type="button" class="task-row-remove"><i class="fas fa-xmark"></i></button>';
@@ -341,7 +320,6 @@ export class TodosFeature {
 
   async setLooseTaskDone(task, done) {
     task.done = done;
-    this.setTallyDone(`loose:${task.id}`, done);
     await this.saveLooseTasks();
     this.updateTodosCount();
     setTimeout(() => this.renderTodosSections(), done && !this.showDoneTasks ? 450 : 0);
@@ -609,7 +587,14 @@ export class TodosFeature {
   }
 
   setupTasksPage() {
-    this.setupTaskTally();
+    // Another width: the cards in one column or two
+    if (this.todosSectionsContainer)
+      new ResizeObserver(() =>
+        requestAnimationFrame(() => {
+          if (this.currentScreen !== 'todos' || !this.todosSectionsContainer.clientWidth) return;
+          if (this.taskColumnCount() !== this._taskColumns) this.renderTodosSections();
+        })
+      ).observe(this.todosSectionsContainer);
     document.getElementById('newTaskBtn')?.addEventListener('click', () => this.openTaskDraft());
     this.showDoneTasksBtn?.addEventListener('click', () => {
       this.showDoneTasks = !this.showDoneTasks;

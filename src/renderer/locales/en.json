@@ -313,12 +313,9 @@
     "openLockedFolderFirst": "This note's folder is locked. Unlock the folder first to restore it.",
     "restoredToArchive": "Note restored; it is in the archive, as its folder \"{name}\" is",
     "shelfCount": "deleted notes",
-    "shelfLine": "{last} was deleted last.",
     "search": "Search deleted notes...",
     "columnDeleted": "Deleted",
-    "columnGone": "Gone for good",
-    "basket": "Basket",
-    "basketKept": "kept for 14 days"
+    "columnGone": "Gone for good"
   },
   "gallery": {
     "title": "Gallery",
@@ -383,13 +380,11 @@
     "draftTask": "Task",
     "addTasks": "Add",
     "openCount": "open tasks",
-    "tallySome": "You finished {done} of {total} tasks.",
-    "tallyDone": "{count}",
-    "tallyNone": "The stroke of every task\nyou finish is inked here.",
-    "tallyAll": "You finished all your tasks.",
-    "columnReminder": "Reminder",
-    "columnProgress": "Progress",
-    "looseHint": "Not in any note"
+    "looseHint": "Not in any note",
+    "pencilSome": "You finished {done} of {total} tasks.",
+    "pencilDone": "{count}",
+    "pencilNone": "The line grows with every task you finish.",
+    "pencilAll": "You finished all your tasks."
   },
   "tasks": {
     "priority1": "Priority 1 · Urgent",
@@ -765,10 +760,6 @@
     "shelfNotes": "archived notes",
     "shelfBoth": "notes and {count} folders",
     "shelfFolders": "archived folders",
-    "shelfLine": "Your longest note is {long},\nyour oldest {old}.",
-    "shelfSame": "Your longest and oldest note is\n{long}.",
-    "shelfOne": "The only note in your archive is\n{long}.",
-    "shelfOnlyFolders": "Your archive holds\nonly folders.",
     "search": "Search the archive...",
     "noMatch": "No note matches your search",
     "archivedAt": "Archived {date}",

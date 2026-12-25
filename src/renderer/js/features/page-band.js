@@ -1,6 +1,4 @@
-// The band at the top of the routines, tasks, archive and deleted notes pages: a figure with its
-// words and a line by hand at the left, the page's own drawing at the right on a lane that scrolls
-// when it is wider than its room.
+// Pieces of the drawings at the top of the routines, tasks, archive and deleted notes pages.
 
 // The figure, what it counts and an empty line by hand: { head, line }
 export function bandHead(count, label) {
@@ -10,6 +8,16 @@ export function bandHead(count, label) {
   head.querySelector('b').textContent = count;
   head.querySelector('span').textContent = label;
   return { head, line: head.querySelector('.thread-line') };
+}
+
+// Only the figure and what it counts, in one line
+export function bandCount(count, label) {
+  const el = document.createElement('p');
+  el.className = 'band-count';
+  el.innerHTML = '<b></b><span></span>';
+  el.querySelector('b').textContent = count;
+  el.querySelector('span').textContent = label;
+  return el;
 }
 
 // The drawing's lane in its scrolling box; the wheel moves along it

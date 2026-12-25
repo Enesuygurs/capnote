@@ -147,7 +147,7 @@ export class NoteFilesFeature {
   removeNoteFile(note, file) {
     const asked = {
       name: file.title,
-      signs: [{ icon: 'fas fa-paperclip', tone: this.noteTone(note) }],
+      signs: [{ icon: 'fas fa-paperclip', tone: this.noteTone(note) || 'var(--text-muted)' }],
       say: () => `${i18n.t('confirm.attached')} ${i18n.t('confirm.noUndo')}`,
       hard: () => true,
       go: () => i18n.t('confirm.goAttached'),

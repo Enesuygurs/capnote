@@ -3,7 +3,6 @@
    thing's color from the top. --tone is that color; red when the act cannot be undone. */
 .confirm-box {
   --ink: color-mix(in srgb, var(--tone) 82%, black);
-  --pen: var(--accent-color);
   isolation: isolate;
   align-items: center;
   width: 440px;
@@ -15,7 +14,6 @@
 
 .confirm-box.is-hard {
   --ink: #cb2020;
-  --pen: var(--error-color);
 }
 
 .confirm-box > * {
@@ -107,7 +105,7 @@
   left: calc(50% - var(--title-line, 0px) / 2);
   width: var(--title-line, 0);
   height: 10px;
-  background: var(--pen);
+  background: var(--tone);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 6C80 2 170 4 260 5S360 3 398 6' stroke-width='2.4'/%3E%3Cpath d='M30 8.5C120 6 220 7 330 8' stroke-opacity='.45' stroke-width='1.4'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
   transition: background 0.2s;
