@@ -26,7 +26,7 @@ import { PanelDayFeature } from './features/panel-day.js';
 import { DeletedNotesFeature } from './features/deleted-notes.js';
 import { GalleryFeature } from './features/gallery.js';
 import { CalendarPageFeature } from './features/calendar-page.js';
-import { TaskGardenFeature } from './features/task-garden.js';
+import { TaskTallyFeature } from './features/task-tally.js';
 import { NoteShelfFeature } from './features/note-shelf.js';
 import { NoteRowsFeature } from './features/note-rows.js';
 import { RemindersSeaFeature } from './features/reminders-sea.js';
@@ -850,7 +850,7 @@ applyFeatures(CapnoteApp, [
   DeletedNotesFeature,
   GalleryFeature,
   CalendarPageFeature,
-  TaskGardenFeature,
+  TaskTallyFeature,
   RemindersSeaFeature,
   NoteShelfFeature,
   NoteRowsFeature,

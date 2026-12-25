@@ -471,7 +471,7 @@
               <i class="fas fa-bell-slash"></i>
               <p data-i18n="messages.noActiveReminders">Aktif hatırlatma bulunmuyor</p>
             </div>
-            <section id="remindersSea" class="task-garden reminders-sea hidden"></section>
+            <section id="remindersSea" class="reminders-sea hidden"></section>
             <div class="reminders-columns">
               <section class="page-section hidden" id="upcomingSection">
                 <h3 class="section-label page-section-label">
@@ -567,9 +567,21 @@
                 Listede görünmeyen notlar ve klasörler; açın ya da arşivden çıkarın
               </p>
             </div>
+            <div class="page-actions">
+              <label id="archiveSearch" class="page-search hidden">
+                <i class="fas fa-magnifying-glass"></i>
+                <input
+                  type="text"
+                  data-i18n-placeholder="archive.search"
+                  placeholder="Arşivde ara..."
+                />
+              </label>
+            </div>
           </div>
           <div class="page-body">
-            <div id="archiveList" class="shelf-page"></div>
+            <!-- The archive as boxes: one for each folder, a click shows what is in it -->
+            <div id="archiveBand" class="page-band hidden"></div>
+            <div id="archiveList" class="card-list shelf-page"></div>
           </div>
         </div>
 
@@ -648,13 +660,23 @@
               </p>
             </div>
             <div class="page-actions">
+              <label id="trashSearch" class="page-search hidden">
+                <i class="fas fa-magnifying-glass"></i>
+                <input
+                  type="text"
+                  data-i18n-placeholder="trash.search"
+                  placeholder="Silinenlerde ara..."
+                />
+              </label>
               <button id="emptyTrashBtn" class="btn-secondary btn-small">
                 <i class="fas fa-trash"></i> <span data-i18n="trash.emptyAll">Tümünü sil</span>
               </button>
             </div>
           </div>
           <div class="page-body">
-            <div id="trashList" class="shelf-page"></div>
+            <!-- The deleted notes as crumpled papers on their way to the basket -->
+            <div id="trashBand" class="page-band hidden"></div>
+            <div id="trashList" class="card-list shelf-page"></div>
           </div>
         </div>
 
@@ -681,9 +703,9 @@
             </div>
           </div>
           <div class="page-body">
-            <!-- The tasks as a garden: a flower each, in bloom when done -->
-            <section id="taskGarden" class="task-garden hidden"></section>
-            <div id="todosSectionsContainer" class="task-columns"></div>
+            <!-- The tasks as a tally: a pen stroke each, inked when done -->
+            <div id="taskTally" class="page-band hidden"></div>
+            <div id="todosSectionsContainer" class="card-list"></div>
           </div>
         </div>
 
@@ -705,7 +727,7 @@
           </div>
           <div class="page-body">
             <!-- The day as a thread: a stitch for each routine of today -->
-            <div id="routinesSummary" class="routine-thread hidden"></div>
+            <div id="routinesSummary" class="page-band hidden"></div>
             <div id="routinesList" class="card-list"></div>
           </div>
         </div>

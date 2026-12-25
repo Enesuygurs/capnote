@@ -111,25 +111,18 @@
   color: var(--accent-text);
 }
 
-/* Renaming a note in place: the row itself becomes the field. It keeps its size and the title
-   keeps its place; the row turns into a field surface with the focus ring. */
-.note-item.is-renaming,
-.note-item.is-renaming:hover,
-.folder-item.is-renaming,
-.folder-item.is-renaming:hover {
-  background: var(--surface);
-  box-shadow: var(--focus-ring);
+/* Renaming a note or a folder in place: the row itself becomes the field, in the note's or the
+   folder's color. It keeps its size and the title keeps its place. */
+body .sidebar-nav :is(.note-item, .folder-item).is-renaming.is-renaming,
+body .sidebar-nav :is(.note-item, .folder-item).is-renaming.is-renaming:hover {
+  background: color-mix(in srgb, var(--rename-tone) calc(16% + var(--tint-lift)), transparent);
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--rename-tone) calc(55% + var(--tint-lift)), transparent);
   color: var(--text-strong);
   cursor: text;
 }
 
-/* A note with a color, its own or its folder's: the field is in it */
-.note-item.is-renaming[style*='--rename-tone'] {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--rename-tone) calc(25% + var(--tint-lift)), transparent);
-}
-
-.note-item.is-renaming[style*='--rename-tone'] .note-rename-input::selection {
+.is-renaming .note-rename-input::selection {
   background: color-mix(in srgb, var(--rename-tone) calc(35% + var(--tint-lift)), transparent);
   color: var(--text-strong);
 }

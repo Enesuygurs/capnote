@@ -7,6 +7,7 @@
 
 import { i18n } from '../i18n.js';
 import { fillHandLine } from './dashboard.js';
+import { bandHead, bandLabel, bandScroll } from './page-band.js';
 
 const DAY = 86400000;
 const HOUR = 3600000;
@@ -534,12 +535,7 @@ export class RoutinesFeature {
       .filter(({ state }) => state.next)
       .sort((a, b) => a.state.next - b.state.next)[0];
 
-    const head = document.createElement('div');
-    head.className = 'thread-head';
-    head.innerHTML = '<div><b></b><span></span></div><p class="thread-line"></p>';
-    head.querySelector('b').textContent = left;
-    head.querySelector('span').textContent = i18n.t('routines.left');
-    const line = head.querySelector('.thread-line');
+    const { head, line } = bandHead(left, i18n.t('routines.left'));
     const later = plan.find(({ done, waits }) => !done && !waits);
     const waiting = plan.find(({ waits }) => waits);
     const say = (key, item, when) => {
@@ -574,20 +570,13 @@ export class RoutinesFeature {
     });
     if (left)
       thread += `<g class="thread-ball" transform="translate(${end} ${THREAD_Y}) scale(${size / 22})"><circle r="22"/><path d="M-21-5Q-4-20 18-13M-22 4Q-2-14 21-6M-20 10Q0-6 21 3M-9 20Q-2 8 20 9M0 22Q6 14 17 14M-15 16Q-12 10-2 2"/></g>`;
-    const scroll = document.createElement('div');
-    scroll.className = 'thread-scroll';
     const lane = document.createElement('div');
     lane.className = 'thread-lane';
     lane.style.width = `${end + STITCH / 2}px`;
     lane.innerHTML = `<svg aria-hidden="true" width="100%" height="80">${thread}</svg>`;
     const label = (i, name, text) => {
-      const el = document.createElement('div');
-      el.className = 'thread-label';
+      const el = bandLabel(name, text);
       el.style.left = `${x(i)}px`;
-      el.innerHTML = '<b></b><span></span>';
-      el.querySelector('b').textContent = name;
-      el.querySelector('b').title = name;
-      el.querySelector('span').textContent = text;
       lane.appendChild(el);
     };
     const locale = this.getLocale();
@@ -632,18 +621,7 @@ export class RoutinesFeature {
     chip.style.left = `${Math.max(24, x(place) - STITCH / 2)}px`;
     chip.textContent = clock(now);
     lane.appendChild(chip);
-    scroll.appendChild(lane);
-    // More routines than fit: the wheel moves along the thread
-    scroll.addEventListener(
-      'wheel',
-      (e) => {
-        if (scroll.scrollWidth <= scroll.clientWidth || e.deltaX) return;
-        const before = scroll.scrollLeft;
-        scroll.scrollLeft += e.deltaY;
-        if (scroll.scrollLeft !== before) e.preventDefault();
-      },
-      { passive: false }
-    );
+    const scroll = bandScroll(lane);
     box.appendChild(scroll);
     // Opened on the time now; drawn again it stays where it was
     scroll.scrollLeft = scrolled ?? chip.offsetLeft - scroll.clientWidth / 2;

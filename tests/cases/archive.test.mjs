@@ -33,7 +33,9 @@ export async function run() {
   a.archiveNavBtn.click();
   r.page = {
     shown: !a.archiveScreen.classList.contains('hidden'),
-    cards: [...a.archiveList.querySelectorAll('.shelf-row-title')].map((e) => e.textContent),
+    cards: [...a.archiveList.querySelectorAll('.shelf-card .routine-name')].map(
+      (e) => e.textContent
+    ),
   };
   a.archiveList.querySelector('.archive-open').click();
   r.viewer = {
