@@ -313,7 +313,6 @@
     "openLockedFolderFirst": "This note's folder is locked. Unlock the folder first to restore it.",
     "restoredToArchive": "Note restored; it is in the archive, as its folder \"{name}\" is",
     "shelfCount": "deleted notes",
-    "shelfLine": "{last} was deleted last.",
     "search": "Search deleted notes...",
     "columnDeleted": "Deleted",
     "columnGone": "Gone for good"
@@ -761,10 +760,6 @@
     "shelfNotes": "archived notes",
     "shelfBoth": "notes and {count} folders",
     "shelfFolders": "archived folders",
-    "shelfLine": "Your longest note is {long},\nyour oldest {old}.",
-    "shelfSame": "Your longest and oldest note is\n{long}.",
-    "shelfOne": "The only note in your archive is\n{long}.",
-    "shelfOnlyFolders": "Your archive holds\nonly folders.",
     "search": "Search the archive...",
     "noMatch": "No note matches your search",
     "archivedAt": "Archived {date}",

@@ -1,28 +1,16 @@
-// The archive and the deleted notes: at the top the page's own drawing (a drawer with a file for each
-// folder and its notes as cards in it, or the deleted notes as crumpled papers by a basket), under it
-// a card for each note with its columns and what can be done with it. A click on a file shows only
-// what is in it, a second one all again.
+// The archive and the deleted notes: at the top names by hand (the folders, underlined with a stroke for
+// each note, or the deleted notes, crossed out), under them a card for each note with its columns and
+// what can be done with it. A click on a folder shows only what is in it, a second one all again.
 
 import { i18n } from '../i18n.js';
-import { fillHandLine } from './dashboard.js';
-import { bandCount, bandLabel, bandScroll, columnHead } from './page-band.js';
+import { bandCount, columnHead } from './page-band.js';
 
 const PLAIN_TONE = 'var(--text-muted)';
-// The files in the archive's drawer and the cards standing in each
-const FILE_WIDTH = 136;
-const CARD_WIDTH = 34;
-const MAX_CARDS = 7;
-const CARD_TOPS = [14, 6, 18, 9, 3, 15, 8];
-// The papers beside the basket (as many as fit), where they begin and the room of each
-const MAX_PAPERS = 12;
-const PAPER_STEP = 104;
-const PAPERS_FROM = 132;
-const PAPER_SIZES = [44, 36, 40, 33, 42];
-const PAPERS = [
-  'M-9-13L-1-16 9-12 15-5 13 3 16 9 7 15-2 13-10 16-16 7-13 0-16-7ZM-9-13L-3-4 9-12M-3-4L-13 0M-3-4L4 4 13 3M4 4L-2 13M4 4L7 15',
-  'M-12-11L-3-15 6-13 14-9 15 2 11 11 3 16-7 13-15 9-14-1ZM-12-11L-4-2 6-13M-4-2L-15 9M-4-2L6 3 15 2M6 3L3 16',
-  'M-7-15L3-14 12-12 16-3 12 5 13 12 2 15-9 14-13 6-16-2-13-9ZM-13-9L-2-5 3-14M-2-5L2 5 12 5M2 5L-13 6M2 5L2 15M-2-5L16-3',
-];
+// The strokes under a folder's name and the names crossed out, at most
+const MAX_STROKES = 24;
+const MAX_CROSSED = 14;
+// A note without a color or a folder takes one of the app's own here, always the same one
+const OWN_TONES = ['sky', 'violet', 'teal', 'rose', 'blue', 'green'];
 
 export class NoteShelfFeature {
   // A note as these pages show it
@@ -35,12 +23,20 @@ export class NoteShelfFeature {
       box: folder?.id || '',
       place: folder ? this.folderDisplayName(folder) : '',
       boxTone: folder?.color ? this.toneColor(folder.color) : PLAIN_TONE,
-      tone: this.noteTone(note) || PLAIN_TONE,
+      tone: this.shelfTone(note),
       words: note.wordCount || 0,
       edited: note.updatedAt || note.createdAt,
       hidden: !!this.isNoteLockedForView(note),
       ...extra,
     };
+  }
+
+  // A note's color on these pages: its own, its folder's, else one of the app's
+  shelfTone(note) {
+    const own = this.noteTone(note);
+    if (own) return own;
+    const sum = [...String(note.id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
+    return `var(--tone-${OWN_TONES[sum % OWN_TONES.length]})`;
   }
 
   // The beginning of a note's text in one line
@@ -72,13 +68,10 @@ export class NoteShelfFeature {
     const band = document.getElementById(`${kind}Band`);
     band.classList.toggle('hidden', !items.length);
     document.getElementById(`${kind}Search`).classList.toggle('hidden', !items.length);
-    const scrolled = band.querySelector('.thread-scroll')?.scrollLeft || 0;
     band.replaceChildren();
     if (items.length) {
-      if (kind === 'trash') this.renderPapersBand(band, page);
-      else this.renderDrawerBand(band, page, state);
-      const scroll = band.querySelector('.thread-scroll');
-      if (scroll) scroll.scrollLeft = scrolled;
+      if (kind === 'trash') this.renderCrossedNames(band, page);
+      else this.renderFolderNames(band, page, state);
     }
     this.renderShelfCards(page, state);
   }
@@ -111,87 +104,65 @@ export class NoteShelfFeature {
   }
 
   // ============ The band ============
-  // The archive: a drawer of files, one for each folder with archived notes and for each archived
-  // folder. Its notes are the cards standing in it, each in its own color; a click on one opens it.
-  renderDrawerBand(band, page, state) {
+  // The archive: the folders' names by hand, larger the more is in them, each underlined with a
+  // stroke for every note in the note's own color. A click on one shows only its notes.
+  renderFolderNames(band, page, state) {
     const { items } = page;
     const notes = items.filter((item) => !item.folder);
     const folders = items.length - notes.length;
-    const line = document.createElement('p');
-    line.className = 'thread-line';
-    // By hand: the longest and the oldest archived note, each to open
-    const named = {};
-    if (notes.length) {
-      named.long = notes.reduce((a, b) => (b.words > a.words ? b : a));
-      named.old = notes.reduce((a, b) => (new Date(b.edited) < new Date(a.edited) ? b : a));
-    }
-    const key = !notes.length
-      ? 'shelfOnlyFolders'
-      : notes.length === 1
-        ? 'shelfOne'
-        : named.long === named.old
-          ? 'shelfSame'
-          : 'shelfLine';
-    this.fillShelfLine(line, i18n.t(`archive.${key}`).replace(/\n/g, ' '), named, page);
-
-    const files = new Map();
+    const names = new Map();
     items.forEach((item) => {
-      const file = files.get(item.box) || {
+      const entry = names.get(item.box) || {
         id: item.box,
         name: item.folder ? item.title : item.place || i18n.t('dashboard.weekNoFolder'),
-        tone: item.boxTone,
         folder: !!item.folder,
-        notes: [],
+        tone: item.boxTone,
+        tones: [],
       };
-      file.notes.push(...(item.folder ? item.inside : [item.note]));
-      files.set(item.box, file);
+      entry.tones.push(
+        ...(item.folder ? item.inside.map((note) => this.shelfTone(note)) : [item.tone])
+      );
+      names.set(item.box, entry);
     });
-    const lane = document.createElement('div');
-    lane.className = 'drawer-lane';
-    [...files.values()]
-      .sort((a, b) => a.folder - b.folder || b.notes.length - a.notes.length)
-      .forEach((file) => {
-        const el = document.createElement('div');
-        el.className = 'drawer-file';
-        el.style.setProperty('--tone', file.tone);
-        el.classList.toggle('is-on', state.filter === file.id);
-        el.classList.toggle('is-dim', state.filter !== null && state.filter !== file.id);
-        const cards = file.notes.slice(0, MAX_CARDS);
-        const step = cards.length > 1 ? (FILE_WIDTH - CARD_WIDTH - 12) / (cards.length - 1) : 0;
-        cards.forEach((note, i) => {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'drawer-card';
-          card.style.setProperty('--tone', this.noteTone(note) || file.tone);
-          card.style.left = `${6 + i * Math.min(step, CARD_WIDTH + 4)}px`;
-          card.style.top = `${CARD_TOPS[i % CARD_TOPS.length]}px`;
-          card.title = `${this.displayTitle(note)} · ${page.openLabel}`;
-          card.setAttribute('aria-label', card.title);
-          card.addEventListener('click', () => this.openNote(note));
-          el.appendChild(card);
-        });
-        const front = document.createElement('button');
-        front.type = 'button';
-        front.className = 'drawer-front';
-        front.innerHTML = '<b></b><span></span>';
-        front.querySelector('b').textContent = file.name;
-        front.querySelector('span').textContent = i18n.t(
-          file.folder ? 'archive.archivedFolder' : 'archive.folderMeta',
-          { count: file.notes.length }
-        );
-        front.title = file.name;
-        front.setAttribute('aria-pressed', String(state.filter === file.id));
-        front.addEventListener('click', () => {
-          state.filter = state.filter === file.id ? null : file.id;
-          if (file.folder && state.filter) state.open.add(file.id);
-          this.renderNoteShelf(page);
-        });
-        el.appendChild(front);
-        lane.appendChild(el);
+    const sorted = [...names.values()].sort((a, b) => b.tones.length - a.tones.length);
+    const most = Math.max(1, sorted[0].tones.length);
+    const words = document.createElement('div');
+    words.className = 'folder-words';
+    sorted.forEach((entry) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'folder-word';
+      el.classList.toggle('is-on', state.filter === entry.id);
+      el.classList.toggle('is-dim', state.filter !== null && state.filter !== entry.id);
+      el.setAttribute('aria-pressed', String(state.filter === entry.id));
+      el.style.setProperty('--tone', entry.tone);
+      el.style.fontSize = `${Math.round(25 + 13 * Math.sqrt(entry.tones.length / most))}px`;
+      el.innerHTML = '<span></span><small></small><u></u>';
+      el.querySelector('span').textContent = entry.name;
+      el.querySelector('small').textContent = entry.tones.length;
+      el.title = `${entry.name} · ${i18n.t(
+        entry.folder ? 'archive.archivedFolder' : 'archive.folderMeta',
+        { count: entry.tones.length }
+      )}`;
+      el.querySelector('u').append(
+        ...entry.tones.slice(0, MAX_STROKES).map((tone) => {
+          const stroke = document.createElement('i');
+          stroke.style.setProperty('--tone', tone);
+          return stroke;
+        })
+      );
+      el.addEventListener('click', () => {
+        state.filter = state.filter === entry.id ? null : entry.id;
+        if (entry.folder && state.filter) state.open.add(entry.id);
+        this.renderNoteShelf(page);
       });
-    const face = document.createElement('div');
-    face.className = 'drawer-face';
-    face.append(
+      words.appendChild(el);
+    });
+    this.lightBand(
+      band,
+      sorted.map((entry) => entry.tone)
+    );
+    band.append(
       bandCount(
         notes.length || folders,
         !notes.length
@@ -200,74 +171,54 @@ export class NoteShelfFeature {
             ? i18n.t('archive.shelfBoth', { count: folders })
             : i18n.t('archive.shelfNotes')
       ),
-      line
+      words
     );
-    face.insertAdjacentHTML('beforeend', '<i class="drawer-handle" aria-hidden="true"></i>');
-    band.append(bandScroll(lane), face);
   }
 
-  // The deleted notes: a full basket on a line for the floor, and beside it the last deleted ones
-  // as crumpled papers, each in its color
-  renderPapersBand(band, page) {
+  // The deleted notes: the last ones' names by hand, crossed out with a pen in the note's color and
+  // paler the longer ago it was. A click on one reads it.
+  renderCrossedNames(band, page) {
     const { items } = page;
-    const line = document.createElement('p');
-    line.className = 'thread-line';
-    this.fillShelfLine(line, i18n.t('trash.shelfLine'), { last: items[0] }, page);
-    const width = band.clientWidth;
-    this._papersWidth = width;
-    const fit = width ? Math.floor((width - PAPERS_FROM) / PAPER_STEP) : MAX_PAPERS;
-    const papers = items.slice(0, Math.max(1, Math.min(MAX_PAPERS, fit)));
-    // The papers in the basket: the ones that lie on the floor no longer, else the oldest
-    const rest = items.slice(papers.length);
-    const heap = (rest.length ? rest : items.slice(-3)).slice(0, 3);
-    const inside = heap
-      .map(
-        (item, i) =>
-          `<g transform="translate(${[44, 70, 57][i]} ${[34, 33, 22][i]}) rotate(${i * 50})"><path class="basket-paper" style="--tone: ${item.tone}" d="${PAPERS[i]}"/></g>`
-      )
-      .join('');
-    band.innerHTML = `<svg class="basket" width="114" height="130" aria-hidden="true">${inside}<path class="basket-body" d="M20 40L30 112Q31 118 37 118H77Q83 118 84 112L94 40Z"/><path class="is-thin" d="M38 40L45 118M57 40V118M76 40L69 118M23 60H91M26 80H88M28 99H86"/><path d="M15 40H99"/></svg><svg class="floor" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q120 1 250 4T500 4T750 3.500T1000 4.500"/></svg>`;
     const words = document.createElement('div');
-    words.className = 'basket-words';
-    words.append(bandCount(items.length, i18n.t('trash.shelfCount')), line);
-    band.appendChild(words);
-    papers.forEach((item, i) => {
+    words.className = 'crossed-words';
+    items.slice(0, MAX_CROSSED).forEach((item, i, list) => {
       const el = document.createElement('button');
       el.type = 'button';
-      el.className = 'paper-ball';
-      el.style.left = `${PAPERS_FROM + i * PAPER_STEP}px`;
+      el.className = 'crossed-word';
       el.style.setProperty('--tone', item.tone);
-      const turn = (i * 67) % 360;
-      el.innerHTML = `<svg viewBox="-18 -18 36 36" aria-hidden="true"><path transform="rotate(${turn})" d="${PAPERS[i % PAPERS.length]}"/></svg>`;
-      const size = PAPER_SIZES[i % PAPER_SIZES.length];
-      el.style.setProperty('--size', `${size}px`);
-      el.appendChild(bandLabel(item.title, this.shelfDate(item.date)));
+      const age = i / Math.max(1, list.length - 1);
+      el.style.fontSize = `${Math.round(32 - 10 * age)}px`;
+      el.style.setProperty('--ink', `${Math.round(100 - 50 * age)}%`);
+      el.innerHTML = '<span></span>';
+      el.firstChild.textContent = item.title;
       el.disabled = item.hidden;
-      el.title = item.hidden ? i18n.t('trash.lockedNoView') : `${item.title} · ${page.openLabel}`;
-      el.setAttribute('aria-label', el.title);
+      el.title = [item.title, this.shelfDate(item.date), item.hidden ? '' : page.openLabel]
+        .filter(Boolean)
+        .join(' · ');
       el.addEventListener('click', () => page.open(item));
-      band.appendChild(el);
+      words.appendChild(el);
     });
+    if (items.length > MAX_CROSSED) {
+      const more = document.createElement('span');
+      more.className = 'crossed-more';
+      more.textContent = `+${items.length - MAX_CROSSED}`;
+      words.appendChild(more);
+    }
+    band.append(bandCount(items.length, i18n.t('trash.shelfCount')), words);
   }
 
-  // The line by hand; the notes named in it open with a click
-  fillShelfLine(line, text, named, page) {
-    const name = ({ title }) => (title.length > 26 ? `${title.slice(0, 25).trim()}…` : title);
-    fillHandLine(
-      line,
-      text,
-      Object.fromEntries(Object.entries(named).map(([key, item]) => [key, name(item)]))
+  // A soft light from the top of the band in the colors under it
+  lightBand(band, tones) {
+    const shown = [...new Set(tones)].slice(0, 5);
+    band.style.setProperty(
+      '--light',
+      shown
+        .map((tone, i) => {
+          const x = ((i + 0.5) / shown.length) * 100;
+          return `radial-gradient(${shown.length > 1 ? 46 : 70}% 120% at ${x}% 0, color-mix(in srgb, ${tone} calc(20% + var(--tint-lift)), transparent), transparent)`;
+        })
+        .join(',')
     );
-    Object.entries(named).forEach(([key, item]) => {
-      const part = line.querySelector(`.is-${key}`);
-      if (!part) return;
-      part.classList.add('is-named');
-      part.style.setProperty('--tone', item.tone);
-      if (item.hidden && page.kind === 'trash') return;
-      part.classList.add('is-link');
-      part.title = page.openLabel;
-      part.addEventListener('click', () => page.open(item));
-    });
   }
 
   // ============ The cards ============
@@ -323,7 +274,7 @@ export class NoteShelfFeature {
       const row = document.createElement('button');
       row.type = 'button';
       row.innerHTML = '<i></i><span></span><time></time>';
-      row.style.setProperty('--tone', this.noteTone(note) || item.tone);
+      row.style.setProperty('--tone', this.shelfTone(note));
       this.paintNoteIcon(row.querySelector('i'), note);
       row.querySelector('span').textContent = this.displayTitle(note);
       row.querySelector('time').textContent = this.shelfDate(note.updatedAt || note.createdAt);
@@ -398,15 +349,5 @@ export class NoteShelfFeature {
         this.renderShelfCards(state.page, state);
       });
     });
-    // Another width: the papers that fit change
-    const band = document.getElementById('trashBand');
-    if (!band) return;
-    new ResizeObserver(() =>
-      requestAnimationFrame(() => {
-        const page = this._shelves?.trash?.page;
-        if (!page || !band.clientWidth || band.clientWidth === this._papersWidth) return;
-        this.renderNoteShelf(page);
-      })
-    ).observe(band);
   }
 }

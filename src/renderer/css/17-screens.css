@@ -824,28 +824,41 @@
   color: inherit;
 }
 
-/* ---- The tasks page: a card for each note, its name at the left, its tasks beside it ---- */
+/* ---- The tasks page: a card for each note, its tasks under its name, the cards in two columns ---- */
 .todos-screen .page-body:has(.page-band:not(.hidden)) .tasks-empty {
   position: static;
   padding-block: 64px;
 }
 
+.task-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.task-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .todos-screen .task-group {
   --tone: var(--group-tone, var(--text-muted));
-  display: grid;
-  grid-template-columns: 34px 190px minmax(0, 1fr) auto 24px;
-  align-items: start;
-  gap: 0 var(--space-3);
-  padding: var(--space-4);
+  display: block;
+  padding: var(--space-3) var(--space-4);
 }
 
 .todos-screen .task-group-title {
-  display: contents;
+  gap: var(--space-3);
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
 }
 
-.todos-screen .task-group-title > * {
-  grid-row: 1;
-  cursor: pointer;
+.todos-screen .task-group-title:hover {
+  background: none;
 }
 
 .todos-screen .task-group-title .routine-icon i {
@@ -854,52 +867,32 @@
 }
 
 .todos-screen .task-group-title > .routine-main {
+  flex: 1;
   align-items: flex-start;
 }
 
-.todos-screen .task-group-name,
-.todos-screen .task-group-folder {
+.todos-screen :is(.task-group-name, .task-group-title .routine-meta) {
   max-width: 100%;
 }
 
 .todos-screen .task-group-title > small {
-  grid-column: 4;
-  line-height: 32px;
-  margin: 0;
   color: var(--text-secondary);
   font-size: var(--fs-sm);
-  font-weight: 500;
 }
 
-.todos-screen .task-group-toggle {
-  grid-column: 5;
-  margin-top: 4px;
-}
-
-.todos-screen .task-group-toggle:hover {
-  background: var(--tint-hover);
-  color: var(--text-strong);
-}
-
+/* The boxes under the middle of the note's icon */
 .todos-screen .task-group-list {
-  grid-area: 1 / 3;
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--divider);
-}
-
-.todos-screen .task-group.is-folded .task-group-list {
-  display: none;
+  margin-top: var(--space-2);
+  padding-left: 10px;
 }
 
 .task-group-reminder {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 5px;
+  gap: 5px;
   color: #f43f5e;
-  font-size: 12px;
   font-weight: 500;
-  white-space: nowrap;
 }
 
 .task-group-reminder:empty {
@@ -907,8 +900,8 @@
 }
 
 .task-group-reminder svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
   fill: none;
   stroke: currentColor;
@@ -918,26 +911,6 @@
 
 .task-group-reminder circle:first-child {
   opacity: 0.2;
-}
-
-.todos-screen .task-draft {
-  display: block;
-}
-
-.todos-screen .task-draft .task-group-title {
-  display: flex;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-2);
-  padding: 0;
-}
-
-.todos-screen .task-draft .task-group-title:hover {
-  background: none;
-}
-
-.todos-screen .task-draft .task-group-list {
-  padding-left: 9px;
-  border: 0;
 }
 
 /* ---- The pencil line over the tasks ---- */
@@ -3028,235 +3001,171 @@ path:is(.graph-empty-a, .graph-empty-b) {
   text-align: center;
 }
 
-/* The notes named in the line by hand, each in its color */
-.thread-line .is-named {
-  color: var(--tone);
+/* Each card in its note's color */
+.shelf-card {
+  background: color-mix(in srgb, var(--tone) calc(8% + var(--tint-lift) * 0.5), var(--surface));
 }
 
-.thread-line .is-link {
-  cursor: pointer;
+.shelf-card:hover {
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift) * 0.7), var(--surface));
 }
 
-.thread-line .is-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ---- The archive's drawer ---- */
-.drawer-band:not(.hidden) {
+/* ---- The archive: the folders' names by hand ---- */
+.names-band:not(.hidden) {
   display: block;
   min-height: 0;
-  padding: var(--space-3) 0 0;
-  overflow: hidden;
+  padding: var(--space-4) var(--space-6) var(--space-5);
 }
 
-.drawer-lane {
+.names-band .band-count {
+  font-size: 13px;
+}
+
+.names-band .band-count b {
+  margin-right: 5px;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+#archiveBand {
+  background: var(--light, none), linear-gradient(var(--card) 0 0);
+  text-align: center;
+}
+
+.folder-words {
   display: flex;
-  gap: var(--space-3);
-  width: max-content;
-  padding: 0 var(--space-5);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-3) 36px;
+  max-height: 190px;
+  margin-top: var(--space-2);
+  overflow-y: auto;
 }
 
-.drawer-file {
+.folder-word {
   position: relative;
-  flex: none;
-  width: 136px;
-  height: 104px;
+  max-width: 100%;
+  display: flex;
+  align-items: flex-start;
+  padding-bottom: 12px;
+  color: color-mix(in srgb, var(--tone) 60%, var(--text-strong));
+  font-family: var(--font-hand);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
   transition: opacity var(--transition-fast);
 }
 
-.drawer-file.is-dim {
-  opacity: 0.4;
+.folder-word.is-dim {
+  opacity: 0.35;
 }
 
-/* A note: a card in its own color with a few lines written on it */
-.drawer-card {
-  position: absolute;
-  width: 34px;
-  height: 80px;
-  border-radius: 5px 5px 0 0;
-  background:
-    linear-gradient(var(--surface) 0 0) 7px 9px / 14px 2px no-repeat,
-    linear-gradient(var(--surface) 0 0) 7px 15px / 20px 2px no-repeat,
-    color-mix(in srgb, var(--tone) 72%, var(--surface));
-  box-shadow: -1px 0 0 1px var(--surface);
-  cursor: pointer;
-  transition: transform var(--transition-fast);
+.folder-word:is(:hover, .is-on) {
+  color: var(--tone);
 }
 
-.drawer-card:is(:hover, :focus-visible) {
-  transform: translateY(-5px);
-}
-
-/* The folder's own front, over its cards */
-.drawer-front {
-  position: absolute;
-  inset: 44px 0 0;
-  padding: 10px 12px 0;
-  border-radius: 4px 12px 0 0;
-  background: color-mix(in srgb, var(--tone) calc(20% + var(--tint-lift)), var(--surface));
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 16px;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-.drawer-front > * {
-  display: block;
+.folder-word span {
+  min-width: 0;
+  padding: 0 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.drawer-front b {
-  color: var(--text-strong);
-  font-size: 13px;
-  font-weight: 600;
+.folder-word small {
+  margin: 2px 0 0 3px;
+  color: var(--text-muted);
+  font: 600 11px / 14px var(--font-sans);
 }
 
-.drawer-front:hover,
-.is-on > .drawer-front {
-  background: color-mix(in srgb, var(--tone) calc(32% + var(--tint-lift)), var(--surface));
-}
-
-/* The drawer's own face, with the count and the line by hand on it */
-.drawer-face {
-  position: relative;
+/* A stroke for each note, in its own color */
+.folder-word u {
+  position: absolute;
+  inset: auto 0 2px;
   display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  min-height: 58px;
-  padding: var(--space-2) var(--space-5);
-  border-top: 3px solid var(--tint-strong);
-  background: var(--field);
+  gap: 3px;
+  text-decoration: none;
 }
 
-.drawer-face .thread-line {
+.folder-word u i {
   flex: 1;
-  min-width: 0;
-  margin: 0;
+  height: 4px;
+  border-radius: 3px 2px 3px 1px;
+  background: var(--tone);
+  transform: rotate(-1.5deg);
+  transition: height var(--transition-fast);
 }
 
-.drawer-handle {
-  flex: none;
-  width: 72px;
-  height: 14px;
-  border: 3px solid var(--text-muted);
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
+.folder-word u i:nth-child(even) {
+  transform: translateY(1px) rotate(1deg);
 }
 
-/* ---- The basket and the papers on the floor ---- */
-.basket-band:not(.hidden) {
-  position: relative;
-  display: block;
-  height: 178px;
-  padding: 0;
-  overflow: hidden;
+.folder-word:is(:hover, .is-on) u i {
+  height: 6px;
 }
 
-.basket-band > svg {
-  position: absolute;
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.basket {
-  top: 12px;
-  left: 12px;
-}
-
-.basket-body {
-  fill: color-mix(in srgb, var(--surface) 72%, transparent);
-}
-
-.basket .is-thin {
-  stroke: var(--tint-strong);
-  stroke-width: 1.8;
-}
-
-.basket-paper,
-.paper-ball path {
-  fill: color-mix(in srgb, var(--tone) calc(24% + var(--tint-lift)), var(--surface));
-  stroke: var(--tone);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: fill var(--transition-fast);
-}
-
-.basket-band > .floor {
-  top: 127px;
-  left: 0;
-  width: 100%;
-  height: 8px;
-  stroke: var(--tint-strong);
-}
-
-.floor path {
-  vector-effect: non-scaling-stroke;
-}
-
-.basket-words {
-  position: absolute;
-  top: 14px;
-  left: 138px;
-  right: var(--space-5);
+/* ---- The deleted notes: their names by hand, crossed out ---- */
+.crossed-words {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 30px;
+  margin-top: var(--space-1);
 }
 
-.basket-words .thread-line {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* A paper stands on the floor whatever its size, its name under the line */
-.paper-ball {
-  position: absolute;
-  top: 80px;
-  width: 98px;
-  height: 90px;
+.crossed-word {
+  position: relative;
+  isolation: isolate;
+  max-width: 280px;
+  color: color-mix(in srgb, var(--text-strong) var(--ink), transparent);
+  font-family: var(--font-hand);
+  font-weight: 600;
+  line-height: 42px;
   cursor: pointer;
+  transition: color var(--transition-fast);
 }
 
-.paper-ball:disabled {
+.crossed-word:disabled {
   cursor: default;
 }
 
-.paper-ball > svg {
+.crossed-word span {
+  display: block;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crossed-word::after {
+  content: '';
   position: absolute;
-  bottom: 40px;
-  left: 50%;
-  width: var(--size);
-  height: var(--size);
-  transform: translateX(-50%);
-  transition: transform var(--transition-fast);
+  z-index: -1;
+  inset: calc(50% - 3px) -5px auto;
+  height: 9px;
+  background: color-mix(in srgb, var(--tone) var(--ink), transparent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 9' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 6C40 2 80 6 120 4S175 2 198 4' stroke-width='2.8'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  transition: clip-path 260ms ease-out;
 }
 
-.paper-ball:not(:disabled):hover > svg {
-  transform: translate(-50%, -5px) rotate(12deg);
+/* Under the pointer the line is taken back: the name can be read */
+.crossed-word:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--tone);
 }
 
-.paper-ball:not(:disabled):hover path {
-  fill: color-mix(in srgb, var(--tone) calc(40% + var(--tint-lift)), var(--surface));
+.crossed-word:not(:disabled):is(:hover, :focus-visible)::after {
+  clip-path: inset(0 0 0 100%);
 }
 
-.paper-ball .thread-label {
-  top: 57px;
-  left: 50%;
-  width: 96px;
+.crossed-more {
+  color: var(--text-muted);
+  font: 600 22px / 42px var(--font-hand);
 }
 
-/* A narrow page: the note's words (or the day it was deleted) go, and the tasks stand under their note */
+/* A narrow page: the note's words (or the day it was deleted) go */
 #todosSectionsContainer,
 .shelf-page {
   container-type: inline-size;
@@ -3273,25 +3182,6 @@ path:is(.graph-empty-a, .graph-empty-b) {
   .shelf-head > :nth-child(2),
   .shelf-card .routine-open + .shelf-cell {
     display: none;
-  }
-
-  .todos-screen .task-group:not(.task-draft) {
-    grid-template-columns: 34px minmax(0, 1fr) auto 24px;
-  }
-
-  .todos-screen .task-group-title > small {
-    grid-column: 3;
-  }
-
-  .todos-screen .task-group-toggle {
-    grid-column: 4;
-  }
-
-  .todos-screen .task-group-list {
-    grid-area: 2 / 1 / auto / -1;
-    margin-top: var(--space-2);
-    padding-left: 9px;
-    border: 0;
   }
 }
 

@@ -313,7 +313,6 @@
     "openLockedFolderFirst": "Bu notun klasörü kilitli. Geri yüklemek için önce klasörün kilidini açın.",
     "restoredToArchive": "Not geri yüklendi; \"{name}\" klasörü arşivde olduğu için not da arşivde",
     "shelfCount": "silinen not",
-    "shelfLine": "En son {last} silindi.",
     "search": "Silinenlerde ara...",
     "columnDeleted": "Silinme tarihi",
     "columnGone": "Kalıcı silinme"
@@ -761,10 +760,6 @@
     "shelfNotes": "arşivlenmiş not",
     "shelfBoth": "not ve {count} klasör",
     "shelfFolders": "arşivlenmiş klasör",
-    "shelfLine": "En uzun notunuz {long},\nen eskisi {old}.",
-    "shelfSame": "En uzun ve en eski notunuz\n{long}.",
-    "shelfOne": "Arşivinizdeki tek not\n{long}.",
-    "shelfOnlyFolders": "Arşivinizde yalnızca\nklasörler bulunuyor.",
     "search": "Arşivde ara...",
     "noMatch": "Aramanızla eşleşen not bulunamadı",
     "archivedAt": "{date} tarihinde arşivlendi",

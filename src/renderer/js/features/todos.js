@@ -13,6 +13,8 @@ const LOOSE_GROUP = '__loose__';
 // a color or a folder
 const LOOSE_TONE = 'var(--accent-color)';
 const PLAIN_TONE = 'var(--tone-violet)';
+// The page this wide lays the cards in two columns
+const TWO_COLUMNS = 600;
 // How full a group's reminder ring is: a day before it, whole
 const RING_MS = 24 * 60 * 60 * 1000;
 export class TodosFeature {
@@ -147,7 +149,23 @@ export class TodosFeature {
       if (!this._taskDraft) box.appendChild(this.tasksEmptyState());
       return;
     }
-    if (hasLoose) box.appendChild(this.looseTaskGroup(loose));
+    // Each card goes into the column with less in it so far
+    this._taskColumns = this.taskColumnCount();
+    const columns = Array.from({ length: this._taskColumns }, () => {
+      const el = document.createElement('div');
+      el.className = 'task-column';
+      return { el, rows: 0 };
+    });
+    const place = (section, rows) => {
+      const into = columns.reduce((a, b) => (b.rows < a.rows ? b : a));
+      into.el.appendChild(section);
+      into.rows += section.classList.contains('is-folded') ? 2 : rows + 3;
+    };
+    const grid = document.createElement('div');
+    grid.className = 'task-columns';
+    grid.append(...columns.map(({ el }) => el));
+    box.appendChild(grid);
+    if (hasLoose) place(this.looseTaskGroup(loose), loose.length + 1);
     groups.forEach(({ note, tasks, all }) => {
       const section = document.createElement('section');
       section.className = 'list-card task-group';
@@ -218,14 +236,19 @@ export class TodosFeature {
         });
         list.appendChild(row);
       });
-      box.appendChild(section);
+      place(section, tasks.length);
     });
   }
 
-  // A group's card: at the left its icon, name, folder and reminder, beside them its tasks, at the
-  // right how many are done and the arrow
+  taskColumnCount() {
+    const width = this.todosSectionsContainer?.clientWidth || 0;
+    return width && width < TWO_COLUMNS ? 1 : 2;
+  }
+
+  // A group's card: its icon, name, folder and reminder, how many are done and the arrow; under
+  // them its tasks
   taskGroupHtml(nameTag) {
-    return `<div class="task-group-title"><span class="routine-icon"><i></i></span><span class="routine-main"><${nameTag} class="task-group-name routine-name"></${nameTag}><span class="task-group-folder"></span><span class="task-group-reminder"></span></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
+    return `<div class="task-group-title"><span class="routine-icon"><i></i></span><span class="routine-main"><${nameTag} class="task-group-name routine-name"></${nameTag}><span class="routine-meta"><span class="task-group-folder"></span><span class="task-group-reminder"></span></span></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
   }
 
   // A group's progress: "1/3"
@@ -564,6 +587,14 @@ export class TodosFeature {
   }
 
   setupTasksPage() {
+    // Another width: the cards in one column or two
+    if (this.todosSectionsContainer)
+      new ResizeObserver(() =>
+        requestAnimationFrame(() => {
+          if (this.currentScreen !== 'todos' || !this.todosSectionsContainer.clientWidth) return;
+          if (this.taskColumnCount() !== this._taskColumns) this.renderTodosSections();
+        })
+      ).observe(this.todosSectionsContainer);
     document.getElementById('newTaskBtn')?.addEventListener('click', () => this.openTaskDraft());
     this.showDoneTasksBtn?.addEventListener('click', () => {
       this.showDoneTasks = !this.showDoneTasks;
