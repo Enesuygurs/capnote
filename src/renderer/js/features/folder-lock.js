@@ -325,11 +325,16 @@ export class FolderLockFeature {
   }
 
   // A locked folder's page: its name and under it the line for its password, all in the middle,
-  // under a light of its color. Opened, the folder's own page shows and the name goes to its place.
+  // under a light of its color. Opened, the folder opens in the list and the page that was on
+  // screen before comes back.
   showFolderLockPage(folder) {
     if (!this.folderLockScreen) return;
     // The open note's edits are kept as when another note opens
     this.leaveCurrentNote?.();
+    if (this.currentScreen !== 'folderLock') {
+      // A note left while written comes back to be read
+      this.screenBeforeFolderLock = this.isEditorOpen() ? 'viewer' : this.currentScreen;
+    }
     this.lockedFolderOnPage = folder.id;
     const name = this.folderDisplayName(folder);
     this.folderLockScreen.querySelector('.viewer-crumb-folder span').textContent = name;
@@ -337,19 +342,17 @@ export class FolderLockFeature {
     this.folderLockBody.innerHTML = this.lockedPageHtml('folder', name);
     this.showScreen('folderLock');
     const unlock = async (password) => {
-      const from = this.lockedTitlePlace(this.folderLockBody);
       const opened = await this.unlockFolder(folder, password);
       if (opened && this.currentScreen === 'folderLock') {
         this.lockedFolderOnPage = null;
-        this.showFolderPage(folder);
-        this.landLockedTitle(from, this.folderScreen.querySelector('.page-title'));
+        this.reopenScreen(this.screenBeforeFolderLock);
+        this.revealFolderInList(folder);
       }
       return opened;
     };
     this.wireLockPage(this.folderLockBody, unlock, {
       hint: folder.lockHint,
       marks: (count) => this.folderNoteMarks(folder, count),
-      page: this.folderScreen?.querySelector('.page-body'),
     });
   }
 
@@ -370,11 +373,9 @@ export class FolderLockFeature {
       this.relockFolderMenuItem.hidden = !(folder?.isLocked && this.unlockedFolders.has(folder.id));
     }
     // Nothing goes into a folder that is locked now
-    [this.openFolderPageMenuItem, this.newNoteInFolderMenuItem, this.newSubfolderMenuItem].forEach(
-      (item) => {
-        if (item) item.hidden = lockedNow;
-      }
-    );
+    [this.newNoteInFolderMenuItem, this.newSubfolderMenuItem].forEach((item) => {
+      if (item) item.hidden = lockedNow;
+    });
   }
 
   setupFolderLock() {

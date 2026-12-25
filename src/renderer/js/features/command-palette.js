@@ -88,7 +88,7 @@ export class CommandPaletteFeature {
         label: i18n.t('palette.newNote'),
         icon: 'fas fa-pen-to-square',
         keys: ['Ctrl', 'N'],
-        run: () => this.askNewNote(),
+        run: () => this.createNewNote(),
       },
       {
         label: i18n.t('palette.quickNote'),

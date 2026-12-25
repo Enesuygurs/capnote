@@ -1,4 +1,4 @@
-// The window for a new folder or note: the color and icon chosen in it, the row shown in the list
+// The window for a new folder: the color and icon chosen in it, the row shown in the list
 // only while it is open, and a folder edited or left as it was
 
 export async function run() {
@@ -40,11 +40,11 @@ export async function run() {
     row.querySelector('.nav-icon').classList.contains('fa-plane'),
   ];
 
-  // A note in the folder: no color of its own unless one is chosen
-  a.askNewNote({ folderId: folder.id });
-  type('Kaş gezisi');
-  a.createFolderBtn.click();
+  // A note in the folder opens at once, without a window, a title or a color of its own
+  a.selectedFolderId = folder.id;
+  a.newNoteInFolderMenuItem.click();
   await wait(50);
+  r.noWindow = box.classList.contains('hidden') && document.activeElement === a.noteTitle;
   const note = a.currentNote;
   r.note = [note.title, note.folderId === folder.id, note.color ?? null, note.icon ?? null];
   r.notes = a.notes.length;
@@ -57,6 +57,7 @@ export const expected = {
   folder: ['Seyahat', 'fa-plane', true],
   rowGone: 0,
   cancelled: ['Seyahat', 'fa-plane', 'Seyahat', true],
-  note: ['Kaş gezisi', true, null, null],
+  noWindow: true,
+  note: ['', true, null, null],
   notes: 1,
 };

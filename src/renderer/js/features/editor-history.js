@@ -74,6 +74,7 @@ export class EditorHistoryFeature {
     }
     // The next change starts a new step
     this.editorHistory.kind = null;
+    this.scheduleFind?.();
   }
 
   setupEditorHistory() {

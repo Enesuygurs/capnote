@@ -7,20 +7,24 @@
 }
 
 /* A locked folder: locked now, a lock in place of its folder icon (no count, no arrow); opened, its
-   folder icon again and an open lock before its count. The compact list has no icons, so there
+   folder icon again and an open lock right before its count. The compact list has no icons, so there
    the lock stays at the end of the row either way. */
 .folder-item.is-locked:not(.compact-list *) .folder-lock {
   display: none;
 }
 
 .folder-lock {
-  margin-left: auto;
+  flex: none;
   font-size: var(--fs-xs);
   color: var(--tone);
 }
 
-.folder-lock + .folder-count {
+.folder-item .folder-lock + .folder-count {
   margin-left: 0;
+}
+
+.compact-list .folder-lock {
+  margin-left: auto;
 }
 
 /* Locked now: no count (its notes cannot be counted while hidden), its arrow closed, so it still

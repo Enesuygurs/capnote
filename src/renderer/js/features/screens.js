@@ -31,7 +31,6 @@ export class ScreensFeature {
       todos: this.todosScreen,
       routines: document.getElementById('routinesScreen'),
       folderLock: this.folderLockScreen,
-      folder: this.folderScreen,
     };
     Object.entries(screens).forEach(([key, el]) => el?.classList.toggle('hidden', key !== name));
     if (name !== 'viewer') this.clearVersionPreview?.();
@@ -51,7 +50,6 @@ export class ScreensFeature {
     Object.entries(navItems).forEach(([key, el]) => el?.classList.toggle('active', key === name));
     // The rail marks the page on screen; the title bar shows where the open note is
     this.markRail?.(name);
-    this.markFolderPageRow?.();
     this.updateTitlebarCrumb?.();
     // The find bar and the note map follow the note on screen (or close)
     this.refreshFind?.();
@@ -66,7 +64,12 @@ export class ScreensFeature {
       open();
       return;
     }
-    const back = this.screenBeforeToggle;
+    if (this.screenBeforeToggle === name) this.showWelcome();
+    else this.reopenScreen(this.screenBeforeToggle);
+  }
+
+  // The page that was on screen before: the open note, or one of the pages (else the overview)
+  reopenScreen(back) {
     // The other pages are drawn again, so they show what changed meanwhile
     const reopen = {
       reminders: () => this.showRemindersScreen(),
@@ -76,11 +79,8 @@ export class ScreensFeature {
       archive: () => this.showArchiveScreen(),
       trash: () => this.showTrashScreen(),
       graph: () => this.showNoteGraph(),
-      folder: () => {
-        const folder = this.folderById(this.folderPageId);
-        if (folder) this.showFolderPage(folder);
-        else this.showWelcome();
-      },
+      calendar: () => this.showCalendarPage(),
+      gallery: () => this.showGalleryScreen(),
     };
     const note =
       this.currentNote && this.notes.includes(this.currentNote) ? this.currentNote : null;
@@ -89,7 +89,7 @@ export class ScreensFeature {
     } else if (back === 'viewer' && note) {
       this.showViewer();
       this.displayNote(note);
-    } else if (back !== name && reopen[back]) {
+    } else if (reopen[back]) {
       reopen[back]();
     } else {
       this.showWelcome();

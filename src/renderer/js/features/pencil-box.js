@@ -1,7 +1,7 @@
-// The window that makes a folder or a note: its name, a pencil for its color (the pencil draws the
-// line under the name) and an icon, those that fit the name first. A name and Enter are enough: a
-// folder comes with a color no other folder has, a note with its folder's color. Behind the window
-// the notes list shows, unshaded, the row being made. Also edits a folder's name, color and icon.
+// The window that makes a folder: its name, a pencil for its color (the pencil draws the line under
+// the name) and an icon, those that fit the name first. A name and Enter are enough: a folder comes
+// with a color no other folder has. Behind the window the notes list shows, unshaded, the row being
+// made. Also edits a folder's name, color and icon.
 
 import { i18n } from '../i18n.js';
 import { FOLDER_PALETTE, hueOf, nextFolderColor } from '../folder-palette.js';
@@ -100,12 +100,6 @@ export class PencilBoxFeature {
       this.drawPencilLine();
       refocus(e, '.look-pencil.active');
     });
-    box.querySelector('.look-color-note').addEventListener('click', (e) => {
-      if (!e.target.closest('button')) return;
-      this.lookDraft.color = null;
-      this.renderPencilBox();
-      this.drawPencilLine();
-    });
     box.querySelector('.look-icons').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-icon]');
       if (!btn) return;
@@ -121,29 +115,24 @@ export class PencilBoxFeature {
     window.addEventListener('resize', () => this.lookDraft && this.showPencilRow());
   }
 
-  // mode: 'folder' (parentId: the folder it goes into), 'editFolder' (folder) or 'note'
-  // (folderId; onCreate runs once the note is open)
-  openPencilBox(mode, { parentId = null, folder = null, onCreate = null } = {}) {
-    const isNote = mode === 'note';
+  // mode: 'folder' (parentId: the folder it goes into) or 'editFolder' (folder)
+  openPencilBox(mode, { parentId = null, folder = null } = {}) {
     this.lookDraft = {
       mode,
       parentId,
       folder,
-      onCreate,
-      color: folder?.color || (isNote ? null : this.newPencilColor()),
+      color: folder?.color || this.newPencilColor(),
       icon: folder?.icon || null,
       iconChosen: !!folder,
     };
     const titles = {
       folder: parentId ? 'folders.newSubfolder' : 'messages.newFolder',
       editFolder: 'pencilBox.editFolder',
-      note: 'pencilBox.newNote',
     };
     this.folderModal.querySelector('.modal-title h3').textContent = i18n.t(titles[mode]);
     this.createFolderBtn.textContent = i18n.t(folder ? 'buttons.save' : 'buttons.create');
-    this.folderNameInput.placeholder = i18n.t(isNote ? 'pencilBox.noteName' : 'modals.folderName');
+    this.folderNameInput.placeholder = i18n.t('modals.folderName');
     this.folderNameInput.setAttribute('aria-label', this.folderNameInput.placeholder);
-    this.folderNameInput.maxLength = isNote ? 500 : 50;
     this.folderNameInput.value = folder?.name || '';
     this.showModal(this.folderModal);
     this.renderPencilBox();
@@ -181,12 +170,9 @@ export class PencilBoxFeature {
     );
   }
 
-  // The draft's color in the window: its own, else its folder's, else none
+  // The draft's color as it shows in the window
   pencilTone() {
-    const { color, parentId, mode } = this.lookDraft;
-    if (color) return this.toneColor(color);
-    const parent = mode === 'note' && parentId ? this.folderById(parentId) : null;
-    return parent?.color ? this.toneColor(parent.color) : null;
+    return this.toneColor(this.lookDraft.color);
   }
 
   renderPencilBox() {
@@ -194,17 +180,13 @@ export class PencilBoxFeature {
     if (!draft) return;
     const box = this.folderModal;
     const name = this.folderNameInput.value;
-    const isNote = draft.mode === 'note';
     const fitting = this.iconsForName(name);
-    if (!draft.iconChosen) draft.icon = isNote ? null : fitting[0] || null;
+    if (!draft.iconChosen) draft.icon = fitting[0] || null;
     const tone = this.pencilTone();
     const content = box.querySelector('.look-box');
-    content.style.setProperty('--look', tone || 'var(--text-secondary)');
-    content.classList.toggle('is-toneless', !tone);
+    content.style.setProperty('--look', tone);
 
-    const base = isNote ? 'fa-circle' : 'fa-folder';
-    const iconClass = (icon) =>
-      icon || !isNote ? `fas ${icon || base}` : 'fas fa-circle note-dot';
+    const iconClass = (icon) => `fas ${icon || 'fa-folder'}`;
     box.querySelector('.look-badge i').className = iconClass(draft.icon);
 
     // The folders write their names on the pencil they use
@@ -240,7 +222,11 @@ export class PencilBoxFeature {
         return btn;
       })
     );
-    this.renderPencilNote(names.get(chosen));
+    // Beside "Color": who else uses it
+    const owner = names.get(chosen);
+    box.querySelector('.look-color-note').textContent = owner
+      ? i18n.t('pencilBox.usedBy', { name: owner })
+      : i18n.t('pencilBox.unused');
 
     box.querySelector('.look-icon-note').textContent = fitting.length
       ? i18n.t('pencilBox.fitting')
@@ -261,26 +247,9 @@ export class PencilBoxFeature {
         return btn;
       })
     );
-    this.createFolderBtn.disabled = !isNote && !name.trim();
+    this.createFolderBtn.disabled = !name.trim();
     this.placePencil();
     this.showPencilRow();
-  }
-
-  // Beside "Color": who else uses it, or the way back to the folder's color (none without one)
-  renderPencilNote(owner) {
-    const { mode, color, parentId } = this.lookDraft;
-    const note = this.folderModal.querySelector('.look-color-note');
-    note.replaceChildren();
-    if (mode !== 'note') {
-      note.textContent = owner
-        ? i18n.t('pencilBox.usedBy', { name: owner })
-        : i18n.t('pencilBox.unused');
-    } else if (color) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = i18n.t(parentId ? 'pencilBox.backToFolder' : 'pencilBox.noColor');
-      note.append(btn);
-    } else note.textContent = parentId ? i18n.t('pencilBox.folderColor') : '';
   }
 
   // The line as long as the name, the pencil at its end; a long name in smaller letters
@@ -341,33 +310,16 @@ export class PencilBoxFeature {
         document.querySelector(
           `.sidebar-nav .folder-notes-container[data-folder-id="${CSS.escape(draft.parentId)}"]`
         );
-      if (draft.mode === 'note') {
-        row = this.createNoteItem(
-          {
-            id: PREVIEW_ID,
-            title: name || i18n.t('pencilBox.newNote'),
-            content: '',
-            icon: draft.icon,
-            color: draft.color,
-            updatedAt: new Date().toISOString(),
-          },
-          !!inside
-        );
-        row.classList.remove('fade-in');
-        row.classList.add('is-pencil-row');
-        (inside || this.notesList).prepend(row);
-      } else {
-        const made = this.createFolderElement({
-          id: PREVIEW_ID,
-          name: name || i18n.t('messages.newFolder'),
-          color: draft.color,
-          icon: draft.icon,
-        });
-        made.classList.add('is-pencil-row');
-        if (inside) inside.prepend(made);
-        else (this.currentSort === 'manual' ? this.notesList : this.foldersList).append(made);
-        row = made.querySelector('.folder-item');
-      }
+      const made = this.createFolderElement({
+        id: PREVIEW_ID,
+        name: name || i18n.t('messages.newFolder'),
+        color: draft.color,
+        icon: draft.icon,
+      });
+      made.classList.add('is-pencil-row');
+      if (inside) inside.prepend(made);
+      else (this.currentSort === 'manual' ? this.notesList : this.foldersList).append(made);
+      row = made.querySelector('.folder-item');
     }
     row?.scrollIntoView({ block: 'nearest' });
     this.lightPencilRow(row);
@@ -421,27 +373,6 @@ export class PencilBoxFeature {
     this.folderModal.style.clipPath = '';
     document.body.classList.remove('pencil-box-open');
     document.querySelectorAll('.is-pencil-row').forEach((el) => el.remove());
-    this.listedNoteIds?.delete(PREVIEW_ID);
     if (mode === 'editFolder') this.updateFoldersList();
-  }
-
-  // ============ A new note ============
-  // Asks for the new note's name, color and icon, then opens it to be written; onCreate runs then
-  askNewNote({ folderId = null, onCreate = null } = {}) {
-    this.openPencilBox('note', { parentId: folderId, onCreate });
-  }
-
-  createAskedNote() {
-    const { parentId, color, icon, onCreate } = this.lookDraft;
-    const title = this.folderNameInput.value.trim();
-    this.hideFolderModal();
-    this.createNewNote({ folderId: parentId, title, color, icon });
-    onCreate?.();
-  }
-
-  // The window's button: whichever it is open for
-  acceptPencilBox() {
-    if (this.lookDraft?.mode === 'note') this.createAskedNote();
-    else this.createFolder();
   }
 }

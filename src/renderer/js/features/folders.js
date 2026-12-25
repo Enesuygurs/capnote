@@ -157,11 +157,10 @@ export class FoldersFeature {
         await this.saveFolders();
         this.hideFolderModal();
         this.updateFoldersList();
-        // The open note's folder tag and the folder's page follow
+        // The open note's folder tag follows
         const note = this.currentNote;
         if (note?.folderId === folder.id && this.isViewerOpen?.())
           this.renderViewerPlace(note, new Date(note.updatedAt || note.createdAt));
-        this.refreshFolderPage();
         this.refreshNoteGraph();
         this.showNotification(
           renamed
@@ -424,8 +423,8 @@ export class FoldersFeature {
             }
             <span class="nav-text">${this.escapeHtml(this.folderDisplayName(folder))}</span>
             ${folder.isFavorite ? '<i class="fas fa-heart note-item-favorite tone-heart" aria-hidden="true"></i>' : ''}
-            ${folder.isLocked ? `<i class="fas ${lockedNow ? 'fa-lock' : 'fa-lock-open'} folder-lock tone-lock" aria-hidden="true"></i>` : ''}
             <span class="folder-minis"></span>
+            ${folder.isLocked ? `<i class="fas ${lockedNow ? 'fa-lock' : 'fa-lock-open'} folder-lock tone-lock" aria-hidden="true"></i>` : ''}
             <span class="folder-count">${noteCount}</span>
             <i class="fas fa-chevron-down nav-expand"></i>
         `;
@@ -454,7 +453,6 @@ export class FoldersFeature {
     }
 
     folderHeader.classList.toggle('is-selected', this.selectedFolderIds.has(folder.id));
-    folderHeader.classList.toggle('is-on-page', !!this.isFolderPageOf?.(folder.id));
     const setExpanded = async (expanded) => {
       folder.expanded = expanded;
       folderHeader.classList.toggle('expanded', expanded);
@@ -475,19 +473,6 @@ export class FoldersFeature {
         this.showFolderLockPage(folder);
         return;
       }
-      // Its name opens its page (and the folder in the list); on that page already, it opens and
-      // closes the folder as the rest of the row does. The second click of a double click that
-      // opened the page does nothing: it renames
-      if (this.isOnTextOf(folderHeader.querySelector('.nav-text'), e)) {
-        if (e.detail > 1 && this.folderPageOpenedBy === folder.id) return;
-        this.folderPageOpenedBy = null;
-        if (!this.isFolderPageOf(folder.id)) {
-          this.folderPageOpenedBy = folder.id;
-          this.showFolderPage(folder);
-          if (!folderHeader.classList.contains('expanded')) await setExpanded(true);
-          return;
-        }
-      }
       // An opened locked folder locks again when it is closed (unless set to lock on quit)
       if (
         folder.isLocked &&
@@ -500,7 +485,7 @@ export class FoldersFeature {
       await setExpanded(!folderHeader.classList.contains('expanded'));
     });
 
-    // Double-click renames the folder in place (its two clicks open its page, or open and close it)
+    // Double-click renames the folder in place (its two clicks open and close it)
     folderHeader.addEventListener('dblclick', (e) => {
       if (e.ctrlKey || e.metaKey) return;
       if (!this.isOnTextOf(folderHeader.querySelector('.nav-text'), e)) return;
@@ -1017,7 +1002,7 @@ export class FoldersFeature {
     // Folder control buttons
     this.addFolderBtn?.addEventListener('click', () => this.showFolderModal());
 
-    this.createFolderBtn?.addEventListener('click', () => this.acceptPencilBox());
+    this.createFolderBtn?.addEventListener('click', () => this.createFolder());
 
     this.cancelFolderBtn?.addEventListener('click', () => this.hideFolderModal());
 
@@ -1031,7 +1016,7 @@ export class FoldersFeature {
     this.renameFolderMenuItem?.addEventListener('click', () => this.renameSelectedFolder());
 
     this.newNoteInFolderMenuItem?.addEventListener('click', () => {
-      if (this.selectedFolderId) this.askNewNote({ folderId: this.selectedFolderId });
+      if (this.selectedFolderId) this.createNewNote({ folderId: this.selectedFolderId });
     });
 
     this.newSubfolderMenuItem?.addEventListener('click', () => {

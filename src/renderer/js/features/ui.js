@@ -254,7 +254,7 @@ export class UiFeature {
         switch (e.key.toLowerCase()) {
           case 'n':
             e.preventDefault();
-            this.askNewNote();
+            this.createNewNote();
             break;
           case 'k':
             // The command palette (while writing a note, Ctrl+K adds a link instead)

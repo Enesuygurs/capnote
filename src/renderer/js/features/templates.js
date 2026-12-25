@@ -242,7 +242,7 @@ export class TemplatesFeature {
         e.stopPropagation();
         this.templateMenu.classList.add('hidden');
         const name = item.dataset.template;
-        if (name === 'blank') this.askNewNote();
+        if (name === 'blank') this.createNewNote();
         else this.createNoteFromTemplate(name);
       });
     });

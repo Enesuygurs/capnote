@@ -1,5 +1,5 @@
 /* ============ The pencil box ============
-   The window for a new folder or note and for a folder's look (js/features/pencil-box.js): the name
+   The window for a new folder and for a folder's look (js/features/pencil-box.js): the name
    with the line the chosen pencil draws under it, a row of pencils for the color and the icons.
    --look is the chosen color */
 .look-box {
@@ -7,10 +7,6 @@
   background:
     linear-gradient(color-mix(in srgb, var(--look) 15%, transparent), transparent 176px),
     var(--surface-raised);
-}
-
-.look-box.is-toneless {
-  background: var(--surface-raised);
 }
 
 .look-box .modal-header {

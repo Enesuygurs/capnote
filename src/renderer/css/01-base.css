@@ -121,8 +121,8 @@ body.resizing .modal {
   /* Tones: each kind of thing keeps its own icon color (favorite, pin, lock, the tools, moods).
      An element picks one with a .tone-* class, which sets --tone */
   --tone-rose: #e11d48;
-  /* The favorite heart: a vivid red, in both themes */
-  --tone-heart: #f5102e;
+  /* The favorite heart: one deep red, in both themes */
+  --tone-heart: #c81e2c;
   --tone-red: #dc2626;
   --tone-amber: #d97706;
   /* Pins: the yellow of the default accent */
@@ -267,7 +267,6 @@ body.resizing .modal {
   --error-color: #ef4444;
 
   --tone-rose: #ff4f74;
-  --tone-heart: #ff2b45;
   --tone-red: #ff5a5a;
   --tone-amber: #fbbf24;
   --tone-gold: #f59e0b;

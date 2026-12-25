@@ -661,7 +661,7 @@ class GraphMap {
 
   openFolder(id) {
     const folder = this.folders.get(id)?.folder;
-    if (folder) this.app.showFolderPage(folder);
+    if (folder) this.app.revealFolderInList(folder);
   }
 
   wirePanel() {
