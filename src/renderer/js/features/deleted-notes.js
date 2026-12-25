@@ -189,18 +189,12 @@ export class DeletedNotesFeature {
   renderTrashScreen() {
     const list = document.getElementById('trashList');
     if (!list) return;
-    list.replaceChildren();
     document.getElementById('emptyTrashBtn')?.toggleAttribute('disabled', !this.trash?.length);
-    if (!this.trash?.length) {
-      list.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-trash"></i><p></p></div>`;
-      list.querySelector('p').textContent = i18n.t('trash.empty');
-      return;
-    }
     // The last deleted first
-    const items = this.trash
+    const items = (this.trash || [])
       .map((entry) => {
         const { note } = entry;
-        const item = this.shelfNote(note, { place: entry.folderName || '' });
+        const item = this.shelfNote(note);
         return {
           ...item,
           entry,
@@ -208,45 +202,45 @@ export class DeletedNotesFeature {
             note.isLocked && this.settings?.hideLockedTitles
               ? i18n.t('lockedNote.hiddenTitle')
               : note.title || i18n.t('messages.untitledNote'),
+          place: item.place || entry.folderName || '',
           hidden: !!note.isLocked,
           date: entry.deletedAt,
-          fact: i18n.t('trash.daysLeft', { count: Math.max(1, this.daysLeft(entry)) }),
         };
       })
       .sort((a, b) => new Date(b.date) - new Date(a.date));
-    const restore = (item) => this.restoreFromTrash(item.entry);
     this.renderNoteShelf({
       kind: 'trash',
-      box: list,
+      list,
       items,
-      open: (item) => !item.hidden && this.showNotePreview(item.note, item.entry),
-      restore: { icon: 'fa-rotate-left', label: i18n.t('trash.restore'), run: restore },
+      columns: [i18n.t('trash.columnDeleted'), i18n.t('trash.columnGone')],
+      cells: (item) => [
+        { text: this.shelfDate(item.date) },
+        {
+          text: this.shelfDate(new Date(item.date).getTime() + TRASH_DAYS * DAY_MS),
+          title: i18n.t('trash.daysLeft', { count: Math.max(1, this.daysLeft(item.entry)) }),
+        },
+      ],
+      openLabel: i18n.t('messages.view'),
+      open: (item) => this.showNotePreview(item.note, item.entry),
       actions: (item) => [
         {
-          key: 'back',
+          key: 'restore',
           icon: 'fa-rotate-left',
           label: i18n.t('trash.restore'),
-          look: 'btn-primary',
-          run: () => restore(item),
-        },
-        {
-          key: 'view',
-          icon: 'fa-eye',
-          label: i18n.t('messages.view'),
-          look: 'btn-tinted',
-          disabled: item.hidden,
-          run: () => this.showNotePreview(item.note, item.entry),
+          run: () => this.restoreFromTrash(item.entry),
         },
         {
           key: 'delete',
           icon: 'fa-trash',
           label: i18n.t('trash.deleteForGood'),
-          look: 'btn-icon btn-icon-sm btn-icon-danger',
-          iconOnly: true,
+          danger: true,
           run: () => this.deleteFromTrash(item.entry),
         },
       ],
     });
+    if (items.length) return;
+    list.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-trash"></i><p></p></div>`;
+    list.querySelector('p').textContent = i18n.t('trash.empty');
   }
 
   // A deleted note read in a dialog: its title, when it was written, its text; and the way back

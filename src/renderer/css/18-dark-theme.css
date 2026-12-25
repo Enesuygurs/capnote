@@ -14,7 +14,7 @@
   color: var(--chrome);
 }
 
-/* The drawings (the tasks' garden, the week's hills) take more color than a tint does */
-[data-theme='dark'] :is(.task-garden, .week-scene) {
+/* The drawings (the reminders' sea, the week's hills) take more color than a tint does */
+[data-theme='dark'] :is(.reminders-sea, .week-scene) {
   --tint-lift: 18%;
 }

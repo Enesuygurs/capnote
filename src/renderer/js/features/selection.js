@@ -276,9 +276,8 @@ export class SelectionFeature {
     input.value = note.title || '';
     input.maxLength = 200;
     titleEl.replaceWith(input);
-    // The field in the note's own color or its folder's; without one, in the accent
-    const tone = this.noteTone(note);
-    if (tone) row.style.setProperty('--rename-tone', tone);
+    // The field in the note's own color or its folder's; without one it is gray
+    row.style.setProperty('--rename-tone', this.noteTone(note) || 'var(--text-muted)');
     row.draggable = false;
     row.classList.add('is-renaming');
     input.focus();
@@ -342,6 +341,8 @@ export class SelectionFeature {
     input.value = folder.name || '';
     input.maxLength = 50;
     nameEl.replaceWith(input);
+    // The field in the folder's color
+    row.style.setProperty('--rename-tone', this.toneColor(folder.color));
     row.draggable = false;
     row.classList.add('is-renaming');
     input.focus();

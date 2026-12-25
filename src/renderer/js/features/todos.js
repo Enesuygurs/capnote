@@ -6,21 +6,16 @@
 // The older to-do page kept its own sections; what was in them moves into a note on start.
 
 import { i18n } from '../i18n.js';
+import { columnHead } from './page-band.js';
 
 // The fold key of the group of tasks that belong to no note
 const LOOSE_GROUP = '__loose__';
-// The page this wide lays the groups in two columns
-const TWO_COLUMNS = 640;
 // The colors of the groups without one of their own: the tasks without a note, and a note without
 // a color or a folder
 const LOOSE_TONE = 'var(--accent-color)';
 const PLAIN_TONE = 'var(--tone-violet)';
 // How full a group's reminder ring is: a day before it, whole
 const RING_MS = 24 * 60 * 60 * 1000;
-// The pen's line under a group's name, over 400 x 8
-const PEN =
-  'M2 4Q19 1.8 36 4T70 4T104 4.4T138 3.6T172 4T206 4.4T240 3.6T274 4T308 4.4T342 3.6T376 4L398 4';
-
 export class TodosFeature {
   // The notes whose tasks show here
   taskNotes() {
@@ -136,31 +131,28 @@ export class TodosFeature {
           new Date(a.note.updatedAt || a.note.createdAt)
       );
     box.innerHTML = '';
-    this.renderTaskGarden(this.gardenGroups());
-    // Each group goes into the column with less in it (so far)
-    this._taskColumns = this.taskColumnCount();
-    const columns = Array.from({ length: this._taskColumns }, () => {
-      const column = document.createElement('div');
-      column.className = 'task-column';
-      return { column, rows: 0 };
-    });
-    const place = (section, rows) => {
-      const into = columns.reduce((a, b) => (b.rows < a.rows ? b : a));
-      into.column.appendChild(section);
-      into.rows += section.classList.contains('is-folded') ? 2 : rows + 3;
-      if (!into.column.isConnected) box.append(...columns.map((c) => c.column));
-    };
+    this.renderTaskTally(this.tallyGroups());
     // Tasks being written stay above everything while the page is drawn again
-    if (this._taskDraft) place(this._taskDraft, 2);
+    if (this._taskDraft) box.appendChild(this._taskDraft);
     const loose = (this.looseTasks || []).filter((t) => this.showDoneTasks || !t.done);
     // The group stays while it has tasks, all done too: more are added to it at its foot
     const hasLoose = (this.looseTasks || []).length > 0;
-    if (hasLoose) place(this.looseTaskGroup(loose), loose.length + 1);
     if (!groups.length && !hasLoose) {
-      if (this._taskDraft) return;
-      box.appendChild(this.tasksEmptyState());
+      if (!this._taskDraft) box.appendChild(this.tasksEmptyState());
       return;
     }
+    box.appendChild(
+      columnHead(
+        [
+          i18n.t('archive.columnNote'),
+          i18n.t('todos.columnReminder'),
+          i18n.t('todos.columnProgress'),
+          '',
+        ],
+        'task-head'
+      )
+    );
+    if (hasLoose) box.appendChild(this.looseTaskGroup(loose));
     groups.forEach(({ note, tasks, all }) => {
       const section = document.createElement('section');
       section.className = 'list-card task-group';
@@ -170,10 +162,10 @@ export class TodosFeature {
       // the bar (its chevron at the right too) folds the group to the bar. Folded groups are kept.
       const folded = this.foldedTaskGroups().has(note.id);
       section.classList.toggle('is-folded', folded);
-      section.innerHTML = `<div class="task-group-title"><i></i><button type="button" class="task-group-name"></button><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div>${this.taskPenHtml()}<div class="task-group-list"></div>`;
+      section.innerHTML = this.taskGroupHtml('button');
       const head = section.querySelector('.task-group-title');
       // The note's own icon (its color is the group's tone, below)
-      head.querySelector(':scope > i').className = this.noteIconClass(note);
+      head.querySelector('.routine-icon i').className = this.noteIconClass(note);
       const toggle = section.querySelector('.task-group-toggle');
       const label = () => {
         const text = i18n.t(
@@ -199,24 +191,18 @@ export class TodosFeature {
       // Its icon and count in the note's own color, else its folder's; the folder's name beside it
       const folder = note.folderId ? this.folderById?.(note.folderId) : null;
       section.style.setProperty('--group-tone', this.noteTone(note) || PLAIN_TONE);
-      if (folder) {
-        section.classList.add('has-folder');
-        const place = document.createElement('span');
-        place.className = 'task-group-folder';
-        place.textContent = this.folderDisplayName?.(folder) || folder.name;
-        name.after(place);
-      }
+      section.querySelector('.task-group-folder').textContent = folder
+        ? this.folderDisplayName?.(folder) || folder.name
+        : i18n.t('dashboard.weekNoFolder');
       this.setTaskGroupProgress(section, all.length - open, all.length);
       // The note's next reminder: its time left, with a ring that empties over the last day
       const [reminder] = this.upcomingNoteReminders(note);
       if (reminder) {
         const at = new Date(reminder.datetime);
-        const left = document.createElement('span');
-        left.className = 'task-group-reminder';
+        const left = section.querySelector('.task-group-reminder');
         left.title = this.routineWhenText(at);
         left.innerHTML = `<svg viewBox="0 0 15 15" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6"/><circle cx="7.5" cy="7.5" r="6" pathLength="1" stroke-dasharray="${Math.min(1, (at - new Date()) / RING_MS)} 1"/></svg><span></span>`;
         left.querySelector('span').textContent = this.noteSideTimeLeft(at);
-        section.querySelector('.task-group-title small').before(left);
       }
       const list = section.querySelector('.task-group-list');
       tasks.forEach((task) => {
@@ -234,51 +220,36 @@ export class TodosFeature {
         this.inkText(row.querySelector('span'));
         box.addEventListener('change', () => {
           row.classList.toggle('is-done', box.checked);
-          this.setFlowerDone(row.dataset.task, box.checked);
+          this.setTallyDone(row.dataset.task, box.checked);
           this.setTaskDone(note, task, box.checked);
         });
         list.appendChild(row);
       });
-      place(section, tasks.length);
+      box.appendChild(section);
     });
   }
 
-  taskColumnCount() {
-    const width = document.getElementById('todosSectionsContainer')?.clientWidth || 0;
-    return width && width < TWO_COLUMNS ? 1 : 2;
-  }
-
-  // Every task of the page for its garden, done ones too, note by note (the newest note first, so
-  // a tick does not move the flowers)
-  gardenGroups() {
-    const loose = this.looseTasks || [];
+  // Every task of the page for its tally, done ones too, note by note (the newest note first, so
+  // a tick does not move the strokes)
+  tallyGroups() {
     const groups = this.taskNotes()
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .map((note) => {
-        const folder = note.folderId ? this.folderById?.(note.folderId) : null;
-        return {
-          title: this.displayTitle(note),
-          place: folder
-            ? this.folderDisplayName?.(folder) || folder.name
-            : i18n.t('dashboard.weekNoFolder'),
-          placeTone: folder?.color ? this.toneColor(folder.color) : PLAIN_TONE,
-          tone: this.noteTone(note) || PLAIN_TONE,
-          tasks: this.tasksOfNote(note)
-            .filter((t) => t.text || !t.done)
-            .map((task) => ({
-              key: `${note.id}:${task.index}`,
-              text: task.text,
-              done: task.done,
-              toggle: () => this.setTaskDone(note, task, !task.done),
-            })),
-        };
-      });
+      .map((note) => ({
+        title: this.displayTitle(note),
+        tone: this.noteTone(note) || PLAIN_TONE,
+        tasks: this.tasksOfNote(note)
+          .filter((t) => t.text || !t.done)
+          .map((task) => ({
+            key: `${note.id}:${task.index}`,
+            text: task.text,
+            done: task.done,
+            toggle: () => this.setTaskDone(note, task, !task.done),
+          })),
+      }));
     groups.unshift({
       title: i18n.t('todos.looseTitle'),
-      place: i18n.t('todos.gardenLoose'),
-      placeTone: LOOSE_TONE,
       tone: LOOSE_TONE,
-      tasks: loose.map((task) => ({
+      tasks: (this.looseTasks || []).map((task) => ({
         key: `loose:${task.id}`,
         text: task.text,
         done: task.done,
@@ -288,19 +259,22 @@ export class TodosFeature {
     return groups.filter((g) => g.tasks.length);
   }
 
-  // The line under a group's name, drawn with a pen as far as the group is done
-  taskPenHtml() {
-    return `<svg class="task-pen" viewBox="0 0 400 8" preserveAspectRatio="none" aria-hidden="true"><path d="${PEN}"/><path class="is-done" d="${PEN}"/></svg>`;
+  // A group's card: its head like a routine's (icon, name with the folder under it, the reminder's
+  // time left, how far it is done, the arrow), then its tasks
+  taskGroupHtml(nameTag) {
+    return `<div class="task-group-title"><span class="routine-icon"><i></i></span><span class="routine-main"><${nameTag} class="task-group-name routine-name"></${nameTag}><span class="task-group-folder"></span></span><span class="task-group-reminder"></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div><div class="task-group-list"></div>`;
   }
 
-  // A group's progress: "1/3" at the right of its bar, and the pen's line under it
+  // A group's progress: "1/3" and its ring
   setTaskGroupProgress(section, done, total) {
-    const pen = section.querySelector('.task-pen .is-done');
-    if (pen) pen.style.clipPath = `inset(-4px ${total ? 100 - (done / total) * 100 : 100}% -4px 0)`;
     const small = section.querySelector('.task-group-title small');
-    small.className = 'task-group-progress';
-    small.innerHTML = '<span class="task-group-count"></span>';
-    small.firstChild.textContent = `${done}/${total}`;
+    small.className = 'routine-rate';
+    small.innerHTML =
+      '<b></b><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5"/><circle cx="15" cy="15" r="12.5" pathLength="100"/></svg>';
+    small.querySelector('b').textContent = `${done}/${total}`;
+    small.querySelector('circle:last-child').style.strokeDasharray =
+      `${total ? (done / total) * 100 : 0} 100`;
+    small.classList.toggle('is-empty', !done);
     small.title = i18n.t('todos.progress', { done, total });
   }
 
@@ -311,7 +285,9 @@ export class TodosFeature {
     section.style.setProperty('--group-tone', LOOSE_TONE);
     const folded = this.foldedTaskGroups().has(LOOSE_GROUP);
     section.classList.toggle('is-folded', folded);
-    section.innerHTML = `<div class="task-group-title"><i class="fas fa-list-check"></i><span class="task-group-name"></span><small></small><button type="button" class="task-group-toggle"><i class="fas fa-chevron-down"></i></button></div>${this.taskPenHtml()}<div class="task-group-list"></div>`;
+    section.innerHTML = this.taskGroupHtml('span');
+    section.querySelector('.routine-icon i').className = 'fas fa-list-check';
+    section.querySelector('.task-group-folder').textContent = i18n.t('todos.looseHint');
     const head = section.querySelector('.task-group-title');
     const toggle = section.querySelector('.task-group-toggle');
     const label = () => {
@@ -365,7 +341,7 @@ export class TodosFeature {
 
   async setLooseTaskDone(task, done) {
     task.done = done;
-    this.setFlowerDone(`loose:${task.id}`, done);
+    this.setTallyDone(`loose:${task.id}`, done);
     await this.saveLooseTasks();
     this.updateTodosCount();
     setTimeout(() => this.renderTodosSections(), done && !this.showDoneTasks ? 450 : 0);
@@ -408,7 +384,7 @@ export class TodosFeature {
     }
     const card = document.createElement('section');
     card.className = 'list-card task-group task-draft';
-    card.innerHTML = `<div class="task-group-title"><i class="${this.noteIconClass(null)}"></i><input type="text" class="task-draft-title" maxlength="200"></div><div class="task-group-list"></div><div class="task-draft-actions"><button type="button" class="btn-secondary btn-small task-draft-cancel"></button><button type="button" class="btn-primary btn-small task-draft-save"></button></div>`;
+    card.innerHTML = `<div class="task-group-title"><span class="routine-icon"><i class="${this.noteIconClass(null)}"></i></span><input type="text" class="task-draft-title" maxlength="200"></div><div class="task-group-list"></div><div class="task-draft-actions"><button type="button" class="btn-secondary btn-small task-draft-cancel"></button><button type="button" class="btn-primary btn-small task-draft-save"></button></div>`;
     const title = card.querySelector('.task-draft-title');
     title.placeholder = i18n.t('todos.draftTitle');
     const list = card.querySelector('.task-group-list');
@@ -633,7 +609,7 @@ export class TodosFeature {
   }
 
   setupTasksPage() {
-    this.setupTaskGarden();
+    this.setupTaskTally();
     document.getElementById('newTaskBtn')?.addEventListener('click', () => this.openTaskDraft());
     this.showDoneTasksBtn?.addEventListener('click', () => {
       this.showDoneTasks = !this.showDoneTasks;

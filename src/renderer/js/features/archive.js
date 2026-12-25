@@ -103,9 +103,8 @@ export class ArchiveFeature {
   }
 
   // The notes archived on their own and the archived folders (each with its notes), the latest
-  // first, on the shelf (see note-shelf.js): open one, take it out of the archive, or delete it
+  // first (see note-shelf.js): open one, take it out of the archive, or delete it
   renderArchiveScreen() {
-    const list = this.archiveList;
     // Folders archived themselves (not those inside an archived folder: they go with it)
     const folders = this.folders.filter(
       (f) =>
@@ -117,82 +116,73 @@ export class ArchiveFeature {
         !this.isNoteHiddenByFolderLock(note) &&
         !(note.folderId && this.isFolderArchived(note.folderId))
     );
-    if (!notes.length && !folders.length) {
-      list.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-box-archive"></i><p>${i18n.t('archive.empty')}</p></div>`;
-      return;
-    }
     const items = [
-      ...notes.map((note) =>
-        this.shelfNote(note, {
-          place: i18n.t('dashboard.weekNoFolder'),
-          date: note.updatedAt || note.createdAt,
-        })
-      ),
+      ...notes.map((note) => this.shelfNote(note)),
       ...folders.map((folder) => this.shelfFolder(folder)),
-    ];
-    // A note in a folder is under its folder's name
-    items.forEach((item) => {
-      const folder = item.note?.folderId ? this.folderById(item.note.folderId) : null;
-      if (folder) item.place = this.folderDisplayName(folder);
-    });
-    items.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-    const unarchive = (item) =>
-      item.folder ? this.unarchiveFolder(item.folder) : this.setArchived([item.note], false);
+    ].sort((a, b) => new Date(b.edited || 0) - new Date(a.edited || 0));
+    const locale = this.getLocale();
     this.renderNoteShelf({
       kind: 'archive',
-      box: list,
+      list: this.archiveList,
       items,
+      columns: [i18n.t('archive.columnWords'), i18n.t('archive.columnEdited')],
+      cells: (item) => [
+        { text: item.words.toLocaleString(locale) },
+        {
+          text: this.shelfDate(item.edited),
+          title: item.archived
+            ? i18n.t('archive.archivedAt', { date: this.shelfDate(item.archived) })
+            : '',
+        },
+      ],
+      openLabel: i18n.t('todos.openNote'),
       open: (item) => this.openNote(item.note),
-      restore: { icon: 'fa-box-open', label: i18n.t('archive.unarchive'), run: unarchive },
       actions: (item) => [
         {
-          key: 'unarchive',
+          key: 'restore',
           icon: 'fa-box-open',
           label: i18n.t('archive.unarchive'),
-          look: 'btn-primary',
-          run: () => unarchive(item),
+          run: () =>
+            item.folder ? this.unarchiveFolder(item.folder) : this.setArchived([item.note], false),
         },
         ...(item.folder
           ? []
           : [
               {
-                key: 'open',
-                icon: 'fa-eye',
-                label: i18n.t('messages.view'),
-                look: 'btn-tinted',
-                run: () => this.openNote(item.note),
-              },
-              {
                 key: 'delete',
                 icon: 'fa-trash',
                 label: i18n.t('buttons.delete'),
-                look: 'btn-icon btn-icon-sm btn-icon-danger',
-                iconOnly: true,
+                danger: true,
                 run: () => this.deleteNoteById(item.note.id),
               },
             ]),
       ],
     });
+    if (!items.length)
+      this.archiveList.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-box-archive"></i><p>${i18n.t('archive.empty')}</p></div>`;
   }
 
-  // An archived folder on the shelf: its color and its notes (not those of a locked folder, which
+  // An archived folder on the page: its color and its notes (not those of a locked folder, which
   // cannot be read now)
   shelfFolder(folder) {
-    const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
+    const ids = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
+    const at = (note) => note.updatedAt || note.createdAt;
+    const inside = this.notes
+      .filter((n) => n.folderId && ids.has(n.folderId) && !this.isNoteHiddenByFolderLock(n))
+      .sort((a, b) => new Date(at(b)) - new Date(at(a)));
+    const tone = this.toneColor(folder.color);
     return {
       id: folder.id,
       folder,
       title: this.folderDisplayName(folder),
-      place: i18n.t('archive.folders'),
-      tone: this.toneColor(folder.color),
-      words: 0,
-      tags: [],
-      date: folder.archivedAt,
-      inside: this.notes
-        .filter((n) => n.folderId && inside.has(n.folderId) && !this.isNoteHiddenByFolderLock(n))
-        .sort(
-          (a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt)
-        ),
+      box: folder.id,
+      place: '',
+      boxTone: tone,
+      tone,
+      words: inside.reduce((sum, note) => sum + (note.wordCount || 0), 0),
+      edited: inside.length ? at(inside[0]) : folder.archivedAt,
+      archived: folder.archivedAt,
+      inside,
     };
   }
 
