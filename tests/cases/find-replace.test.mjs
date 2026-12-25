@@ -123,27 +123,27 @@ export async function run() {
 
 export const expected = {
   opens: true,
-  count: '1/4',
+  count: '1 / 4',
   highlights: true,
-  next: '2/4',
-  prevWraps: '4/4',
-  matchCase: '1/3',
+  next: '2 / 4',
+  prevWraps: '4 / 4',
+  matchCase: '3 / 3',
   // The four Turkish i's are one letter; while typing, the current match stays near the last one
-  turkish: '2/2',
+  turkish: '2 / 2',
   currentText: 'ISTANBUL',
   viewerReplaceDisabled: false,
   editing: true,
   afterOne: {
-    count: '1/3',
+    count: '1 / 3',
     text: 'İstanbul ARMUT ve Elma armut.Bir elma daha: elmaISTANBUL değil',
   },
   afterAll: {
-    count: 'Sonuç yok',
+    count: '3 eşleşme değiştirildiGeri al',
     text: 'İstanbul ARMUT ve ARMUT armut.Bir ARMUT daha: ARMUTISTANBUL değil',
     bold: true,
   },
   undoAll: 3,
   closed: true,
-  plain: { count: '1/2', selected: 'bir', after: 'BİR\niki\nBİR daha\nüç' },
+  plain: { count: '1 / 2', selected: 'bir', after: 'BİR\niki\nBİR daha\nüç' },
   noNote: { findBar: false, search: true },
 };

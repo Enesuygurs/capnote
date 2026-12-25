@@ -599,7 +599,7 @@ export class ViewerFeature {
   }
 
   // Note history dialog
-  // The bar over the note: its folders, each a tag in its color that opens the folder's page (a
+  // The bar over the note: its folders, each a tag in its color that shows the folder in the list (a
   // note in no folder: "Notes", to the overview), then its title
   renderViewerCrumb(note) {
     const crumb = document.getElementById('viewerCrumb');
@@ -617,7 +617,7 @@ export class ViewerFeature {
         const tag = document.createElement('button');
         tag.type = 'button';
         tag.className = 'viewer-crumb-folder';
-        tag.addEventListener('click', () => this.showFolderPage(f));
+        tag.addEventListener('click', () => this.revealFolderInList(f));
         tag.style.setProperty('--crumb-tone', this.toneColor(f.color));
         const dot = document.createElement('i');
         dot.className = 'viewer-crumb-dot';

@@ -1140,6 +1140,14 @@ body:not(.compact-list, .has-list-selection, .open-note-unmarked)
   border-radius: 9px 6px 11px 7px / 6px 12px 7px 13px;
 }
 
+/* Picked with Ctrl/Cmd+click: each note in its own color, or its folder's, a little stronger than
+   the open note's */
+body .sidebar-nav .note-item.is-selected.is-selected,
+body .sidebar-nav .note-item.is-selected.is-selected:hover {
+  background: color-mix(in srgb, var(--row-tone) calc(26% + var(--tint-lift)), transparent);
+  color: var(--text-strong);
+}
+
 /* A folder: its name as wide as it is, underlined with a pen in the folder's color while open */
 body:not(.compact-list) .sidebar-nav .folder-item > .nav-text {
   position: relative;

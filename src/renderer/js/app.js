@@ -53,7 +53,6 @@ import { LockMetaFeature } from './features/lock-meta.js';
 import { ListConvertFeature } from './features/list-convert.js';
 import { TaskPriorityFeature } from './features/task-priority.js';
 import { AutoLinksFeature } from './features/auto-links.js';
-import { FolderPageFeature } from './features/folder-page.js';
 import { TagsFeature } from './features/tags.js';
 import { ArchiveFeature } from './features/archive.js';
 import { ToolbarMenusFeature } from './features/toolbar-menus.js';
@@ -528,7 +527,6 @@ export class CapnoteApp {
     this.setupFormattingToolbar();
     this.setupToolbarMenus();
     this.setupYearSummary();
-    this.setupFolderPage();
     this.setupQuickNote();
     this.setupNoteGraph();
     this.setupMoodWeatherSelectors();
@@ -620,11 +618,11 @@ export class CapnoteApp {
 
     // Tray context menu entries
     window.electronAPI.onOpenNotifications(() => this.showNotificationsScreen());
-    window.electronAPI.onNewNote(() => this.askNewNote());
+    window.electronAPI.onNewNote(() => this.createNewNote());
     window.electronAPI.onOpenSettings(() => this.showSettingsModal());
 
     // New note navigation item
-    document.getElementById('newNoteNav')?.addEventListener('click', () => this.askNewNote());
+    document.getElementById('newNoteNav')?.addEventListener('click', () => this.createNewNote());
 
     // Listen for native notification clicks forwarded from the main process
     try {
@@ -879,7 +877,6 @@ applyFeatures(CapnoteApp, [
   TaskPriorityFeature,
   AutoLinksFeature,
   FoldingFeature,
-  FolderPageFeature,
   TagsFeature,
   ArchiveFeature,
   ToolbarMenusFeature,

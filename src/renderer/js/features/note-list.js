@@ -17,11 +17,8 @@ export class NoteListFeature {
     }
     // The open note may have another color or folder now
     this.applyNoteAccent?.();
-    // A folder's page on screen follows once the list is drawn
-    queueMicrotask(() => {
-      this.refreshFolderPage?.();
-      this.refreshNoteGraph?.();
-    });
+    // The note graph on screen follows once the list is drawn
+    queueMicrotask(() => this.refreshNoteGraph?.());
 
     this.notesList.innerHTML = '';
     const pinnedList = document.getElementById('pinnedList');
@@ -283,12 +280,39 @@ export class NoteListFeature {
         '<p></p><button type="button" class="btn-tinted btn-small"><i class="fas fa-pen"></i> <span></span></button>';
       empty.querySelector('p').textContent = i18n.t('noteList.empty');
       empty.querySelector('span').textContent = i18n.t('noteList.writeFirst');
-      empty.querySelector('button').addEventListener('click', () => this.askNewNote());
+      empty.querySelector('button').addEventListener('click', () => this.createNewNote());
     }
     this.notesList.appendChild(empty);
   }
 
-  // Update only the active state in existing DOM note lists without full re-render
+  // A folder clicked outside the list (a note's path, the graph) is shown in it: open, with the
+  // folders it is in, its row in sight and lit for a moment. A locked one asks its password.
+  revealFolderInList(folder) {
+    if (this.isFolderLockedForView(folder.id)) {
+      this.showFolderLockPage(folder);
+      return;
+    }
+    if (document.getElementById('sidebar')?.classList.contains('hidden')) this.toggleSidebar();
+    const closed = this.folderChain(folder.id).filter((f) => !f.expanded);
+    if (closed.length) {
+      closed.forEach((f) => (f.expanded = true));
+      this.saveFolders();
+      this.updateFoldersList();
+    }
+    const row = document.querySelector(
+      `.sidebar-nav .folder-item[data-folder-id="${CSS.escape(folder.id)}"]`
+    );
+    row?.scrollIntoView({ block: 'nearest' });
+    const tone = this.toneColor(folder.color);
+    row?.animate(
+      [
+        { background: `color-mix(in srgb, ${tone} 26%, transparent)` },
+        { background: 'transparent' },
+      ],
+      { duration: 900, easing: 'ease-in' }
+    );
+  }
+
   // A note that opens is shown in the list: the folders it is in open (a closed one would hide
   // it), and its row scrolls into view
   revealNoteInList(note) {
@@ -1281,7 +1305,7 @@ export class NoteListFeature {
       if (!item) return;
       e.stopPropagation();
       this.hideListContextMenu();
-      if (item.dataset.action === 'newNote') this.askNewNote();
+      if (item.dataset.action === 'newNote') this.createNewNote();
       else if (item.dataset.action === 'newFolder') this.showFolderModal();
     });
     const closeListMenu = () => this.hideListContextMenu();

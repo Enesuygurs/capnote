@@ -19,7 +19,7 @@ export class RailFeature {
 
   // ============ Where the note is, in the title bar ============
 
-  // The note being edited: its folders, each opening its page, and its title ("Work › Meeting
+  // The note being edited: its folders, each shown in the list by a click, and its title ("Work › Meeting
   // notes"), at the left edge of the page; only for a note in a folder
   updateTitlebarCrumb() {
     const crumb = document.getElementById('titlebarCrumb');
@@ -40,7 +40,7 @@ export class RailFeature {
         part.type = 'button';
         part.tabIndex = -1;
         part.textContent = f.name;
-        part.addEventListener('click', () => this.showFolderPage(f));
+        part.addEventListener('click', () => this.revealFolderInList(f));
         const sep = document.createElement('i');
         sep.className = 'fas fa-chevron-right';
         crumb.append(part, sep);

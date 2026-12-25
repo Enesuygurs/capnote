@@ -313,7 +313,7 @@ export const APP_DIALOGS = /* HTML */ `
     </div>
   </div>
 
-  <!-- A new folder or note, or a folder's look (pencil-box.js); filled when it opens -->
+  <!-- A new folder, or a folder's look (pencil-box.js); filled when it opens -->
   <div id="folderModal" class="modal hidden">
     <div class="modal-content look-box">
       <div class="modal-header">
@@ -448,10 +448,6 @@ export const APP_DIALOGS = /* HTML */ `
 
   <!-- Folder context menu -->
   <div id="contextMenu" class="context-menu menu hidden" role="menu">
-    <div class="menu-item" id="openFolderPageMenuItem" role="menuitem">
-      <i class="fas fa-folder-open"></i>
-      <span data-i18n="folderPage.open">Klasör sayfasını aç</span>
-    </div>
     <div class="menu-item" id="newNoteInFolderMenuItem" role="menuitem">
       <i class="fas fa-file-circle-plus"></i>
       <span data-i18n="folders.newNote">Yeni not</span>

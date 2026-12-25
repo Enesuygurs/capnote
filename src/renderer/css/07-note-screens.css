@@ -1344,7 +1344,11 @@ button.viewer-crumb-folder:hover {
 
 .note-editor .note-content {
   scrollbar-gutter: stable;
-  padding: 22px calc(var(--doc-pad) - 8px) 48px var(--doc-pad);
+  padding: 22px calc(var(--doc-pad) - 8px) 72px var(--doc-pad);
+  /* The text ends over the window's edge, fading out; the line being written stays clear of it */
+  margin-bottom: 36px;
+  scroll-padding-bottom: 64px;
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
 }
 
 /* Headings in a note: calmer sizes, a page's rather than a poster's */

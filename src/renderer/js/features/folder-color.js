@@ -311,7 +311,7 @@ export class FolderColorFeature {
     this.paintFolderLook(folder, { color, icon });
   }
 
-  // The folder in this look wherever it is on screen: its rows, its page, the open note in it
+  // The folder in this look wherever it is on screen: its rows, the open note in it
   paintFolderLook(folder, { color, icon }) {
     const tone = this.toneColor(color);
     const id = CSS.escape(folder.id);
@@ -324,7 +324,6 @@ export class FolderColorFeature {
         sign.style.color = tone;
       });
     });
-    if (this.isFolderPageOf(folder.id)) this.folderScreen.style.setProperty('--folder', tone);
     const note = this.currentNote;
     if (!note?.folderId || !this.isViewerOpen()) return;
     if (!this.folderChain(note.folderId).includes(folder)) return;
@@ -364,7 +363,6 @@ export class FolderColorFeature {
     await this.saveFolders();
     this.updateFoldersList();
     this.applyNoteAccent();
-    this.refreshFolderPage();
     this.refreshNoteGraph();
     this.redrawColoredScreen();
     const name = this.folderDisplayName(folder);

@@ -254,11 +254,22 @@ export class LockPageFeature {
     return found;
   }
 
+  // The notes in a folder and in the folders inside it, the last edited first
+  notesInFolder(folderId) {
+    const ids = new Set([folderId, ...this.folderDescendantIds(folderId)]);
+    const time = (note) => new Date(note.updatedAt || note.createdAt).getTime();
+    return this.notes
+      .filter(
+        (note) => ids.has(note.folderId) && !note.isArchived && !this.isNoteHiddenByFolderLock(note)
+      )
+      .sort((a, b) => time(b) - time(a));
+  }
+
   // Where the marks of the folder's notes are in the list, those in sight
   folderNoteMarks(folder, count) {
     const nav = document.querySelector('.sidebar-nav')?.getBoundingClientRect();
     if (!nav?.width) return [];
-    return this.folderPageNotes(folder.id)
+    return this.notesInFolder(folder.id)
       .map((note) =>
         document
           .querySelector(`.sidebar-nav .note-item[data-note-id="${CSS.escape(String(note.id))}"] i`)
@@ -310,7 +321,7 @@ export class LockPageFeature {
     });
   }
 
-  // An opened note's or folder's name leaves the middle of its lock page for its place on the page
+  // An opened note's name leaves the middle of its lock page for its place on the page
   landLockedTitle(from, title) {
     if (calm() || document.hidden || !title?.getClientRects().length) return;
     const to = title.getBoundingClientRect();
