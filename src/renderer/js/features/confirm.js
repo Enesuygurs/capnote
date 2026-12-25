@@ -266,7 +266,7 @@ export class ConfirmFeature {
         : this.noteIconClass(note);
     return {
       icon: icon.includes('note-dot') ? 'fas fa-file-lines' : icon,
-      tone: this.noteTone(note),
+      tone: this.noteTone(note) || 'var(--text-muted)',
     };
   }
 
