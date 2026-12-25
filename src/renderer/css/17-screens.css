@@ -2879,12 +2879,7 @@ path:is(.graph-empty-a, .graph-empty-b) {
    Laid out as the routines: the band with the page's drawing, the columns' names and the cards */
 .shelf-head,
 .shelf-card {
-  grid-template-columns: minmax(0, 1fr) 90px 110px 72px;
-}
-
-.trash-screen .shelf-head,
-.trash-screen .shelf-card {
-  grid-template-columns: minmax(0, 1fr) 110px 110px 72px;
+  grid-template-columns: minmax(0, 1fr) 80px 92px 72px;
 }
 
 .shelf-card {
@@ -2907,7 +2902,7 @@ path:is(.graph-empty-a, .graph-empty-b) {
 
 .shelf-place {
   flex-shrink: 0;
-  max-width: 45%;
+  max-width: 30%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -3013,6 +3008,7 @@ path:is(.graph-empty-a, .graph-empty-b) {
 /* ---- The archive: the folders' names by hand ---- */
 .names-band:not(.hidden) {
   display: block;
+  text-align: center;
   min-height: 0;
   padding: var(--space-4) var(--space-6) var(--space-5);
 }
@@ -3030,7 +3026,6 @@ path:is(.graph-empty-a, .graph-empty-b) {
 
 #archiveBand {
   background: var(--light, none), linear-gradient(var(--card) 0 0);
-  text-align: center;
 }
 
 .folder-words {
@@ -3111,6 +3106,7 @@ path:is(.graph-empty-a, .graph-empty-b) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 2px 30px;
   margin-top: var(--space-1);
 }
@@ -3171,12 +3167,10 @@ path:is(.graph-empty-a, .graph-empty-b) {
   container-type: inline-size;
 }
 
-@container (max-width: 560px) {
-  .archive-screen .shelf-head,
-  .archive-screen .shelf-card,
-  .trash-screen .shelf-head,
-  .trash-screen .shelf-card {
-    grid-template-columns: minmax(0, 1fr) 96px 72px;
+@container (max-width: 720px) {
+  .shelf-page .shelf-head,
+  .shelf-page .shelf-card {
+    grid-template-columns: minmax(0, 1fr) 92px 72px;
   }
 
   .shelf-head > :nth-child(2),
