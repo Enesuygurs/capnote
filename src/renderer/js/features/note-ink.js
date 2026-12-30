@@ -175,7 +175,8 @@ export class NoteInkFeature {
     });
   }
 
-  // The total and the average, by hand after a brace at the table's right
+  // The total and the average, by hand after a brace at the table's right (seen only with the
+  // setting "Table totals", off at first: css/22-pen.css)
   writeTotal(header, rows, { values, unit, before }) {
     const numbers = [...values.values()];
     const sum = numbers.reduce((a, b) => a + b, 0);
