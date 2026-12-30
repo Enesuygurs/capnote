@@ -1,6 +1,6 @@
 // What the reading view draws by hand over a note: the line through a done task, how many tasks a
-// heading has left, and a table's numbers (a bar for each, the largest circled, their total beside
-// them). Only on the page: nothing of it is saved in the note.
+// heading has left; and sorting a table by its numbers with a click on their title. Only on the page:
+// nothing of it is saved in the note.
 
 import { i18n } from '../i18n.js';
 
@@ -67,35 +67,27 @@ export class NoteInkFeature {
 
   // ============ Tables ============
   inkTable(table) {
-    if (table.querySelector('[colspan], [rowspan], table') || table.closest('.table-ink')) return;
-    const box = document.createElement('div');
-    box.className = 'table-ink';
-    table.replaceWith(box);
-    box.append(table);
-
+    if (table.querySelector('[colspan], [rowspan], table')) return;
     const all = [...table.rows];
     const header = all[0]?.querySelector('th') ? all[0] : null;
+    if (!header) return;
     const body = all.filter((row) => row !== header);
     const rows = body.filter((row) => !TOTAL_ROW.test(row.cells[0]?.textContent.trim() || ''));
     if (rows.length < 2) return;
     // The last column of amounts; the first column names the rows
-    for (let c = (header || rows[0]).cells.length - 1; c > 0; c--) {
-      const amounts = this.tableAmounts(rows, c, header?.cells[c]?.textContent.trim() || '');
-      if (!amounts) continue;
-      this.drawAmounts(rows, c, amounts);
-      if (header) this.makeSortable(header.cells[c], rows, c, amounts);
-      // A table that has its own total is not told it again
-      if (rows.length === body.length) this.writeTotal(header, rows, amounts);
+    for (let c = header.cells.length - 1; c > 0; c--) {
+      const values = this.tableAmounts(rows, c, header.cells[c].textContent.trim());
+      if (!values) continue;
+      this.makeSortable(header.cells[c], rows, values);
       return;
     }
   }
 
-  // A column's numbers with their unit, or null when they are not amounts to add up
+  // Each row's number in a column, or null when they are not amounts
   tableAmounts(rows, c, title) {
     if (NOT_AMOUNTS.test(title)) return null;
     const values = new Map();
     let unit = null;
-    let before = '';
     for (const row of rows) {
       const text = row.cells[c]?.textContent.trim() || '';
       if (!text || text === '-' || text === '—') continue;
@@ -105,16 +97,13 @@ export class NoteInkFeature {
       const own = match[3] || match[1] || '';
       if (unit !== null && unit !== own) return null;
       unit = own;
-      before = match[3] ? '' : match[1] || '';
       values.set(row, toNumber(match[2]));
     }
     const numbers = [...values.values()];
     if (numbers.length < 2 || numbers.some((n) => !Number.isFinite(n))) return null;
     if (!unit && numbers.every((n) => Number.isInteger(n) && n >= 1900 && n <= 2100)) return null;
     if (unit && this.isMonthName(unit)) return null;
-    // "Duration (days)" names the unit
-    if (!unit) unit = /\(([^()\d]{1,10})\)\s*$/.exec(title)?.[1]?.trim() || '';
-    return { values, unit, before };
+    return values;
   }
 
   isMonthName(word) {
@@ -126,33 +115,8 @@ export class NoteInkFeature {
     );
   }
 
-  drawAmounts(rows, c, { values }) {
-    const numbers = [...values.values()];
-    const max = Math.max(...numbers);
-    const bars = max > 0 && numbers.every((n) => n >= 0);
-    const single = numbers.filter((n) => n === max).length === 1;
-    rows.forEach((row) => {
-      if (!values.has(row)) return;
-      const cell = row.cells[c];
-      const line = document.createElement('div');
-      line.className = 'table-amount';
-      const number = document.createElement('b');
-      number.append(...cell.childNodes);
-      line.append(number);
-      if (bars) {
-        const track = document.createElement('span');
-        track.className = 'table-bar';
-        track.innerHTML = '<i></i>';
-        track.firstChild.style.width = `${(values.get(row) / max) * 100}%`;
-        line.append(track);
-      }
-      cell.append(line);
-      row.classList.toggle('is-largest', single && values.get(row) === max);
-    });
-  }
-
   // A click on the column's title: the largest first, the smallest first, then as written
-  makeSortable(title, rows, c, { values }) {
+  makeSortable(title, rows, values) {
     let order = 0;
     const icon = document.createElement('i');
     icon.className = 'fas fa-sort table-sort';
@@ -168,47 +132,8 @@ export class NoteInkFeature {
         ? [...rows].sort((a, b) => (order === 1 ? at(b) - at(a) : at(a) - at(b)))
         : rows;
       const parent = rows[0].parentElement;
-      const total = parent.querySelector('.table-total');
       const end = [...parent.rows].filter((row) => !rows.includes(row) && !row.querySelector('th'));
       parent.append(...sorted, ...end);
-      if (total) sorted[0].append(total);
     });
-  }
-
-  // The total and the average, by hand after a brace at the table's right (seen only with the
-  // setting "Table totals", off at first: css/22-pen.css)
-  writeTotal(header, rows, { values, unit, before }) {
-    const numbers = [...values.values()];
-    const sum = numbers.reduce((a, b) => a + b, 0);
-    const mean = sum / numbers.length;
-    const write = (n, digits) => {
-      const text = n.toLocaleString(this.getLocale(), {
-        maximumFractionDigits: digits,
-        // Money with its cents in full
-        minimumFractionDigits: before && digits === 2 && !Number.isInteger(n) ? 2 : 0,
-      });
-      return before ? `${before}${text}` : unit === '%' ? `${text}%` : text;
-    };
-    const average = write(mean, Math.abs(mean) >= 100 ? 0 : 1);
-    const cell = document.createElement('td');
-    cell.className = 'table-total';
-    cell.rowSpan = rows.length;
-    const text = document.createElement('span');
-    if (unit === '%') text.textContent = i18n.t('viewer.tableAverageOnly', { value: average });
-    else {
-      const total = `${write(sum, 2)}${unit && !before ? ` ${unit}` : ''}`;
-      text.append(
-        i18n.t('viewer.tableTotal', { value: total }),
-        document.createElement('br'),
-        i18n.t('viewer.tableAverage', { value: average })
-      );
-    }
-    cell.append(text);
-    rows[0].append(cell);
-    if (header) {
-      const room = document.createElement('td');
-      room.className = 'table-total-room';
-      header.append(room);
-    }
   }
 }

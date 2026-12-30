@@ -146,21 +146,3 @@ registerPaint(
     }
   }
 );
-
-// A brace down the left side, its point toward what is written beside it
-registerPaint(
-  'pen-brace',
-  class extends Pen {
-    paint(ctx, { height: h }, props) {
-      this.start(ctx, props, 2.2);
-      const m = h / 2;
-      ctx.beginPath();
-      ctx.moveTo(3, 5);
-      ctx.bezierCurveTo(9, 5, 8, 13, 8, m * 0.5);
-      ctx.bezierCurveTo(8, m * 0.85, 7, m - 2, 14, m);
-      ctx.bezierCurveTo(7, m + 2, 8, m * 1.2, 8, m * 1.5);
-      ctx.bezierCurveTo(8, h - 12, 9, h - 5, 3, h - 5);
-      ctx.stroke();
-    }
-  }
-);
