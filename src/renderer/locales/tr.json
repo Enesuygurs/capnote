@@ -141,8 +141,6 @@
     "compactListDesc": "Notları ve klasörleri daha sıkışık bir ağaç görünümünde listeler.",
     "noteMinimap": "Not haritası",
     "noteMinimapDesc": "Uzun notlarda gezinmek için sağ kenarda bir önizleme gösterir.",
-    "tableTotals": "Tablo toplamları",
-    "tableTotalsDesc": "Sayı içeren tabloların sağında toplamı ve ortalamayı gösterir.",
     "noIconsInCompact": "Kompakt liste açıkken kullanılamaz",
     "startAtLogin": "Başlangıçta çalıştır",
     "startAtLoginDesc": "Windows oturumu açıldığında Capnote sistem tepsisinde başlar.",
@@ -401,9 +399,6 @@
     "taskLeft": "{count} görev kaldı",
     "tasksLeft": "{count} görev kaldı",
     "tasksAllDone": "Tamamlandı",
-    "tableTotal": "Toplam {value},",
-    "tableAverage": "ortalama {value}",
-    "tableAverageOnly": "Ortalama {value}",
     "tableSort": "Sırala"
   },
   "messages": {

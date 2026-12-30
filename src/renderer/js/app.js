@@ -323,7 +323,6 @@ export class CapnoteApp {
     this.folderGlowToggle = document.getElementById('folderGlowToggle');
     this.noteAccentToggle = document.getElementById('noteAccentToggle');
     this.noteMinimapToggle = document.getElementById('noteMinimapToggle');
-    this.tableTotalsToggle = document.getElementById('tableTotalsToggle');
     this.compactListToggle = document.getElementById('compactListToggle');
     // System settings toggles
     this.startAtLoginToggle = document.getElementById('startAtLoginToggle');
