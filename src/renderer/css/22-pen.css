@@ -311,7 +311,11 @@
   opacity: 0.8;
 }
 
-/* The brace and what the amounts add up to */
+/* The brace and what the amounts add up to (a setting, off at first) */
+body:not(.table-totals) .table-ink td:is(.table-total, .table-total-room) {
+  display: none;
+}
+
 .formatted-content .table-ink td:is(.table-total, .table-total-room) {
   width: 1px;
   border: 0;

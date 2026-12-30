@@ -141,6 +141,8 @@
     "compactListDesc": "Lists notes and folders in denser rows as a tree",
     "noteMinimap": "Note map",
     "noteMinimapDesc": "Shows a small preview at the note's right to move through it",
+    "tableTotals": "Table totals",
+    "tableTotalsDesc": "Shows the total and the average at the right of tables with numbers",
     "noIconsInCompact": "Unavailable while the compact list is on",
     "startAtLogin": "Start at login",
     "startAtLoginDesc": "Capnote starts in the system tray when you sign in",

@@ -424,6 +424,18 @@ export const SETTINGS_DIALOG = /* HTML */ `
                       <span class="toggle-slider"></span>
                     </label>
                   </div>
+                  <div class="setting-item">
+                    <div class="setting-info">
+                      <label data-i18n="settings.tableTotals">Tablo toplamları</label>
+                      <small data-i18n="settings.tableTotalsDesc"
+                        >Sayı içeren tabloların sağında toplamı ve ortalamayı gösterir.</small
+                      >
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="tableTotalsToggle" />
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
                 </div>
               </section>
             </div>

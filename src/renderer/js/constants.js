@@ -27,6 +27,8 @@ export const DEFAULT_SETTINGS = {
   compactList: false,
   // A small picture of the whole note at the right of its text, to see and move through it
   noteMinimap: false,
+  // The total and the average beside a table of amounts in a note being read
+  tableTotals: false,
   // The open note's side panel (its headings, files, links and facts), opened from its top bar
   noteSidePanel: true,
   folderColorsBackup: null,

@@ -104,6 +104,8 @@ export class SettingsFeature {
     if (this.compactListToggle) this.compactListToggle.checked = settings.compactList;
     if (this.noteMinimapToggle) this.noteMinimapToggle.checked = !!settings.noteMinimap;
     document.body.classList.toggle('compact-list', !!settings.compactList);
+    if (this.tableTotalsToggle) this.tableTotalsToggle.checked = !!settings.tableTotals;
+    document.body.classList.toggle('table-totals', !!settings.tableTotals);
     this.updateIconSettingsState();
 
     if (this.toggleNativeNotifications)
@@ -264,6 +266,12 @@ export class SettingsFeature {
     this.noteMinimapToggle?.addEventListener('change', (e) => {
       this.setSetting('noteMinimap', e.target.checked);
       this.refreshMinimap?.();
+    });
+
+    // The total and the average beside a table
+    this.tableTotalsToggle?.addEventListener('change', (e) => {
+      this.setSetting('tableTotals', e.target.checked);
+      document.body.classList.toggle('table-totals', e.target.checked);
     });
 
     // Line shortcuts while typing
