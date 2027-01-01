@@ -123,18 +123,30 @@ export class DashboardFeature {
     this.renderWeekCard();
   }
 
+  // The time of day: the greeting and the week's mountains follow it
+  dayPart() {
+    const hour = this.dashboardNow().getHours();
+    if (hour >= 5 && hour < 12) return 'morning';
+    if (hour >= 12 && hour < 18) return 'afternoon';
+    return hour >= 18 && hour < 22 ? 'evening' : 'night';
+  }
+
   // The greeting for the time of day ("Good morning,")
   dashGreeting() {
-    const hour = this.dashboardNow().getHours();
-    const part =
-      hour >= 5 && hour < 12
-        ? 'morning'
-        : hour >= 12 && hour < 18
-          ? 'afternoon'
-          : hour >= 18 && hour < 22
-            ? 'evening'
-            : 'night';
-    return i18n.t(`profile.greeting.${part}`);
+    return i18n.t(`profile.greeting.${this.dayPart()}`);
+  }
+
+  // The week's mountains in the colors of the time of day, a moon beside the sentence at night.
+  // Looked at each minute, so an overview left open changes with the day, its greeting too
+  paintDayPart() {
+    const card = document.getElementById('weekCard');
+    const part = this.dayPart();
+    if (!card) return;
+    if (card.dataset.part && card.dataset.part !== part) this.renderDashHello();
+    card.dataset.part = part;
+    const icon = card.querySelector('.week-line i');
+    if (icon) icon.className = `fas fa-${part === 'night' ? 'moon' : 'sun'}`;
+    this.dayPartTimer ||= setInterval(() => this.paintDayPart(), 60000);
   }
 
   // The greeting with the name in bold, a dot of the accent after it
@@ -354,7 +366,7 @@ export class DashboardFeature {
   }
 
   // At the overview's right: this week. Its words against last week's, the days as mountains (the
-  // moon over the best one) and a line of figures, then the week's moods, reminders, folders and
+  // sun or moon over the best one) and a line of figures, then the week's moods, reminders, folders and
   // tags, and the notes edited last, each opening its note
   renderWeekCard() {
     const card = document.getElementById('weekCard');
@@ -395,7 +407,7 @@ export class DashboardFeature {
       change.title = i18n.t(up ? 'dashboard.weekUp' : 'dashboard.weekDown', { count });
       change.classList.add(up ? 'is-up' : 'is-down');
     } else change.textContent = i18n.t('dashboard.weekNoLast');
-    // The mountains; the total stands at the side away from the best day's moon
+    // The mountains; the total stands at the side away from the best day's sun
     const best = days.reduce((a, b) => (b.words > a.words ? b : a), days[0]);
     const bestIndex = days.indexOf(best);
     const shares = days.map((d) => (d.future ? 0 : Math.max(0.05, d.words / (best.words || 1))));
@@ -404,10 +416,10 @@ export class DashboardFeature {
     scene.querySelector('.is-mid').setAttribute('d', weekRidge(shares, 62, 128, 0));
     scene.querySelector('.is-near').setAttribute('d', weekRidge(shares, 28, 142, -14));
     if (best.words) {
-      const moon = document.createElement('span');
-      moon.className = 'week-moon';
-      moon.style.left = `${((bestIndex + 0.5) / 7) * 100}%`;
-      scene.prepend(moon);
+      const orb = document.createElement('span');
+      orb.className = 'week-orb';
+      orb.style.left = `${((bestIndex + 0.5) / 7) * 100}%`;
+      scene.prepend(orb);
       scene.classList.toggle('is-early', bestIndex < 3);
     }
     const dayRow = card.querySelector('.week-days');
@@ -434,7 +446,8 @@ export class DashboardFeature {
     // Without new notes, or without a word, the sentence leaves them out
     const sentence = !best.words ? 'weekLineEmpty' : made ? 'weekLine' : 'weekLineNoNew';
     fillHandLine(line, i18n.t(`dashboard.${sentence}`), figures);
-    if (best.words) line.insertAdjacentHTML('beforeend', ' <i class="fas fa-moon"></i>');
+    if (best.words) line.insertAdjacentHTML('beforeend', ' <i></i>');
+    this.paintDayPart();
 
     const extra = card.querySelector('.week-extra');
     const section = (key) => {
