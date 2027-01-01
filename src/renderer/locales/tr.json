@@ -39,8 +39,7 @@
     "bold": "Kalın",
     "italic": "İtalik",
     "underline": "Altı çizili",
-    "textColor": "Metin rengi",
-    "bgColor": "Arka plan rengi",
+    "textColor": "Yazı ve vurgu rengi",
     "alignLeft": "Sola hizala",
     "alignCenter": "Ortala",
     "alignRight": "Sağa hizala",
@@ -161,7 +160,6 @@
     "deleteAllContentDesc": "Notları, klasörleri, hatırlatmaları ve şablonları siler; ayarlar korunur.",
     "resetApp": "Uygulamayı sıfırla",
     "resetAppDesc": "Tüm verileri ve ayarları silerek uygulamayı ilk kurulum hâline döndürür.",
-    "versionLabel": "Versiyon",
     "language": "Dil",
     "languageDesc": "Arayüzde kullanılan dili belirler.",
     "autoFormat": "Otomatik biçimlendirme",
@@ -497,18 +495,28 @@
     "tableHeader": "Başlık {n}"
   },
   "updates": {
-    "title": "Güncellemeler",
-    "unsupported": "Güncellemeler Windows ve Linux'ta yüklü uygulamada otomatik kurulur",
+    "unsupported": "Otomatik güncelleme bu kopyada kapalı",
     "idle": "Henüz denetlenmedi",
     "checking": "Güncellemeler denetleniyor...",
     "none": "Capnote güncel",
     "downloading": "{version} sürümü indiriliyor...",
     "ready": "{version} sürümü kurulmaya hazır",
     "error": "Güncellemeler denetlenemedi",
-    "check": "Güncellemeleri denetle",
-    "restart": "Yeniden başlat ve güncelle",
+    "check": "Denetle",
     "restartShort": "Yeniden başlat",
-    "readyToast": "Yeni sürüm hazır"
+    "readyToast": "Yeni sürüm hazır",
+    "hint": {
+      "auto": "Yeni sürümler otomatik olarak kurulur",
+      "ready": "Uygulama yeniden başlatıldığında kurulur",
+      "error": "İnternet bağlantınızı kontrol edip yeniden deneyin",
+      "unsupported": "Güncellemeler Windows ve Linux'ta yüklü uygulamada otomatik kurulur"
+    }
+  },
+  "about": {
+    "version": "Sürüm {version}",
+    "news": "Bu sürümdeki yenilikler",
+    "github": "GitHub sayfası",
+    "issue": "Sorun bildir"
   },
   "selection": {
     "unfile": "Klasörden çıkar",
@@ -791,22 +799,20 @@
     "date": "Tarih",
     "time": "Saat",
     "align": "Hizalama",
-    "otherColor": "Başka bir renk",
     "plainColor": "Varsayılan",
     "noHighlight": "Vurguyu kaldır",
-    "amber": "Kehribar",
     "blue": "Mavi",
     "green": "Yeşil",
     "violet": "Mor",
-    "rose": "Gül",
     "red": "Kırmızı",
     "orange": "Turuncu",
-    "teal": "Turkuaz",
     "sky": "Gök mavisi",
-    "purple": "Mürdüm",
-    "brown": "Kahverengi",
-    "gray": "Gri",
-    "recentColors": "Son kullanılanlar"
+    "textColors": "Yazı",
+    "markColors": "Vurgu",
+    "otherTextColor": "Başka bir yazı rengi",
+    "otherMarkColor": "Başka bir vurgu rengi",
+    "yellow": "Sarı",
+    "pink": "Pembe"
   },
   "search": {
     "found": "Bulunan notlar",
@@ -1215,10 +1221,8 @@
   },
   "noteLook": {
     "menu": "Simge ve renk",
-    "title": "Not simgesi ve rengi",
-    "color": "Renk",
-    "icon": "Simge",
-    "reset": "Varsayılana dön",
+    "all": "Tüm simge ve renkler",
+    "less": "Daha az göster",
     "noColor": "Renksiz",
     "customColor": "Başka bir renk"
   },

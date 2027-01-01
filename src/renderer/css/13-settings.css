@@ -394,6 +394,82 @@ body.settings-open .titlebar-crumb {
   color: var(--text-muted);
 }
 
+/* About: the app's mark with its name and version, the state of its updates on a card, then links */
+.about-app {
+  justify-content: flex-start;
+  gap: 18px;
+  padding-bottom: 22px;
+}
+
+.about-app img {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+.about-app .setting-info label {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.about-update {
+  gap: 14px;
+  min-height: 72px;
+  margin-bottom: 14px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: var(--field);
+}
+
+.about-update > i {
+  color: var(--text-muted);
+  font-size: 20px;
+}
+
+.about-update[data-status='none'] > i {
+  color: var(--success-color);
+}
+
+.about-update[data-status='ready'] > i {
+  color: var(--accent-color);
+}
+
+.about-update .setting-info label {
+  font-weight: 600;
+}
+
+.about-update .btn-secondary {
+  background: var(--surface-raised);
+}
+
+.about-link {
+  gap: 14px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.about-link:hover {
+  background: var(--tint-hover);
+}
+
+.about-link i {
+  width: 20px;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.about-link .setting-info label {
+  color: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
 /* A choice: the word on the page over a pen line */
 .settings-page .select-trigger {
   position: relative;

@@ -2,6 +2,15 @@
 
 import { i18n } from '../i18n.js';
 
+// The icon of each state of the updates in the About tab
+const STATE_ICONS = {
+  none: 'fa-circle-check',
+  checking: 'fa-rotate fa-spin',
+  downloading: 'fa-circle-down',
+  ready: 'fa-circle-down',
+  error: 'fa-circle-exclamation',
+};
+
 export class UpdatesFeature {
   // The open note is saved before the app closes for the installer
   async installUpdate() {
@@ -12,6 +21,7 @@ export class UpdatesFeature {
   async setupUpdates() {
     this.appVersionLabel = document.getElementById('appVersionLabel');
     this.updateStatusText = document.getElementById('updateStatusText');
+    this.updateStatusHint = document.getElementById('updateStatusHint');
     this.updateActionBtn = document.getElementById('updateActionBtn');
     const api = window.electronAPI;
     if (!api?.updates) return;
@@ -54,16 +64,22 @@ export class UpdatesFeature {
   // Also called when the language changes
   renderUpdateState() {
     if (this.appVersionLabel && this.appVersion) {
-      this.appVersionLabel.textContent = `Capnote ${this.appVersion}`;
+      this.appVersionLabel.textContent = i18n.t('about.version', { version: this.appVersion });
+      document.getElementById('aboutNews').href =
+        `https://github.com/Enesuygurs/capnote/releases/tag/v${this.appVersion}`;
     }
     if (!this.updateStatusText || !this.updateActionBtn || !this.updateState) return;
     const { status, version } = this.updateState;
     this.updateStatusText.textContent = i18n.t(`updates.${status}`, { version });
+    this.updateStatusHint.textContent = i18n.t(
+      `updates.hint.${['unsupported', 'ready', 'error'].includes(status) ? status : 'auto'}`
+    );
+    const box = document.getElementById('aboutUpdate');
+    box.dataset.status = status;
+    box.querySelector('i').className = `fas ${STATE_ICONS[status] || 'fa-rotate'}`;
     const ready = status === 'ready';
     this.updateActionBtn.classList.toggle('hidden', status === 'unsupported');
     this.updateActionBtn.disabled = status === 'checking' || status === 'downloading';
-    this.updateActionBtn.innerHTML = ready
-      ? `<i class="fas fa-rotate-right"></i> ${i18n.t('updates.restart')}`
-      : `<i class="fas fa-cloud-arrow-down"></i> ${i18n.t('updates.check')}`;
+    this.updateActionBtn.textContent = i18n.t(ready ? 'updates.restartShort' : 'updates.check');
   }
 }
