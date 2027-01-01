@@ -199,16 +199,12 @@
   },
   "modals": {
     "exportNote": "Notu Dışa Aktar",
-    "addTable": "Tablo Ekle",
     "noteHistory": "Not Geçmişi",
     "newFolder": "Yeni Klasör",
     "folderName": "Klasör Adı",
     "changeFolderColor": "Klasör Rengini Değiştir",
     "renameFolder": "Yeniden Adlandır",
     "deleteFolder": "Klasörü Sil",
-    "tableRows": "Satır sayısı",
-    "tableCols": "Sütun sayısı",
-    "tableHeader": "Başlık satırı ekle",
     "importOptions": "İçe Aktarma Seçenekleri",
     "mergeWithExisting": "Mevcut verilerle birleştir",
     "folders": "Klasörler",
@@ -985,6 +981,11 @@
     "saveLocked": "Kilitli not dosya olarak kaydedilemez: metin dosyada şifresiz durur",
     "alreadyNote": "“{name}” zaten başka bir not",
     "savedAsFile": "“{name}” dosyası kaydedildi; not artık bu dosya"
+  },
+  "tablePicker": {
+    "size": "{rows} × {cols} tablo",
+    "hint": "satır × sütun",
+    "header": "İlk satır başlık olsun"
   },
   "slashMenu": {
     "noteLink": "Not bağlantısı",

@@ -65,8 +65,10 @@ const HOST = {
       .call(this)
       .filter((command) => !APP_ONLY.includes(command.name))
       .map((command) =>
-        // No dialog for its size: a header and two rows, two columns
-        command.name === 'table' ? { ...command, run: () => this.handleInsertTable() } : command
+        // Its size is not asked: a heading row and three rows, two columns
+        command.name === 'table'
+          ? { ...command, run: () => this.insertTable({ rows: 4, cols: 2, header: true }) }
+          : command
       );
   },
   // Under the caret's line, or over it where there is more room; never on the line itself
@@ -93,9 +95,6 @@ export function createQuickEditor({ box, tools, slashMenu, onChange }) {
     settings: { autoFormat: true },
     textColor: document.getElementById('textColor'),
     bgColor: document.getElementById('bgColor'),
-    tableRowsInput: { value: '3' },
-    tableColsInput: { value: '2' },
-    tableHeaderCheckbox: { checked: true },
   });
   const text = ed.richEditor;
 

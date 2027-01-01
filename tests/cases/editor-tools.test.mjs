@@ -109,10 +109,8 @@ export async function run() {
   caretIn(ed.querySelector('p').firstChild, 11);
   press(document.getElementById('insertTableBtn'));
   await wait(50);
-  a.tableRowsInput.value = '1';
-  a.tableColsInput.value = '2';
-  a.tableHeaderCheckbox.checked = false;
-  a.handleInsertTable();
+  a.closeTablePicker({ back: true });
+  a.insertTable({ rows: 1, cols: 2, header: false });
   type('c1');
   key('Tab');
   type('c2');

@@ -190,44 +190,6 @@ export const NOTE_DIALOGS = /* HTML */ `
     </div>
   </div>
 
-  <!-- Table modal -->
-  <div id="tableModal" class="modal hidden">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div class="modal-title">
-          <h3 data-i18n="modals.addTable">Tablo Ekle</h3>
-        </div>
-        <button class="modal-close" id="closeTableModal">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="tableRows" data-i18n="modals.tableRows">Satır sayısı</label>
-            <input id="tableRows" class="form-input" type="number" min="1" value="2" />
-          </div>
-          <div class="form-group">
-            <label for="tableCols" data-i18n="modals.tableCols">Sütun sayısı</label>
-            <input id="tableCols" class="form-input" type="number" min="1" value="2" />
-          </div>
-        </div>
-        <label class="form-check" for="tableHeader">
-          <input id="tableHeader" type="checkbox" />
-          <span data-i18n="modals.tableHeader">Başlık satırı ekle</span>
-        </label>
-      </div>
-      <div class="modal-footer">
-        <button id="cancelTableBtn" class="btn btn-secondary" data-i18n="buttons.cancel">
-          İptal
-        </button>
-        <button id="insertTableConfirmBtn" class="btn btn-primary" data-i18n="buttons.add">
-          Ekle
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Note History Modal -->
   <div id="noteHistoryModal" class="modal hidden">
     <div class="modal-content">

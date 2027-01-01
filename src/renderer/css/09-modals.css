@@ -93,8 +93,6 @@ body.no-gpu .modal {
 
 /* ============ Forms inside dialogs ============ */
 .form-group + .form-group,
-.form-row + .form-group,
-.form-row + .form-check,
 .form-group + .form-check {
   margin-top: var(--space-4);
 }
@@ -105,16 +103,6 @@ body.no-gpu .modal {
   font-size: var(--fs-md);
   font-weight: 500;
   color: var(--text-primary);
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
-
-.form-row .form-group + .form-group {
-  margin-top: 0;
 }
 
 /* A checkbox with its label on one 32px row */

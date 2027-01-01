@@ -42,7 +42,7 @@ export class SlashMenuFeature {
         () => this.toggleHeadingNumber(),
       ],
       ['divider', 'tool-rule', 'toolbar.divider', 'divider line hr', () => this.insertDivider()],
-      ['table', 'tool-table', 'toolbar.table', 'table grid', () => this.showModal(this.tableModal)],
+      ['table', 'tool-table', 'toolbar.table', 'table grid', () => this.openTablePicker('caret')],
       ['code', 'tool-code', 'toolbar.codeBlock', 'code pre', () => this.insertCodeBlock()],
       ['link', 'fa-file-lines', 'slashMenu.noteLink', 'note link wiki', () => this.startNoteLink()],
       [
