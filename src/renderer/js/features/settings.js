@@ -2,7 +2,7 @@
 
 import { DEFAULT_ACCENT, DEFAULT_SETTINGS, LEGACY_SETTING_KEYS } from '../constants.js';
 import { i18n } from '../i18n.js';
-import { REMINDER_SOUNDS, playReminderSound, systemSoundWanted } from '../sounds.js';
+import { REMINDER_SOUNDS, isOwnSound, playReminderSound, systemSoundWanted } from '../sounds.js';
 
 export class SettingsFeature {
   readLegacySettings() {
@@ -231,7 +231,9 @@ export class SettingsFeature {
       if (!this.welcomeScreen.classList.contains('hidden')) this.renderDashboard();
     });
 
-    // Choosing a sound plays it
+    // Each sound in the list can be listened to without choosing it; choosing one plays it too
+    if (this.reminderSoundSelect)
+      this.reminderSoundSelect.listen = { can: isOwnSound, play: playReminderSound };
     this.reminderSoundSelect?.addEventListener('change', (e) => {
       this.setSetting('reminderSound', e.target.value);
       playReminderSound(e.target.value);

@@ -192,9 +192,10 @@ export class NotePropsFeature {
         })
       );
 
-    // Tags are typed in place: the add chip becomes a field
+    // Tags are typed in place: the add chip becomes a field, with the tags used before under it
+    this.setupTagSuggestions();
     const showTagInput = (show) => {
-      this.tagInput.classList.toggle('hidden', !show);
+      this.tagInput.parentElement.classList.toggle('hidden', !show);
       this.addTagChip.classList.toggle('hidden', show || (this.tags || []).length >= 3);
     };
     this.addTagChip.addEventListener('click', () => {

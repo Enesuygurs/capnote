@@ -640,22 +640,19 @@ body.settings-open .titlebar-crumb {
 /* The theme: three small pictures of the window (the system's half light, half dark), the chosen one
    ringed and its name underlined. The pictures keep their own colors, whatever the theme in use. */
 .setting-item.theme-setting {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  padding-top: 10px;
+  padding: 6px 0 8px;
 }
 
 .theme-choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  padding: 18px 0 12px;
+  grid-template-columns: repeat(3, 84px);
+  gap: 14px;
+  padding-top: 4px;
 }
 
 .theme-choice {
   border-radius: 10px;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -767,6 +764,54 @@ body.settings-open .titlebar-crumb {
   background: var(--accent-color);
 }
 
+/* In the settings row the pictures are small (the first start shows them larger) */
+.theme-choices .theme-preview {
+  height: 52px;
+  border-radius: 9px;
+}
+
+.theme-choices .is-system > .theme-preview {
+  border-radius: 0;
+}
+
+.theme-choices .theme-preview-rail {
+  width: 7px;
+}
+
+.theme-choices .theme-preview-side {
+  width: 22px;
+  gap: 4px;
+  padding: 8px 4px;
+}
+
+.theme-choices .theme-preview-main {
+  gap: 4px;
+  padding: 8px 7px;
+}
+
+.theme-choices .theme-preview i {
+  height: 3px;
+}
+
+.theme-choices .theme-preview i.is-title {
+  margin-bottom: 3px;
+}
+
+.theme-choices .theme-preview i.is-title::after {
+  bottom: -3px;
+  height: 1px;
+}
+
+.theme-choices .theme-choice-name {
+  margin: 5px 0 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.theme-choices .theme-choice.active .theme-choice-name::after {
+  top: 18px;
+}
+
 .theme-choice-name {
   position: relative;
   display: inline-block;
@@ -852,10 +897,6 @@ body.settings-open .titlebar-crumb {
     --settings-toc: 140px;
     --settings-gap: 44px;
     --settings-column: min(640px, calc(100vw - var(--rail-width) - 280px));
-  }
-
-  .theme-choices {
-    gap: 16px;
   }
 
   .settings-tab-content[data-content='shortcuts'] {

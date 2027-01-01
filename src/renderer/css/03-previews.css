@@ -310,7 +310,7 @@ ol[style*='text-align: right'] li {
   color: var(--text-strong);
 }
 
-/* Files attached to a note: the same kind of bar, under the linked notes. A file is a chip with
+/* Files attached to a note: the same kind of bar, at the bottom of the editor. A file is a chip with
    its type's icon, its name (cut when long) and its size; a + at the end adds more. */
 .note-files-size {
   color: var(--text-muted);

@@ -28,8 +28,8 @@
     "import": "Import",
     "duplicate": "Duplicate",
     "markAllRead": "Mark all as read",
-    "testNotifications": "Test notifications",
-    "removeLink": "Remove link"
+    "removeLink": "Remove link",
+    "send": "Send"
   },
   "titles": {
     "readView": "Reading view (Esc)",
@@ -124,16 +124,16 @@
     "option": "Option: {name}",
     "nothingFound": "No setting matches “{term}”.",
     "theme": "Theme",
-    "themeDesc": "Shows the app light or dark, or follows the system setting",
+    "themeDesc": "Sets a light or dark look, or the same as the system.",
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "Same as system",
     "accentColor": "Accent color",
     "accentColorDesc": "Sets the color used for buttons and highlights",
-    "syncFolderAccent": "Sync accent color with folder color",
-    "syncFolderAccentDesc": "Shows all folder icons in the accent color",
-    "noteAccent": "Use the note's color as the accent in notes",
-    "noteAccentDesc": "Shows accents in the note icon's color, or its folder's if it has none",
+    "syncFolderAccent": "Show folders in the accent color",
+    "syncFolderAccentDesc": "All folder icons take the chosen accent color.",
+    "noteAccent": "Use the note’s color in notes",
+    "noteAccentDesc": "Accents take the color of the note’s icon, or of its folder if it has none.",
     "compactList": "Compact list",
     "compactListDesc": "Lists notes and folders in denser rows as a tree",
     "noteMinimap": "Note map",
@@ -154,8 +154,8 @@
     "soundNone": "Silent",
     "systemNotifications": "System notifications",
     "systemNotificationsDesc": "Shows operating system notifications for reminders",
-    "testNotification": "Send test notification",
-    "testNotificationDesc": "Shows a sample notification",
+    "testNotification": "Test notification",
+    "testNotificationDesc": "Sends a sample notification with the chosen sound and settings.",
     "deleteAllContent": "Delete all content",
     "deleteAllContentDesc": "Deletes notes, folders, reminders and templates; the settings stay",
     "resetApp": "Reset app",
@@ -193,7 +193,8 @@
     "fileContextMenu": "Capnote in the right-click menu",
     "fileContextMenuDesc": "Adds “Edit with Capnote” to .md, .txt and .html files",
     "hardwareAcceleration": "Hardware acceleration",
-    "hardwareAccelerationDesc": "Uses the graphics card; turning it off saves memory"
+    "hardwareAccelerationDesc": "Uses the graphics card; turning it off saves memory",
+    "listen": "Listen"
   },
   "modals": {
     "exportNote": "Export Note",
@@ -203,12 +204,18 @@
     "changeFolderColor": "Change Folder Color",
     "renameFolder": "Rename",
     "deleteFolder": "Delete Folder",
-    "importOptions": "Import Options",
-    "mergeWithExisting": "Merge with existing data",
+    "importOptions": "Import backup",
     "folders": "Folders",
     "link": "Link",
     "linkText": "Text",
-    "linkUrl": "Address"
+    "linkUrl": "Address",
+    "importDate": "Backup from {date}",
+    "importParts": "To import",
+    "importExisting": "Your current data",
+    "importKeep": "Keep and merge",
+    "importKeepDesc": "Your items stay and the backup’s are added.",
+    "importReplace": "Replace with the backup",
+    "importReplaceDesc": "Your items of the chosen types are deleted."
   },
   "export": {
     "plainText": "Plain Text (.txt)",
@@ -323,7 +330,11 @@
     "mood": "Mood",
     "weather": "Weather",
     "tag": "Tag",
-    "reminder": "Reminder"
+    "reminder": "Reminder",
+    "yourTags": "Your tags",
+    "createTag": "Create “{name}”",
+    "tagNotes": "{count} notes",
+    "tagNotesOne": "{count} note"
   },
   "notifications": {
     "remindersTitle": "Reminders",

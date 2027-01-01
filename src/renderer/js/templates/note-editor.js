@@ -324,13 +324,15 @@ export const NOTE_EDITOR = /* HTML */ `
           <button type="button" class="prop-chip" id="weatherChip" data-pop="weather"></button>
           <span class="prop-sep" aria-hidden="true"></span>
           <div id="tagsList" class="tags-list"></div>
-          <input
-            type="text"
-            id="tagInput"
-            class="prop-tag-input hidden"
-            data-i18n-placeholder="placeholders.addTag"
-            placeholder="Etiket ekle..."
-          />
+          <label class="prop-tag-field hidden">
+            <input
+              type="text"
+              id="tagInput"
+              autocomplete="off"
+              data-i18n-placeholder="placeholders.addTag"
+              placeholder="Etiket ekle..."
+            />
+          </label>
           <button type="button" class="prop-chip is-empty" id="addTagChip">
             <i class="fas fa-plus"></i><span data-i18n="props.tag">Etiket</span>
           </button>
