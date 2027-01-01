@@ -1811,6 +1811,13 @@ button.viewer-crumb-folder:hover {
   gap: var(--space-3);
 }
 
+/* The notes made and the words a day, under the title */
+.week-sub {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
 /* Against last week: a small pill with the share (words when there is nothing to compare) */
 .week-change {
   display: inline-flex;
@@ -1841,7 +1848,6 @@ button.viewer-crumb-folder:hover {
   --ridge-mid: light-dark(#a6c0da, #415a7c);
   --ridge-near: light-dark(#7597bb, #2d4361);
   --orb: #f6b73c;
-  --scene-ink: light-dark(#3d6590, #a5c4e6);
 }
 
 .week-card[data-part='afternoon'] {
@@ -1851,7 +1857,6 @@ button.viewer-crumb-folder:hover {
   --ridge-mid: light-dark(#a2ca9f, #467050);
   --ridge-near: light-dark(#70a67a, #31543c);
   --orb: #fbbf24;
-  --scene-ink: light-dark(#3a7549, #9fd3a8);
 }
 
 .week-card[data-part='evening'] {
@@ -1861,7 +1866,6 @@ button.viewer-crumb-folder:hover {
   --ridge-mid: light-dark(#d9a3a0, #774a58);
   --ridge-near: light-dark(#b07a86, #512f3e);
   --orb: #f2953b;
-  --scene-ink: light-dark(#a5566a, #eeb0b8);
 }
 
 .week-card[data-part='night'] {
@@ -1871,7 +1875,6 @@ button.viewer-crumb-folder:hover {
   --ridge-mid: #434b7c;
   --ridge-near: #2c3359;
   --orb: #f6e7bd;
-  --scene-ink: light-dark(#4a5390, #aab3ea);
   --scene-text: #fff;
   --scene-text-soft: #cfd3ea;
   --stars:
@@ -1887,7 +1890,7 @@ button.viewer-crumb-folder:hover {
 
 .week-scene {
   position: relative;
-  margin-top: var(--space-3);
+  margin: var(--space-3) 0 var(--space-5);
 }
 
 .week-scene::before {
@@ -1974,40 +1977,6 @@ button.viewer-crumb-folder:hover {
 .week-days .is-today {
   color: var(--text-strong);
   font-weight: 700;
-}
-
-/* Written by hand under the mountains, the words a day and the best day underlined with a pen */
-.week-line {
-  margin: var(--space-3) 2px var(--space-5);
-  color: var(--text-secondary);
-  font: 600 21px / 1.35 var(--font-hand);
-  text-align: center;
-  white-space: pre-line;
-}
-
-.week-line b {
-  color: var(--text-strong);
-  font-weight: 700;
-}
-
-.week-line .is-average,
-.week-line .is-best {
-  background: linear-gradient(
-    transparent 82%,
-    color-mix(in oklab, var(--scene-ink) 32%, transparent) 82% 92%,
-    transparent 92%
-  );
-  color: var(--scene-ink);
-}
-
-.week-line i {
-  color: var(--orb);
-  font-size: 14px;
-}
-
-/* The moon's own color is too pale for the page */
-.week-line .fa-moon {
-  color: var(--scene-ink);
 }
 
 .week-section {
