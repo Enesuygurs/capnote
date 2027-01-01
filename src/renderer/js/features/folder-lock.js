@@ -324,8 +324,8 @@ export class FolderLockFeature {
     }
   }
 
-  // A locked folder's page: its name and under it the line for its password, all in the middle,
-  // under a light of its color. Opened, the folder opens in the list and the page that was on
+  // A locked folder's page: its name and under it the line for its password, all in the middle.
+  // Opened, the folder opens in the list and the page that was on
   // screen before comes back.
   showFolderLockPage(folder) {
     if (!this.folderLockScreen) return;
@@ -338,7 +338,7 @@ export class FolderLockFeature {
     this.lockedFolderOnPage = folder.id;
     const name = this.folderDisplayName(folder);
     this.folderLockScreen.querySelector('.viewer-crumb-folder span').textContent = name;
-    this.folderLockScreen.style.setProperty('--glow-tone', this.toneColor(folder.color));
+    this.folderLockScreen.style.setProperty('--page-tone', this.toneColor(folder.color));
     this.folderLockBody.innerHTML = this.lockedPageHtml('folder', name);
     this.showScreen('folderLock');
     const unlock = async (password) => {

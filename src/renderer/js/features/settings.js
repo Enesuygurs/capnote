@@ -91,8 +91,6 @@ export class SettingsFeature {
     // Ensure we apply or restore folder colors based on the stored preference.
     this.applyFolderAccentSync(settings.syncFolderAccent);
 
-    if (this.folderGlowToggle) this.folderGlowToggle.checked = settings.folderGlow !== false;
-    document.body.classList.toggle('no-folder-glow', settings.folderGlow === false);
     if (this.noteAccentToggle) this.noteAccentToggle.checked = !!settings.noteAccent;
     this.applyNoteAccent?.();
     // Drawn without the graphics card (the setting as it was when the app started): no blur
@@ -392,7 +390,10 @@ export class SettingsFeature {
     const title = i18n.t('messages.testNotificationTitle');
     const body = i18n.t('messages.testNotificationBody');
     const nid = this.addNotification(null, title, 'test');
-    this.showNotification(title, 'info', { notificationId: nid });
+    this.showNotification(title, 'info', {
+      notificationId: nid,
+      notice: { icon: 'fa-bell', tone: 'var(--tone-rose)', sub: body },
+    });
     const silent = this.playReminderAlert();
 
     // Fire native notification if preference enabled
@@ -574,12 +575,6 @@ export class SettingsFeature {
       this.setSetting('syncFolderAccent', enabled);
       this.applyFolderAccentSync(enabled);
       this.updateFoldersList();
-    });
-
-    // The light in the folder's color at the top of a note: shown, or not
-    this.folderGlowToggle?.addEventListener('change', (e) => {
-      this.setSetting('folderGlow', e.currentTarget.checked);
-      document.body.classList.toggle('no-folder-glow', !e.currentTarget.checked);
     });
 
     // The accent inside a note: the note's own color or its folder's, or the app's

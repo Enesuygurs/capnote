@@ -1,17 +1,16 @@
-/* Toast: a floating message at the bottom center, clear of the viewer's stats bar; its icon shows the kind */
+/* Toast: a floating message at the bottom center, clear of the viewer's stats bar; its icon, on a
+   square of its color, shows the kind */
 
 .notification {
+  --tone: var(--accent-color);
   position: fixed;
   bottom: var(--space-16);
   left: 50%;
   transform: translateX(-50%) translateY(var(--space-4));
-  max-width: 400px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  max-width: 440px;
+  padding: 8px 16px 8px 8px;
   background: var(--surface-raised);
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   box-shadow: var(--shadow-popover);
   z-index: var(--z-toast);
   transition: var(--transition-normal);
@@ -21,71 +20,85 @@
   transform: translateX(-50%) translateY(0);
 }
 
+.notification.success {
+  --tone: var(--success-color);
+}
+
+.notification.warning {
+  --tone: var(--warning-color);
+}
+
+.notification.error {
+  --tone: var(--error-color);
+}
+
 .notification-content {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
+#notificationIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tone) calc(13% + var(--tint-lift)), transparent);
+  color: var(--tone);
+  font-size: 13px;
+}
+
 .notification-words {
   min-width: 0;
+}
+
+#notificationText {
+  color: var(--text-strong);
+  font-weight: 500;
 }
 
 #notificationSub {
   display: none;
 }
 
-#notificationIcon {
-  font-size: var(--fs-lg);
-  color: var(--accent-color);
-}
-
-.notification.success #notificationIcon {
-  color: var(--success-color);
-}
-
-.notification.warning #notificationIcon {
-  color: var(--warning-color);
-}
-
-.notification.error #notificationIcon {
-  color: var(--error-color);
-}
-
-/* A notice: a routine's turn as a small card, with its icon on its color, its name, when it was due
-   and what to do with it */
+/* A notice: a larger card with a title, a line under it and what to do (a routine's turn, a
+   reminder, a note deleted or archived, an update) */
 .notification.is-notice {
-  max-width: 440px;
   padding: 10px 10px 10px 12px;
-  border-radius: 14px;
 }
 
-.notification.is-notice #notificationIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
+.notification.is-notice:has(#notificationAction.hidden) {
+  padding-right: 18px;
+}
+
+.is-notice #notificationIcon {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--tone) calc(13% + var(--tint-lift)), transparent);
-  color: var(--tone);
   font-size: 14px;
 }
 
 .is-notice .notification-words {
   display: flex;
   flex-direction: column;
+}
+
+.is-notice:has(#notificationAction:not(.hidden)) .notification-words {
   min-width: 150px;
 }
 
-.is-notice #notificationText {
+.is-notice :is(#notificationText, #notificationSub) {
   overflow: hidden;
-  color: var(--text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-notice #notificationText {
   font-size: 14px;
   font-weight: 600;
   line-height: 19px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .is-notice #notificationSub {

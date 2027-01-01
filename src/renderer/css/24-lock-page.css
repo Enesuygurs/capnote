@@ -30,7 +30,7 @@
 }
 
 .locked-note-form {
-  --lock-tone: var(--glow-tone, var(--accent-color));
+  --lock-tone: var(--page-tone, var(--accent-color));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -318,7 +318,7 @@
 }
 
 .folder-lock-screen .viewer-crumb-folder {
-  --crumb-tone: var(--glow-tone);
+  --crumb-tone: var(--page-tone);
 }
 
 .lock-middle {

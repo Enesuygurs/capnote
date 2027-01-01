@@ -11,6 +11,7 @@ export class ArchiveFeature {
     // A file note is not archived (it is its file, kept where the file is)
     if (archived) notes = notes.filter((n) => !this.isFileNote(n));
     if (!notes.length) return;
+    const undo = this.archiveUndo(notes);
     notes.forEach((note) => {
       note.isArchived = archived;
       if (archived) this.setPinned(note, false);
@@ -29,10 +30,64 @@ export class ArchiveFeature {
     this.updateStats();
     if (!this.archiveScreen.classList.contains('hidden')) this.renderArchiveScreen();
     this.updateArchiveView();
-    this.showNotification(
-      i18n.t(archived ? 'archive.archived' : 'archive.unarchived', { count: notes.length }),
-      'success'
+    this.archiveToast(
+      archived,
+      notes.length === 1
+        ? this.displayTitle(notes[0])
+        : i18n.t('tags.notesCount', { count: notes.length }),
+      undo
     );
+  }
+
+  // What went into the archive or came out of it, with "Undo"
+  archiveToast(archived, name, undo) {
+    this.showNotification(i18n.t(archived ? 'archive.movedIn' : 'archive.movedOut'), 'success', {
+      notice: {
+        icon: 'fa-box-archive',
+        tone: 'var(--text-secondary)',
+        sub: name,
+        action: {
+          icon: 'fa-rotate-left',
+          label: i18n.t('messages.undo'),
+          look: 'plain',
+          run: undo,
+        },
+      },
+    });
+  }
+
+  // Keeps what the archive changes in notes (and a folder), and gives the function that puts it back
+  archiveUndo(notes, folder = null) {
+    const keys = [
+      'isArchived',
+      'archivedAt',
+      'archivedWithFolder',
+      'isPinned',
+      'pinnedAt',
+      'pinOrder',
+      'folderId',
+      'parentId',
+      'order',
+    ];
+    const keep = (item) => ({
+      id: item.id,
+      was: Object.fromEntries(keys.filter((key) => key in item).map((key) => [key, item[key]])),
+    });
+    const before = { notes: notes.map(keep), folders: folder ? [keep(folder)] : [] };
+    return async () => {
+      Object.entries(before).forEach(([list, kept]) =>
+        kept.forEach(({ id, was }) => {
+          const item = this[list].find((x) => x.id === id);
+          if (!item) return;
+          keys.forEach((key) => delete item[key]);
+          Object.assign(item, was);
+        })
+      );
+      if (folder) await this.saveFolders();
+      await this.saveNotes();
+      this.afterArchiveChange();
+      this.showNotification(i18n.t('messages.undone'), 'success');
+    };
   }
 
   // The folder or one it is in is archived
@@ -43,6 +98,10 @@ export class ArchiveFeature {
   async archiveFolder(folder) {
     if (!folder || folder.isArchived || this.blockedByFolderLock(folder.id)) return;
     const inside = new Set([folder.id, ...this.folderDescendantIds(folder.id)]);
+    const undo = this.archiveUndo(
+      this.notes.filter((note) => inside.has(note.folderId)),
+      folder
+    );
     this.notes.forEach((note) => {
       if (!note.folderId || !inside.has(note.folderId) || note.isArchived) return;
       note.isArchived = true;
@@ -55,14 +114,15 @@ export class ArchiveFeature {
     await this.saveFolders();
     await this.saveNotes();
     this.afterArchiveChange();
-    this.showNotification(
-      i18n.t('archive.folderArchived', { name: this.folderDisplayName(folder) }),
-      'success'
-    );
+    this.archiveToast(true, this.folderDisplayName(folder), undo);
   }
 
   async unarchiveFolder(folder) {
     if (!folder?.isArchived) return;
+    const undo = this.archiveUndo(
+      this.notes.filter((note) => note.archivedWithFolder === folder.id),
+      folder
+    );
     folder.isArchived = false;
     delete folder.archivedAt;
     // In a folder that is still archived: it comes back to the top of the list
@@ -78,10 +138,7 @@ export class ArchiveFeature {
     await this.saveFolders();
     await this.saveNotes();
     this.afterArchiveChange();
-    this.showNotification(
-      i18n.t('archive.folderUnarchived', { name: this.folderDisplayName(folder) }),
-      'success'
-    );
+    this.archiveToast(false, this.folderDisplayName(folder), undo);
   }
 
   afterArchiveChange() {
@@ -160,7 +217,9 @@ export class ArchiveFeature {
     });
     if (!items.length)
       this.archiveList.replaceChildren(
-        this.emptyPage('fa-box-archive', i18n.t('archive.empty'), i18n.t('archive.emptyHint'))
+        this.emptyPage('fa-box-archive', i18n.t('archive.empty'), i18n.t('archive.emptyHint'), [
+          this.toNotesAction(),
+        ])
       );
   }
 

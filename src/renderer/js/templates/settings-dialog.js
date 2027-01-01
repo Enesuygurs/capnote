@@ -375,19 +375,6 @@ export const SETTINGS_DIALOG = /* HTML */ `
                   </div>
                   <div class="setting-item">
                     <div class="setting-info">
-                      <label data-i18n="settings.folderGlow">Klasör veya not rengiyle ışıltı</label>
-                      <small data-i18n="settings.folderGlowDesc"
-                        >Notun üstünde kendi renginde, rengi yoksa klasörünün renginde hafif bir
-                        ışıltı gösterir</small
-                      >
-                    </div>
-                    <label class="toggle-switch">
-                      <input type="checkbox" id="folderGlowToggle" />
-                      <span class="toggle-slider"></span>
-                    </label>
-                  </div>
-                  <div class="setting-item">
-                    <div class="setting-info">
                       <label data-i18n="settings.noteAccent"
                         >Notlarda not rengini vurgu olarak kullan</label
                       >

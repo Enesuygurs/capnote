@@ -295,7 +295,8 @@ export class YearSummaryFeature {
         this.emptyPage(
           'fa-star',
           i18n.t('summary.empty', { year: s.year }),
-          i18n.t('summary.emptyHint')
+          i18n.t('summary.emptyHint'),
+          [this.newNoteAction()]
         )
       );
       return;

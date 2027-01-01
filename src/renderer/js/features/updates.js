@@ -3,6 +3,12 @@
 import { i18n } from '../i18n.js';
 
 export class UpdatesFeature {
+  // The open note is saved before the app closes for the installer
+  async installUpdate() {
+    await this.saveBeforeQuit();
+    await window.electronAPI.updates.install();
+  }
+
   async setupUpdates() {
     this.appVersionLabel = document.getElementById('appVersionLabel');
     this.updateStatusText = document.getElementById('updateStatusText');
@@ -18,7 +24,18 @@ export class UpdatesFeature {
     api.updates.onStatus((state) => {
       // Tell the user once when an update has been downloaded
       if (state.status === 'ready' && this.updateState?.status !== 'ready') {
-        this.showNotification(i18n.t('updates.readyToast', { version: state.version }), 'info');
+        this.showNotification(i18n.t('updates.readyToast'), 'info', {
+          notice: {
+            icon: 'fa-download',
+            tone: 'var(--accent-color)',
+            sub: `Capnote ${state.version}`,
+            action: {
+              icon: 'fa-rotate',
+              label: i18n.t('updates.restartShort'),
+              run: () => this.installUpdate(),
+            },
+          },
+        });
       }
       this.updateState = state;
       this.renderUpdateState();
@@ -26,9 +43,7 @@ export class UpdatesFeature {
 
     this.updateActionBtn?.addEventListener('click', async () => {
       if (this.updateState?.status === 'ready') {
-        // The open note is saved before the app closes for the installer
-        await this.saveBeforeQuit();
-        await api.updates.install();
+        await this.installUpdate();
         return;
       }
       this.updateState = await api.updates.check();

@@ -224,7 +224,7 @@ class GraphMap {
         'fa-circle-nodes',
         i18n.t('graph.emptyTitle').replace(/\.$/, ''),
         i18n.t('graph.emptyHint'),
-        canShowAll ? [showAll] : []
+        [canShowAll ? showAll : this.app.newNoteAction()]
       )
     );
   }

@@ -175,7 +175,7 @@ export class SelectionFeature {
       if (n.folderId && folderIds.has(n.folderId)) n.folderId = null;
     });
 
-    if (!permanent) this.trashNotes(this.notes.filter((n) => noteIds.has(n.id)));
+    const trashed = permanent ? [] : this.trashNotes(this.notes.filter((n) => noteIds.has(n.id)));
     this.notes = this.notes.filter((n) => !noteIds.has(n.id));
     this.folders = this.folders.filter((f) => !folderIds.has(f.id));
     this.removeNoteReferences([...noteIds]);
@@ -192,7 +192,7 @@ export class SelectionFeature {
     if (kept.length) {
       this.showNotification(i18n.t('selection.lockedKept', { count: kept.length }), 'warning');
     }
-    return { deleted: noteIds.size + folderIds.size, kept: kept.length };
+    return { deleted: noteIds.size + folderIds.size, kept: kept.length, trashed };
   }
 
   // The Delete key: asks about the picked notes and folders, else about the note that is open to
@@ -243,11 +243,34 @@ export class SelectionFeature {
       // The choices in the order they show: the deleted-notes one first when both are there
       const forGood = plain ? first : false;
       const filesToo = fileNotes.length ? (plain ? second : first) : false;
-      const { deleted, kept, blocked } = this.removeNotesAndFolders([...noteIds], [...folderIds], {
-        permanent: forGood,
-      });
-      if (!kept && !blocked)
-        this.showNotification(i18n.t('selection.deleted', { count: deleted }), 'success');
+      const { deleted, kept, blocked, trashed } = this.removeNotesAndFolders(
+        [...noteIds],
+        [...folderIds],
+        {
+          permanent: forGood,
+        }
+      );
+      if (!kept && !blocked) {
+        // It can be undone when all that went is in the deleted notes (a folder is not kept there)
+        const undo = trashed.length === deleted;
+        this.showNotification(
+          i18n.t(undo ? 'trash.movedOne' : 'selection.deleted', { count: deleted }),
+          'success',
+          undo
+            ? {
+                notice: {
+                  icon: 'fa-trash',
+                  tone: 'var(--text-secondary)',
+                  sub:
+                    deleted === 1
+                      ? this.displayTitle(trashed[0].note)
+                      : i18n.t('tags.notesCount', { count: deleted }),
+                  action: this.trashUndo(trashed),
+                },
+              }
+            : {}
+        );
+      }
       if (filesToo) this.trashNoteFiles(fileNotes);
     });
   }

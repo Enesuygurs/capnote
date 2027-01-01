@@ -646,13 +646,12 @@ export class ViewerFeature {
     crumb.append(title);
   }
 
-  // The light at the top of the note: in the note's own color when it has one, else its folder's
-  renderViewerGlow(note) {
+  // The note's own color, else its folder's: its lock page is drawn in it
+  renderViewerTone(note) {
     const viewer = document.getElementById('noteViewer');
     const tone = this.noteTone(note);
-    viewer?.classList.toggle('has-glow', !!tone);
-    if (tone) viewer?.style.setProperty('--glow-tone', tone);
-    else viewer?.style.removeProperty('--glow-tone');
+    if (tone) viewer?.style.setProperty('--page-tone', tone);
+    else viewer?.style.removeProperty('--page-tone');
     this.applyNoteAccent(note);
   }
 
@@ -675,7 +674,7 @@ export class ViewerFeature {
         viewer?.style.setProperty('--folder-tone', this.toneColor(folder.color));
       } else viewer?.style.removeProperty('--folder-tone');
     }
-    this.renderViewerGlow(note);
+    this.renderViewerTone(note);
     this.renderViewerCrumb(note);
     const edited = document.getElementById('viewerEdited');
     if (!edited) return;
