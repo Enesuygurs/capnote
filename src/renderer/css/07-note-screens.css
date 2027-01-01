@@ -1840,8 +1840,9 @@ button.viewer-crumb-folder:hover {
 /* The mountains: three ridges with a peak over each day, the sun (at night the moon) over the best.
    Their colors follow the time of day, as the greeting does (data-part on the card): a blue
    morning, green hills at midday, a rose sunset, a navy night with a few stars. In the dark theme
-   the day's own colors are dimmer; the night is the same in both. */
-.week-card[data-part='morning'] {
+   the day's own colors are dimmer; the night is the same in both. The empty gallery's photos show
+   the same scenes. */
+:is(.week-card, .gallery-photo)[data-part='morning'] {
   --sky-top: light-dark(#dfeaf6, #2c3d57);
   --sky-low: light-dark(#fbf3e6, #575560);
   --ridge-far: light-dark(#cfdcec, #566f92);
@@ -1850,7 +1851,7 @@ button.viewer-crumb-folder:hover {
   --orb: #f6b73c;
 }
 
-.week-card[data-part='afternoon'] {
+:is(.week-card, .gallery-photo)[data-part='afternoon'] {
   --sky-top: light-dark(#bfe0f5, #25506f);
   --sky-low: light-dark(#eef7f6, #4d7c89);
   --ridge-far: light-dark(#cde3c8, #5f8a68);
@@ -1859,7 +1860,7 @@ button.viewer-crumb-folder:hover {
   --orb: #fbbf24;
 }
 
-.week-card[data-part='evening'] {
+:is(.week-card, .gallery-photo)[data-part='evening'] {
   --sky-top: light-dark(#fbdcc8, #57343f);
   --sky-low: light-dark(#fdf1e2, #8d5c4d);
   --ridge-far: light-dark(#efcdc6, #9a6670);
@@ -2534,18 +2535,14 @@ button.viewer-crumb-folder:hover {
 }
 
 .note-side-section + .note-side-section {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--divider);
+  margin-top: 28px;
 }
 
 .note-side-title {
   margin: 0 0 8px;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  font-weight: 600;
 }
 
 /* The headings: a line on the left, the one being read in the accent */
@@ -2606,8 +2603,6 @@ button.viewer-crumb-folder:hover {
   color: var(--accent-text);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 /* The mood and the weather as a sentence, each word in its own color after its icon */
@@ -2631,7 +2626,7 @@ button.viewer-crumb-folder:hover {
   font-size: 15px;
 }
 
-/* The tags, each "#name" on a tint of the accent */
+/* The tags, each "#name" on the quiet gray of a field */
 .note-side-tags {
   display: flex;
   flex-wrap: wrap;
@@ -2645,8 +2640,8 @@ button.viewer-crumb-folder:hover {
   padding: 0 10px;
   overflow: hidden;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--accent-color) calc(12% + var(--tint-lift)), transparent);
-  color: color-mix(in srgb, var(--accent-color) 70%, var(--text-strong));
+  background: var(--field);
+  color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
   line-height: 26px;
@@ -2663,7 +2658,7 @@ button.viewer-crumb-folder:hover {
 }
 
 .chip.note-side-tag:hover {
-  background: color-mix(in srgb, var(--accent-color) calc(20% + var(--tint-lift)), transparent);
+  background: var(--tint-strong);
   color: var(--text-strong);
 }
 
@@ -2722,12 +2717,24 @@ button.viewer-crumb-folder:hover {
   font-size: 11px;
 }
 
+/* A linked note: its icon in its own or its folder's color; a small arrow at the end when that note
+   is the one linking here */
+.note-side-link {
+  padding-block: 7px;
+}
+
 .note-side-link i {
   flex: none;
   width: 14px;
-  color: var(--accent-color);
-  font-size: 11px;
+  color: var(--note-tone, var(--text-muted));
+  font-size: 13px;
   text-align: center;
+}
+
+.note-side-link .note-side-link-back {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 10px;
 }
 
 /* A fact: its name, then its value in bold */

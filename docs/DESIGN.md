@@ -205,6 +205,12 @@ Actions use the accent: a form's add or set button is `.btn-primary`. On a list 
 
 **Empty note list**: with no notes yet, a muted "No notes yet" and a tinted "Write your first note" button; with notes but none matching the search or filters, a muted "No matching notes".
 
+**Empty gallery** (`.gallery-empty`): three photos of the week panel's scenes (morning, midday, evening; the same `data-part` colors), a title, what the page is for and a tinted "Create a note" button.
+
+**Routine days** (`.routine-day`): a done day is a tick on the full tone, a missed one only a 7px gray dot, so the eye goes to what was done.
+
+**Reading page's side panel** (`note-side.js`): section titles 12px semibold in `--text-strong`, sections 28px apart without lines. A linked note shows its own icon (a page for the plain dot) in its own or its folder's color; a small muted arrow at the end marks a note that links here. Tags are `--field`.
+
 **Focus mode** (editor, the expand button with the view tools): only the title and the text; the sidebar, the formatting toolbar and the side panel are hidden, the text is a 760px column in the middle and the header lines up with it. Escape or the button leaves it, and so does leaving the editor.
 
 **Year in review** (the overview's "Year in review" button; its own page with a back button, the previous/next year and "Save as image"): one card, at most 720px wide and in the middle of the page both ways (a shorter window scrolls it from its top) on `--surface` with a hairline ring: one title row: the app's mark (40px), "Capnote" in `--text-strong`, an 8px round dot in `--text-muted`, then the year in `--accent-text` (both 36/700), three figures on `--card` (notes, words, days written) with toned icons, the months as twelve columns in a light accent (the most written one in the full accent, its name in the accent text), then two-column facts on `--card`, each with an icon on its tone's tint: the most frequent mood, the longest streak with its dates, the most used tag (one, with the number of its notes), the longest note. Saving captures the card as shown, with the page header out of the way for the moment.
