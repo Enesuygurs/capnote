@@ -1051,32 +1051,56 @@
 }
 
 /* ============ Empty states ============
-   Centered icon, title and text where a list or note has nothing to show */
+   A page with nothing to show, the same on every page and without color: its icon, large and gray, a
+   title, what the page is for and plain buttons (emptyPage in ui.js) */
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
   padding: var(--space-8) var(--space-6);
   text-align: center;
-  color: var(--text-muted);
-  font-size: var(--fs-md);
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
 }
 
 .empty-state-large {
   padding: var(--space-12) var(--space-6);
 }
 
-.empty-state i {
-  font-size: var(--fs-5xl);
-  margin-bottom: var(--space-2);
-  opacity: 0.6;
+.empty-state > i {
+  margin-bottom: 26px;
+  color: light-dark(#c9c5bf, #55555e);
+  font-size: 72px;
+  line-height: 1;
 }
 
 .empty-state h3 {
-  font-size: var(--fs-base);
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 19px;
   font-weight: 600;
+  line-height: 26px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 6px 0 0;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.empty-state kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--field);
   color: var(--text-secondary);
+  font: 600 12px var(--font-sans);
+}
+
+.empty-state-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: 22px;
 }
 
 /* A locked note has no actions (favorite, edit, copy, history, export, archive, delete) until it
@@ -2007,60 +2031,10 @@ button.graph-note-folder:is(:hover, :focus-visible) {
   width: 180px;
 }
 
-/* No links yet: two folders' notes and the link to be made between them */
+/* No links yet: the empty page over the map */
 .graph-empty {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 24px var(--gutter) 40px;
-  text-align: center;
-}
-
-.graph-empty svg {
-  width: 320px;
-  max-width: 100%;
-  overflow: visible;
-}
-
-.graph-empty-a {
-  fill: var(--tone-blue);
-}
-
-.graph-empty-b {
-  fill: var(--tone-green);
-}
-
-path:is(.graph-empty-a, .graph-empty-b) {
-  opacity: 0.16;
-}
-
-.graph-empty-line {
-  fill: none;
-  stroke: var(--accent-color);
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-dasharray: 1 9;
-}
-
-.graph-empty text {
-  fill: var(--accent-text);
-  font: 700 30px var(--font-hand);
-}
-
-.graph-empty h3 {
-  margin: 0;
-  color: var(--text-strong);
-  font: 700 28px/34px var(--font-hand);
-}
-
-.graph-empty p {
-  max-width: 400px;
-  margin: 0;
-  color: var(--text-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2113,6 +2087,7 @@ path:is(.graph-empty-a, .graph-empty-b) {
   position: relative;
 }
 
+.graph-empty .empty-state-large,
 .screen .page-body .empty-state-large:not(.hidden, .card *) {
   position: absolute;
   inset: 0;
@@ -2132,80 +2107,6 @@ path:is(.graph-empty-a, .graph-empty-b) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: var(--space-3);
-}
-
-/* No pictures yet: three photos of the week's scenes (their colors from 07-note-screens.css), what
-   the page is for and a way to start */
-.gallery-empty {
-  gap: 0;
-}
-
-.gallery-photos {
-  display: flex;
-  margin-bottom: 34px;
-}
-
-.gallery-photo {
-  box-sizing: border-box;
-  width: 170px;
-  height: 134px;
-  padding: 9px 9px 26px;
-  border-radius: 6px;
-  background: light-dark(#fff, #34343b);
-  box-shadow:
-    0 6px 22px rgb(28 25 23 / 13%),
-    0 0 0 1px rgb(28 25 23 / 5%);
-  transform: rotate(-7deg) translate(22px, 10px);
-}
-
-.gallery-photo:nth-child(2) {
-  z-index: 1;
-  transform: translateY(-6px);
-}
-
-.gallery-photo:nth-child(3) {
-  transform: rotate(7deg) translate(-22px, 10px);
-}
-
-.gallery-photo svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 3px;
-  background: linear-gradient(var(--sky-top), var(--sky-low));
-}
-
-.gallery-photo circle {
-  fill: var(--orb);
-}
-
-.gallery-photo path:nth-of-type(1) {
-  fill: var(--ridge-far);
-}
-
-.gallery-photo path:nth-of-type(2) {
-  fill: var(--ridge-mid);
-}
-
-.gallery-photo path:nth-of-type(3) {
-  fill: var(--ridge-near);
-}
-
-.gallery-empty h3 {
-  color: var(--text-strong);
-  font-size: 19px;
-}
-
-.gallery-empty p {
-  margin: 8px 0 20px;
-  color: var(--text-secondary);
-  font-size: var(--fs-base);
-}
-
-.gallery-empty .btn-tinted i {
-  margin: 0;
-  font-size: inherit;
-  opacity: 1;
 }
 
 .gallery-tile {
@@ -3376,104 +3277,6 @@ path:is(.graph-empty-a, .graph-empty-b) {
   justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-2);
-}
-
-/* ============ Tasks: nothing yet ============
-   A small picture of two task cards, a title, what the page gathers and two buttons; the empty
-   page's rule above puts the whole in the middle of the page, both ways */
-.tasks-empty {
-  gap: var(--space-3);
-}
-
-.tasks-empty-art {
-  position: relative;
-  width: 150px;
-  height: 104px;
-  margin-bottom: var(--space-2);
-}
-
-.tasks-empty-card {
-  position: absolute;
-  inset: 6px 20px auto;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--card);
-  box-shadow:
-    0 0 0 1px var(--divider),
-    0 10px 24px rgba(0, 0, 0, 0.18);
-}
-
-.tasks-empty-card.is-back {
-  opacity: 0.5;
-  transform: rotate(-7deg) translateY(4px);
-}
-
-.tasks-empty-card.is-back > * {
-  visibility: hidden;
-}
-
-.tasks-empty-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tasks-empty-row b {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid var(--text-muted);
-  border-radius: 4px;
-}
-
-.tasks-empty-row b.is-done {
-  border-color: #eab308;
-  background: #eab308;
-}
-
-.tasks-empty-row s {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--field);
-}
-
-.tasks-empty h3 {
-  margin: 0;
-  color: var(--text-strong);
-  font-size: var(--fs-lg);
-  font-weight: 600;
-}
-
-.tasks-empty p {
-  max-width: 340px;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-
-.tasks-empty kbd {
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--field);
-  color: var(--text-secondary);
-  font: 600 11px var(--font-sans);
-}
-
-.tasks-empty-actions {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-/* The picture is not an icon: no faded big glyph */
-.tasks-empty i {
-  margin: 0;
-  font-size: inherit;
-  opacity: 1;
 }
 
 /* ============ Calendar ============

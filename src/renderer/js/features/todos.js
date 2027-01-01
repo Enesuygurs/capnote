@@ -77,32 +77,36 @@ export class TodosFeature {
     row.appendChild(note);
   }
 
-  // No tasks: a small picture of a task list, what the page gathers, and two ways to start (a
-  // task here, or a new note with a task list); the whole in the middle of the page
+  // No tasks: what the page gathers, and two ways to start (a task here, or a new note with a task
+  // list)
   tasksEmptyState() {
-    const box = document.createElement('div');
-    box.className = 'empty-state empty-state-large tasks-empty';
-    const row = (done, width) =>
-      `<span class="tasks-empty-row"><b class="${done ? 'is-done' : ''}"></b><s style="width:${width}px"></s></span>`;
-    box.innerHTML = `<div class="tasks-empty-art" aria-hidden="true"><div class="tasks-empty-card is-back">${row(false, 70)}${row(false, 50)}${row(false, 60)}</div><div class="tasks-empty-card">${row(true, 80)}${row(true, 56)}${row(false, 70)}</div></div><h3></h3><p></p><div class="tasks-empty-actions"><button type="button" class="btn-primary btn-small" data-act="task"><i class="fas fa-plus"></i><span></span></button><button type="button" class="btn-tinted btn-small" data-act="note"><i class="fas fa-file-lines"></i><span></span></button></div>`;
     // Tasks all done (and hidden) is not "no tasks yet"
     const allDone =
       !this.showDoneTasks &&
       ((this.looseTasks || []).some((t) => t.done) ||
         this.taskNotes().some((note) => this.tasksOfNote(note).some((t) => t.done)));
-    box.querySelector('h3').textContent = i18n.t(allDone ? 'todos.allDone' : 'todos.noTodos');
-    box.querySelector('p').innerHTML = this.escapeHtml(i18n.t('todos.noTodosHint')).replace(
-      '[]',
-      '<kbd>[]</kbd>'
+    const box = this.emptyPage(
+      'fa-list-check',
+      i18n.t(allDone ? 'todos.allDone' : 'todos.noTodos'),
+      i18n.t('todos.noTodosHint'),
+      [
+        {
+          icon: 'fa-plus',
+          label: i18n.t('todos.emptyAddTask'),
+          run: () => this.openTaskDraft(),
+        },
+        {
+          icon: 'fa-file-lines',
+          label: i18n.t('todos.emptyAddNote'),
+          run: () => {
+            this.createNewNote();
+            this.richEditor?.focus();
+            this.insertChecklist?.();
+          },
+        },
+      ]
     );
-    box.querySelector('[data-act="task"] span').textContent = i18n.t('todos.emptyAddTask');
-    box.querySelector('[data-act="note"] span').textContent = i18n.t('todos.emptyAddNote');
-    box.querySelector('[data-act="task"]').addEventListener('click', () => this.openTaskDraft());
-    box.querySelector('[data-act="note"]').addEventListener('click', () => {
-      this.createNewNote();
-      this.richEditor?.focus();
-      this.insertChecklist?.();
-    });
+    box.classList.add('tasks-empty');
     return box;
   }
 

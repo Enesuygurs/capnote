@@ -214,22 +214,19 @@ class GraphMap {
   }
 
   fillEmpty(canShowAll) {
-    const t = (key) => this.app.escapeHtml(i18n.t(`graph.${key}`));
-    this.empty.innerHTML = `
-      <svg viewBox="0 0 320 130" aria-hidden="true">
-        <path class="graph-empty-a" d="M22 72C20 38 58 26 88 34S128 62 120 88 74 116 48 108 24 92 22 72Z" />
-        <path class="graph-empty-b" d="M202 60C206 30 246 22 274 34S306 74 292 94 238 110 218 98 200 80 202 60Z" />
-        <circle class="graph-empty-a" cx="72" cy="70" r="12" />
-        <circle class="graph-empty-b" cx="250" cy="66" r="12" />
-        <path class="graph-empty-line" d="M92 64C130 40 188 38 230 58" />
-        <text x="161" y="34" text-anchor="middle">[[ ]]</text>
-      </svg>
-      <h3>${t('emptyTitle')}</h3>
-      <p>${t('emptyHint')}</p>
-      ${canShowAll ? `<button type="button" class="btn btn-tinted">${t('showAll')}</button>` : ''}`;
-    this.empty.querySelector('button')?.addEventListener('click', () => {
-      this.app.graphRangeTabs.querySelector('[data-show="all"]').click();
-    });
+    const showAll = {
+      icon: 'fa-circle-nodes',
+      label: i18n.t('graph.showAll'),
+      run: () => this.app.graphRangeTabs.querySelector('[data-show="all"]').click(),
+    };
+    this.empty.replaceChildren(
+      this.app.emptyPage(
+        'fa-circle-nodes',
+        i18n.t('graph.emptyTitle').replace(/\.$/, ''),
+        i18n.t('graph.emptyHint'),
+        canShowAll ? [showAll] : []
+      )
+    );
   }
 
   // The elements, made once for a layout

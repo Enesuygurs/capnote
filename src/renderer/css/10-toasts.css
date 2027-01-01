@@ -27,6 +27,14 @@
   gap: var(--space-3);
 }
 
+.notification-words {
+  min-width: 0;
+}
+
+#notificationSub {
+  display: none;
+}
+
 #notificationIcon {
   font-size: var(--fs-lg);
   color: var(--accent-color);
@@ -42,4 +50,55 @@
 
 .notification.error #notificationIcon {
   color: var(--error-color);
+}
+
+/* A notice: a routine's turn as a small card, with its icon on its color, its name, when it was due
+   and what to do with it */
+.notification.is-notice {
+  max-width: 440px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 14px;
+}
+
+.notification.is-notice #notificationIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) calc(13% + var(--tint-lift)), transparent);
+  color: var(--tone);
+  font-size: 14px;
+}
+
+.is-notice .notification-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+}
+
+.is-notice #notificationText {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-notice #notificationSub {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+#notificationAction {
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 600;
 }

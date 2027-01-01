@@ -291,8 +291,13 @@ export class YearSummaryFeature {
     this.summaryControls.classList.toggle('hidden', empty);
     card.classList.toggle('is-empty', empty);
     if (empty) {
-      card.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-feather"></i><p></p></div>`;
-      card.querySelector('p').textContent = i18n.t('summary.empty', { year: s.year });
+      card.appendChild(
+        this.emptyPage(
+          'fa-star',
+          i18n.t('summary.empty', { year: s.year }),
+          i18n.t('summary.emptyHint')
+        )
+      );
       return;
     }
     card.innerHTML =

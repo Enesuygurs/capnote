@@ -53,6 +53,9 @@
 .summary-card.is-empty {
   display: block;
   margin-bottom: auto;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .year-disc {
@@ -1840,9 +1843,8 @@ button.viewer-crumb-folder:hover {
 /* The mountains: three ridges with a peak over each day, the sun (at night the moon) over the best.
    Their colors follow the time of day, as the greeting does (data-part on the card): a blue
    morning, green hills at midday, a rose sunset, a navy night with a few stars. In the dark theme
-   the day's own colors are dimmer; the night is the same in both. The empty gallery's photos show
-   the same scenes. */
-:is(.week-card, .gallery-photo)[data-part='morning'] {
+   the day's own colors are dimmer; the night is the same in both. */
+.week-card[data-part='morning'] {
   --sky-top: light-dark(#dfeaf6, #2c3d57);
   --sky-low: light-dark(#fbf3e6, #575560);
   --ridge-far: light-dark(#cfdcec, #566f92);
@@ -1851,7 +1853,7 @@ button.viewer-crumb-folder:hover {
   --orb: #f6b73c;
 }
 
-:is(.week-card, .gallery-photo)[data-part='afternoon'] {
+.week-card[data-part='afternoon'] {
   --sky-top: light-dark(#bfe0f5, #25506f);
   --sky-low: light-dark(#eef7f6, #4d7c89);
   --ridge-far: light-dark(#cde3c8, #5f8a68);
@@ -1860,7 +1862,7 @@ button.viewer-crumb-folder:hover {
   --orb: #fbbf24;
 }
 
-:is(.week-card, .gallery-photo)[data-part='evening'] {
+.week-card[data-part='evening'] {
   --sky-top: light-dark(#fbdcc8, #57343f);
   --sky-low: light-dark(#fdf1e2, #8d5c4d);
   --ridge-far: light-dark(#efcdc6, #9a6670);

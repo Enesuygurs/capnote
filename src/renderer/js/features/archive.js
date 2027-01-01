@@ -159,7 +159,9 @@ export class ArchiveFeature {
       ],
     });
     if (!items.length)
-      this.archiveList.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-box-archive"></i><p>${i18n.t('archive.empty')}</p></div>`;
+      this.archiveList.replaceChildren(
+        this.emptyPage('fa-box-archive', i18n.t('archive.empty'), i18n.t('archive.emptyHint'))
+      );
   }
 
   // An archived folder on the page: its color and its notes (not those of a locked folder, which

@@ -469,10 +469,7 @@
           </div>
           <div class="page-body">
             <!-- Nothing to come and nothing came: one message for the page -->
-            <div id="remindersEmpty" class="empty-state empty-state-large hidden">
-              <i class="fas fa-bell-slash"></i>
-              <p data-i18n="messages.noActiveReminders">Aktif hatırlatma bulunmuyor</p>
-            </div>
+            <div id="remindersEmpty" class="hidden"></div>
             <!-- A bell, its sound going out over the next reminders -->
             <section id="remindersBell" class="page-band names-band hidden"></section>
             <div class="reminders-columns">
@@ -924,7 +921,13 @@
     <div id="notification" class="notification hidden">
       <div class="notification-content">
         <i id="notificationIcon" class="fas fa-info-circle"></i>
-        <span id="notificationText"></span>
+        <div class="notification-words">
+          <span id="notificationText"></span>
+          <small id="notificationSub"></small>
+        </div>
+        <button type="button" id="notificationAction" class="btn-tinted btn-success hidden">
+          <i></i><span></span>
+        </button>
       </div>
     </div>
 

@@ -435,6 +435,8 @@ export class CapnoteApp {
     this.notification = document.getElementById('notification');
     this.notificationText = document.getElementById('notificationText');
     this.notificationIcon = document.getElementById('notificationIcon');
+    this.notificationSub = document.getElementById('notificationSub');
+    this.notificationAction = document.getElementById('notificationAction');
 
     // Stats
 
