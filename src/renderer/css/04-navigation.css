@@ -468,7 +468,8 @@ button.profile-avatar:hover {
 
 /* ============ Rail ============
    On the chrome at the window's left edge: the user's photo, a line, the pages, and at the
-   bottom a quick note and the settings. The page on screen is a raised tile with an accent bar
+   bottom a quick note and the settings. A line parts the pages into three: the day's, those with
+   a date, and the rest. The page on screen is a raised tile with an accent bar
    at the rail's edge. */
 .rail {
   width: var(--rail-width);
@@ -476,7 +477,7 @@ button.profile-avatar:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   padding: 10px 0 12px;
   user-select: none;
   -webkit-app-region: drag;
@@ -514,20 +515,21 @@ button.profile-avatar:hover {
 .rail-sep {
   width: 24px;
   height: 1px;
-  margin: 10px 0 6px;
+  flex: none;
+  margin: 9px 0;
   background: var(--chrome-line);
 }
 
 .rail-item {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 36px;
   flex: none;
-  border-radius: 11px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   color: var(--rail-icon);
-  font-size: 15.5px;
+  font-size: 14.5px;
   cursor: pointer;
   transition: var(--transition-fast);
 }
@@ -545,8 +547,8 @@ button.profile-avatar:hover {
 .rail-item.active::before {
   content: '';
   position: absolute;
-  left: -10px;
-  top: 11px;
+  left: -11px;
+  top: 9px;
   width: 3px;
   height: 18px;
   border-radius: 0 3px 3px 0;
