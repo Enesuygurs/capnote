@@ -471,6 +471,7 @@ export const SETTINGS_DIALOG = /* HTML */ `
             <div class="settings-tab-content" data-content="system">
               <h4 class="settings-title"><span data-i18n="sections.system">Sistem</span></h4>
               <section class="settings-section">
+                <h5 class="section-label" data-i18n="sections.startAndClose"></h5>
                 <div class="settings-group">
                   <div class="setting-item">
                     <div class="setting-info">
@@ -481,18 +482,6 @@ export const SETTINGS_DIALOG = /* HTML */ `
                     </div>
                     <label class="toggle-switch">
                       <input type="checkbox" id="startAtLoginToggle" />
-                      <span class="toggle-slider"></span>
-                    </label>
-                  </div>
-                  <div class="setting-item">
-                    <div class="setting-info">
-                      <label data-i18n="settings.quickNoteShortcut">Hızlı not kısayolu</label>
-                      <small data-i18n="settings.quickNoteShortcutDesc"
-                        >Ctrl+Alt+N ile her yerden hızlı not penceresini açar</small
-                      >
-                    </div>
-                    <label class="toggle-switch">
-                      <input type="checkbox" id="quickNoteShortcutToggle" />
                       <span class="toggle-slider"></span>
                     </label>
                   </div>
@@ -510,6 +499,27 @@ export const SETTINGS_DIALOG = /* HTML */ `
                       <span class="toggle-slider"></span>
                     </label>
                   </div>
+                </div>
+              </section>
+
+              <section class="settings-section">
+                <h5 class="section-label" data-i18n="sections.withWindows"></h5>
+                <div class="settings-group">
+                  <div class="setting-item">
+                    <div class="setting-info">
+                      <label data-i18n="settings.quickNoteShortcut">Hızlı not kısayolu</label>
+                      <div class="setting-with-keys">
+                        <small data-i18n="settings.quickNoteShortcutDesc"
+                          >Her yerden hızlı not penceresini açar.</small
+                        >
+                        <span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>N</kbd></span>
+                      </div>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="quickNoteShortcutToggle" />
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
                   <div class="setting-item" id="fileContextMenuItem">
                     <div class="setting-info">
                       <label data-i18n="settings.fileContextMenu">Sağ tık menüsünde Capnote</label>
@@ -522,6 +532,12 @@ export const SETTINGS_DIALOG = /* HTML */ `
                       <span class="toggle-slider"></span>
                     </label>
                   </div>
+                </div>
+              </section>
+
+              <section class="settings-section">
+                <h5 class="section-label" data-i18n="sections.performance"></h5>
+                <div class="settings-group">
                   <div class="setting-item">
                     <div class="setting-info">
                       <label data-i18n="settings.hardwareAcceleration">Donanım hızlandırma</label>

@@ -226,6 +226,20 @@ export class NoteLinksFeature {
       .map(({ note }) => note);
   }
 
+  // The title, with the letters typed after "[[" marked in it
+  markTyped(el, title, query) {
+    const term = this.normalizeForSearch(query);
+    const folded = this.foldCase(title);
+    const at = term && folded.length === title.length ? folded.indexOf(term) : -1;
+    if (at < 0) {
+      el.textContent = title;
+      return;
+    }
+    const typed = document.createElement('b');
+    typed.textContent = title.slice(at, at + term.length);
+    el.replaceChildren(title.slice(0, at), typed, title.slice(at + term.length));
+  }
+
   // Show (or hide) the suggestions for the "[[" being typed
   updateNoteLinkSuggestions() {
     const query = this.linkQueryAtCaret();
@@ -233,7 +247,8 @@ export class NoteLinksFeature {
     this.noteLinkQuery = query;
     const notes = this.noteLinkCandidates(query.query);
     const menu = this.noteLinkMenu;
-    menu.innerHTML = '';
+    menu.innerHTML = '<div class="props-pop-title"></div>';
+    menu.firstChild.textContent = i18n.t('noteLinks.title');
     if (!notes.length) {
       const empty = document.createElement('div');
       empty.className = 'menu-empty';
@@ -245,9 +260,14 @@ export class NoteLinksFeature {
       item.type = 'button';
       item.className = 'menu-item';
       item.classList.toggle('active', index === 0);
-      item.innerHTML = `<i></i><span></span>`;
-      this.paintNoteIcon(item.querySelector('i'), note);
-      item.querySelector('span').textContent = this.displayTitle(note);
+      item.innerHTML = `<i></i><span></span><small></small>`;
+      const icon = this.paintNoteIcon(item.querySelector('i'), note);
+      const tone = this.noteTone(note);
+      if (tone) icon.style.color = tone;
+      this.markTyped(item.querySelector('span'), this.displayTitle(note), query.query);
+      // Notes with the same title are told apart by their folders
+      item.querySelector('small').textContent =
+        this.folderById(note.folderId)?.name || i18n.t('noteLinks.noFolder');
       // Keep the caret in the note while choosing
       item.addEventListener('mousedown', (e) => e.preventDefault());
       item.addEventListener('click', () => this.chooseNoteLink(note));

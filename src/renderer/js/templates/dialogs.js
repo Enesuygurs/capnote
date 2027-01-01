@@ -245,30 +245,58 @@ export const APP_DIALOGS = /* HTML */ `
     </div>
   </div>
 
-  <!-- A new password for a note or folder, and its hint (lock-page.js, which adds the lines) -->
+  <!-- A new password for a note or folder, and its hint (lock-page.js, its fields are plain ones) -->
   <div id="lockModal" class="modal hidden">
     <div class="modal-content lock-box" role="dialog" aria-labelledby="lockModalTitle">
       <button class="modal-close" id="closeLockModal"><i class="fas fa-times"></i></button>
       <form autocomplete="off">
         <p class="lock-name"><span id="lockModalName"></span></p>
         <h3 id="lockModalTitle"></h3>
-        <div class="lock-row"><em></em></div>
-        <div class="lock-row"><em aria-live="polite"></em></div>
-        <div class="lock-row">
-          <input
-            type="text"
-            id="lockHint"
-            maxlength="60"
-            autocomplete="off"
-            spellcheck="false"
-            data-i18n-placeholder="lockPage.hintPlaceholder"
-          />
-          <em></em>
+        <div class="lock-field">
+          <label for="lockPassword" data-i18n="lockPage.password"></label><em></em>
+          <div class="lock-input">
+            <input type="password" id="lockPassword" autocomplete="off" spellcheck="false" />
+            <button type="button" id="showLockPassword" aria-pressed="false">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
         </div>
-        <div class="lock-foot">
-          <p data-i18n="lockPage.warning"></p>
-          <button type="submit" class="pw-go" id="confirmLockBtn" data-i18n-title="folderLock.lock">
-            <i class="fas fa-lock"></i>
+        <div class="lock-field">
+          <label for="lockPasswordAgain" data-i18n="lockPage.again"></label
+          ><em aria-live="polite"></em>
+          <div class="lock-input">
+            <input type="password" id="lockPasswordAgain" autocomplete="off" spellcheck="false" />
+            <i class="fas fa-check" id="lockPasswordSame" role="img"></i>
+          </div>
+        </div>
+        <div class="lock-field">
+          <label for="lockHint"
+            ><span data-i18n="lockPage.hint"></span> <small data-i18n="lockPage.optional"></small
+          ></label>
+          <em aria-live="polite"></em>
+          <div class="lock-input">
+            <input
+              type="text"
+              id="lockHint"
+              maxlength="60"
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="lockPage.hintPlaceholder"
+            />
+          </div>
+        </div>
+        <p class="lock-warning">
+          <i class="fas fa-circle-info"></i><span data-i18n="lockPage.warning"></span>
+        </p>
+        <div class="lock-actions">
+          <button
+            type="button"
+            class="btn-secondary"
+            id="cancelLockBtn"
+            data-i18n="buttons.cancel"
+          ></button>
+          <button type="submit" class="btn-primary" id="confirmLockBtn">
+            <i class="fas fa-lock"></i><span data-i18n="folderLock.lock"></span>
           </button>
         </div>
       </form>

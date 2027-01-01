@@ -112,14 +112,6 @@
   }
 }
 
-.pw-dots b.is-pale::before {
-  opacity: 0.22;
-}
-
-.pw-dots b.is-off::before {
-  background: var(--error-color);
-}
-
 .pw-line:focus-within b.is-picked {
   background: color-mix(in srgb, var(--lock-ink) calc(18% + var(--tint-lift)), transparent);
 }
@@ -481,7 +473,7 @@
 .lock-box h3 {
   position: relative;
   width: fit-content;
-  margin: 8px 0 26px;
+  margin: 8px 0 20px;
   padding-bottom: 8px;
   color: var(--text-strong);
   font-size: 29px;
@@ -502,57 +494,118 @@
     center / 100% 100% no-repeat;
 }
 
-.lock-row {
+/* The fields of a new password: a name over each, and beside the name what is wrong with it */
+.lock-field {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 54px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 14px;
 }
 
-.lock-row .pw-line,
-.lock-row > input {
-  flex: 1;
-  width: auto;
-  min-width: 0;
+.lock-field label {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
-.lock-row .pw-ghost {
-  font-size: 20px;
-}
-
-.lock-row > input {
-  height: 52px;
-  padding: 0;
-  border: none;
-  outline: none;
-  background: none;
-  color: var(--text-strong);
-  caret-color: var(--lock-ink);
-  font: 700 26px/52px var(--font-hand);
-}
-
-.lock-row > input::placeholder {
+.lock-field small {
+  margin-left: 4px;
   color: var(--text-muted);
-  font: 400 20px/52px var(--font-sans);
-  letter-spacing: -0.4px;
-  opacity: 1;
+  font-size: 12px;
+  font-weight: 400;
 }
 
-.lock-row em {
-  flex: none;
-  color: var(--text-muted);
+.lock-field em {
+  color: var(--error-color);
   font-size: 12.5px;
   font-style: normal;
 }
 
-.lock-row em.is-ok {
-  color: var(--success-color);
-  font-weight: 500;
+.lock-input {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: var(--field);
 }
 
-.lock-row em.is-off {
-  color: var(--error-color);
-  font-weight: 500;
+.lock-input:focus-within {
+  background: var(--field-hover);
+}
+
+.lock-field.is-off .lock-input {
+  box-shadow: inset 0 0 0 1.5px var(--error-color);
+}
+
+.lock-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+}
+
+.lock-input input::placeholder {
+  color: var(--text-muted);
+}
+
+.lock-input button,
+.lock-input > i {
+  flex: none;
+  width: 40px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 40px;
+  text-align: center;
+}
+
+.lock-input button:hover {
+  color: var(--text-strong);
+}
+
+.lock-input > i {
+  color: var(--success-color);
+}
+
+.lock-input > i[hidden] {
+  display: none;
+}
+
+.lock-warning {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.lock-warning i {
+  color: var(--text-muted);
+}
+
+.lock-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.lock-actions i {
+  font-size: 11px;
+}
+
+.lock-actions .is-waiting {
+  opacity: 0.55;
 }
 
 .lock-foot {
