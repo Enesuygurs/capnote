@@ -13,8 +13,3 @@
 [data-theme='dark'] .sidebar-tool[class*='tone-'] .nav-count {
   color: var(--chrome);
 }
-
-/* The drawings (the week's hills) take more color than a tint does */
-[data-theme='dark'] .week-scene {
-  --tint-lift: 18%;
-}

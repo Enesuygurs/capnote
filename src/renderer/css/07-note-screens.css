@@ -1799,6 +1799,8 @@ button.viewer-crumb-folder:hover {
 /* This week: how its words compare with last week, the days as mountains, then the notes edited
    last */
 .week-card {
+  /* The pen's underlines, in the night's blue */
+  --night-ink: light-dark(#4a5390, #aab3ea);
   display: flex;
   flex-direction: column;
   padding: var(--space-4) var(--space-5);
@@ -1830,12 +1832,8 @@ button.viewer-crumb-folder:hover {
   font-weight: 600;
 }
 
-.week-change.is-up {
-  background: color-mix(in srgb, var(--tone-green) calc(12% + var(--tint-lift)), transparent);
-  color: var(--tone-green);
-}
-
-/* The mountains under a soft sky: three ridges with a peak over each day, the sun over the best */
+/* The mountains at night, the same in both themes: three ridges with a peak over each day under a
+   few stars, the moon over the best */
 .week-scene {
   position: relative;
   margin-top: var(--space-3);
@@ -1847,10 +1845,28 @@ button.viewer-crumb-folder:hover {
   inset: 0 0 auto;
   height: 150px;
   border-radius: 14px;
-  background: linear-gradient(
-    color-mix(in oklab, var(--tone-sky) calc(14% + var(--tint-lift)), transparent),
-    color-mix(in oklab, var(--accent-color) calc(16% + var(--tint-lift)), transparent)
-  );
+  background:
+    radial-gradient(
+      circle at 13% 30px,
+      rgb(255 255 255 / 85%) 1.2px,
+      transparent 1.7999999999999998px
+    ),
+    radial-gradient(circle at 8% 84px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 35% 46px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px),
+    radial-gradient(
+      circle at 42% 22px,
+      rgb(255 255 255 / 85%) 1.2px,
+      transparent 1.7999999999999998px
+    ),
+    radial-gradient(circle at 51% 58px, rgb(255 255 255 / 60%) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 60% 30px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px),
+    radial-gradient(
+      circle at 67% 72px,
+      rgb(255 255 255 / 80%) 1.2px,
+      transparent 1.7999999999999998px
+    ),
+    radial-gradient(circle at 85% 92px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px),
+    linear-gradient(#232b4d, #4b5485);
 }
 
 .week-scene svg {
@@ -1862,27 +1878,26 @@ button.viewer-crumb-folder:hover {
 }
 
 .week-scene .is-far {
-  fill: color-mix(in oklab, var(--tone-violet) calc(30% + var(--tint-lift)), var(--surface));
+  fill: #5f689c;
 }
 
 .week-scene .is-mid {
-  fill: color-mix(in oklab, var(--tone-teal) calc(45% + var(--tint-lift)), var(--surface));
+  fill: #434b7c;
 }
 
 .week-scene .is-near {
-  fill: color-mix(in oklab, var(--tone-teal) 75%, var(--surface));
+  fill: #2c3359;
 }
 
-.week-sun {
+.week-moon {
   position: absolute;
   top: 27px;
   width: 30px;
   height: 30px;
   margin-left: -15px;
   border-radius: 50%;
-  background: var(--accent-color);
-  box-shadow: 0 0 0 8px
-    color-mix(in srgb, var(--accent-color) calc(20% + var(--tint-lift)), transparent);
+  background: #f6e7bd;
+  box-shadow: 0 0 0 7px rgb(246 231 189 / 16%);
 }
 
 .week-total {
@@ -1899,7 +1914,7 @@ button.viewer-crumb-folder:hover {
 
 .week-total b {
   display: block;
-  color: var(--text-strong);
+  color: #fff;
   font-size: 28px;
   font-weight: 700;
   line-height: 1.15;
@@ -1907,7 +1922,7 @@ button.viewer-crumb-folder:hover {
 }
 
 .week-total span {
-  color: var(--text-secondary);
+  color: #cfd3ea;
   font-size: 12px;
 }
 
@@ -1947,21 +1962,16 @@ button.viewer-crumb-folder:hover {
 
 .week-line .is-average,
 .week-line .is-best {
-  --pen: var(--tone-teal);
   background: linear-gradient(
     transparent 82%,
-    color-mix(in oklab, var(--pen) calc(48% + var(--tint-lift)), transparent) 82% 92%,
+    color-mix(in oklab, var(--night-ink) 32%, transparent) 82% 92%,
     transparent 92%
   );
-  color: var(--pen);
-}
-
-.week-line .is-best {
-  --pen: var(--accent-color);
+  color: var(--night-ink);
 }
 
 .week-line i {
-  color: var(--accent-color);
+  color: var(--night-ink);
   font-size: 14px;
 }
 
@@ -1974,7 +1984,7 @@ button.viewer-crumb-folder:hover {
   margin-top: 0;
 }
 
-/* The week's moods: a chip in each mood's color */
+/* The week's moods: a quiet chip, its icon in the mood's color */
 .week-moods {
   display: flex;
   flex-wrap: wrap;
@@ -1987,8 +1997,8 @@ button.viewer-crumb-folder:hover {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
-  color: color-mix(in srgb, var(--tone) 70%, var(--text-strong));
+  background: var(--field);
+  color: var(--text-secondary);
   font-size: var(--fs-sm);
   font-weight: 500;
 }
@@ -2029,12 +2039,13 @@ button.viewer-crumb-folder:hover {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: color-mix(in srgb, #f43f5e 10%, transparent);
-  color: #e11d48;
+  background: var(--field);
+  color: var(--text-secondary);
   line-height: 1;
 }
 
 .week-upcoming-day b {
+  color: var(--text-strong);
   font-size: 14px;
   font-weight: 700;
 }

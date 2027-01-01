@@ -354,7 +354,7 @@ export class DashboardFeature {
   }
 
   // At the overview's right: this week. Its words against last week's, the days as mountains (the
-  // sun over the best one) and a line of figures, then the week's moods, reminders, folders and
+  // moon over the best one) and a line of figures, then the week's moods, reminders, folders and
   // tags, and the notes edited last, each opening its note
   renderWeekCard() {
     const card = document.getElementById('weekCard');
@@ -395,7 +395,7 @@ export class DashboardFeature {
       change.title = i18n.t(up ? 'dashboard.weekUp' : 'dashboard.weekDown', { count });
       change.classList.add(up ? 'is-up' : 'is-down');
     } else change.textContent = i18n.t('dashboard.weekNoLast');
-    // The mountains; the total stands at the side away from the best day's sun
+    // The mountains; the total stands at the side away from the best day's moon
     const best = days.reduce((a, b) => (b.words > a.words ? b : a), days[0]);
     const bestIndex = days.indexOf(best);
     const shares = days.map((d) => (d.future ? 0 : Math.max(0.05, d.words / (best.words || 1))));
@@ -404,10 +404,10 @@ export class DashboardFeature {
     scene.querySelector('.is-mid').setAttribute('d', weekRidge(shares, 62, 128, 0));
     scene.querySelector('.is-near').setAttribute('d', weekRidge(shares, 28, 142, -14));
     if (best.words) {
-      const sun = document.createElement('span');
-      sun.className = 'week-sun';
-      sun.style.left = `${((bestIndex + 0.5) / 7) * 100}%`;
-      scene.prepend(sun);
+      const moon = document.createElement('span');
+      moon.className = 'week-moon';
+      moon.style.left = `${((bestIndex + 0.5) / 7) * 100}%`;
+      scene.prepend(moon);
       scene.classList.toggle('is-early', bestIndex < 3);
     }
     const dayRow = card.querySelector('.week-days');
@@ -434,7 +434,7 @@ export class DashboardFeature {
     // Without new notes, or without a word, the sentence leaves them out
     const sentence = !best.words ? 'weekLineEmpty' : made ? 'weekLine' : 'weekLineNoNew';
     fillHandLine(line, i18n.t(`dashboard.${sentence}`), figures);
-    if (best.words) line.insertAdjacentHTML('beforeend', ' <i class="fas fa-sun"></i>');
+    if (best.words) line.insertAdjacentHTML('beforeend', ' <i class="fas fa-moon"></i>');
 
     const extra = card.querySelector('.week-extra');
     const section = (key) => {

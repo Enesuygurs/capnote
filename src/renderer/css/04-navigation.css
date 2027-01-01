@@ -468,8 +468,8 @@ button.profile-avatar:hover {
 
 /* ============ Rail ============
    On the chrome at the window's left edge: the user's photo, a line, the pages, and at the
-   bottom a quick note and the settings. A line parts the pages into three: the day's, those with
-   a date, and the rest. The page on screen is a raised tile with an accent bar
+   bottom a quick note and the settings. A line parts the pages into three: the overview and the
+   notes, what is to be done, and the rest. The page on screen is a raised tile with an accent bar
    at the rail's edge. */
 .rail {
   width: var(--rail-width);
