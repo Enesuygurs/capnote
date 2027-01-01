@@ -462,9 +462,10 @@ export class DashboardFeature {
       row.className = 'week-moods';
       [...moods.entries()]
         .sort((a, b) => b[1].count - a[1].count)
-        .forEach(([, { button, count }]) => {
+        .forEach(([key, { button, count }]) => {
           const chip = document.createElement('span');
           chip.className = 'week-mood';
+          chip.dataset.tone = key;
           chip.append(button.querySelector('i').cloneNode(), button.title);
           if (count > 1) {
             const b = document.createElement('b');
@@ -513,7 +514,7 @@ export class DashboardFeature {
       });
     }
 
-    // The notes written or edited this week: by folder (a bar split between them and a line
+    // The notes written or edited this week: by folder (a bar in the folders' colors and a line
     // for each) and their tags
     const touched = this.notes.filter(
       (n) =>
@@ -536,14 +537,15 @@ export class DashboardFeature {
         .sort((a, b) => b[1] - a[1])
         .forEach(([id, count]) => {
           const folder = id ? this.folderById?.(id) : null;
+          const tone = folder?.color ? this.toneColor(folder.color) : null;
           const share = count / touched.length;
           const part = document.createElement('i');
           part.style.flexGrow = count;
-          part.classList.toggle('is-loose', !folder);
+          if (tone) part.style.setProperty('--part', tone);
           bar.appendChild(part);
           const row = document.createElement('div');
           row.className = 'week-folder-row';
-          row.classList.toggle('is-loose', !folder);
+          if (tone) row.style.setProperty('--part', tone);
           row.innerHTML = '<i></i><span></span><b></b><small></small>';
           row.querySelector('span').textContent = folder
             ? this.folderDisplayName?.(folder) || folder.name
@@ -591,6 +593,8 @@ export class DashboardFeature {
       row.className = 'week-note';
       row.innerHTML = '<i></i><span></span><time></time>';
       row.querySelector('i').className = this.noteIconClass(note);
+      const tone = this.noteTone(note);
+      if (tone) row.style.setProperty('--note-tone', tone);
       row.querySelector('span').textContent = this.displayTitle(note);
       const seconds = (now - new Date(note.updatedAt || note.createdAt)) / 1000;
       const unit = [

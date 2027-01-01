@@ -1798,10 +1798,7 @@ button.viewer-crumb-folder:hover {
 
 /* This week: how its words compare with last week, the days as mountains, then the notes edited
    last */
-/* All of it in one family: lighter and deeper steps of the accent */
 .week-card {
-  --week-ink: color-mix(in oklab, var(--accent-color) 55%, var(--text-strong));
-  --week-chip: color-mix(in srgb, var(--accent-color) calc(14% + var(--tint-lift)), transparent);
   display: flex;
   flex-direction: column;
   padding: var(--space-4) var(--space-5);
@@ -1834,8 +1831,8 @@ button.viewer-crumb-folder:hover {
 }
 
 .week-change.is-up {
-  background: var(--week-chip);
-  color: var(--week-ink);
+  background: color-mix(in srgb, var(--tone-green) calc(12% + var(--tint-lift)), transparent);
+  color: var(--tone-green);
 }
 
 /* The mountains under a soft sky: three ridges with a peak over each day, the sun over the best */
@@ -1851,8 +1848,8 @@ button.viewer-crumb-folder:hover {
   height: 150px;
   border-radius: 14px;
   background: linear-gradient(
-    color-mix(in oklab, var(--accent-color) calc(6% + var(--tint-lift) / 2), var(--surface)),
-    color-mix(in oklab, var(--accent-color) calc(18% + var(--tint-lift) / 2), var(--surface))
+    color-mix(in oklab, var(--tone-sky) calc(14% + var(--tint-lift)), transparent),
+    color-mix(in oklab, var(--accent-color) calc(16% + var(--tint-lift)), transparent)
   );
 }
 
@@ -1865,15 +1862,15 @@ button.viewer-crumb-folder:hover {
 }
 
 .week-scene .is-far {
-  fill: color-mix(in oklab, var(--accent-color) calc(30% + var(--tint-lift) / 2), var(--surface));
+  fill: color-mix(in oklab, var(--tone-violet) calc(30% + var(--tint-lift)), var(--surface));
 }
 
 .week-scene .is-mid {
-  fill: color-mix(in oklab, var(--accent-color) calc(48% + var(--tint-lift) / 2), var(--surface));
+  fill: color-mix(in oklab, var(--tone-teal) calc(45% + var(--tint-lift)), var(--surface));
 }
 
 .week-scene .is-near {
-  fill: color-mix(in oklab, var(--accent-color) 74%, var(--surface));
+  fill: color-mix(in oklab, var(--tone-teal) 75%, var(--surface));
 }
 
 .week-sun {
@@ -1950,12 +1947,17 @@ button.viewer-crumb-folder:hover {
 
 .week-line .is-average,
 .week-line .is-best {
+  --pen: var(--tone-teal);
   background: linear-gradient(
     transparent 82%,
-    color-mix(in oklab, var(--accent-color) calc(48% + var(--tint-lift)), transparent) 82% 92%,
+    color-mix(in oklab, var(--pen) calc(48% + var(--tint-lift)), transparent) 82% 92%,
     transparent 92%
   );
-  color: var(--week-ink);
+  color: var(--pen);
+}
+
+.week-line .is-best {
+  --pen: var(--accent-color);
 }
 
 .week-line i {
@@ -1972,7 +1974,7 @@ button.viewer-crumb-folder:hover {
   margin-top: 0;
 }
 
-/* The week's moods: a chip for each */
+/* The week's moods: a chip in each mood's color */
 .week-moods {
   display: flex;
   flex-wrap: wrap;
@@ -1985,10 +1987,14 @@ button.viewer-crumb-folder:hover {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--week-chip);
-  color: var(--week-ink);
+  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
+  color: color-mix(in srgb, var(--tone) 70%, var(--text-strong));
   font-size: var(--fs-sm);
   font-weight: 500;
+}
+
+.week-mood i {
+  color: var(--tone);
 }
 
 .week-mood b {
@@ -2023,8 +2029,8 @@ button.viewer-crumb-folder:hover {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: var(--week-chip);
-  color: var(--week-ink);
+  background: color-mix(in srgb, #f43f5e 10%, transparent);
+  color: #e11d48;
   line-height: 1;
 }
 
@@ -2055,24 +2061,7 @@ button.viewer-crumb-folder:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* The week's notes by folder: one bar split in steps of the accent, the fullest folder the deepest,
-   and a line for each; the notes without a folder are gray */
-.week-card :is(.week-folder-bar i, .week-folder-row) {
-  --part: color-mix(in oklab, var(--accent-color) 30%, var(--surface));
-}
-
-.week-card :is(.week-folder-bar i, .week-folder-row):nth-child(1) {
-  --part: var(--accent-color);
-}
-
-.week-card :is(.week-folder-bar i, .week-folder-row):nth-child(2) {
-  --part: color-mix(in oklab, var(--accent-color) 55%, var(--surface));
-}
-
-.week-card :is(.week-folder-bar i, .week-folder-row).is-loose {
-  --part: color-mix(in srgb, var(--text-muted) 45%, var(--surface));
-}
-
+/* The week's notes by folder: one bar split in the folders' colors, a line for each */
 .week-folder-bar {
   display: flex;
   gap: 3px;
@@ -2142,12 +2131,13 @@ button.viewer-crumb-folder:hover {
   gap: 5px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: var(--week-chip);
-  color: var(--week-ink);
+  background: var(--field);
+  color: var(--text-secondary);
   font-size: var(--fs-sm);
 }
 
 .week-tag b {
+  color: var(--accent-color);
   font-weight: 650;
 }
 
@@ -2180,8 +2170,8 @@ button.viewer-crumb-folder:hover {
   display: grid;
   place-items: center;
   border-radius: 7px;
-  background: var(--week-chip);
-  color: var(--accent-color);
+  background: color-mix(in srgb, var(--note-tone, var(--text-muted)) 14%, transparent);
+  color: var(--note-tone, var(--text-muted));
   font-size: 11px;
 }
 
