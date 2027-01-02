@@ -243,57 +243,11 @@ export const SETTINGS_DIALOG = /* HTML */ `
               <section class="settings-section">
                 <h5 class="section-label" data-i18n="sections.colorTheme">Renk ve tema</h5>
                 <div class="settings-group">
-                  <div class="setting-item">
-                    <div class="setting-info">
-                      <label data-i18n="settings.accentColor">Vurgu Rengi</label>
-                      <small data-i18n="settings.accentColorDesc"
-                        >Arayüzün vurgu rengini belirler</small
-                      >
-                    </div>
-                    <div class="theme-swatches">
-                      <button
-                        class="swatch-btn"
-                        id="accentYellow"
-                        data-i18n-title="titles.yellow"
-                        data-i18n-aria-label="titles.yellow"
-                        data-color="#f59e0b"
-                      ></button>
-                      <button
-                        class="swatch-btn"
-                        id="accentCherry"
-                        data-i18n-title="titles.cherryRed"
-                        data-i18n-aria-label="titles.cherryRed"
-                        data-color="#e11d48"
-                      ></button>
-                      <button
-                        class="swatch-btn"
-                        id="accentApple"
-                        data-i18n-title="titles.appleGreen"
-                        data-i18n-aria-label="titles.appleGreen"
-                        data-color="#22c55e"
-                      ></button>
-                      <button
-                        class="swatch-btn"
-                        id="accentPurple"
-                        data-i18n-title="titles.purple"
-                        data-i18n-aria-label="titles.purple"
-                        data-color="#8b5cf6"
-                      ></button>
-                      <button
-                        class="swatch-btn"
-                        id="accentBlue"
-                        data-i18n-title="titles.blue"
-                        data-i18n-aria-label="titles.blue"
-                        data-color="#3b82f6"
-                      ></button>
-                    </div>
-                  </div>
                   <div class="setting-item theme-setting">
                     <div class="setting-info">
                       <label data-i18n="settings.theme">Tema</label>
                       <small data-i18n="settings.themeDesc"
-                        >Uygulamanın açık ya da koyu görünmesini veya sistem ayarını izlemesini
-                        belirler.</small
+                        >Açık, koyu ya da sistemle aynı görünümü belirler.</small
                       >
                     </div>
                     <div class="theme-choices" id="themeChoices" role="radiogroup">
@@ -354,18 +308,58 @@ export const SETTINGS_DIALOG = /* HTML */ `
                       </button>
                     </div>
                   </div>
-                </div>
-              </section>
-              <section class="settings-section">
-                <h5 class="section-label" data-i18n="sections.listNote">Liste ve not</h5>
-                <div class="settings-group">
+                  <div class="setting-item">
+                    <div class="setting-info">
+                      <label data-i18n="settings.accentColor">Vurgu Rengi</label>
+                      <small data-i18n="settings.accentColorDesc"
+                        >Arayüzün vurgu rengini belirler</small
+                      >
+                    </div>
+                    <div class="theme-swatches">
+                      <button
+                        class="swatch-btn"
+                        id="accentYellow"
+                        data-i18n-title="titles.yellow"
+                        data-i18n-aria-label="titles.yellow"
+                        data-color="#f59e0b"
+                      ></button>
+                      <button
+                        class="swatch-btn"
+                        id="accentCherry"
+                        data-i18n-title="titles.cherryRed"
+                        data-i18n-aria-label="titles.cherryRed"
+                        data-color="#e11d48"
+                      ></button>
+                      <button
+                        class="swatch-btn"
+                        id="accentApple"
+                        data-i18n-title="titles.appleGreen"
+                        data-i18n-aria-label="titles.appleGreen"
+                        data-color="#22c55e"
+                      ></button>
+                      <button
+                        class="swatch-btn"
+                        id="accentPurple"
+                        data-i18n-title="titles.purple"
+                        data-i18n-aria-label="titles.purple"
+                        data-color="#8b5cf6"
+                      ></button>
+                      <button
+                        class="swatch-btn"
+                        id="accentBlue"
+                        data-i18n-title="titles.blue"
+                        data-i18n-aria-label="titles.blue"
+                        data-color="#3b82f6"
+                      ></button>
+                    </div>
+                  </div>
                   <div class="setting-item">
                     <div class="setting-info">
                       <label data-i18n="settings.syncFolderAccent"
-                        >Vurgu rengini klasör rengiyle eşitle</label
+                        >Klasörleri vurgu renginde göster</label
                       >
                       <small data-i18n="settings.syncFolderAccentDesc"
-                        >Tüm klasör simgelerini vurgu renginde gösterir</small
+                        >Tüm klasör simgeleri seçili vurgu rengini alır.</small
                       >
                     </div>
                     <label class="toggle-switch">
@@ -375,11 +369,9 @@ export const SETTINGS_DIALOG = /* HTML */ `
                   </div>
                   <div class="setting-item">
                     <div class="setting-info">
-                      <label data-i18n="settings.noteAccent"
-                        >Notlarda not rengini vurgu olarak kullan</label
-                      >
+                      <label data-i18n="settings.noteAccent">Notlarda not rengini kullan</label>
                       <small data-i18n="settings.noteAccentDesc"
-                        >Vurguları not simgesinin, rengi yoksa klasörünün renginde gösterir.</small
+                        >Vurgular not simgesinin, rengi yoksa klasörünün rengini alır.</small
                       >
                     </div>
                     <label class="toggle-switch">
@@ -387,6 +379,11 @@ export const SETTINGS_DIALOG = /* HTML */ `
                       <span class="toggle-slider"></span>
                     </label>
                   </div>
+                </div>
+              </section>
+              <section class="settings-section">
+                <h5 class="section-label" data-i18n="sections.listNote">Liste ve not</h5>
+                <div class="settings-group">
                   <div class="setting-item">
                     <div class="setting-info">
                       <label data-i18n="settings.compactList">Kompakt liste</label>
@@ -453,14 +450,17 @@ export const SETTINGS_DIALOG = /* HTML */ `
                   </div>
                   <div class="setting-item">
                     <div class="setting-info">
-                      <label data-i18n="settings.testNotification">Test bildirimi gönder</label>
+                      <label data-i18n="settings.testNotification">Test bildirimi</label>
                       <small data-i18n="settings.testNotificationDesc"
-                        >Örnek bir bildirim gösterir</small
+                        >Seçili ses ve ayarlarla örnek bir bildirim gönderir.</small
                       >
                     </div>
-                    <button type="button" id="testNativeNotifBtn" class="btn btn-tinted btn-small">
-                      <i class="fas fa-bell"></i>
-                      <span data-i18n="buttons.testNotifications">Bildirimleri test et</span>
+                    <button
+                      type="button"
+                      id="testNativeNotifBtn"
+                      class="btn btn-secondary btn-small"
+                    >
+                      <span data-i18n="buttons.send">Gönder</span>
                     </button>
                   </div>
                 </div>

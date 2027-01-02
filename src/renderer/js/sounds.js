@@ -74,6 +74,11 @@ export function systemSoundWanted(sound) {
   return sound === 'system';
 }
 
+// Whether it is one of Capnote's own, which can be listened to
+export function isOwnSound(sound) {
+  return sound in SOUNDS;
+}
+
 export function playReminderSound(sound) {
   const make = SOUNDS[sound];
   if (!make) return false;

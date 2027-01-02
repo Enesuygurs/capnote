@@ -1,6 +1,6 @@
-// Files attached to a note: an "Ekler" strip under the note (below the notes that link to it in
-// the viewer, at the bottom of the editor). A file is added from the editor's insert menu, the +
-// at the end of the strip, or by dropping it on the note (images dropped into the text still go
+// Files attached to a note: in the side panel of the note being read, and in an "Ekler" strip at
+// the bottom of the editor. A file is added from the editor's toolbar, the + at the end of the
+// strip, or by dropping it on the note (images dropped into the text still go
 // into the text). A click opens the file; its menu saves a copy or removes it. A note holds at
 // most 250 MB of files. The files are copies kept in the app's uploads folder.
 
@@ -74,29 +74,24 @@ export class NoteFilesFeature {
     return !!note && !note.filePath && !this.isNoteLockedForView(note);
   }
 
-  // Both strips: the viewer's and the editor's (none while an earlier version is shown)
+  // The editor's strip
   renderNoteFiles(note = this.currentNote) {
-    const shown = !!note && !note.isVersionPreview && this.canAttachFiles(note);
-    [this.viewerFiles, this.editorFiles].forEach((box) => {
-      if (!box) return;
-      const files = shown ? this.noteFiles(note) : [];
-      box.classList.toggle('hidden', !files.length);
-      const size = box.querySelector('.note-files-size');
-      if (size)
-        size.textContent = files.length
-          ? `${this.formatFileSize(this.noteFilesSize(note))} / ${this.formatFileSize(MAX_NOTE_FILES_BYTES)}`
-          : '';
-      const list = box.querySelector('.note-files-list');
-      list.innerHTML = '';
-      files.forEach((file) => list.appendChild(this.noteFileChip(note, file)));
-      const add = document.createElement('button');
-      add.type = 'button';
-      add.className = 'chip note-file-add';
-      add.title = i18n.t('noteFiles.add');
-      add.innerHTML = '<i class="fas fa-plus"></i>';
-      add.addEventListener('click', () => this.pickNoteFiles(note));
-      list.appendChild(add);
-    });
+    const box = this.editorFiles;
+    if (!box) return;
+    const files = !!note && this.canAttachFiles(note) ? this.noteFiles(note) : [];
+    box.classList.toggle('hidden', !files.length);
+    box.querySelector('.note-files-size').textContent = files.length
+      ? `${this.formatFileSize(this.noteFilesSize(note))} / ${this.formatFileSize(MAX_NOTE_FILES_BYTES)}`
+      : '';
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'chip note-file-add';
+    add.title = i18n.t('noteFiles.add');
+    add.innerHTML = '<i class="fas fa-plus"></i>';
+    add.addEventListener('click', () => this.pickNoteFiles(note));
+    box
+      .querySelector('.note-files-list')
+      .replaceChildren(...files.map((file) => this.noteFileChip(note, file)), add);
   }
 
   noteFileChip(note, file) {
@@ -220,7 +215,9 @@ export class NoteFilesFeature {
       else return;
     }
     this.saveNotes();
-    if (note === this.currentNote) this.renderNoteFiles(note);
+    if (note !== this.currentNote) return;
+    this.renderNoteFiles(note);
+    if (this.isViewerOpen?.()) this.renderNoteSide?.(note);
   }
 
   // Files dragged from the computer onto a note, without images (they go into the text)

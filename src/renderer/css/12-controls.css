@@ -550,6 +550,54 @@ input[type='checkbox']:not(.toggle-switch input, .weekday-pill input):focus-visi
   visibility: visible;
 }
 
+/* A list of sounds: the check first, the name, and a button to listen to each */
+.select-menu.has-listen {
+  width: 216px;
+}
+
+.has-listen .menu-item {
+  gap: 10px;
+  height: 36px;
+  padding: 0 4px 0 10px;
+  font-size: 13.5px;
+}
+
+.has-listen .menu-item > span:first-child {
+  flex: 1;
+}
+
+.has-listen .select-menu-check {
+  order: -1;
+  width: 12px;
+  color: var(--text-muted);
+}
+
+.select-listen {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+}
+
+.select-listen i {
+  width: auto;
+  font-size: 10.5px;
+}
+
+.select-listen:hover {
+  background: var(--tint-strong);
+}
+
+.select-listen.is-playing {
+  background: var(--accent-tint);
+}
+
+.select-listen.is-playing i {
+  color: var(--accent-color);
+  font-size: 12px;
+}
+
 /* Under an open menu: catches a click anywhere else (even on the parts the window is dragged by)
    so the menu closes */
 .menu-shield {

@@ -46,7 +46,7 @@ export class BackupFeature {
     const attachmentNames = new Set();
     exportData.notes.forEach((note) => {
       (note.attachments || []).forEach((name) => attachmentNames.add(name));
-      // The files attached to the note (its "Ekler" strip)
+      // The files attached to the note (its "Ekler")
       (note.attachedFiles || []).forEach((file) => file?.name && attachmentNames.add(file.name));
     });
     exportData.templates.forEach((t) =>
@@ -157,15 +157,18 @@ export class BackupFeature {
       const routinesCount = Array.isArray(data.routines) ? data.routines.length : 0;
 
       // Ask user which types to import and whether to merge or replace
-      const importOptions = await this.showImportOptionsDialog({
-        notes: notesCount > 0,
-        folders: foldersCount > 0,
-        reminders: remindersCount > 0,
-        notifications: notifsCount > 0,
-        todos: todosCount > 0,
-        routines: routinesCount > 0,
-        settings: !!data.settings,
-      });
+      const importOptions = await this.showImportOptionsDialog(
+        {
+          notes: notesCount,
+          folders: foldersCount,
+          reminders: remindersCount,
+          notifications: notifsCount,
+          todos: todosCount,
+          routines: routinesCount,
+          settings: !!data.settings,
+        },
+        data.exportDate
+      );
 
       if (!importOptions) {
         this.showNotification(i18n.t('messages.importCancelled'), 'warning');
@@ -543,141 +546,114 @@ export class BackupFeature {
     }
   }
 
-  // Show a small modal dialog letting user pick which types to import and merge vs replace
-  showImportOptionsDialog(available) {
+  // Asks which parts of a backup to take (each with how many it holds) and what happens to what is
+  // here now: kept with the backup added to it, or replaced. Resolves to null when given up.
+  // (found: the count of each type, true for the settings; savedAt: when the backup was made)
+  showImportOptionsDialog(found, savedAt) {
+    const TYPES = {
+      notes: 'nav.notes',
+      folders: 'modals.folders',
+      reminders: 'nav.reminders',
+      notifications: 'nav.notifications',
+      todos: 'nav.todos',
+      routines: 'routines.title',
+      settings: 'nav.settings',
+    };
     return new Promise((resolve) => {
-      // create modal element using app modal classes so styling matches
       const modal = document.createElement('div');
       modal.className = 'modal';
       modal.style.display = 'flex';
-      const content = document.createElement('div');
-      content.className = 'modal-content modal-sm import-modal';
+      modal.innerHTML = `
+        <div class="modal-content modal-sm import-modal">
+          <div class="modal-header">
+            <div class="modal-title"><h3></h3><small class="import-date"></small></div>
+            <button class="modal-close"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="modal-body">
+            <h6 data-text="importParts"></h6>
+            <div class="import-parts"></div>
+            <h6 data-text="importExisting"></h6>
+            <div class="import-ways" role="radiogroup">
+              <button type="button" role="radio" class="import-way" data-merge="true">
+                <span><b data-text="importKeep"></b><small data-text="importKeepDesc"></small></span>
+                <i class="fas fa-check"></i>
+              </button>
+              <button type="button" role="radio" class="import-way" data-merge="false">
+                <span><b data-text="importReplace"></b><small data-text="importReplaceDesc"></small></span>
+                <i class="fas fa-check"></i>
+              </button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary"></button>
+            <button class="btn btn-primary"></button>
+          </div>
+        </div>`;
+      const find = (selector) => modal.querySelector(selector);
+      find('h3').textContent = i18n.t('modals.importOptions');
+      modal.querySelectorAll('[data-text]').forEach((el) => {
+        el.textContent = i18n.t(`modals.${el.dataset.text}`);
+      });
+      const date = new Date(savedAt || NaN);
+      if (Number.isNaN(date.getTime())) find('.import-date').remove();
+      else
+        find('.import-date').textContent = i18n.t('modals.importDate', {
+          date: date.toLocaleString(this.getLocale(), {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            weekday: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        });
 
-      // header
-      const header = document.createElement('div');
-      header.className = 'modal-header';
-      const titleWrap = document.createElement('div');
-      titleWrap.className = 'modal-title';
-      const h3 = document.createElement('h3');
-      h3.textContent = i18n.t('modals.importOptions');
-      titleWrap.appendChild(h3);
-      header.appendChild(titleWrap);
-
-      const closeBtn = document.createElement('button');
-      closeBtn.className = 'modal-close';
-      closeBtn.innerHTML = '<i class="fas fa-times"></i>';
-      header.appendChild(closeBtn);
-      content.appendChild(header);
-
-      // body
-      const body = document.createElement('div');
-      body.className = 'modal-body';
-
-      const form = document.createElement('div');
-      form.className = 'form-block';
-      const types = [
-        'notes',
-        'folders',
-        'reminders',
-        'notifications',
-        'todos',
-        'routines',
-        'settings',
-      ];
-      const inputs = {};
-      types.forEach((t) => {
-        if (!available[t]) return;
-        const row = document.createElement('div');
+      const boxes = {};
+      Object.entries(TYPES).forEach(([type, label]) => {
+        if (!found[type]) return;
+        const row = document.createElement('label');
         row.className = 'form-check';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = true;
-        cb.id = 'imp_opt_' + t;
-        cb.className = 'form-checkbox';
-        inputs[t] = cb;
-        const lbl = document.createElement('label');
-        lbl.setAttribute('for', cb.id);
-        lbl.textContent = i18n.t(
-          {
-            notes: 'nav.notes',
-            folders: 'modals.folders',
-            reminders: 'nav.reminders',
-            notifications: 'nav.notifications',
-            todos: 'nav.todos',
-            routines: 'routines.title',
-            settings: 'nav.settings',
-          }[t]
-        );
-        row.appendChild(cb);
-        row.appendChild(lbl);
-        form.appendChild(row);
+        row.innerHTML = '<input type="checkbox" class="form-checkbox" checked /><span></span>';
+        row.querySelector('span').textContent = i18n.t(label);
+        if (typeof found[type] === 'number') {
+          const count = document.createElement('em');
+          count.textContent = found[type].toLocaleString(this.getLocale());
+          row.appendChild(count);
+        }
+        boxes[type] = row.querySelector('input');
+        find('.import-parts').appendChild(row);
       });
 
-      const mergeRow = document.createElement('div');
-      mergeRow.className = 'form-check';
-      const mergeToggle = document.createElement('input');
-      mergeToggle.type = 'checkbox';
-      mergeToggle.checked = true;
-      mergeToggle.id = 'imp_opt_merge';
-      mergeToggle.className = 'form-checkbox';
-      const mergeLabel = document.createElement('label');
-      mergeLabel.setAttribute('for', mergeToggle.id);
-      mergeLabel.textContent = i18n.t('modals.mergeWithExisting');
-      mergeRow.appendChild(mergeToggle);
-      mergeRow.appendChild(mergeLabel);
-
-      body.appendChild(form);
-      body.appendChild(mergeRow);
-      content.appendChild(body);
-
-      // footer
-      const footer = document.createElement('div');
-      footer.className = 'modal-footer';
-      const cancelBtn = document.createElement('button');
-      cancelBtn.className = 'btn btn-secondary';
-      cancelBtn.textContent = i18n.t('buttons.cancel');
-      const okBtn = document.createElement('button');
-      okBtn.className = 'btn btn-primary';
-      okBtn.textContent = i18n.t('buttons.import');
-      footer.appendChild(cancelBtn);
-      footer.appendChild(okBtn);
-      content.appendChild(footer);
-
-      modal.appendChild(content);
-      document.body.appendChild(modal);
-
-      const cleanup = () => {
-        try {
-          document.body.removeChild(modal);
-        } catch (e) {}
+      let merge = true;
+      const ways = [...modal.querySelectorAll('.import-way')];
+      const chooseWay = (chosen) => {
+        merge = chosen;
+        ways.forEach((way) => {
+          const on = way.dataset.merge === String(chosen);
+          way.classList.toggle('active', on);
+          way.setAttribute('aria-checked', String(on));
+        });
       };
+      ways.forEach((way) =>
+        way.addEventListener('click', () => chooseWay(way.dataset.merge === 'true'))
+      );
+      chooseWay(true);
 
-      closeBtn.addEventListener('click', () => {
-        cleanup();
-        resolve(null);
-      });
-      modal.cancel = () => {
-        cleanup();
-        resolve(null);
-      };
-      cancelBtn.addEventListener('click', () => {
-        cleanup();
-        resolve(null);
-      });
-      okBtn.addEventListener('click', () => {
-        const result = {
-          merge: mergeToggle.checked,
-          notes: !!(inputs.notes && inputs.notes.checked),
-          folders: !!(inputs.folders && inputs.folders.checked),
-          reminders: !!(inputs.reminders && inputs.reminders.checked),
-          notifications: !!(inputs.notifications && inputs.notifications.checked),
-          todos: !!(inputs.todos && inputs.todos.checked),
-          routines: !!(inputs.routines && inputs.routines.checked),
-          settings: !!(inputs.settings && inputs.settings.checked),
-        };
-        cleanup();
+      const close = (result) => {
+        modal.remove();
         resolve(result);
+      };
+      modal.cancel = () => close(null);
+      find('.modal-close').addEventListener('click', modal.cancel);
+      const [cancel, take] = modal.querySelectorAll('.modal-footer .btn');
+      cancel.textContent = i18n.t('buttons.cancel');
+      cancel.addEventListener('click', modal.cancel);
+      take.textContent = i18n.t('buttons.import');
+      take.addEventListener('click', () => {
+        const parts = Object.keys(TYPES).map((type) => [type, !!boxes[type]?.checked]);
+        close({ merge, ...Object.fromEntries(parts) });
       });
+      document.body.appendChild(modal);
     });
   }
 

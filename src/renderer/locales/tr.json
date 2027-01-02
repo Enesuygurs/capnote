@@ -28,8 +28,8 @@
     "import": "İçe Aktar",
     "duplicate": "Çoğalt",
     "markAllRead": "Tümünü okundu işaretle",
-    "testNotifications": "Bildirimleri test et",
-    "removeLink": "Bağlantıyı kaldır"
+    "removeLink": "Bağlantıyı kaldır",
+    "send": "Gönder"
   },
   "titles": {
     "readView": "Okuma görünümü (Esc)",
@@ -124,16 +124,16 @@
     "option": "Seçenek: {name}",
     "nothingFound": "“{term}” ile eşleşen bir ayar bulunamadı.",
     "theme": "Tema",
-    "themeDesc": "Uygulamanın açık ya da koyu görünmesini veya sistem ayarını izlemesini belirler.",
+    "themeDesc": "Açık, koyu ya da sistemle aynı görünümü belirler.",
     "themeLight": "Açık",
     "themeDark": "Koyu",
     "themeSystem": "Sistemle aynı",
     "accentColor": "Vurgu rengi",
     "accentColorDesc": "Düğmelerde, seçimlerde ve vurgularda kullanılan rengi belirler.",
-    "syncFolderAccent": "Vurgu rengini klasör rengiyle eşitle",
-    "syncFolderAccentDesc": "Tüm klasör simgelerini seçili vurgu rengiyle gösterir.",
-    "noteAccent": "Notlarda not rengini vurgu olarak kullan",
-    "noteAccentDesc": "Vurguları not simgesinin, rengi yoksa klasörünün renginde gösterir.",
+    "syncFolderAccent": "Klasörleri vurgu renginde göster",
+    "syncFolderAccentDesc": "Tüm klasör simgeleri seçili vurgu rengini alır.",
+    "noteAccent": "Notlarda not rengini kullan",
+    "noteAccentDesc": "Vurgular not simgesinin, rengi yoksa klasörünün rengini alır.",
     "compactList": "Kompakt liste",
     "compactListDesc": "Notları ve klasörleri daha sıkışık bir ağaç görünümünde listeler.",
     "noteMinimap": "Not haritası",
@@ -154,8 +154,8 @@
     "soundNone": "Sessiz",
     "systemNotifications": "Sistem bildirimleri",
     "systemNotificationsDesc": "Hatırlatmaları işletim sisteminin bildirim merkezi üzerinden iletir.",
-    "testNotification": "Test bildirimi gönder",
-    "testNotificationDesc": "Bildirim ayarlarını doğrulamak için örnek bir bildirim gönderir.",
+    "testNotification": "Test bildirimi",
+    "testNotificationDesc": "Seçili ses ve ayarlarla örnek bir bildirim gönderir.",
     "deleteAllContent": "Tüm içeriği sil",
     "deleteAllContentDesc": "Notları, klasörleri, hatırlatmaları ve şablonları siler; ayarlar korunur.",
     "resetApp": "Uygulamayı sıfırla",
@@ -193,7 +193,8 @@
     "fileContextMenu": "Sağ tık menüsünde Capnote",
     "fileContextMenuDesc": ".md, .txt ve .html dosyalarına “Capnote ile düzenle” seçeneği ekler.",
     "hardwareAcceleration": "Donanım hızlandırma",
-    "hardwareAccelerationDesc": "Arayüzü ekran kartıyla çizer; kapalıyken daha az bellek kullanır."
+    "hardwareAccelerationDesc": "Arayüzü ekran kartıyla çizer; kapalıyken daha az bellek kullanır.",
+    "listen": "Dinle"
   },
   "modals": {
     "exportNote": "Notu Dışa Aktar",
@@ -203,12 +204,18 @@
     "changeFolderColor": "Klasör Rengini Değiştir",
     "renameFolder": "Yeniden Adlandır",
     "deleteFolder": "Klasörü Sil",
-    "importOptions": "İçe Aktarma Seçenekleri",
-    "mergeWithExisting": "Mevcut verilerle birleştir",
+    "importOptions": "Yedeği içe aktar",
     "folders": "Klasörler",
     "link": "Bağlantı",
     "linkText": "Metin",
-    "linkUrl": "Adres"
+    "linkUrl": "Adres",
+    "importDate": "{date} tarihli yedek",
+    "importParts": "Alınacaklar",
+    "importExisting": "Mevcut verileriniz",
+    "importKeep": "Koru ve birleştir",
+    "importKeepDesc": "Kayıtlarınız kalır, yedektekiler eklenir.",
+    "importReplace": "Yedektekilerle değiştir",
+    "importReplaceDesc": "Seçtiğiniz türlerdeki kayıtlarınız silinir."
   },
   "export": {
     "plainText": "Düz Metin (.txt)",
@@ -323,7 +330,11 @@
     "mood": "Ruh hali",
     "weather": "Hava durumu",
     "tag": "Etiket",
-    "reminder": "Hatırlatma"
+    "reminder": "Hatırlatma",
+    "yourTags": "Etiketleriniz",
+    "createTag": "“{name}” etiketini oluştur",
+    "tagNotes": "{count} not",
+    "tagNotesOne": "{count} not"
   },
   "notifications": {
     "remindersTitle": "Hatırlatmalar",

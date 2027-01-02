@@ -20,6 +20,7 @@ import { FoldersFeature } from './features/folders.js';
 import { RemindersFeature } from './features/reminders.js';
 import { ReminderFormFeature } from './features/reminder-form.js';
 import { NotePropsFeature } from './features/note-props.js';
+import { TagSuggestFeature } from './features/tag-suggest.js';
 import { ProfileFeature } from './features/profile.js';
 import { RailFeature } from './features/rail.js';
 import { PanelDayFeature } from './features/panel-day.js';
@@ -393,7 +394,6 @@ export class CapnoteApp {
     this.tagNotesSection = document.getElementById('tagNotesSection');
     this.tagNotesLabel = document.getElementById('tagNotesLabel');
     this.tagNotesList = document.getElementById('tagNotesList');
-    this.viewerFiles = document.getElementById('viewerFiles');
     this.editorFiles = document.getElementById('editorFiles');
     this.noteFileMenu = document.getElementById('noteFileMenu');
     this.addNoteFileBtn = document.getElementById('addNoteFileBtn');
@@ -840,6 +840,7 @@ applyFeatures(CapnoteApp, [
   RemindersFeature,
   ReminderFormFeature,
   NotePropsFeature,
+  TagSuggestFeature,
   ProfileFeature,
   RailFeature,
   PanelDayFeature,
