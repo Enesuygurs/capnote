@@ -199,16 +199,12 @@
   },
   "modals": {
     "exportNote": "Export Note",
-    "addTable": "Add Table",
     "noteHistory": "Note History",
     "newFolder": "New Folder",
     "folderName": "Folder Name",
     "changeFolderColor": "Change Folder Color",
     "renameFolder": "Rename",
     "deleteFolder": "Delete Folder",
-    "tableRows": "Number of rows",
-    "tableCols": "Number of columns",
-    "tableHeader": "Add header row",
     "importOptions": "Import Options",
     "mergeWithExisting": "Merge with existing data",
     "folders": "Folders",
@@ -985,6 +981,11 @@
     "saveLocked": "A locked note cannot be saved as a file: the text sits unencrypted in it",
     "alreadyNote": "\"{name}\" is already another note",
     "savedAsFile": "Saved \"{name}\"; the note is now this file"
+  },
+  "tablePicker": {
+    "size": "{rows} × {cols} table",
+    "hint": "rows × columns",
+    "header": "First row is a heading"
   },
   "slashMenu": {
     "noteLink": "Note link",

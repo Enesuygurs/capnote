@@ -370,6 +370,22 @@ export const NOTE_EDITOR = /* HTML */ `
         <div id="markdownPreview" class="markdown-preview hidden" aria-hidden="true"></div>
       </div>
 
+      <!-- A new table's size (table-picker.js) -->
+      <div class="table-picker menu hidden" id="tablePicker">
+        <div class="table-picker-head">
+          <b class="table-picker-size"></b>
+          <span data-i18n="tablePicker.hint">satır × sütun</span>
+        </div>
+        <div class="table-picker-grid" role="application" tabindex="0"></div>
+        <label class="table-picker-header">
+          <span data-i18n="tablePicker.header">İlk satır başlık olsun</span>
+          <span class="toggle-switch">
+            <input type="checkbox" checked />
+            <span class="toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+
       <!-- The note's properties (mood, weather, reminders) open in a small window under their chip
            in the row under the title -->
       <div class="props-popover menu hidden" id="moodPopover" data-pop="mood">

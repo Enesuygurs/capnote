@@ -13,10 +13,7 @@ export async function run() {
   a.richEditor.focus();
   a.insertList('ul');
   a.insertChecklist();
-  a.tableRowsInput.value = '1';
-  a.tableColsInput.value = '2';
-  a.tableHeaderCheckbox.checked = true;
-  a.handleInsertTable();
+  a.insertTable({ rows: 2, cols: 2, header: true });
   a.folderNameInput.value = 'Docs';
   await a.createFolder();
   const folderToast = a.notificationText.textContent;

@@ -532,13 +532,9 @@ export class EditorInsertFeature {
     this.trackContentChanges();
   }
 
-  handleInsertTable() {
-    // Read values from modal
-    const rows = Math.max(1, parseInt(this.tableRowsInput?.value || '2', 10));
-    const cols = Math.max(1, parseInt(this.tableColsInput?.value || '2', 10));
-    const hasHeader = !!(this.tableHeaderCheckbox && this.tableHeaderCheckbox.checked);
-
-    // Build simple table HTML
+  // rows counts the heading row when there is one (a table of one row has none)
+  insertTable({ rows, cols, header }) {
+    const hasHeader = header && rows > 1;
     let html =
       '<table class="inserted-table" border="1" style="border-collapse: collapse; width: 100%;">';
     if (hasHeader) {
@@ -548,7 +544,7 @@ export class EditorInsertFeature {
       html += '</tr></thead>';
     }
     html += '<tbody>';
-    for (let r = 0; r < rows; r++) {
+    for (let r = hasHeader ? 1 : 0; r < rows; r++) {
       html += '<tr>';
       for (let c = 0; c < cols; c++) html += `<td style="padding:6px"><br></td>`;
       html += '</tr>';
@@ -564,8 +560,6 @@ export class EditorInsertFeature {
     this.captureEditorSelection();
     this.updateWordCount();
     this.trackContentChanges();
-    // Close modal
-    this.hideModal(this.tableModal);
   }
 
   // Enter inside code blocks, pasting and dropping files

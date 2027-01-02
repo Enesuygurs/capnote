@@ -56,6 +56,7 @@ import { AutoLinksFeature } from './features/auto-links.js';
 import { TagsFeature } from './features/tags.js';
 import { ArchiveFeature } from './features/archive.js';
 import { ToolbarMenusFeature } from './features/toolbar-menus.js';
+import { TablePickerFeature } from './features/table-picker.js';
 import { FileNotesFeature } from './features/file-notes.js';
 import { YearSummaryFeature } from './features/year-summary.js';
 import { QuickNoteFeature } from './features/quick-note.js';
@@ -363,7 +364,6 @@ export class CapnoteApp {
     this.exportDataBtn = document.getElementById('exportDataBtn');
     // Table modal elements (editor table insertion)
     this.insertTableBtn = document.getElementById('insertTableBtn');
-    this.tableModal = document.getElementById('tableModal');
     this.linkModal = document.getElementById('linkModal');
     this.noteLinkMenu = document.getElementById('noteLinkMenu');
     this.slashMenu = document.getElementById('slashMenu');
@@ -405,12 +405,6 @@ export class CapnoteApp {
     this.insertLinkBtn = document.getElementById('insertLinkBtn');
     this.insertQuoteBtn = document.getElementById('insertQuoteBtn');
     this.insertDividerBtn = document.getElementById('insertDividerBtn');
-    this.closeTableModal = document.getElementById('closeTableModal');
-    this.tableRowsInput = document.getElementById('tableRows');
-    this.tableColsInput = document.getElementById('tableCols');
-    this.tableHeaderCheckbox = document.getElementById('tableHeader');
-    this.insertTableConfirmBtn = document.getElementById('insertTableConfirmBtn');
-    this.cancelTableBtn = document.getElementById('cancelTableBtn');
     this.toggleSidebarBtn = document.getElementById('toggleSidebar');
     this.editorSidebar = document.querySelector('.editor-sidebar');
 
@@ -527,6 +521,7 @@ export class CapnoteApp {
     this.setupCustomDropdown();
     this.setupFormattingToolbar();
     this.setupToolbarMenus();
+    this.setupTablePicker();
     this.setupYearSummary();
     this.setupQuickNote();
     this.setupNoteGraph();
@@ -881,6 +876,7 @@ applyFeatures(CapnoteApp, [
   TagsFeature,
   ArchiveFeature,
   ToolbarMenusFeature,
+  TablePickerFeature,
   FileNotesFeature,
   YearSummaryFeature,
   QuickNoteFeature,

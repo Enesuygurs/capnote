@@ -782,6 +782,69 @@
 }
 
 /* ============ Property windows ============ */
+/* ============ A new table's size ============
+   Squares to mark the rows and columns on, the heading row in the full accent */
+.table-picker.menu {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  box-sizing: border-box;
+  width: 262px;
+  gap: 0;
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.table-picker-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.table-picker-size {
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The squares' own padding is the gap between them, so the pointer never falls between two */
+.table-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin: 0 -2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.table-picker-grid i {
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  background: var(--field) padding-box;
+}
+
+.table-picker-grid .is-on {
+  background-color: color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+
+.table-picker-grid .is-head {
+  background-color: var(--accent-color);
+}
+
+.table-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .props-popover.menu {
   position: fixed;
   z-index: var(--z-dropdown);

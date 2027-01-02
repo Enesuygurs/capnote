@@ -27,15 +27,6 @@ export class UiFeature {
     // New combined import/export handlers
     this.exportDataBtn?.addEventListener('click', () => this.exportData());
     this.importDataBtn?.addEventListener('click', () => this.importData());
-    // Table modal events
-    if (this.insertTableBtn)
-      this.insertTableBtn.addEventListener('click', () => this.showModal(this.tableModal));
-    if (this.closeTableModal)
-      this.closeTableModal.addEventListener('click', () => this.hideModal(this.tableModal));
-    if (this.cancelTableBtn)
-      this.cancelTableBtn.addEventListener('click', () => this.hideModal(this.tableModal));
-    if (this.insertTableConfirmBtn)
-      this.insertTableConfirmBtn.addEventListener('click', () => this.handleInsertTable());
     // Clear actions
     this.clearAllDataBtn?.addEventListener('click', () => this.confirmClearAllData());
     this.clearAllContentBtn?.addEventListener('click', () => this.confirmClearAllContent());
