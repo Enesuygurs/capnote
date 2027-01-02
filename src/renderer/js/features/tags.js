@@ -79,7 +79,9 @@ export class TagsFeature {
     if (!tags.length) {
       grid.classList.add('hidden');
       this.tagNotesSection.classList.add('hidden');
-      cloud.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-tags"></i><p>${i18n.t('tags.empty')}</p></div>`;
+      cloud.replaceChildren(
+        this.emptyPage('fa-tags', i18n.t('tags.empty'), i18n.t('tags.emptyHint'))
+      );
       return;
     }
     box.querySelector('.tag-all-count').textContent = i18n.t('tags.tagsCount', {

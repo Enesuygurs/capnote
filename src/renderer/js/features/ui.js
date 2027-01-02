@@ -166,10 +166,54 @@ export class UiFeature {
     });
   }
 
+  // A page with nothing to show: its icon, large and gray, a title, what the page is for, and plain
+  // buttons where there is a way to start ({ icon, label, run }). Every empty page is made here, so
+  // they all look the same. The signs to type ([], [[) show as keys.
+  emptyPage(icon, title, hint, actions = []) {
+    const box = document.createElement('div');
+    box.className = 'empty-state empty-state-large';
+    box.innerHTML = `<i class="fas ${icon}" aria-hidden="true"></i><h3></h3><p></p>`;
+    box.querySelector('h3').textContent = title;
+    box.querySelector('p').innerHTML = this.escapeHtml(hint).replace(/\[\[|\[\]/g, '<kbd>$&</kbd>');
+    if (!actions.length) return box;
+    const row = document.createElement('div');
+    row.className = 'empty-state-actions';
+    actions.forEach((action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn-secondary';
+      button.innerHTML = `<i class="fas ${action.icon}"></i><span></span>`;
+      button.querySelector('span').textContent = action.label;
+      button.addEventListener('click', action.run);
+      row.appendChild(button);
+    });
+    box.appendChild(row);
+    return box;
+  }
+
   // Notification methods
+  // meta.notice turns the toast into a card: { icon, tone, sub, action: { icon, label, run } }, with
+  // the message as its title
   showNotification(message, type = 'info', meta = {}) {
+    const { notice } = meta;
     this.notificationText.textContent = message;
     this.notification.className = `notification ${type}`;
+    this.notification.classList.toggle('is-notice', !!notice);
+    this.notification.style.setProperty('--tone', notice?.tone || '');
+    this.notificationSub.textContent = notice?.sub || '';
+    const action = notice?.action;
+    this.notificationAction.classList.toggle('hidden', !action);
+    this.notificationAction.onclick = null;
+    if (action) {
+      this.notificationAction.querySelector('i').className = `fas ${action.icon}`;
+      this.notificationAction.querySelector('span').textContent = action.label;
+      this.notificationAction.onclick = (e) => {
+        // Not a click on the toast itself, which opens the reminders
+        e.stopPropagation();
+        this.hideNotification();
+        action.run();
+      };
+    }
 
     // Set appropriate icon
     let iconClass;
@@ -186,6 +230,7 @@ export class UiFeature {
       default:
         iconClass = 'fas fa-info-circle';
     }
+    if (notice) iconClass = `fas ${notice.icon}`;
     this.notificationIcon.className = iconClass;
 
     this.notification.classList.remove('hidden');
@@ -214,11 +259,15 @@ export class UiFeature {
       }
     }
 
-    // Auto hide after 3 seconds; restart the timer so an earlier toast cannot hide this one early
+    // Auto hide after 3 seconds (8 with something to press); restart the timer so an earlier toast
+    // cannot hide this one early
     clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => {
-      this.hideNotification();
-    }, 3000);
+    this._toastTimer = setTimeout(
+      () => {
+        this.hideNotification();
+      },
+      action ? 8000 : 3000
+    );
   }
 
   hideNotification() {

@@ -498,9 +498,9 @@ export class RoutinesFeature {
     this.renderRoutinesSummary(items, now);
     box.replaceChildren();
     if (!items.length) {
-      box.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-rotate"></i><p></p><small></small></div>`;
-      box.querySelector('p').textContent = i18n.t('routines.empty');
-      box.querySelector('small').textContent = i18n.t('routines.emptyHint');
+      box.appendChild(
+        this.emptyPage('fa-rotate', i18n.t('routines.empty'), i18n.t('routines.emptyHint'))
+      );
       return;
     }
     box.appendChild(this.routineHead(items[0].history.days));
@@ -1158,7 +1158,10 @@ export class RoutinesFeature {
       const kind = now - turn > 2 * 60000 ? 'routineMissed' : 'routineDue';
       const nid = this.addNotification(null, r.name, kind, turn.toISOString());
       const { title, body } = this.routineNoticeText(kind, r.name);
-      this.showNotification(`${title}: ${r.name}`, 'info', { notificationId: nid });
+      this.showNotification(r.name, 'info', {
+        notificationId: nid,
+        notice: this.routineNotice(r, kind, turn),
+      });
       if (silent === null) silent = this.playReminderAlert();
       if (this.settings.nativeNotifications && window.electronAPI?.showNativeNotification) {
         window.electronAPI
@@ -1170,6 +1173,29 @@ export class RoutinesFeature {
     this.updateRoutinesCount();
     if (this.currentScreen === 'routines') this.renderRoutines();
     this.armRoutineTimer();
+  }
+
+  // The toast of a routine's turn: its own icon and color, when it was due, and a button that marks
+  // the turn done
+  routineNotice(r, kind, turn) {
+    const at = turn.toISOString();
+    return {
+      icon: r.icon,
+      tone: `var(--tone-${r.tone})`,
+      sub:
+        kind === 'routineMissed'
+          ? `${i18n.t('notifications.routineMissed')} · ${this.notificationWhen({ at })}`
+          : `${i18n.t('dashboard.flow_routine')} · ${turn.toLocaleTimeString(this.getLocale(), { hour: '2-digit', minute: '2-digit' })}`,
+      action: {
+        icon: 'fa-check',
+        label: i18n.t('notifications.routineDone'),
+        run: async () => {
+          await this.markRoutineTurnDone(r.name, at);
+          const told = this.notifications.find((n) => n.noteTitle === r.name && n.at === at);
+          if (told) this.deleteNotification(told.id);
+        },
+      },
+    };
   }
 
   // Wake up when the next turn of any routine begins (its badge and card change then)

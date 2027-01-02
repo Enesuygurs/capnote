@@ -239,8 +239,9 @@ export class DeletedNotesFeature {
       ],
     });
     if (items.length) return;
-    list.innerHTML = `<div class="empty-state empty-state-large"><i class="fas fa-trash"></i><p></p></div>`;
-    list.querySelector('p').textContent = i18n.t('trash.empty');
+    list.replaceChildren(
+      this.emptyPage('fa-trash', i18n.t('trash.empty'), i18n.t('trash.emptyHint'))
+    );
   }
 
   // A deleted note read in a dialog: its title, when it was written, its text; and the way back

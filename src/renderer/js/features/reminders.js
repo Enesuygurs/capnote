@@ -113,7 +113,25 @@ export class RemindersFeature {
   updateRemindersEmptyState() {
     const upcoming = this.reminders.some((r) => !r.dismissed && new Date(r.datetime) > new Date());
     const came = (this.notifications || []).length > 0;
-    document.getElementById('remindersEmpty')?.classList.toggle('hidden', upcoming || came);
+    const box = document.getElementById('remindersEmpty');
+    if (!box) return;
+    box.classList.toggle('hidden', upcoming || came);
+    box.replaceChildren();
+    if (upcoming || came) return;
+    box.appendChild(
+      this.emptyPage(
+        'fa-bell',
+        i18n.t('messages.noActiveReminders'),
+        i18n.t('messages.noActiveRemindersHint'),
+        [
+          {
+            icon: 'fa-pen-to-square',
+            label: i18n.t('gallery.createNote'),
+            run: () => this.createNewNote(),
+          },
+        ]
+      )
+    );
   }
 
   remindersToCome() {
