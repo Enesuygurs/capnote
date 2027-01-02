@@ -123,18 +123,28 @@ export class DashboardFeature {
     this.renderWeekCard();
   }
 
+  // The time of day: the greeting and the week's mountains follow it
+  dayPart() {
+    const hour = this.dashboardNow().getHours();
+    if (hour >= 5 && hour < 12) return 'morning';
+    if (hour >= 12 && hour < 18) return 'afternoon';
+    return hour >= 18 && hour < 22 ? 'evening' : 'night';
+  }
+
   // The greeting for the time of day ("Good morning,")
   dashGreeting() {
-    const hour = this.dashboardNow().getHours();
-    const part =
-      hour >= 5 && hour < 12
-        ? 'morning'
-        : hour >= 12 && hour < 18
-          ? 'afternoon'
-          : hour >= 18 && hour < 22
-            ? 'evening'
-            : 'night';
-    return i18n.t(`profile.greeting.${part}`);
+    return i18n.t(`profile.greeting.${this.dayPart()}`);
+  }
+
+  // The week's mountains in the colors of the time of day.
+  // Looked at each minute, so an overview left open changes with the day, its greeting too
+  paintDayPart() {
+    const card = document.getElementById('weekCard');
+    const part = this.dayPart();
+    if (!card) return;
+    if (card.dataset.part && card.dataset.part !== part) this.renderDashHello();
+    card.dataset.part = part;
+    this.dayPartTimer ||= setInterval(() => this.paintDayPart(), 60000);
   }
 
   // The greeting with the name in bold, a dot of the accent after it
@@ -354,7 +364,7 @@ export class DashboardFeature {
   }
 
   // At the overview's right: this week. Its words against last week's, the days as mountains (the
-  // sun over the best one) and a line of figures, then the week's moods, reminders, folders and
+  // sun or moon over the best one) and a line of figures under the title, then the week's moods, reminders, folders and
   // tags, and the notes edited last, each opening its note
   renderWeekCard() {
     const card = document.getElementById('weekCard');
@@ -381,7 +391,7 @@ export class DashboardFeature {
       );
     }
     card.innerHTML =
-      '<div class="week-head"><h3 class="year-title"></h3><span class="week-change"></span></div><div class="week-scene"><svg viewBox="0 0 308 150" preserveAspectRatio="none" aria-hidden="true"><path class="is-far" /><path class="is-mid" /><path class="is-near" /></svg><div class="week-total"><b></b><span></span></div><div class="week-days"></div></div><p class="week-line"></p><div class="week-extra"></div><div class="agenda-label week-recent-label"><span></span></div><div class="week-recent"></div>';
+      '<div class="week-head"><h3 class="year-title"></h3><span class="week-change"></span></div><p class="week-sub"></p><div class="week-scene"><svg viewBox="0 0 308 150" preserveAspectRatio="none" aria-hidden="true"><path class="is-far" /><path class="is-mid" /><path class="is-near" /></svg><div class="week-total"><b></b><span></span></div><div class="week-days"></div></div><div class="week-extra"></div><div class="agenda-label week-recent-label"><span></span></div><div class="week-recent"></div>';
     card.querySelector('.year-title').textContent = i18n.t('dashboard.weekTitle');
     card.querySelector('.week-total b').textContent = total.toLocaleString(locale);
     card.querySelector('.week-total span').textContent = i18n.t('dashboard.weekWords');
@@ -404,10 +414,10 @@ export class DashboardFeature {
     scene.querySelector('.is-mid').setAttribute('d', weekRidge(shares, 62, 128, 0));
     scene.querySelector('.is-near').setAttribute('d', weekRidge(shares, 28, 142, -14));
     if (best.words) {
-      const sun = document.createElement('span');
-      sun.className = 'week-sun';
-      sun.style.left = `${((bestIndex + 0.5) / 7) * 100}%`;
-      scene.prepend(sun);
+      const orb = document.createElement('span');
+      orb.className = 'week-orb';
+      orb.style.left = `${((bestIndex + 0.5) / 7) * 100}%`;
+      scene.prepend(orb);
       scene.classList.toggle('is-early', bestIndex < 3);
     }
     const dayRow = card.querySelector('.week-days');
@@ -419,22 +429,21 @@ export class DashboardFeature {
       day.title = `${d.date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })} · ${i18n.t('dashboard.weekDayWords', { count: d.words.toLocaleString(locale) })}`;
       dayRow.appendChild(day);
     });
-    // The words a day so far, the notes made and the best day, as a handwritten sentence
+    // Under the title, the notes made and the words a day so far (the sun shows the best day)
     const weekEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
     const inWeek = (d) => d >= monday && d < weekEnd;
     const made = this.notes.filter((n) => !n.isArchived && inWeek(new Date(n.createdAt))).length;
-    const figures = {
-      average: i18n.t('dashboard.weekDayWords', {
-        count: Math.round(total / Math.max(1, passed)).toLocaleString(locale),
-      }),
-      made: made.toLocaleString(locale),
-      best: best.date.toLocaleDateString(locale, { weekday: 'long' }),
-    };
-    const line = card.querySelector('.week-line');
-    // Without new notes, or without a word, the sentence leaves them out
-    const sentence = !best.words ? 'weekLineEmpty' : made ? 'weekLine' : 'weekLineNoNew';
-    fillHandLine(line, i18n.t(`dashboard.${sentence}`), figures);
-    if (best.words) line.insertAdjacentHTML('beforeend', ' <i class="fas fa-sun"></i>');
+    const facts = [];
+    if (made) facts.push(i18n.t('dashboard.weekMade', { count: made.toLocaleString(locale) }));
+    if (best.words)
+      facts.push(
+        i18n.t('dashboard.weekAverage', {
+          count: Math.round(total / Math.max(1, passed)).toLocaleString(locale),
+        })
+      );
+    card.querySelector('.week-sub').textContent =
+      facts.join(' · ') || i18n.t('dashboard.weekLineEmpty');
+    this.paintDayPart();
 
     const extra = card.querySelector('.week-extra');
     const section = (key) => {

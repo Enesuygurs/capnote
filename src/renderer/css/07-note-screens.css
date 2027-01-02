@@ -1811,6 +1811,13 @@ button.viewer-crumb-folder:hover {
   gap: var(--space-3);
 }
 
+/* The notes made and the words a day, under the title */
+.week-sub {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
 /* Against last week: a small pill with the share (words when there is nothing to compare) */
 .week-change {
   display: inline-flex;
@@ -1830,15 +1837,60 @@ button.viewer-crumb-folder:hover {
   font-weight: 600;
 }
 
-.week-change.is-up {
-  background: color-mix(in srgb, var(--tone-green) calc(12% + var(--tint-lift)), transparent);
-  color: var(--tone-green);
+/* The mountains: three ridges with a peak over each day, the sun (at night the moon) over the best.
+   Their colors follow the time of day, as the greeting does (data-part on the card): a blue
+   morning, green hills at midday, a rose sunset, a navy night with a few stars. In the dark theme
+   the day's own colors are dimmer; the night is the same in both. */
+.week-card[data-part='morning'] {
+  --sky-top: light-dark(#dfeaf6, #2c3d57);
+  --sky-low: light-dark(#fbf3e6, #575560);
+  --ridge-far: light-dark(#cfdcec, #566f92);
+  --ridge-mid: light-dark(#a6c0da, #415a7c);
+  --ridge-near: light-dark(#7597bb, #2d4361);
+  --orb: #f6b73c;
 }
 
-/* The mountains under a soft sky: three ridges with a peak over each day, the sun over the best */
+.week-card[data-part='afternoon'] {
+  --sky-top: light-dark(#bfe0f5, #25506f);
+  --sky-low: light-dark(#eef7f6, #4d7c89);
+  --ridge-far: light-dark(#cde3c8, #5f8a68);
+  --ridge-mid: light-dark(#a2ca9f, #467050);
+  --ridge-near: light-dark(#70a67a, #31543c);
+  --orb: #fbbf24;
+}
+
+.week-card[data-part='evening'] {
+  --sky-top: light-dark(#fbdcc8, #57343f);
+  --sky-low: light-dark(#fdf1e2, #8d5c4d);
+  --ridge-far: light-dark(#efcdc6, #9a6670);
+  --ridge-mid: light-dark(#d9a3a0, #774a58);
+  --ridge-near: light-dark(#b07a86, #512f3e);
+  --orb: #f2953b;
+}
+
+.week-card[data-part='night'] {
+  --sky-top: #232b4d;
+  --sky-low: #4b5485;
+  --ridge-far: #5f689c;
+  --ridge-mid: #434b7c;
+  --ridge-near: #2c3359;
+  --orb: #f6e7bd;
+  --scene-text: #fff;
+  --scene-text-soft: #cfd3ea;
+  --stars:
+    radial-gradient(circle at 13% 30px, rgb(255 255 255 / 85%) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 8% 84px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 35% 46px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 42% 22px, rgb(255 255 255 / 85%) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 51% 58px, rgb(255 255 255 / 60%) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 60% 30px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 67% 72px, rgb(255 255 255 / 80%) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 85% 92px, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px);
+}
+
 .week-scene {
   position: relative;
-  margin-top: var(--space-3);
+  margin: var(--space-3) 0 var(--space-5);
 }
 
 .week-scene::before {
@@ -1847,10 +1899,7 @@ button.viewer-crumb-folder:hover {
   inset: 0 0 auto;
   height: 150px;
   border-radius: 14px;
-  background: linear-gradient(
-    color-mix(in oklab, var(--tone-sky) calc(14% + var(--tint-lift)), transparent),
-    color-mix(in oklab, var(--accent-color) calc(16% + var(--tint-lift)), transparent)
-  );
+  background: var(--stars, none), linear-gradient(var(--sky-top), var(--sky-low));
 }
 
 .week-scene svg {
@@ -1862,27 +1911,26 @@ button.viewer-crumb-folder:hover {
 }
 
 .week-scene .is-far {
-  fill: color-mix(in oklab, var(--tone-violet) calc(30% + var(--tint-lift)), var(--surface));
+  fill: var(--ridge-far);
 }
 
 .week-scene .is-mid {
-  fill: color-mix(in oklab, var(--tone-teal) calc(45% + var(--tint-lift)), var(--surface));
+  fill: var(--ridge-mid);
 }
 
 .week-scene .is-near {
-  fill: color-mix(in oklab, var(--tone-teal) 75%, var(--surface));
+  fill: var(--ridge-near);
 }
 
-.week-sun {
+.week-orb {
   position: absolute;
   top: 27px;
   width: 30px;
   height: 30px;
   margin-left: -15px;
   border-radius: 50%;
-  background: var(--accent-color);
-  box-shadow: 0 0 0 8px
-    color-mix(in srgb, var(--accent-color) calc(20% + var(--tint-lift)), transparent);
+  background: var(--orb);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--orb) 20%, transparent);
 }
 
 .week-total {
@@ -1899,7 +1947,7 @@ button.viewer-crumb-folder:hover {
 
 .week-total b {
   display: block;
-  color: var(--text-strong);
+  color: var(--scene-text, var(--text-strong));
   font-size: 28px;
   font-weight: 700;
   line-height: 1.15;
@@ -1907,7 +1955,7 @@ button.viewer-crumb-folder:hover {
 }
 
 .week-total span {
-  color: var(--text-secondary);
+  color: var(--scene-text-soft, var(--text-secondary));
   font-size: 12px;
 }
 
@@ -1931,40 +1979,6 @@ button.viewer-crumb-folder:hover {
   font-weight: 700;
 }
 
-/* Written by hand under the mountains, the words a day and the best day underlined with a pen */
-.week-line {
-  margin: var(--space-3) 2px var(--space-5);
-  color: var(--text-secondary);
-  font: 600 21px / 1.35 var(--font-hand);
-  text-align: center;
-  white-space: pre-line;
-}
-
-.week-line b {
-  color: var(--text-strong);
-  font-weight: 700;
-}
-
-.week-line .is-average,
-.week-line .is-best {
-  --pen: var(--tone-teal);
-  background: linear-gradient(
-    transparent 82%,
-    color-mix(in oklab, var(--pen) calc(48% + var(--tint-lift)), transparent) 82% 92%,
-    transparent 92%
-  );
-  color: var(--pen);
-}
-
-.week-line .is-best {
-  --pen: var(--accent-color);
-}
-
-.week-line i {
-  color: var(--accent-color);
-  font-size: 14px;
-}
-
 .week-section {
   margin-bottom: var(--space-5);
 }
@@ -1974,7 +1988,7 @@ button.viewer-crumb-folder:hover {
   margin-top: 0;
 }
 
-/* The week's moods: a chip in each mood's color */
+/* The week's moods: a quiet chip, its icon in the mood's color */
 .week-moods {
   display: flex;
   flex-wrap: wrap;
@@ -1987,8 +2001,8 @@ button.viewer-crumb-folder:hover {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) calc(14% + var(--tint-lift)), transparent);
-  color: color-mix(in srgb, var(--tone) 70%, var(--text-strong));
+  background: var(--field);
+  color: var(--text-secondary);
   font-size: var(--fs-sm);
   font-weight: 500;
 }
@@ -2029,12 +2043,13 @@ button.viewer-crumb-folder:hover {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: color-mix(in srgb, #f43f5e 10%, transparent);
-  color: #e11d48;
+  background: var(--field);
+  color: var(--text-secondary);
   line-height: 1;
 }
 
 .week-upcoming-day b {
+  color: var(--text-strong);
   font-size: 14px;
   font-weight: 700;
 }
