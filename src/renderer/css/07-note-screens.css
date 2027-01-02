@@ -2893,66 +2893,34 @@ button.note-side-more:hover {
 }
 
 /* ============ A note's icon and color ============
-   How the note will look at the top, then a row of colors and a grid of icons; the chosen ones
-   ringed, the icons drawn in the chosen color */
-.note-look .modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+   A small box beside the note: a row of colors and the usual icons, the chosen icon drawn in the
+   chosen color; the rest (.is-more) once all of them are asked for */
+.note-look.menu {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  width: 264px;
+  gap: 0;
+  padding: 14px 14px 8px;
 }
 
-.note-look-preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
-
-.note-look-badge {
-  --look: var(--text-secondary);
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--look) calc(16% + var(--tint-lift)), transparent);
-  color: var(--look);
-  font-size: 17px;
-}
-
-.note-look-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-strong);
-  font-weight: 600;
-}
-
-.note-look-label {
-  margin-top: 4px;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.note-look:not(.is-full) .is-more {
+  display: none;
 }
 
 .note-look-colors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  justify-items: center;
+  gap: 10px 0;
+  padding: 2px 0 14px;
 }
 
 .note-look-swatch {
   position: relative;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -2967,7 +2935,7 @@ button.note-side-more:hover {
 
 .note-look-swatch.active {
   box-shadow:
-    0 0 0 2px var(--surface),
+    0 0 0 2px var(--surface-raised),
     0 0 0 4px var(--swatch, var(--text-muted));
 }
 
@@ -2979,7 +2947,7 @@ button.note-side-more:hover {
 .note-look-swatch.is-none::after {
   content: '';
   width: 2px;
-  height: 18px;
+  height: 15px;
   border-radius: 1px;
   background: var(--text-muted);
   transform: rotate(45deg);
@@ -3003,20 +2971,20 @@ button.note-side-more:hover {
 .note-look-icons {
   --look: var(--accent-color);
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
 }
 
 .note-look-icon {
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
+  height: 38px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: none;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   transition: var(--transition-fast);
 }
@@ -3031,11 +2999,19 @@ button.note-side-more:hover {
   color: var(--look);
 }
 
-.note-look .modal-footer {
-  display: flex;
-  align-items: center;
+.note-look-all {
+  justify-content: space-between;
+  height: 36px;
+  margin-top: 6px;
+  padding: 0 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
-.note-look-gap {
-  flex: 1;
+.note-look-all i {
+  font-size: 10px;
+}
+
+.note-look.is-full .note-look-all i {
+  transform: rotate(180deg);
 }

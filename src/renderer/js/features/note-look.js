@@ -1,5 +1,6 @@
-// A note's own icon and color, chosen from its right-click menu ("Icon and color"): a small window
-// with a row of colors, a grid of icons and how the note will look. The icon and color then show
+// A note's own icon and color, chosen from its right-click menu ("Icon and color"): a small box
+// beside the note with the usual colors and icons, and the rest a click away. A choice is on the
+// note at once. The icon and color then show
 // wherever the note is: the note list, the task groups, the note bar, the search and link menus,
 // the archive and the gallery; the color also tints the note in the day flow and the calendar
 // (over its folder's color).
@@ -58,6 +59,37 @@ export const NOTE_COLORS = [
   '#84cc16',
   '#78716c',
 ];
+
+// The ones shown before "All icons and colors" is opened
+const USUAL_ICONS = new Set([
+  'fa-circle',
+  'fa-book',
+  'fa-bookmark',
+  'fa-lightbulb',
+  'fa-star',
+  'fa-heart',
+  'fa-briefcase',
+  'fa-code',
+  'fa-flask',
+  'fa-music',
+  'fa-camera',
+  'fa-palette',
+  'fa-plane',
+  'fa-house',
+  'fa-cart-shopping',
+  'fa-utensils',
+  'fa-dumbbell',
+  'fa-calendar-days',
+]);
+const USUAL_COLORS = new Set([
+  '#f59e0b',
+  '#ef4444',
+  '#ec4899',
+  '#a855f7',
+  '#3b82f6',
+  '#14b8a6',
+  '#22c55e',
+]);
 
 // A note without its own icon is a small dot (.note-dot shrinks the circle)
 const DEFAULT_ICON = 'fa-circle';
@@ -124,35 +156,22 @@ export class NoteLookFeature {
     return this.noteGlyphs.get(name);
   }
 
-  // ============ The window ============
+  // ============ The box ============
   setupNoteLook() {
-    const modal = document.createElement('div');
-    modal.id = 'noteLookModal';
-    modal.className = 'modal hidden';
-    modal.innerHTML = `
-      <div class="modal-content modal-sm note-look">
-        <div class="modal-header">
-          <div class="modal-title"><h3></h3></div>
-          <button class="modal-close" data-look="close"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-          <div class="note-look-preview"><span class="note-look-badge"><i></i></span><span class="note-look-name"></span></div>
-          <div class="note-look-label" data-label="color"></div>
-          <div class="note-look-colors"></div>
-          <div class="note-look-label" data-label="icon"></div>
-          <div class="note-look-icons"></div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary note-look-reset" data-look="reset"></button>
-          <span class="note-look-gap"></span>
-          <button class="btn btn-secondary" data-look="close"></button>
-          <button class="btn btn-primary" data-look="save"></button>
-        </div>
-      </div>`;
-    document.body.appendChild(modal);
-    this.noteLookModal = modal;
+    const box = document.createElement('div');
+    box.id = 'noteLookBox';
+    box.className = 'note-look menu hidden';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `
+      <div class="note-look-colors"></div>
+      <div class="note-look-icons"></div>
+      <button type="button" class="menu-item note-look-all">
+        <span></span><i class="fas fa-chevron-down"></i>
+      </button>`;
+    document.body.appendChild(box);
+    this.noteLookBox = box;
 
-    const colors = modal.querySelector('.note-look-colors');
+    const colors = box.querySelector('.note-look-colors');
     const swatch = (value) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -160,99 +179,121 @@ export class NoteLookFeature {
       btn.dataset.color = value || '';
       if (value) btn.style.setProperty('--swatch', value);
       else btn.classList.add('is-none');
-      btn.addEventListener('click', () => this.setNoteLookDraft({ color: value }));
+      btn.classList.toggle('is-more', !!value && !USUAL_COLORS.has(value));
+      btn.addEventListener('click', () => this.setNoteLook({ color: value }));
       return btn;
     };
-    colors.appendChild(swatch(null));
-    NOTE_COLORS.forEach((value) => colors.appendChild(swatch(value)));
-    // Any other color
+    colors.append(swatch(null), ...NOTE_COLORS.map(swatch));
+    // Any other color: shown while it is being picked, kept once it is chosen
     const custom = document.createElement('label');
-    custom.className = 'note-look-swatch is-custom';
+    custom.className = 'note-look-swatch is-custom is-more';
     custom.innerHTML = '<i class="fas fa-eye-dropper"></i><input type="color" />';
-    custom.querySelector('input').addEventListener('input', (e) => {
-      this.setNoteLookDraft({ color: e.target.value });
-    });
+    const picker = custom.querySelector('input');
+    picker.addEventListener('input', () => custom.style.setProperty('--swatch', picker.value));
+    picker.addEventListener('change', () => this.setNoteLook({ color: picker.value }));
     colors.appendChild(custom);
 
-    const icons = modal.querySelector('.note-look-icons');
-    NOTE_ICONS.forEach((name) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'note-look-icon';
-      btn.dataset.icon = name;
-      btn.innerHTML = `<i class="${iconClass(name)}"></i>`;
-      btn.addEventListener('click', () => this.setNoteLookDraft({ icon: name }));
-      icons.appendChild(btn);
-    });
+    box.querySelector('.note-look-icons').append(
+      ...NOTE_ICONS.map((name) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'note-look-icon';
+        btn.classList.toggle('is-more', !USUAL_ICONS.has(name));
+        btn.dataset.icon = name;
+        btn.innerHTML = `<i class="${iconClass(name)}"></i>`;
+        btn.addEventListener('click', () => this.setNoteLook({ icon: name }));
+        return btn;
+      })
+    );
 
-    modal.addEventListener('click', (e) => {
-      const act = e.target.closest('[data-look]')?.dataset.look;
-      if (act === 'close') this.hideModal(modal);
-      else if (act === 'reset') this.setNoteLookDraft({ icon: null, color: null });
-      else if (act === 'save') this.saveNoteLook();
-      else if (e.target === modal) this.hideModal(modal);
+    box.querySelector('.note-look-all').addEventListener('click', () => {
+      this.showAllNoteLooks(!box.classList.contains('is-full'));
+      this.placeNoteLook();
     });
+    document.addEventListener('mousedown', (e) => {
+      if (!box.contains(e.target)) this.closeNoteLook();
+    });
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape' || box.classList.contains('hidden')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeNoteLook();
+      },
+      true
+    );
+    window.addEventListener('resize', () => this.closeNoteLook());
+    this.sidebarContent?.addEventListener('scroll', () => this.closeNoteLook(), { passive: true });
   }
 
   openNoteLook(note) {
-    if (!note || !this.noteLookModal) return;
-    const modal = this.noteLookModal;
-    modal.querySelector('h3').textContent = i18n.t('noteLook.title');
-    modal.querySelector('[data-label="color"]').textContent = i18n.t('noteLook.color');
-    modal.querySelector('[data-label="icon"]').textContent = i18n.t('noteLook.icon');
-    modal.querySelector('.note-look-reset').textContent = i18n.t('noteLook.reset');
-    modal.querySelector('.modal-footer [data-look="close"]').textContent = i18n.t('buttons.cancel');
-    modal.querySelector('[data-look="save"]').textContent = i18n.t('buttons.save');
-    modal.querySelector('.is-none').title = i18n.t('noteLook.noColor');
-    modal.querySelector('.is-custom').title = i18n.t('noteLook.customColor');
-    modal.querySelector('.note-look-name').textContent = this.displayTitle(note);
+    const box = this.noteLookBox;
+    if (!note || !box) return;
+    box.setAttribute('aria-label', i18n.t('noteLook.menu'));
+    box.querySelector('.is-none').title = i18n.t('noteLook.noColor');
+    box.querySelector('.is-custom').title = i18n.t('noteLook.customColor');
     this.noteLookTarget = note.id;
-    this.noteLookDraft = { icon: note.icon || null, color: note.color || null };
-    this.renderNoteLookDraft();
-    this.showModal(modal);
+    this.markNoteLook(note);
+    // Opened in full when what the note has is not among the usual ones
+    this.showAllNoteLooks(
+      (!!note.icon && !USUAL_ICONS.has(note.icon)) ||
+        (!!note.color && !USUAL_COLORS.has(note.color))
+    );
+    box.classList.remove('hidden');
+    const row = document.querySelector(`.note-item[data-note-id="${note.id}"]`);
+    const rect = row?.getBoundingClientRect();
+    this.noteLookSpot = rect ? [rect.right + 8, rect.top - 8] : [innerWidth / 2, innerHeight / 3];
+    this.placeNoteLook();
+    box.querySelector('.note-look-swatch.active')?.focus({ preventScroll: true });
   }
 
-  setNoteLookDraft(change) {
-    this.noteLookDraft = { ...this.noteLookDraft, ...change };
-    this.renderNoteLookDraft();
+  placeNoteLook() {
+    this.positionMenu(this.noteLookBox, ...this.noteLookSpot);
   }
 
-  renderNoteLookDraft() {
-    const modal = this.noteLookModal;
-    const { icon, color } = this.noteLookDraft;
+  closeNoteLook() {
+    this.noteLookBox?.classList.add('hidden');
+  }
+
+  showAllNoteLooks(full) {
+    this.noteLookBox.classList.toggle('is-full', full);
+    this.noteLookBox.querySelector('.note-look-all span').textContent = i18n.t(
+      full ? 'noteLook.less' : 'noteLook.all'
+    );
+  }
+
+  // The note's icon and color marked in the box
+  markNoteLook({ icon, color }) {
+    const box = this.noteLookBox;
     const safe = color ? this.toneColor(color) : null;
-    const badge = modal.querySelector('.note-look-badge');
-    badge.style.setProperty('--look', safe || 'var(--text-secondary)');
-    badge.querySelector('i').className = iconClass(icon || DEFAULT_ICON);
     const known = NOTE_COLORS.includes(color);
-    modal.querySelectorAll('.note-look-swatch[data-color]').forEach((btn) => {
+    box.querySelectorAll('.note-look-swatch[data-color]').forEach((btn) => {
       btn.classList.toggle('active', (btn.dataset.color || null) === (color || null));
     });
-    const custom = modal.querySelector('.is-custom');
+    const custom = box.querySelector('.is-custom');
     custom.classList.toggle('active', !!color && !known);
     if (color && !known) custom.style.setProperty('--swatch', safe);
     else custom.style.removeProperty('--swatch');
     custom.querySelector('input').value = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#f59e0b';
-    modal.querySelectorAll('.note-look-icon').forEach((btn) => {
+    box.querySelectorAll('.note-look-icon').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.icon === (icon || DEFAULT_ICON));
     });
-    modal
-      .querySelector('.note-look-icons')
-      .style.setProperty('--look', safe || 'var(--accent-color)');
+    box.querySelector('.note-look-icons').style.setProperty('--look', safe || 'var(--text-strong)');
   }
 
-  async saveNoteLook() {
+  async setNoteLook(change) {
     const note = this.notes.find((n) => n.id === this.noteLookTarget);
-    this.hideModal(this.noteLookModal);
     if (!note) return;
-    const { icon, color } = this.noteLookDraft;
+    const { icon, color } = { icon: note.icon, color: note.color, ...change };
     if (icon && icon !== DEFAULT_ICON) note.icon = icon;
     else delete note.icon;
     if (color) note.color = color;
     else delete note.color;
+    this.markNoteLook(note);
+    this.refreshNoteLook(note);
     // Not an edit: "last edited" stays as it was
     await this.saveNotes();
-    this.refreshNoteLook(note);
   }
 
   // Everything showing the note draws it again with its new look

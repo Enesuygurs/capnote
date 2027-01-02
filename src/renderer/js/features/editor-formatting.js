@@ -2,62 +2,65 @@
 
 import { i18n } from '../i18n.js';
 
-// The colors to choose from, for the text and (thinner) behind it
-const INKS = [
+// The colors to choose from: for the text, and (thinner) behind it
+const TEXT_INKS = [
   ['red', '#dc2626'],
   ['orange', '#ea580c'],
-  ['amber', '#d97706'],
   ['green', '#16a34a'],
-  ['teal', '#0d9488'],
   ['sky', '#0284c7'],
   ['blue', '#2563eb'],
   ['violet', '#7c3aed'],
-  ['purple', '#a21caf'],
-  ['rose', '#e11d48'],
-  ['brown', '#92603a'],
-  ['gray', '#64748b'],
+  ['pink', '#db2777'],
 ];
-// The colors picked by hand last, kept for each menu
-const RECENT_COLORS = 6;
+const MARK_INKS = [
+  ['yellow', '#eab308'],
+  ['orange', '#ea580c'],
+  ['green', '#16a34a'],
+  ['sky', '#0284c7'],
+  ['blue', '#2563eb'],
+  ['violet', '#7c3aed'],
+  ['pink', '#db2777'],
+];
+const inksOf = (command) => (command === 'color' ? TEXT_INKS : MARK_INKS);
+// The colors picked by hand last, kept for each of the two
+const RECENT_COLORS = 8;
 const recentKey = (command) => `capnote.recentColors.${command}`;
 const HIGHLIGHT_ALPHA = '42';
 // A color nobody picks: given to text to take its color away again
 const NO_COLOR = 'rgb(1, 2, 3)';
 
 export class EditorFormattingFeature {
-  // The two color menus: the colors, those picked by hand last, then the way back to none and the
-  // picker for any other
+  // The color menu: a row of colors for the text and one for behind it, each starting with the way
+  // back to none and followed by those picked by hand last; under them a picker for any other
   setupColorMenus() {
-    const fill = (id, command, heading, plain) => {
-      const popover = document.querySelector(`#${id} .toolbar-popover`);
-      if (!popover) return;
-      const picker = popover.querySelector('.color-picker');
-      popover.classList.toggle('is-highlight', command !== 'color');
-      popover.innerHTML = `
-        <span class="color-heading" data-i18n="titles.${heading}"></span>
+    const popover = document.querySelector('#textColorMenu .toolbar-popover');
+    if (!popover) return;
+    const pickers = [...popover.querySelectorAll('.color-picker')];
+    const part = (command, heading) => `
+      <span class="color-heading" data-i18n="toolbar.${heading}"></span>
+      <div class="color-part" data-command="${command}">
         <div class="color-grid"></div>
-        <div class="color-recent hidden">
-          <span class="color-heading" data-i18n="toolbar.recentColors"></span>
-          <div class="color-grid"></div>
-        </div>
-        <div class="color-actions">
-          <button type="button" class="format-btn color-plain">
-            <i class="tool-icon tool-none"></i>
-            <span data-i18n="toolbar.${plain}"></span>
-          </button>
-          <label class="color-other">
-            <i class="tool-icon tool-drop"></i>
-            <span data-i18n="toolbar.otherColor"></span>
-          </label>
-        </div>`;
-      popover.querySelectorAll('[data-i18n]').forEach((el) => {
-        el.textContent = i18n.t(el.dataset.i18n);
-      });
-      popover.querySelector('.color-other').appendChild(picker);
+        <div class="color-grid color-recent hidden"></div>
+      </div>`;
+    const other = (label) => `
+      <label class="color-other">
+        <i class="tool-icon tool-drop"></i>
+        <span data-i18n="toolbar.${label}"></span>
+      </label>`;
+    popover.innerHTML = `
+      ${part('color', 'textColors')}
+      ${part('backgroundColor', 'markColors')}
+      <div class="color-actions">${other('otherTextColor')}${other('otherMarkColor')}</div>`;
+    popover.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = i18n.t(el.dataset.i18n);
+    });
+    popover.querySelectorAll('.color-other').forEach((row, i) => row.appendChild(pickers[i]));
+    ['color', 'backgroundColor'].forEach((command, i) => {
       popover
-        .querySelector('.color-grid')
+        .querySelector(`[data-command="${command}"] .color-grid`)
         .append(
-          ...INKS.map(([name, value]) =>
+          this.plainSwatch(command),
+          ...inksOf(command).map(([name, value]) =>
             this.colorSwatch(
               command,
               value,
@@ -66,15 +69,9 @@ export class EditorFormattingFeature {
             )
           )
         );
-      popover.querySelector('.color-plain').addEventListener('click', () => {
-        this.clearColor(command);
-        this.updateFormatPanelFromSelection();
-      });
-      picker.addEventListener('change', () => this.keepRecentColor(command, picker.value));
+      pickers[i].addEventListener('change', () => this.keepRecentColor(command, pickers[i].value));
       this.renderRecentColors(command);
-    };
-    fill('textColorMenu', 'color', 'textColor', 'plainColor');
-    fill('bgColorMenu', 'backgroundColor', 'bgColor', 'noHighlight');
+    });
     // A color taken away with nothing selected: what is typed next goes without it
     this.richEditor?.addEventListener('input', () => {
       if (!this._colorCleared) return;
@@ -83,7 +80,23 @@ export class EditorFormattingFeature {
     });
   }
 
-  // A color to choose: the text in it, or a letter gone over with it
+  // The first of a row: no color of its own, or nothing behind the text
+  plainSwatch(command) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'format-btn color-swatch color-plain';
+    btn.dataset.i18nTitle = `toolbar.${command === 'color' ? 'plainColor' : 'noHighlight'}`;
+    btn.title = i18n.t(btn.dataset.i18nTitle);
+    btn.innerHTML = '<b>A</b>';
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+      this.clearColor(command);
+      this.updateFormatPanelFromSelection();
+    });
+    return btn;
+  }
+
+  // A color to choose: a letter in it, or a letter gone over with it
   colorSwatch(command, value, applied, name) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -92,7 +105,7 @@ export class EditorFormattingFeature {
     if (name) btn.dataset.i18nTitle = `toolbar.${name}`;
     btn.title = name ? i18n.t(btn.dataset.i18nTitle) : value;
     btn.style.setProperty('--swatch', value);
-    btn.innerHTML = command === 'color' ? '<i class="fas fa-check"></i>' : '<span>Aa</span>';
+    btn.innerHTML = '<b>A</b>';
     btn.addEventListener('mousedown', (e) => e.preventDefault());
     btn.addEventListener('click', () => {
       this.applyFormat(command, applied);
@@ -111,21 +124,18 @@ export class EditorFormattingFeature {
   }
 
   keepRecentColor(command, value) {
-    if (INKS.some(([, ink]) => ink === value)) return;
+    if (inksOf(command).some(([, ink]) => ink === value)) return;
     const kept = [value, ...this.recentColors(command).filter((color) => color !== value)];
     localStorage.setItem(recentKey(command), JSON.stringify(kept.slice(0, RECENT_COLORS)));
     this.renderRecentColors(command);
   }
 
   renderRecentColors(command) {
-    const id = command === 'color' ? 'textColorMenu' : 'bgColorMenu';
-    const box = document.querySelector(`#${id} .color-recent`);
+    const box = document.querySelector(`[data-command="${command}"] .color-recent`);
     if (!box) return;
     const kept = this.recentColors(command);
     box.classList.toggle('hidden', !kept.length);
-    box
-      .querySelector('.color-grid')
-      .replaceChildren(...kept.map((value) => this.colorSwatch(command, value, value)));
+    box.replaceChildren(...kept.map((value) => this.colorSwatch(command, value, value)));
   }
 
   // Takes the color of the selected text (or what is behind it) away, so it follows the theme
@@ -176,24 +186,21 @@ export class EditorFormattingFeature {
     }
   }
 
-  // The bars under the color buttons and the alignment button's icon: how the text at the caret is
+  // The color button (the bar under its letter, and what is behind the letter) and the alignment
+  // button's icon: how the text at the caret is
   showFormatState({ color = '', background = '' } = {}) {
-    document
-      .querySelector('#textColorMenu .format-ink u')
-      ?.style.setProperty('background', color || '');
-    document
-      .querySelector('#bgColorMenu .format-ink u')
-      ?.style.setProperty('background', background || '');
+    const ink = document.querySelector('#textColorMenu .format-ink');
+    ink?.querySelector('u').style.setProperty('background', color || '');
+    ink?.querySelector('b').style.setProperty('background', background || '');
     // The color at the caret is marked in its menu
-    const mark = (id, current) => {
+    const mark = (command, current) => {
       const hex = current ? this.rgbToHex(current)?.slice(0, 7).toLowerCase() : null;
-      document.querySelectorAll(`#${id} .color-swatch`).forEach((btn) => {
-        btn.classList.toggle('is-current', btn.dataset.color === hex);
+      document.querySelectorAll(`[data-command="${command}"] .color-swatch`).forEach((btn) => {
+        btn.classList.toggle('is-current', (btn.dataset.color || null) === (hex || null));
       });
-      document.querySelector(`#${id} .color-plain`)?.classList.toggle('is-current', !hex);
     };
-    mark('textColorMenu', color);
-    mark('bgColorMenu', background);
+    mark('color', color);
+    mark('backgroundColor', background);
     this.showAlignment();
   }
 

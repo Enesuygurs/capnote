@@ -95,7 +95,7 @@ export const NOTE_EDITOR = /* HTML */ `
           </button>
         </div>
 
-        <!-- The colors: a few to choose from, and any other with the round picker -->
+        <!-- The colors of the text and behind it, in one menu -->
         <div class="format-group">
           <div class="toolbar-menu color-menu" id="textColorMenu">
             <button
@@ -114,28 +114,14 @@ export const NOTE_EDITOR = /* HTML */ `
                 id="textColor"
                 class="color-picker"
                 value="#363636"
-                data-i18n-title="toolbar.otherColor"
+                data-i18n-title="toolbar.otherTextColor"
               />
-            </div>
-          </div>
-          <div class="toolbar-menu color-menu" id="bgColorMenu">
-            <button
-              type="button"
-              class="format-btn toolbar-menu-trigger"
-              data-i18n-title="titles.bgColor"
-              aria-haspopup="true"
-              aria-expanded="false"
-            >
-              <span class="format-ink"><i class="tool-icon tool-marker"></i><u></u></span>
-              <i class="tool-icon tool-down toolbar-caret"></i>
-            </button>
-            <div class="toolbar-popover menu color-popover hidden">
               <input
                 type="color"
                 id="bgColor"
                 class="color-picker"
                 value="#ffffff"
-                data-i18n-title="toolbar.otherColor"
+                data-i18n-title="toolbar.otherMarkColor"
               />
             </div>
           </div>

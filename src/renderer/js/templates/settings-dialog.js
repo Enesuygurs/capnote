@@ -737,25 +737,52 @@ export const SETTINGS_DIALOG = /* HTML */ `
               <h4 class="settings-title"><span data-i18n="sections.about">Hakkında</span></h4>
               <section class="settings-section">
                 <div class="settings-group">
-                  <div class="setting-item">
+                  <div class="setting-item about-app">
+                    <img src="../../assets/icons/source/capnote.svg" alt="" />
                     <div class="setting-info">
-                      <label data-i18n="settings.versionLabel">Versiyon</label>
-                      <small id="appVersionLabel">Capnote</small>
+                      <label>Capnote</label>
+                      <small id="appVersionLabel"></small>
                     </div>
                   </div>
-                  <div class="setting-item">
+                  <div class="setting-item about-update" id="aboutUpdate">
+                    <i class="fas fa-circle-check" aria-hidden="true"></i>
                     <div class="setting-info">
-                      <label data-i18n="updates.title">Güncellemeler</label>
-                      <small id="updateStatusText"></small>
+                      <label id="updateStatusText"></label>
+                      <small id="updateStatusHint"></small>
                     </div>
-                    <button id="updateActionBtn" class="btn btn-tinted btn-small"></button>
+                    <button id="updateActionBtn" class="btn btn-secondary btn-small"></button>
                   </div>
-                  <div class="setting-item">
-                    <div class="setting-info">
-                      <label>GitHub</label>
-                      <small>github.com/Enesuygurs/capnote</small>
-                    </div>
-                  </div>
+                  <a
+                    class="setting-item about-link"
+                    id="aboutNews"
+                    href="https://github.com/Enesuygurs/capnote/releases"
+                    target="_blank"
+                  >
+                    <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    <span class="setting-info">
+                      <label data-i18n="about.news">Bu sürümdeki yenilikler</label>
+                    </span>
+                  </a>
+                  <a
+                    class="setting-item about-link"
+                    href="https://github.com/Enesuygurs/capnote"
+                    target="_blank"
+                  >
+                    <i class="fab fa-github" aria-hidden="true"></i>
+                    <span class="setting-info">
+                      <label data-i18n="about.github">GitHub sayfası</label>
+                    </span>
+                  </a>
+                  <a
+                    class="setting-item about-link"
+                    href="https://github.com/Enesuygurs/capnote/issues"
+                    target="_blank"
+                  >
+                    <i class="fas fa-bug" aria-hidden="true"></i>
+                    <span class="setting-info">
+                      <label data-i18n="about.issue">Sorun bildir</label>
+                    </span>
+                  </a>
                 </div>
               </section>
             </div>

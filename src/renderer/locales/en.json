@@ -39,8 +39,7 @@
     "bold": "Bold",
     "italic": "Italic",
     "underline": "Underline",
-    "textColor": "Text color",
-    "bgColor": "Background color",
+    "textColor": "Text and highlight color",
     "alignLeft": "Align left",
     "alignCenter": "Center",
     "alignRight": "Align right",
@@ -161,7 +160,6 @@
     "deleteAllContentDesc": "Deletes notes, folders, reminders and templates; the settings stay",
     "resetApp": "Reset app",
     "resetAppDesc": "Resets notes, folders and settings to the defaults",
-    "versionLabel": "Version",
     "language": "Language",
     "languageDesc": "Changes the interface language",
     "autoFormat": "Automatic formatting",
@@ -497,18 +495,28 @@
     "tableHeader": "Header {n}"
   },
   "updates": {
-    "title": "Updates",
-    "unsupported": "Updates are installed automatically in the installed app on Windows and Linux",
+    "unsupported": "Automatic updates are off in this copy",
     "idle": "Not checked yet",
     "checking": "Checking for updates...",
     "none": "Capnote is up to date",
     "downloading": "Downloading version {version}...",
     "ready": "Version {version} is ready to install",
     "error": "Could not check for updates",
-    "check": "Check for updates",
-    "restart": "Restart and update",
+    "check": "Check",
     "restartShort": "Restart",
-    "readyToast": "A new version is ready"
+    "readyToast": "A new version is ready",
+    "hint": {
+      "auto": "New versions are installed automatically",
+      "ready": "It is installed when the app restarts",
+      "error": "Check your internet connection and try again",
+      "unsupported": "Updates are installed automatically in the installed app on Windows and Linux"
+    }
+  },
+  "about": {
+    "version": "Version {version}",
+    "news": "What is new in this version",
+    "github": "GitHub page",
+    "issue": "Report a problem"
   },
   "selection": {
     "unfile": "Take out of folder",
@@ -791,22 +799,20 @@
     "date": "Date",
     "time": "Time",
     "align": "Alignment",
-    "otherColor": "Another color",
     "plainColor": "Default",
     "noHighlight": "Remove the highlight",
-    "amber": "Amber",
     "blue": "Blue",
     "green": "Green",
     "violet": "Violet",
-    "rose": "Rose",
     "red": "Red",
     "orange": "Orange",
-    "teal": "Teal",
     "sky": "Sky blue",
-    "purple": "Purple",
-    "brown": "Brown",
-    "gray": "Gray",
-    "recentColors": "Used last"
+    "textColors": "Text",
+    "markColors": "Highlight",
+    "otherTextColor": "Another text color",
+    "otherMarkColor": "Another highlight color",
+    "yellow": "Yellow",
+    "pink": "Pink"
   },
   "search": {
     "found": "Notes found",
@@ -1215,10 +1221,8 @@
   },
   "noteLook": {
     "menu": "Icon and color",
-    "title": "Note icon and color",
-    "color": "Color",
-    "icon": "Icon",
-    "reset": "Reset",
+    "all": "All icons and colors",
+    "less": "Show less",
     "noColor": "No color",
     "customColor": "Another color"
   },
