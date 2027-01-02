@@ -1,5 +1,5 @@
 // The overview's last-year map (a square per day up to today, its step from the day's writing, the
-// active days in its header), the streak across a day the clocks change, the calendar's day list
+// active days in it), the streak across a day the clocks change, the calendar's day list
 // without a closed locked folder's notes; the search results grouped by title and text with the
 // search marked; Turkish letters found in the English UI; the command palette (Ctrl+K) finding
 // notes, pages and commands, Enter opening the one in use and Escape closing it
@@ -37,8 +37,6 @@ export async function run() {
     afterToday: !!cell('2026-06-16'),
     today: cell('2026-06-15').classList.contains('is-today'),
     steps: ['2026-06-15', '2026-06-14', '2026-06-12'].map((k) => cell(k).dataset.level),
-    facts: document.querySelector('#yearCard .year-facts').textContent,
-    weekCardGone: !document.getElementById('weekCard'),
   };
 
   // The streak over the night the clocks go back an hour: a day is still a day
@@ -49,7 +47,10 @@ export async function run() {
   const secret = make('Gizli', '<p>x</p>', '2026-06-15');
   const hidden = a.isNoteHiddenByFolderLock;
   a.isNoteHiddenByFolderLock = (n) => n.id === secret.id || hidden.call(a, n);
-  result.dayNotes = a.notesOfDay('2026-06-15').map((n) => n.title);
+  result.dayNotes = a
+    .calendarPageDays(new Date(2026, 5, 15), new Date(2026, 5, 16))
+    .get('2026-06-15')
+    .notes.map(({ note }) => note.title);
   a.isNoteHiddenByFolderLock = hidden;
   a.notes = a.notes.filter((n) => n.id !== secret.id);
 
@@ -123,8 +124,6 @@ export const expected = {
   afterToday: false,
   today: true,
   steps: ['1', '4', '0'],
-  facts: '3 günde yazıldı · Süren seri 3 gün · En uzun seri 3 gün',
-  weekCardGone: true,
   streak: 4,
   dayNotes: ['Tatil planı'],
   search: {

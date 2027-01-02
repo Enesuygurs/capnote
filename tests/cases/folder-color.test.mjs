@@ -12,8 +12,10 @@ export async function run() {
   header.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
   a.changeFolderColorMenuItem.click(); // opens modal; document click hides context menu
   document.body.click();
-  a.folderColorInput.value = '#123456';
-  a.saveFolderColorBtn.click();
+  const code = a.folderColorModal.querySelector('.color-code input');
+  code.value = '#123456';
+  code.dispatchEvent(new Event('input', { bubbles: true }));
+  a.folderColorModal.querySelector('[data-act="save"]').click();
   // collapse/expand still works without the removed nav-expandable handler
   header.click();
   const collapsed = !header.classList.contains('expanded');

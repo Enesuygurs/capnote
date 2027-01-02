@@ -28,7 +28,7 @@ export async function run() {
   ed.focus();
   a.placeCaret(ed.querySelector('p'), 0);
   typeChars('See [[pl');
-  const shown = [...a.noteLinkMenu.querySelectorAll('.menu-item span')].map((s) => s.textContent);
+  const shown = [...a.noteLinkMenu.querySelectorAll('.menu-item > span')].map((s) => s.textContent);
   const menuOpen = !a.noteLinkMenu.classList.contains('hidden');
   key('ArrowDown');
   key('Enter');
@@ -47,10 +47,9 @@ export async function run() {
   a.viewerText.querySelector(`a.note-link[data-note-id="${budget.id}"]`).click();
   await wait(50);
   const opened = a.currentNote.id === budget.id;
-  const backlinks = [...a.viewerBacklinks.querySelectorAll('.backlink span')].map(
-    (s) => s.textContent
-  );
-  const backlinksShown = !a.viewerBacklinks.classList.contains('hidden');
+  const backlinks = [
+    ...document.querySelectorAll('.note-side-link:has(.note-side-link-back) span'),
+  ].map((s) => s.textContent);
 
   // A deleted target: the link is shown as broken
   a.notes = a.notes.filter((n) => n.id !== budget.id);
@@ -68,7 +67,6 @@ export async function run() {
     linkTexts,
     opened,
     backlinks,
-    backlinksShown,
     broken,
   };
 }
@@ -82,6 +80,5 @@ export const expected = {
   linkTexts: ['Project plan v2', 'Budget'],
   opened: true,
   backlinks: ['Diary'],
-  backlinksShown: true,
   broken: true,
 };

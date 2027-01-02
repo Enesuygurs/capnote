@@ -263,9 +263,11 @@ export async function run() {
     a.showExportModal();
     await shot(theme + '-16-export-modal');
     await closeAll();
+    a.editCurrentNote();
     a.openTablePicker();
     await shot(theme + '-17-table-picker');
     a.closeTablePicker();
+    a.cancelEdit();
     await closeAll();
     a.openNoteHistory();
     await shot(theme + '-18-history');

@@ -21,6 +21,13 @@ export async function run() {
   await wait(300);
   r.hiddenWhileOff = !shown();
 
+  // The open side panel takes the map's place
+  a.noteMinimapToggle.checked = true;
+  a.noteMinimapToggle.dispatchEvent(new Event('change'));
+  await wait(300);
+  r.hiddenBesidePanel = a.isNoteSideOpen() && !shown();
+  document.getElementById('noteSideBtn').click();
+
   a.noteMinimapToggle.checked = true;
   a.noteMinimapToggle.dispatchEvent(new Event('change'));
   await wait(300);
@@ -77,6 +84,7 @@ export async function run() {
 export const expected = {
   offAtFirst: true,
   hiddenWhileOff: true,
+  hiddenBesidePanel: true,
   saved: true,
   shownInViewer: true,
   copiesTheNote: 30,

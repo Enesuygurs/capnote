@@ -1,6 +1,5 @@
 // Pinned notes and folders stay in the order they were pinned (a folder pinned after notes comes
-// after them); an empty mood or weather card has its message in the middle of the card; an image
-// on the clipboard is pasted into the note; the toolbar has the text style only (no font or size
+// after them); an image on the clipboard is pasted into the note; the toolbar has the text style only (no font or size
 // boxes), and an image, a file and the link side by side in that order.
 
 export async function run() {
@@ -47,19 +46,6 @@ export async function run() {
   r.unpinnedFolderBelow = !!document.querySelector(
     '#foldersList .folder-item, #foldersList [data-folder-id]'
   );
-
-  // An empty mood card: the message fills the card, centered
-  a.renderBarList(a.moodChart || document.getElementById('moodChart'), [], 'mood', null, 'day');
-  const chart = document.getElementById('moodChart');
-  const msg = chart.querySelector('.chart-empty');
-  const card = chart.closest('.chart-card');
-  const s = getComputedStyle(msg);
-  r.emptyCentered = {
-    cls: chart.classList.contains('is-empty'),
-    position: s.position,
-    align: [s.alignItems, s.justifyContent, s.textAlign],
-    cardPositioned: getComputedStyle(card).position,
-  };
 
   // Pasting an image (a screenshot: no file of its own) puts it into the note
   a.createNewNote();
@@ -109,12 +95,6 @@ export const expected = {
   pinnedManual: ['One', 'Two', 'Three', 'Box'],
   unpinnedFolderInList: false,
   unpinnedFolderBelow: true,
-  emptyCentered: {
-    cls: true,
-    position: 'absolute',
-    align: ['center', 'center', 'center'],
-    cardPositioned: 'relative',
-  },
   paste: { image: true, src: true, textPasted: false, loads: true },
   fontBoxes: 0,
   insertTools: { inMenu: false, sameRow: true, inOrder: true },

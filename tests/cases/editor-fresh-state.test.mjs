@@ -11,7 +11,7 @@ export async function run() {
         '.format-btn[data-format].active, .format-btn[data-align].active'
       ),
     ].map((b) => b.dataset.format || 'align-' + b.dataset.align),
-    style: document.querySelector('#blockStyle .select-selected').textContent,
+    heading: document.querySelector('.heading-btn.active')?.dataset.heading || '',
   });
 
   // A note with a reminder, a half-typed tag and a toolbar left bold, centered, as a heading
@@ -26,7 +26,7 @@ export async function run() {
     document.querySelector(`.format-btn[data-format="${f}"]`).classList.add('active')
   );
   document.querySelector('.format-btn[data-align="center"]').classList.add('active');
-  a.updateCustomDropdown('blockStyle', 'h3');
+  document.querySelector('.heading-btn[data-heading="h3"]').classList.add('active');
   a.toggleMarkdownMode();
 
   a.createNewNote();
@@ -59,12 +59,12 @@ export async function run() {
 
 export const expected = {
   newNote: {
-    toolbar: { active: ['align-left'], style: 'Metin' },
+    toolbar: { active: ['align-left'], heading: '' },
     tagInput: '',
     reminders: 0,
     textAreaShown: true,
   },
-  editNote: { active: ['align-left'], style: 'Metin' },
+  editNote: { active: ['align-left'], heading: '' },
   copyOfArchived: false,
   untitledCopyTitle: '',
 };

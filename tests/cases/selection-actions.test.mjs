@@ -27,7 +27,13 @@ export async function run() {
   a.draggedNoteId = n1.id;
   const header = document.querySelector('.folder-item[data-folder-id="fa"]');
   header.dispatchEvent(
-    new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() })
+    new DragEvent('drop', {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer: new DataTransfer(),
+      // In the middle of the row (its edges put the notes beside the folder)
+      clientY: header.getBoundingClientRect().top + header.offsetHeight / 2,
+    })
   );
   a.draggedNoteId = null;
   await wait(50);

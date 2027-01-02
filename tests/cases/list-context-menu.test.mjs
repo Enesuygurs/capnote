@@ -22,11 +22,10 @@ export async function run() {
   r.onNote = [shown(a.listContextMenu), shown(a.noteContextMenu)];
   a.hideNoteContextMenu();
 
-  // New note: the window for its name, which may stay empty
+  // New note: it opens at once, without a window
   right(a.sidebarContent);
   a.listContextMenu.querySelector('[data-action="newNote"]').click();
   r.asksName = !a.folderModal.classList.contains('hidden');
-  a.createFolderBtn.click();
   r.newNote = [shown(a.listContextMenu), a.isEditorOpen(), a.noteTitle.value];
   a.cancelEdit();
 
@@ -47,7 +46,7 @@ export async function run() {
 export const expected = {
   empty: { shown: true, items: ['Yeni not', 'Klasör oluştur'] },
   onNote: [false, true],
-  asksName: true,
+  asksName: false,
   newNote: [false, true, ''],
   newFolder: true,
   closes: true,
