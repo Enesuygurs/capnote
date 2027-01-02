@@ -321,7 +321,9 @@
     "title": "Galeri",
     "subtitle": "Notlarınızda yer alan tüm görsel içerikler",
     "count": "· {count} resim",
-    "empty": "Notlarınızda henüz resim bulunmuyor",
+    "empty": "Galeriniz henüz boş",
+    "emptyHint": "Notlarınıza eklediğiniz resimler burada bir arada görünür.",
+    "createNote": "Not oluştur",
     "openNote": "Notu aç"
   },
   "props": {

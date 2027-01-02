@@ -321,7 +321,9 @@
     "title": "Gallery",
     "subtitle": "All visual content across your notes",
     "count": "· {count} pictures",
-    "empty": "There are no pictures in your notes yet",
+    "empty": "Your gallery is empty",
+    "emptyHint": "The pictures you add to your notes appear here together.",
+    "createNote": "Create a note",
     "openNote": "Open note"
   },
   "props": {

@@ -2134,6 +2134,80 @@ path:is(.graph-empty-a, .graph-empty-b) {
   gap: var(--space-3);
 }
 
+/* No pictures yet: three photos of the week's scenes (their colors from 07-note-screens.css), what
+   the page is for and a way to start */
+.gallery-empty {
+  gap: 0;
+}
+
+.gallery-photos {
+  display: flex;
+  margin-bottom: 34px;
+}
+
+.gallery-photo {
+  box-sizing: border-box;
+  width: 170px;
+  height: 134px;
+  padding: 9px 9px 26px;
+  border-radius: 6px;
+  background: light-dark(#fff, #34343b);
+  box-shadow:
+    0 6px 22px rgb(28 25 23 / 13%),
+    0 0 0 1px rgb(28 25 23 / 5%);
+  transform: rotate(-7deg) translate(22px, 10px);
+}
+
+.gallery-photo:nth-child(2) {
+  z-index: 1;
+  transform: translateY(-6px);
+}
+
+.gallery-photo:nth-child(3) {
+  transform: rotate(7deg) translate(-22px, 10px);
+}
+
+.gallery-photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(var(--sky-top), var(--sky-low));
+}
+
+.gallery-photo circle {
+  fill: var(--orb);
+}
+
+.gallery-photo path:nth-of-type(1) {
+  fill: var(--ridge-far);
+}
+
+.gallery-photo path:nth-of-type(2) {
+  fill: var(--ridge-mid);
+}
+
+.gallery-photo path:nth-of-type(3) {
+  fill: var(--ridge-near);
+}
+
+.gallery-empty h3 {
+  color: var(--text-strong);
+  font-size: 19px;
+}
+
+.gallery-empty p {
+  margin: 8px 0 20px;
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+}
+
+.gallery-empty .btn-tinted i {
+  margin: 0;
+  font-size: inherit;
+  opacity: 1;
+}
+
 .gallery-tile {
   position: relative;
   aspect-ratio: 1;
@@ -2541,7 +2615,7 @@ path:is(.graph-empty-a, .graph-empty-b) {
   grid-row: 1;
 }
 
-/* A day done: a tick on the color's tint; missed: a cross in a ring; its turn still open: a ring in
+/* A day done: a tick on the full color; missed: only a small gray dot; its turn still open: a ring in
    the color; no turn that day: a small ring */
 .routine-day {
   width: 22px;
@@ -2555,10 +2629,17 @@ path:is(.graph-empty-a, .graph-empty-b) {
 }
 
 .routine-day.is-done {
-  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
+  background: color-mix(in srgb, var(--tone) 80%, var(--surface));
   box-shadow: none;
-  color: var(--tone);
+  color: var(--surface);
   font-size: 10px;
+}
+
+.routine-day.is-missed {
+  width: 7px;
+  height: 7px;
+  background: color-mix(in srgb, var(--text-muted) 45%, var(--surface));
+  box-shadow: none;
 }
 
 .routine-day.is-off {
@@ -2679,12 +2760,7 @@ path:is(.graph-empty-a, .graph-empty-b) {
 .routine-check.is-on.is-past {
   width: 22px;
   height: 22px;
-  background: color-mix(in srgb, var(--tone) calc(18% + var(--tint-lift)), transparent);
-  color: var(--tone);
-}
-
-.routine-check.is-on.is-past:hover {
-  background: color-mix(in srgb, var(--tone) calc(30% + var(--tint-lift)), transparent);
+  font-size: 10px;
 }
 
 .routine-check.is-popping {

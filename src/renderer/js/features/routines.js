@@ -779,7 +779,6 @@ export class RoutinesFeature {
               ? i18n.t('routines.nextAt', { when: this.routineWhenText(state.next, now) })
               : `${date} · ${i18n.t(`routines.day.${s}`)}`;
         if (s === 'done') day.innerHTML = '<i class="fas fa-check"></i>';
-        if (s === 'missed') day.innerHTML = '<i class="fas fa-xmark"></i>';
       }
       grid.appendChild(day);
     });

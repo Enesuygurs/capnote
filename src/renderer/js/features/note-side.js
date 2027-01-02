@@ -369,8 +369,17 @@ export class NoteSideFeature {
       row.type = 'button';
       row.className = 'note-side-link';
       row.title = i18n.t(back ? 'noteSide.linksHere' : 'noteSide.linksTo');
-      // An arrow out to a note this one links to, an arrow in from a note linking here
-      row.innerHTML = `<i class="fas ${back ? 'fa-arrow-left' : 'fa-arrow-right'}"></i><span></span>`;
+      // The note's icon (a page for the plain dot) in its color; an arrow in from a note linking here
+      row.innerHTML = '<i></i><span></span>';
+      const icon = this.noteIconClass(target);
+      row.querySelector('i').className = icon.includes('note-dot') ? 'fas fa-file-lines' : icon;
+      const tone = this.noteTone(target);
+      if (tone) row.style.setProperty('--note-tone', tone);
+      if (back)
+        row.insertAdjacentHTML(
+          'beforeend',
+          '<i class="fas fa-arrow-left note-side-link-back" aria-hidden="true"></i>'
+        );
       row.querySelector('span').textContent = this.displayTitle(target);
       row.addEventListener('click', () => this.openLinkedNoteById(target.id));
       section.appendChild(row);
