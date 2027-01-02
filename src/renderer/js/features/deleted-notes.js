@@ -34,7 +34,7 @@ export class DeletedNotesFeature {
     return !!note && !this.isFileNote(note);
   }
 
-  // Put notes into the trash, as they are stored (a locked note encrypted)
+  // Put notes into the trash, as they are stored (a locked note encrypted); gives their entries
   trashNotes(notes) {
     const now = new Date().toISOString();
     const entries = notes
@@ -52,10 +52,29 @@ export class DeletedNotesFeature {
           ...(reminders.length ? { reminders: JSON.parse(JSON.stringify(reminders)) } : {}),
         };
       });
-    if (!entries.length) return;
+    if (!entries.length) return entries;
     this.trash = [...entries, ...(this.trash || [])];
     this.saveTrash();
     if (this.currentScreen === 'trash') this.renderTrashScreen();
+    return entries;
+  }
+
+  // "Undo" on the toast of notes just deleted: they come back as they were
+  trashUndo(entries) {
+    return {
+      icon: 'fa-rotate-left',
+      label: i18n.t('messages.undo'),
+      look: 'plain',
+      run: async () => {
+        let all = true;
+        // The last first: each goes to the top, so they end in the order they had
+        for (const entry of [...entries].reverse()) {
+          if (!this.trash.includes(entry)) continue;
+          if (!(await this.restoreFromTrash(entry, { undo: true }))) all = false;
+        }
+        if (all) this.showNotification(i18n.t('messages.undone'), 'success');
+      },
+    };
   }
 
   daysLeft(entry) {
@@ -74,25 +93,28 @@ export class DeletedNotesFeature {
     }
   }
 
-  // Put a deleted note back: into its folder if it still exists, else at the top of the list
-  async restoreFromTrash(entry) {
+  // Put a deleted note back: into its folder if it still exists, else at the top of the list. Undone
+  // right after it was deleted (undo), it keeps its place and its pin, and the toast is the caller's.
+  async restoreFromTrash(entry, { undo = false } = {}) {
     const note = { ...entry.note };
     const folder = note.folderId ? this.folders.find((f) => f.id === note.folderId) : null;
     // A note locked with its folder's password can only go back into that folder
     if (note.lockedByFolder && !folder) {
       this.showNotification(i18n.t('trash.cannotRestoreLocked'), 'warning');
-      return;
+      return false;
     }
     // Its folder was locked after it was deleted and is not open: put back there it would stay
     // unencrypted, out of the folder's lock. The folder is opened first.
     if (folder && !note.isLocked && this.isFolderLockedForView(folder.id)) {
       this.showNotification(i18n.t('trash.openLockedFolderFirst'), 'warning');
-      return;
+      return false;
     }
     if (!folder) note.folderId = null;
-    delete note.order;
-    note.isPinned = false;
-    delete note.pinnedAt;
+    if (!undo) {
+      delete note.order;
+      note.isPinned = false;
+      delete note.pinnedAt;
+    }
     // Its folder was archived meanwhile: it is archived with the folder (as the notes in it are)
     // and shows with it in the archive
     // (archived with a folder that has come back since: it comes back too)
@@ -113,12 +135,17 @@ export class DeletedNotesFeature {
     this.updateStats();
     this.renderTrashScreen();
     if (archivedWith) this.updateArchiveView?.();
+    if (undo) {
+      this.refreshArchivePage();
+      return true;
+    }
     this.showNotification(
       archivedWith
         ? i18n.t('trash.restoredToArchive', { name: this.folderDisplayName(archivedWith) })
         : i18n.t('trash.restored'),
       'success'
     );
+    return true;
   }
 
   // The reminders the note had when it was deleted come back with it (pointing at its id now)
@@ -240,7 +267,9 @@ export class DeletedNotesFeature {
     });
     if (items.length) return;
     list.replaceChildren(
-      this.emptyPage('fa-trash', i18n.t('trash.empty'), i18n.t('trash.emptyHint'))
+      this.emptyPage('fa-trash', i18n.t('trash.empty'), i18n.t('trash.emptyHint'), [
+        this.toNotesAction(),
+      ])
     );
   }
 

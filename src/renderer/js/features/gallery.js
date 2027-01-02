@@ -42,11 +42,7 @@ export class GalleryFeature {
     if (!items.length) {
       grid.appendChild(
         this.emptyPage('fa-images', i18n.t('gallery.empty'), i18n.t('gallery.emptyHint'), [
-          {
-            icon: 'fa-pen-to-square',
-            label: i18n.t('gallery.createNote'),
-            run: () => this.createNewNote(),
-          },
+          this.newNoteAction(),
         ])
       );
       return;

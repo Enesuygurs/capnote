@@ -675,7 +675,7 @@ export class NotesFeature {
   }
 
   performNoteDeletion(note, { permanent = false } = {}) {
-    if (!permanent) this.trashNotes([note]);
+    const trashed = permanent ? [] : this.trashNotes([note]);
     this.notes = this.notes.filter((n) => n !== note);
     this.saveNotes();
     this.removeNoteReferences([note.id]);
@@ -693,10 +693,18 @@ export class NotesFeature {
     }
     this.refreshArchivePage();
 
-    this.showNotification(
-      i18n.t(permanent || !this.canTrash(note) ? 'messages.noteDeleted' : 'trash.movedOne'),
-      'success'
-    );
+    if (!trashed.length) {
+      this.showNotification(i18n.t('messages.noteDeleted'), 'success');
+      return;
+    }
+    this.showNotification(i18n.t('trash.movedOne'), 'success', {
+      notice: {
+        icon: 'fa-trash',
+        tone: 'var(--text-secondary)',
+        sub: this.displayTitle(note),
+        action: this.trashUndo(trashed),
+      },
+    });
   }
 
   // Remove reminders and notifications that point at deleted notes

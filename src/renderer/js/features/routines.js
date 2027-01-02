@@ -499,7 +499,9 @@ export class RoutinesFeature {
     box.replaceChildren();
     if (!items.length) {
       box.appendChild(
-        this.emptyPage('fa-rotate', i18n.t('routines.empty'), i18n.t('routines.emptyHint'))
+        this.emptyPage('fa-rotate', i18n.t('routines.empty'), i18n.t('routines.emptyHint'), [
+          { icon: 'fa-plus', label: i18n.t('routines.new'), run: () => this.showRoutineModal() },
+        ])
       );
       return;
     }
@@ -1189,6 +1191,7 @@ export class RoutinesFeature {
       action: {
         icon: 'fa-check',
         label: i18n.t('notifications.routineDone'),
+        look: 'done',
         run: async () => {
           await this.markRoutineTurnDone(r.name, at);
           const told = this.notifications.find((n) => n.noteTitle === r.name && n.at === at);

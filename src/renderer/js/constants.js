@@ -20,7 +20,6 @@ export const DEFAULT_SETTINGS = {
   accentColor: null,
   syncFolderAccent: false,
   // A note's light at its top in its folder's color (on by default)
-  folderGlow: true,
   // The accent inside a note is the note's own color, or its folder's
   noteAccent: false,
   // A tighter note list: smaller rows, a folder tree with arrows and lines

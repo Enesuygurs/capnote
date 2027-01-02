@@ -80,7 +80,9 @@ export class TagsFeature {
       grid.classList.add('hidden');
       this.tagNotesSection.classList.add('hidden');
       cloud.replaceChildren(
-        this.emptyPage('fa-tags', i18n.t('tags.empty'), i18n.t('tags.emptyHint'))
+        this.emptyPage('fa-tags', i18n.t('tags.empty'), i18n.t('tags.emptyHint'), [
+          this.newNoteAction(),
+        ])
       );
       return;
     }

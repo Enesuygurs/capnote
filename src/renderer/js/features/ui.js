@@ -1,5 +1,7 @@
 // Modals, confirmation dialog, toasts and keyboard shortcuts
 
+import { i18n } from '../i18n.js';
+
 export class UiFeature {
   setupModalEvents() {
     this.setupConfirm();
@@ -191,9 +193,28 @@ export class UiFeature {
     return box;
   }
 
+  // The buttons of an empty page: a new note, or back to the notes (a new one when there are none)
+  newNoteAction() {
+    return {
+      icon: 'fa-pen-to-square',
+      label: i18n.t('gallery.createNote'),
+      run: () => this.createNewNote(),
+    };
+  }
+
+  toNotesAction() {
+    const note = this.tagPageNotes().find((n) => !n.isArchived);
+    if (!note) return this.newNoteAction();
+    return {
+      icon: 'fa-file-lines',
+      label: i18n.t('messages.toNotes'),
+      run: () => this.openNote(note),
+    };
+  }
+
   // Notification methods
-  // meta.notice turns the toast into a card: { icon, tone, sub, action: { icon, label, run } }, with
-  // the message as its title
+  // meta.notice makes a larger card of the toast: { icon, tone, sub, action: { icon, label, look,
+  // run } }, with the message as its title; look is 'done' (green), 'plain' (gray) or the accent
   showNotification(message, type = 'info', meta = {}) {
     const { notice } = meta;
     this.notificationText.textContent = message;
@@ -205,6 +226,8 @@ export class UiFeature {
     this.notificationAction.classList.toggle('hidden', !action);
     this.notificationAction.onclick = null;
     if (action) {
+      const look = { done: 'btn-tinted btn-success', plain: 'btn-secondary' }[action.look];
+      this.notificationAction.className = look || 'btn-tinted';
       this.notificationAction.querySelector('i').className = `fas ${action.icon}`;
       this.notificationAction.querySelector('span').textContent = action.label;
       this.notificationAction.onclick = (e) => {
@@ -219,16 +242,16 @@ export class UiFeature {
     let iconClass;
     switch (type) {
       case 'success':
-        iconClass = 'fas fa-check-circle';
+        iconClass = 'fas fa-check';
         break;
       case 'error':
-        iconClass = 'fas fa-exclamation-circle';
+        iconClass = 'fas fa-xmark';
         break;
       case 'warning':
-        iconClass = 'fas fa-exclamation-triangle';
+        iconClass = 'fas fa-exclamation';
         break;
       default:
-        iconClass = 'fas fa-info-circle';
+        iconClass = 'fas fa-info';
     }
     if (notice) iconClass = `fas ${notice.icon}`;
     this.notificationIcon.className = iconClass;

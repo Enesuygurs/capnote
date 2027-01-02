@@ -123,13 +123,7 @@ export class RemindersFeature {
         'fa-bell',
         i18n.t('messages.noActiveReminders'),
         i18n.t('messages.noActiveRemindersHint'),
-        [
-          {
-            icon: 'fa-pen-to-square',
-            label: i18n.t('gallery.createNote'),
-            run: () => this.createNewNote(),
-          },
-        ]
+        [this.newNoteAction()]
       )
     );
   }
@@ -540,6 +534,31 @@ export class RemindersFeature {
     window.electronAPI?.setNextWake?.(times.length ? Math.min(...times) : null);
   }
 
+  // The toast of a reminder: its note, when it was due, and a button that opens the note
+  reminderNotice({ noteId, datetime }, kind, nid) {
+    const note = noteId ? this.notes.find((n) => n.id === noteId) : null;
+    const time = new Date(datetime).toLocaleTimeString(this.getLocale(), {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return {
+      icon: 'fa-bell',
+      tone: 'var(--tone-rose)',
+      sub:
+        kind === 'reminderMissed'
+          ? `${i18n.t('notifications.reminderMissed')} · ${this.notificationWhen({ at: datetime })}`
+          : `${i18n.t('notifications.reminder')} · ${time}`,
+      action: note && {
+        icon: 'fa-arrow-right',
+        label: i18n.t('todos.openNote'),
+        run: () => {
+          this.markNotificationAsRead(nid);
+          this.openNote(note);
+        },
+      },
+    };
+  }
+
   checkDueReminders() {
     const now = new Date();
     let hasNotification = false;
@@ -564,8 +583,9 @@ export class RemindersFeature {
 
       // Add to notifications list and show a toast that references the notification id
       const nid = this.addNotification(reminder.noteId, noteTitle, kind, reminder.datetime);
-      this.showNotification(`${i18n.t('messages.reminderPrefix')} ${noteTitle}`, 'info', {
+      this.showNotification(noteTitle, 'info', {
         notificationId: nid,
+        notice: this.reminderNotice(reminder, kind, nid),
       });
 
       if (silent === null) silent = this.playReminderAlert();

@@ -1161,25 +1161,12 @@
 }
 
 /* The folder, the date and the edit time with a dot between them; the folder in a tag of its
-   color, and across the top of the note a soft band of the note's own color, else its folder's */
+   color */
 .viewer-folder {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
-}
-
-:is(.note-viewer.has-glow, .folder-lock-screen) {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--glow-tone) calc(22% + var(--tint-lift)), transparent) 0,
-    transparent 280px
-  );
-}
-
-/* The setting "folder color glow" off: no light at the top of the note (the folder's tag stays) */
-body.no-folder-glow :is(.note-viewer.has-glow, .folder-lock-screen) {
-  background-image: none;
 }
 
 .has-folder-tone .viewer-folder:not(:empty) {

@@ -21,18 +21,6 @@
   border-bottom: 1px solid var(--divider);
 }
 
-/* The light of the note's color, only as deep as the bar */
-.has-tool-tone .editor-bar {
-  background: linear-gradient(
-    color-mix(in srgb, var(--tool-tone) calc(22% + var(--tint-lift)), transparent),
-    transparent
-  );
-}
-
-body.no-folder-glow .editor-bar {
-  background: none;
-}
-
 .is-markdown-note:not(.is-file-note) .editor-bar {
   --view-tools: 85px;
 }
