@@ -389,39 +389,48 @@ export const NOTE_EDITOR = /* HTML */ `
       <!-- The note's properties (mood, weather, reminders) open in a small window under their chip
            in the row under the title -->
       <div class="props-popover menu hidden" id="moodPopover" data-pop="mood">
-        <div class="props-pop-title" data-i18n="sections.mood">Ruh Hali</div>
+        <div class="props-pop-title" data-i18n="props.mood">Ruh hali</div>
         <div class="mood-selector">
           <button class="mood-btn" data-mood="happy" data-i18n-title="titles.happy">
             <i class="fas fa-face-smile" aria-hidden="true"></i>
+            <span data-i18n="titles.happy">Mutlu</span>
           </button>
           <button class="mood-btn" data-mood="sad" data-i18n-title="titles.sad">
             <i class="fas fa-face-sad-tear" aria-hidden="true"></i>
+            <span data-i18n="titles.sad">Üzgün</span>
           </button>
           <button class="mood-btn" data-mood="angry" data-i18n-title="titles.angry">
             <i class="fas fa-face-angry" aria-hidden="true"></i>
+            <span data-i18n="titles.angry">Kızgın</span>
           </button>
           <button class="mood-btn" data-mood="tired" data-i18n-title="titles.tired">
             <i class="fas fa-face-tired" aria-hidden="true"></i>
+            <span data-i18n="titles.tired">Yorgun</span>
           </button>
           <button class="mood-btn" data-mood="inLove" data-i18n-title="titles.inLove">
             <i class="fas fa-face-grin-hearts" aria-hidden="true"></i>
+            <span data-i18n="titles.inLove">Aşık</span>
           </button>
           <button class="mood-btn" data-mood="thoughtful" data-i18n-title="titles.thoughtful">
             <i class="fas fa-face-meh" aria-hidden="true"></i>
+            <span data-i18n="titles.thoughtful">Düşünceli</span>
           </button>
           <button class="mood-btn" data-mood="cool" data-i18n-title="titles.cool">
             <i class="fas fa-face-smile-wink" aria-hidden="true"></i>
+            <span data-i18n="titles.cool">Havalı</span>
           </button>
           <button class="mood-btn" data-mood="bored" data-i18n-title="titles.bored">
             <i class="fas fa-face-rolling-eyes" aria-hidden="true"></i>
+            <span data-i18n="titles.bored">Sıkılmış</span>
           </button>
         </div>
       </div>
       <div class="props-popover menu hidden" id="weatherPopover" data-pop="weather">
-        <div class="props-pop-title" data-i18n="sections.weather">Hava Durumu</div>
+        <div class="props-pop-title" data-i18n="props.weather">Hava durumu</div>
         <div class="weather-selector">
           <button class="weather-btn" data-weather="sunny" data-i18n-title="titles.sunny">
             <i class="fas fa-sun" aria-hidden="true"></i>
+            <span data-i18n="titles.sunny">Güneşli</span>
           </button>
           <button
             class="weather-btn"
@@ -429,18 +438,23 @@ export const NOTE_EDITOR = /* HTML */ `
             data-i18n-title="titles.partlyCloudy"
           >
             <i class="fas fa-cloud-sun" aria-hidden="true"></i>
+            <span data-i18n="titles.partlyCloudy">Parçalı bulutlu</span>
           </button>
           <button class="weather-btn" data-weather="cloudy" data-i18n-title="titles.cloudy">
             <i class="fas fa-cloud" aria-hidden="true"></i>
+            <span data-i18n="titles.cloudy">Bulutlu</span>
           </button>
           <button class="weather-btn" data-weather="rainy" data-i18n-title="titles.rainy">
             <i class="fas fa-cloud-rain" aria-hidden="true"></i>
+            <span data-i18n="titles.rainy">Yağmurlu</span>
           </button>
           <button class="weather-btn" data-weather="stormy" data-i18n-title="titles.stormy">
             <i class="fas fa-cloud-bolt" aria-hidden="true"></i>
+            <span data-i18n="titles.stormy">Fırtınalı</span>
           </button>
           <button class="weather-btn" data-weather="snowy" data-i18n-title="titles.snowy">
             <i class="fas fa-snowflake" aria-hidden="true"></i>
+            <span data-i18n="titles.snowy">Karlı</span>
           </button>
         </div>
       </div>

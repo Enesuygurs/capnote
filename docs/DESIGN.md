@@ -113,7 +113,7 @@ Rules:
 | `--control-md` | 36     | buttons, fields, header icon buttons, to-do rows                          |
 | `--control-lg` | 44     | large buttons, export choices                                             |
 
-Controls next to each other have the same height. Icon buttons are squares: `.btn-icon` 36, `.btn-icon-sm` 32, `.btn-icon-xs` 28. Icons are 13–14px in rows and buttons, 16px in the mood and weather pickers.
+Controls next to each other have the same height. Icon buttons are squares: `.btn-icon` 36, `.btn-icon-sm` 32, `.btn-icon-xs` 28. Icons are 13–14px in rows and buttons, 18px in the mood and weather lists.
 
 ## 6. Shape
 
@@ -144,19 +144,19 @@ Text colors: `--text-strong` for titles and `--text-primary` for text, neutral d
 
 ## 8. Color
 
-- The accent (`--accent-color`) marks only: the active item, the primary action, "on" states (toggles, checkboxes) and focus. The chosen mood and weather are marked in their own color (a stronger tint and a 2px ring), not the accent. Text on an accent tint uses `--accent-text`.
+- The accent (`--accent-color`) marks only: the active item, the primary action, "on" states (toggles, checkboxes) and focus. The chosen mood and weather are marked in their list with the field surface and a small muted check, not the accent. Text on an accent tint uses `--accent-text`.
 - Red (`--error-color`) is only for destructive actions and errors.
 - **Tones** give a kind of thing its own icon color, the same everywhere it appears. An element takes one with a `.tone-*` class (`rose`, `red`, `amber`, `green`, `teal`, `sky`, `blue`, `violet`, `slate`), which sets `--tone`; each theme has its own values.
 
-| Thing                                  | Tone                                                                                                                                                                                                                                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Favorite (sidebar heart, menu, viewer) | red                                                                                                                                                                                                                                                                                                    |
-| Pin                                    | `--tone-gold`, the yellow of the default accent                                                                                                                                                                                                                                                        |
-| To-dos / notifications (page icon)     | blue / amber                                                                                                                                                                                                                                                                                           |
-| Settings tabs                          | a tile each: blue, rose, amber, slate, green, violet                                                                                                                                                                                                                                                   |
-| Moods and weather                      | one distinct color per value (`--mood-*` and `--weather-*` in `01-base.css`, each set checked so no two look alike, for light and dark): always in the editor's pickers (each on a 9% tint of its color, 18% on hover, the chosen one 22% with a 2px ring), in the viewer, the calendar and the charts |
+| Thing                                  | Tone                                                                                                                                                                                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Favorite (sidebar heart, menu, viewer) | red                                                                                                                                                                                                                                                                             |
+| Pin                                    | `--tone-gold`, the yellow of the default accent                                                                                                                                                                                                                                 |
+| To-dos / notifications (page icon)     | blue / amber                                                                                                                                                                                                                                                                    |
+| Settings tabs                          | a tile each: blue, rose, amber, slate, green, violet                                                                                                                                                                                                                            |
+| Moods and weather                      | one distinct color per value (`--mood-*` and `--weather-*` in `01-base.css`, each set checked so no two look alike, for light and dark): always in the editor's lists (204px wide, 36px rows: the icon in its color, then the name), in the viewer, the calendar and the charts |
 
-- A group of icons (toolbars) is never colored all at once: its icons are neutral and only the hovered one shows its tone. The mood and weather pickers are the exception: each value is its own color, so they show their colors all the time.
+- A group of icons (toolbars) is never colored all at once: its icons are neutral and only the hovered one shows its tone. The mood and weather lists are the exception: each value is its own color, so their icons show it all the time.
 - Other icons are neutral (`--text-muted` / `--text-secondary`), never the accent: lock, copy, edit and the sidebar tools among them. A tone is only for a state that must stand out (favorite, pin) or a choice that is its own thing (mood, weather, settings tabs).
 - Folder colors are the user's; they color only the folder icon. A new folder gets a color from one family of tones (`folder-palette.js`): 16 hues in even steps around the wheel from the default accent's amber, all at the same OKLCH lightness (0.70) and colorfulness (0.14, less where the screen cannot show it), so they go together and read on both themes. It takes the hue farthest from the folders' colors now, so folders made one after another are easy to tell apart (amber, blue, green, pink, olive, cyan…); once all are used, the least used.
 
