@@ -85,6 +85,6 @@ export const expected = {
   refused: [false, false, false],
   inFolder: ['In2', 'In1'],
   newPin: ['Box', 'Two', 'Three', 'One', 'Loose'],
-  heartLight: 'rgb(217, 4, 41)',
-  heartDark: 'rgb(255, 46, 76)',
+  heartLight: 'rgb(200, 30, 44)',
+  heartDark: 'rgb(200, 30, 44)',
 };

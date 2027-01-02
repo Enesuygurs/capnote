@@ -42,15 +42,14 @@ export async function run() {
   const clean = (html) => html.replace(/ (id|for)="task_[^"]+"/g, '').replace(/\u200B/g, '~');
   const r = {};
 
-  // Text style list
+  // Headings: a second press makes it text again
   fresh();
   caretIn(ed.querySelector('p').firstChild, 3);
-  document.querySelector('#blockStyle .select-selected').click();
-  document.querySelector('#blockStyle .select-item[data-value="h2"]').click();
+  const h2 = document.querySelector('.heading-btn[data-heading="h2"]');
+  press(h2);
   r.heading = ed.innerHTML;
-  r.styleLabel = document.querySelector('#blockStyle .select-selected').textContent.trim();
-  document.querySelector('#blockStyle .select-selected').click();
-  document.querySelector('#blockStyle .select-item[data-value="p"]').click();
+  r.headingOn = h2.classList.contains('active');
+  press(h2);
   r.backToText = ed.innerHTML;
 
   // Strikethrough
@@ -133,7 +132,7 @@ export async function run() {
 
 export const expected = {
   heading: '<h2>hello world</h2>',
-  styleLabel: 'Başlık 2',
+  headingOn: true,
   backToText: '<p>hello world</p>',
   strike: '<p><strike>hello world</strike></p>',
   quote: '<blockquote>hello world</blockquote>',

@@ -1,6 +1,9 @@
 // The quick note window hands its note to the main window: saved, it is added without touching the
 // note open in the editor; "open in the app" goes on with it as a new note in the editor
 
+// The onclick in the text below is blocked and taken out (see content)
+export const allowedErrors = [/inline event handler/];
+
 export async function run() {
   const a = window.app;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
