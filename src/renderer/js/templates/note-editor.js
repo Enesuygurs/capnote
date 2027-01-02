@@ -214,6 +214,7 @@ export const NOTE_EDITOR = /* HTML */ `
               <i class="tool-icon tool-down toolbar-caret"></i>
             </button>
             <div class="toolbar-popover menu toolbar-popover-list hidden">
+              <div class="props-pop-title" data-i18n="toolbar.insertInto"></div>
               <button
                 class="format-btn tool-narrow"
                 data-press="browseImageBtn"
@@ -238,6 +239,18 @@ export const NOTE_EDITOR = /* HTML */ `
                 <i class="tool-icon tool-link"></i>
                 <span data-i18n="toolbar.link">Bağlantı</span>
               </button>
+              <button class="format-btn" id="insertTableBtn" data-i18n-title="toolbar.table">
+                <i class="tool-icon tool-table"></i>
+                <span data-i18n="toolbar.table">Tablo</span>
+              </button>
+              <button
+                class="format-btn"
+                id="insertCodeBlockBtn"
+                data-i18n-title="toolbar.codeBlock"
+              >
+                <i class="tool-icon tool-code"></i>
+                <span data-i18n="toolbar.codeBlock">Kod bloğu</span>
+              </button>
               <button class="format-btn" id="insertQuoteBtn" data-i18n-title="toolbar.quote">
                 <i class="tool-icon tool-quote"></i>
                 <span data-i18n="toolbar.quote">Alıntı</span>
@@ -246,6 +259,19 @@ export const NOTE_EDITOR = /* HTML */ `
                 <i class="tool-icon tool-nib"></i>
                 <span data-i18n="toolbar.handNote">Kenar notu</span>
               </button>
+              <button class="format-btn" id="insertDividerBtn" data-i18n-title="toolbar.divider">
+                <i class="tool-icon tool-rule"></i>
+                <span data-i18n="toolbar.divider">Ayırıcı çizgi</span>
+              </button>
+              <button class="format-btn" id="insertDate" data-i18n-title="toolbar.date">
+                <i class="tool-icon tool-date"></i>
+                <span data-i18n="toolbar.date">Tarih</span>
+              </button>
+              <button class="format-btn" id="insertTime" data-i18n-title="toolbar.time">
+                <i class="tool-icon tool-time"></i>
+                <span data-i18n="toolbar.time">Saat</span>
+              </button>
+              <div class="props-pop-title" data-i18n="toolbar.applyToText"></div>
               <button class="format-btn" id="handTextBtn" data-i18n-title="toolbar.handText">
                 <i class="tool-icon tool-sign"></i>
                 <span data-i18n="toolbar.handText">El yazısı</span>
@@ -261,30 +287,6 @@ export const NOTE_EDITOR = /* HTML */ `
               <button class="format-btn" id="handNumberBtn" data-i18n-title="toolbar.handNumber">
                 <i class="tool-icon tool-one"></i>
                 <span data-i18n="toolbar.handNumber">Numaralı başlık</span>
-              </button>
-              <button class="format-btn" id="insertDividerBtn" data-i18n-title="toolbar.divider">
-                <i class="tool-icon tool-rule"></i>
-                <span data-i18n="toolbar.divider">Ayırıcı çizgi</span>
-              </button>
-              <button class="format-btn" id="insertTableBtn" data-i18n-title="toolbar.table">
-                <i class="tool-icon tool-table"></i>
-                <span data-i18n="toolbar.table">Tablo</span>
-              </button>
-              <button
-                class="format-btn"
-                id="insertCodeBlockBtn"
-                data-i18n-title="toolbar.codeBlock"
-              >
-                <i class="tool-icon tool-code"></i>
-                <span data-i18n="toolbar.codeBlock">Kod bloğu</span>
-              </button>
-              <button class="format-btn" id="insertDate" data-i18n-title="toolbar.date">
-                <i class="tool-icon tool-date"></i>
-                <span data-i18n="toolbar.date">Tarih</span>
-              </button>
-              <button class="format-btn" id="insertTime" data-i18n-title="toolbar.time">
-                <i class="tool-icon tool-time"></i>
-                <span data-i18n="toolbar.time">Saat</span>
               </button>
             </div>
           </div>

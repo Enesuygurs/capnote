@@ -114,7 +114,10 @@
     "lock": "Lock",
     "colorTheme": "Color and theme",
     "listNote": "List and note",
-    "autoBackups": "Automatic backups"
+    "autoBackups": "Automatic backups",
+    "startAndClose": "Starting and closing",
+    "withWindows": "Working with Windows",
+    "performance": "Performance"
   },
   "settings": {
     "search": "Search settings",
@@ -189,7 +192,7 @@
     "startupHome": "Home page",
     "startupNewNote": "New note",
     "quickNoteShortcut": "Quick note shortcut",
-    "quickNoteShortcutDesc": "Opens the quick note window from anywhere with Ctrl+Alt+N",
+    "quickNoteShortcutDesc": "Opens the quick note window from anywhere",
     "fileContextMenu": "Capnote in the right-click menu",
     "fileContextMenuDesc": "Adds “Edit with Capnote” to .md, .txt and .html files",
     "hardwareAcceleration": "Hardware acceleration",
@@ -392,10 +395,11 @@
     "pencilAll": "You finished all your tasks."
   },
   "tasks": {
-    "priority1": "Priority 1 · Urgent",
-    "priority2": "Priority 2 · High",
-    "priority3": "Priority 3 · Medium",
-    "priorityNone": "No priority"
+    "priority1": "Urgent",
+    "priority2": "High",
+    "priority3": "Medium",
+    "priorityNone": "No priority",
+    "priority": "Priority"
   },
   "viewer": {
     "edited": "Edited {when}",
@@ -572,6 +576,8 @@
     "h6": "Heading 6"
   },
   "noteLinks": {
+    "title": "Link to a note",
+    "noFolder": "No folder",
     "noMatch": "No matching note",
     "missing": "The linked note was not found. It may have been deleted."
   },
@@ -592,13 +598,15 @@
     "lockNote": "Lock the note",
     "lockFolder": "Lock the folder",
     "again": "Password again",
-    "writeAgain": "Type it again",
     "same": "The passwords match",
     "different": "They do not match",
     "hint": "Hint",
-    "hintPlaceholder": "Hint (optional)",
+    "hintPlaceholder": "Shown while it is locked",
     "hintHasPassword": "Must not contain it",
-    "warning": "A forgotten password cannot be recovered and the content cannot be opened again. The hint shows while it is locked."
+    "warning": "A forgotten password cannot be recovered and the content cannot be opened again.",
+    "optional": "optional",
+    "showPassword": "Show the password",
+    "hidePassword": "Hide the password"
   },
   "noteFiles": {
     "label": "Files:",
@@ -823,7 +831,9 @@
     "otherTextColor": "Another text color",
     "otherMarkColor": "Another highlight color",
     "yellow": "Yellow",
-    "pink": "Pink"
+    "pink": "Pink",
+    "insertInto": "Insert",
+    "applyToText": "Apply to text"
   },
   "search": {
     "found": "Notes found",

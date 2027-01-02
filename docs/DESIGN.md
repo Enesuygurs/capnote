@@ -220,6 +220,12 @@ Under the figures, the writing calendar: a heat map with a square per day of the
 
 **The "/" menu** (`.slash-menu`, `slash-menu.js`): "/" typed at the start of a line (a paragraph, a heading, a list item, a task, a quote, a cell; not in code or a link) opens a 240px menu under the caret, scrolling past about nine items: text and the three headings, the task, bulleted and numbered lists, quote, divider, table, code block, note link (it types "[[" and the note suggestions open), image, date and time, each a 16px icon in `--text-secondary` and its name. Typing on narrows it (by the name, then by English words such as "h2" or "todo"); the arrows move, Enter, Tab or a click put the command in place of "/…" (an emptied line keeps its `<br>`), Escape closes it for that "/". A "/" in the middle of a line, or one followed by more than three letters that match nothing, stays plain text.
 
+**Menus with a title** (`.props-pop-title`, 12.5px semibold in `--text-muted`): the insert menu has two parts, "Insert" and "Apply to text", with a divider between them; the "[[" menu marks the typed letters in each title and names the note's folder at its right, its icon in the note's color; the priority menu names the levels alone (Urgent, High, Medium, then none after a divider) with a check on the chosen one.
+
+**Setting a password** (`#lockModal`, `.lock-field`): plain 40px fields, each under its name; what is wrong shows in red beside the name, a check in the second field when both are the same, and an eye shows both passwords. "Lock" is a written button, pale until it can lock. The window that asks a password keeps the line of dots.
+
+**System settings** are in three sections (starting and closing, working with Windows, performance); a shortcut in a description is shown as keys.
+
 **Attached files** (`note-files.js`): the reading page lists them only in its side panel, with no strip under the note; the editor, which has no side panel, keeps its strip at the foot.
 
 **Adding a tag** (`tag-suggest.js`): the field starts with "#". Under it a menu lists the tags in use with their note counts, narrowed while typing, and a last row that creates the typed tag. Enter alone adds what was typed; the arrow keys choose a row.

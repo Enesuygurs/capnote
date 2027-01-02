@@ -114,7 +114,10 @@
     "lock": "Kilit",
     "colorTheme": "Renk ve tema",
     "listNote": "Liste ve not",
-    "autoBackups": "Otomatik yedekler"
+    "autoBackups": "Otomatik yedekler",
+    "startAndClose": "Açılış ve kapanış",
+    "withWindows": "Windows ile çalışma",
+    "performance": "Performans"
   },
   "settings": {
     "search": "Ayarlarda ara",
@@ -189,7 +192,7 @@
     "startupHome": "Giriş sayfası",
     "startupNewNote": "Yeni not",
     "quickNoteShortcut": "Hızlı not kısayolu",
-    "quickNoteShortcutDesc": "Ctrl+Alt+N ile her yerden hızlı not penceresini açar.",
+    "quickNoteShortcutDesc": "Her yerden hızlı not penceresini açar.",
     "fileContextMenu": "Sağ tık menüsünde Capnote",
     "fileContextMenuDesc": ".md, .txt ve .html dosyalarına “Capnote ile düzenle” seçeneği ekler.",
     "hardwareAcceleration": "Donanım hızlandırma",
@@ -392,10 +395,11 @@
     "pencilAll": "Tüm görevlerinizi tamamladınız."
   },
   "tasks": {
-    "priority1": "Öncelik 1 · Acil",
-    "priority2": "Öncelik 2 · Yüksek",
-    "priority3": "Öncelik 3 · Orta",
-    "priorityNone": "Öncelik yok"
+    "priority1": "Acil",
+    "priority2": "Yüksek",
+    "priority3": "Orta",
+    "priorityNone": "Öncelik yok",
+    "priority": "Öncelik"
   },
   "viewer": {
     "edited": "Son düzenleme {when}",
@@ -572,6 +576,8 @@
     "h6": "Başlık 6"
   },
   "noteLinks": {
+    "title": "Nota bağlantı ekle",
+    "noFolder": "Klasörsüz",
     "noMatch": "Eşleşen not yok",
     "missing": "Bağlantılı not bulunamadı. Silinmiş olabilir."
   },
@@ -592,13 +598,15 @@
     "lockNote": "Notu kilitle",
     "lockFolder": "Klasörü kilitle",
     "again": "Şifre tekrarı",
-    "writeAgain": "Tekrar yazın",
     "same": "Şifreler aynı",
     "different": "Şifreler farklı",
     "hint": "İpucu",
-    "hintPlaceholder": "İpucu (isteğe bağlı)",
+    "hintPlaceholder": "Kilitliyken de görünür",
     "hintHasPassword": "Şifreyi içeremez",
-    "warning": "Unutulan şifre kurtarılamaz, içerik bir daha açılamaz. İpucu, kilitliyken de görünür."
+    "warning": "Unutulan şifre kurtarılamaz, içerik bir daha açılamaz.",
+    "optional": "isteğe bağlı",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle"
   },
   "noteFiles": {
     "label": "Ekler:",
@@ -823,7 +831,9 @@
     "otherTextColor": "Başka bir yazı rengi",
     "otherMarkColor": "Başka bir vurgu rengi",
     "yellow": "Sarı",
-    "pink": "Pembe"
+    "pink": "Pembe",
+    "insertInto": "Satıra ekle",
+    "applyToText": "Yazıya uygula"
   },
   "search": {
     "found": "Bulunan notlar",

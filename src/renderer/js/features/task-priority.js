@@ -64,6 +64,7 @@ export class TaskPriorityFeature {
     const current = this.currentPriorityOf(target);
     menu.querySelectorAll('[data-priority]').forEach((item) => {
       item.classList.toggle('active', item.dataset.priority === current);
+      item.setAttribute('aria-checked', String(item.dataset.priority === current));
     });
     this.positionMenu(menu, x, y);
   }
@@ -87,7 +88,9 @@ export class TaskPriorityFeature {
     const rect = item.getBoundingClientRect();
     const level = item.dataset.priority || '';
     flag.dataset.priority = level;
-    flag.title = this.taskPriorityLabel(level);
+    flag.title = level
+      ? `${i18n.t('tasks.priority')}: ${this.taskPriorityLabel(level)}`
+      : this.taskPriorityLabel(level);
     flag.style.top = `${Math.round(rect.top + Math.min(rect.height, 32) / 2 - 12)}px`;
     flag.style.left = `${Math.round(rect.right - 28)}px`;
     flag.hidden = false;
@@ -97,16 +100,18 @@ export class TaskPriorityFeature {
     const menu = document.createElement('div');
     menu.className = 'context-menu menu hidden task-priority-menu';
     menu.setAttribute('role', 'menu');
-    menu.innerHTML = LEVELS.map(
-      (level) =>
-        `<button type="button" class="menu-item" data-priority="${level}" role="menuitem"><i class="fas fa-flag"></i><span></span></button>`
-    ).join('');
+    const row = (level) =>
+      `<button type="button" class="menu-item" data-priority="${level}" role="menuitemradio"><i class="fas fa-flag"></i><span></span><i class="fas fa-check"></i></button>`;
+    menu.innerHTML = `<div class="props-pop-title"></div>${LEVELS.map(row).join('')}`;
+    menu.querySelector('[data-priority=""]').insertAdjacentHTML('beforebegin', '<hr>');
     document.body.appendChild(menu);
     this.taskPriorityMenu = menu;
-    const label = () =>
+    const label = () => {
+      menu.firstChild.textContent = i18n.t('tasks.priority');
       menu.querySelectorAll('[data-priority]').forEach((item) => {
         item.querySelector('span').textContent = this.taskPriorityLabel(item.dataset.priority);
       });
+    };
     label();
     this.relabelTaskPriorityMenu = label;
     menu.addEventListener('mousedown', (e) => e.preventDefault());

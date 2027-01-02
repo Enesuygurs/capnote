@@ -386,6 +386,14 @@ body.settings-open .titlebar-crumb {
   line-height: 19px;
 }
 
+/* A description with its keys after it */
+.setting-with-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
 .setting-info .setting-option-found {
   color: var(--text-secondary);
 }

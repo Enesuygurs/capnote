@@ -8,23 +8,21 @@ import { i18n } from '../i18n.js';
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The field itself is unseen; what is drawn is the number of its characters
-const lineHtml = (label, ghost, id = '') => `
+const lineHtml = (label, ghost) => `
   <div class="pw-line">
-    <input type="password" class="locked-note-input" ${id ? `id="${id}"` : ''} aria-label="${label}"
+    <input type="password" class="locked-note-input" aria-label="${label}"
       autocomplete="off" spellcheck="false" />
     <span class="pw-dots" aria-hidden="true"><i class="pw-caret"></i></span>
     <span class="pw-ghost" aria-hidden="true">${ghost}</span>
   </div>`;
 
-// A line to write a password on. expected() (optional) gives the text it should match: as many pale
-// dots wait on the line, and those after the first difference turn red.
+// A line to write a password on
 class PasswordLine {
-  constructor(el, expected = () => '') {
+  constructor(el) {
     this.el = el;
     this.input = el.querySelector('input');
     this.box = el.querySelector('.pw-dots');
     this.caret = el.querySelector('.pw-caret');
-    this.expected = expected;
     this.dots = [];
     this.input.addEventListener('input', () => this.draw());
     // The arrows and Shift move the caret among the dots
@@ -51,36 +49,26 @@ class PasswordLine {
     this.draw();
   }
 
-  // Where the text stops being the expected one, or -1
-  mismatch() {
-    const wanted = this.expected();
-    return wanted ? [...this.value].findIndex((c, i) => c !== [...wanted][i]) : -1;
-  }
-
   draw() {
     const written = [...this.value].length;
-    const total = Math.max(written, [...this.expected()].length);
-    while (this.dots.length > total) this.dots.pop().remove();
-    while (this.dots.length < total) {
+    while (this.dots.length > written) this.dots.pop().remove();
+    while (this.dots.length < written) {
       const dot = document.createElement('b');
       this.box.append(dot);
       this.dots.push(dot);
     }
     // A long password's dots come closer together
     const room = this.el.clientWidth - 24;
-    this.el.style.setProperty('--pitch', `${Math.min(22, room / Math.max(1, total))}px`);
-    const wrongFrom = this.mismatch();
+    this.el.style.setProperty('--pitch', `${Math.min(22, room / Math.max(1, written))}px`);
     const { selectionStart: from, selectionEnd: to } = this.input;
     this.dots.forEach((dot, i) => {
-      dot.classList.toggle('is-pale', i >= written);
-      dot.classList.toggle('is-off', wrongFrom >= 0 && i >= wrongFrom && i < written);
       dot.classList.toggle('is-picked', i >= from && i < to);
     });
     const next = this.dots[to] || null;
     // Put in place again, its blinking starts over: it is never hidden while one writes
     if (this.caret.nextSibling !== next || document.activeElement === this.input)
       this.box.insertBefore(this.caret, next);
-    this.el.classList.toggle('is-empty', !total);
+    this.el.classList.toggle('is-empty', !written);
   }
 }
 
@@ -434,31 +422,25 @@ export class LockPageFeature {
     this.setupPasswordWindow();
     this.lockModal = document.getElementById('lockModal');
     if (!this.lockModal) return;
-    const t = (key) => this.escapeHtml(i18n.t(key));
-    const rows = this.lockModal.querySelectorAll('.lock-row');
-    rows[0].insertAdjacentHTML(
-      'afterbegin',
-      lineHtml(t('lockPage.password'), t('lockPage.password'), 'lockPassword')
-    );
-    rows[1].insertAdjacentHTML(
-      'afterbegin',
-      lineHtml(t('lockPage.again'), t('lockPage.again'), 'lockPasswordAgain')
-    );
-    this.lockPassword = new PasswordLine(rows[0].querySelector('.pw-line'));
-    this.lockPasswordAgain = new PasswordLine(
-      rows[1].querySelector('.pw-line'),
-      () => this.lockPassword.value
-    );
+    this.lockPassword = document.getElementById('lockPassword');
+    this.lockPasswordAgain = document.getElementById('lockPasswordAgain');
     this.lockHint = document.getElementById('lockHint');
-    [this.lockPassword.input, this.lockPasswordAgain.input, this.lockHint].forEach((field) =>
+    [this.lockPassword, this.lockPasswordAgain, this.lockHint].forEach((field) =>
       field.addEventListener('input', () => this.checkNewPassword())
     );
+    const show = document.getElementById('showLockPassword');
+    // The caret stays in the field it is in
+    show.addEventListener('mousedown', (e) => e.preventDefault());
+    show.addEventListener('click', () => this.showNewPassword(this.lockPassword.type !== 'text'));
+    document
+      .getElementById('cancelLockBtn')
+      .addEventListener('click', () => this.lockModal.cancel());
     this.lockModal.querySelector('form').addEventListener('submit', (e) => {
       e.preventDefault();
       // Enter goes on to the next line until the last one
       const at = document.activeElement;
-      if (at === this.lockPassword.input && this.lockPassword.value) this.lockPasswordAgain.focus();
-      else if (at === this.lockPasswordAgain.input && !this.lockHint.value && this.canLock())
+      if (at === this.lockPassword && this.lockPassword.value) this.lockPasswordAgain.focus();
+      else if (at === this.lockPasswordAgain && !this.lockHint.value && this.canLock())
         this.lockHint.focus();
       else this.confirmNewPassword();
     });
@@ -476,17 +458,25 @@ export class LockPageFeature {
     text('lockModalName', name);
     text('lockModalTitle', i18n.t(kind === 'folder' ? 'lockPage.lockFolder' : 'lockPage.lockNote'));
     this.lockModal.style.setProperty('--lock-tone', tone || 'var(--accent-color)');
-    // In the language as it is now
-    [this.lockPassword, this.lockPasswordAgain].forEach((line, i) => {
-      const label = i18n.t(i ? 'lockPage.again' : 'lockPage.password');
-      line.el.querySelector('.pw-ghost').textContent = label;
-      line.input.setAttribute('aria-label', label);
-    });
+    const same = document.getElementById('lockPasswordSame');
+    same.title = i18n.t('lockPage.same');
+    same.setAttribute('aria-label', same.title);
+    this.showNewPassword(false);
     this.lockHint.value = '';
     this.showModal(this.lockModal);
     this.checkNewPassword();
     this.lockPassword.focus();
     return new Promise((resolve) => (this.lockModalResolve = resolve));
+  }
+
+  // The password written in both fields, in letters or in dots
+  showNewPassword(shown) {
+    this.lockPassword.type = this.lockPasswordAgain.type = shown ? 'text' : 'password';
+    const button = document.getElementById('showLockPassword');
+    button.title = i18n.t(shown ? 'lockPage.hidePassword' : 'lockPage.showPassword');
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', String(shown));
+    button.firstElementChild.className = `fas fa-eye${shown ? '-slash' : ''}`;
   }
 
   answerNewPassword(answer) {
@@ -514,24 +504,20 @@ export class LockPageFeature {
     );
   }
 
-  // What is said beside each line, and whether the button can lock
+  // What is said over the fields, and whether the button can lock
   checkNewPassword() {
-    this.lockPasswordAgain.draw();
     const password = this.lockPassword.value;
-    const same = !!password && password === this.lockPasswordAgain.value;
-    const different = this.lockPasswordAgain.mismatch() >= 0;
-    const say = (row, key, state = '') => {
-      const note = this.lockModal.querySelectorAll('.lock-row em')[row];
-      note.textContent = key ? i18n.t(`lockPage.${key}`) : '';
-      note.className = state;
+    const again = this.lockPasswordAgain.value;
+    const say = (id, key) => {
+      const field = document.getElementById(id).closest('.lock-field');
+      field.classList.toggle('is-off', !!key);
+      field.querySelector('em').textContent = key ? i18n.t(`lockPage.${key}`) : '';
     };
-    say(0, password ? 'password' : '');
-    if (different) say(1, 'different', 'is-off');
-    else if (same) say(1, 'same', 'is-ok');
-    else say(1, password ? 'writeAgain' : '');
-    if (this.hintGivesPassword()) say(2, 'hintHasPassword', 'is-off');
-    else say(2, this.lockHint.value ? 'hint' : '');
-    this.lockModal.querySelector('.pw-go').classList.toggle('is-ready', this.canLock());
+    // Said once it can no longer become the same
+    say('lockPasswordAgain', again && !password.startsWith(again) ? 'different' : '');
+    say('lockHint', this.hintGivesPassword() ? 'hintHasPassword' : '');
+    document.getElementById('lockPasswordSame').hidden = !password || password !== again;
+    document.getElementById('confirmLockBtn').classList.toggle('is-waiting', !this.canLock());
   }
 
   confirmNewPassword() {

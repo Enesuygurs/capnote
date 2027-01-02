@@ -304,6 +304,13 @@
   padding: 6px;
 }
 
+/* The insert menu's two parts: what goes into the note, and what is done to the text */
+.toolbar-popover-list .format-btn ~ .props-pop-title {
+  margin-top: 7px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
 .editor-bar .toolbar-popover-list .format-btn {
   width: 100%;
   gap: 12px;

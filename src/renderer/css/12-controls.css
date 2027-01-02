@@ -379,7 +379,27 @@ input[type='checkbox']:not(.toggle-switch input, .weekday-pill input):focus-visi
 }
 
 .note-link-menu {
-  max-width: 320px;
+  width: 320px;
+}
+
+.note-link-menu .menu-item span b {
+  color: var(--text-strong);
+  font-weight: 700;
+  text-decoration: underline var(--accent-color);
+  text-underline-offset: 3px;
+}
+
+.note-link-menu .menu-item small {
+  flex: none;
+  max-width: 110px;
+  overflow: hidden;
+  margin-left: auto;
+  padding-left: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The "/" menu: a column of commands, scrolling past about ten; its rows as tall as other menus
